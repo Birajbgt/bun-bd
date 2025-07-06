@@ -1,0 +1,33 @@
+import { Module } from '@nestjs/common';
+import { AppController } from '@/app.controller';
+import { AppService } from '@/app.service';
+import { GraphqlModule } from '@/graphql/graphql.module';
+import { DbModule } from '@/db/db.module';
+import { ConfigModule } from '@nestjs/config';
+import * as joiInstance from 'joi';
+import { UserModule } from '@/user/user.module';
+
+@Module({
+    imports: [
+        UserModule,
+        GraphqlModule,
+        DbModule,
+        ConfigModule.forRoot({
+            validationSchema: joiInstance.object({
+                DB_HOST: joiInstance.string().required(),
+                DB_PORT: joiInstance.string().required(),
+                DB_USERNAME: joiInstance.string().required(),
+                DB_PASSWORD: joiInstance.string().required(),
+                DB_DATABASE: joiInstance.string().required(),
+                DB_SYNC: joiInstance.string().default('false'),
+                DB_LOG: joiInstance.string().default('false'),
+                NAMESPACE: joiInstance.string().required(),
+            }),
+            validationOptions: { abortEarly: true },
+            isGlobal: true,
+        }),
+    ],
+    controllers: [AppController],
+    providers: [AppService],
+})
+export class AppModule {}
