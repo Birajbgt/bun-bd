@@ -1,6 +1,6 @@
 import axios, { AxiosRequestConfig, AxiosResponse } from "axios";
 import { Injectable } from "@nestjs/common";
-import { readXmlFileAsString } from "@/common/utils/xml-string.util";
+import { XmlFileReader } from "@/common/utils/xml-string.util";
 import * as cheerio from "cheerio";
 
 interface SabreTokenResponse {
@@ -8,6 +8,8 @@ interface SabreTokenResponse {
 }
 @Injectable()
 export class SabreUtils {
+  constructor(private readonly xmlFileReader: XmlFileReader) {}
+
   async getRestToken(): Promise<string | null> {
     try {
       const data = `grant_type=password&username=420418-TZ9J-AA&password=ktm33ktm`;
@@ -38,7 +40,8 @@ export class SabreUtils {
 
   async getSoapToken() {
     try {
-      const xmlPayload = readXmlFileAsString("sabre/token.xml");
+      const xmlPayload =
+        await this.xmlFileReader.readXmlFile("sabre/token.xml");
       const response = await axios.post(
         `https://webservices.cert.platform.sabre.com`,
         xmlPayload,

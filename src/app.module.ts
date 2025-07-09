@@ -6,6 +6,7 @@ import { DbModule } from "@/db/db.module";
 import { ConfigModule } from "@nestjs/config";
 import * as joiInstance from "joi";
 import { UserModule } from "@/user/user.module";
+import { XmlFileReader } from "@/common/utils/xml-string.util";
 
 @Module({
   imports: [
@@ -33,7 +34,7 @@ import { UserModule } from "@/user/user.module";
       isGlobal: true,
     }),
   ],
-  controllers: [AppController],
-  providers: [AppService],
+  controllers: [AppController, XmlFileReader],
+  providers: [AppService, XmlFileReader],
 })
 export class AppModule {}
