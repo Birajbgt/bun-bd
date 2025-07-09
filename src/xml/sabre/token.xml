@@ -7,7 +7,7 @@
                   <To>
                       <PartyId type="urn:x12.org:IO5:01">Sabre</PartyId>
                   </To>
-                  <CPAId>TZ9J</CPAId>
+                  <CPAId>{{SABRE_ORG}}</CPAId>
                   <ConversationId>SessionTest</ConversationId>
                   <Service>SessionCreateRQ</Service>
                   <Action>SessionCreateRQ</Action>
@@ -19,9 +19,9 @@
               </MessageHeader>
               <Security xmlns="http://schemas.xmlsoap.org/ws/2002/12/secext">
                   <UsernameToken>
-                      <Username>420418</Username>
-                      <Password>ktm33ktm</Password>
-                      <Organization>TZ9J</Organization>
+                      <Username>{{SABRE_USERNAME}}</Username>
+                      <Password>{{SABRE_PASSWORD}}</Password>
+                      <Organization>{{SABRE_ORG}}</Organization>
                       <Domain>DEFAULT</Domain>
                   </UsernameToken>
               </Security>

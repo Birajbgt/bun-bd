@@ -29,6 +29,8 @@ import { XmlFileReader } from "@/common/utils/xml-string.util";
         SABRE_SOAP_API_URL: joiInstance.string().required(),
         SABRE_PASSWORD: joiInstance.string().required(),
         SABRE_REST_API_URL: joiInstance.string().required(),
+        SABRE_USERNAME: joiInstance.string().required(),
+        SABRE_ORG: joiInstance.string().required(),
       }),
       validationOptions: { abortEarly: true },
       isGlobal: true,

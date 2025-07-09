@@ -2,6 +2,7 @@ import axios, { AxiosRequestConfig, AxiosResponse } from "axios";
 import { Injectable } from "@nestjs/common";
 import { XmlFileReader } from "@/common/utils/xml-string.util";
 import * as cheerio from "cheerio";
+import { getEnv } from "@/common/utils/getenv.util";
 
 interface SabreTokenResponse {
   accessToken: string;
@@ -12,14 +13,14 @@ export class SabreUtils {
 
   async getRestToken(): Promise<string | null> {
     try {
-      const data = `grant_type=password&username=420418-TZ9J-AA&password=ktm33ktm`;
+      const data = `grant_type=password&username=${getEnv("SABRE_USERNAME")}-${getEnv("SABRE_ORG")}-AA&password=${getEnv("SABRE_PASSWORD")}`;
       const config: AxiosRequestConfig = {
         method: "post",
         maxBodyLength: Number.POSITIVE_INFINITY,
-        url: `https://api.cert.platform.sabre.com/v3/auth/token`,
+        url: getEnv("SABRE_REST_API_URL"),
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
-          Authorization: `Basic SDVXTC1TYWJyZUpWTnBsT1RBOlJmd24yYW4w`,
+          Authorization: `Basic ${getEnv("SABRE_CRENDETIALS")}`,
         },
         data: data,
       };
@@ -40,10 +41,14 @@ export class SabreUtils {
 
   async getSoapToken() {
     try {
-      const xmlPayload =
-        await this.xmlFileReader.readXmlFile("sabre/token.xml");
+      let xmlPayload = await this.xmlFileReader.readXmlFile("sabre/token.xml");
+      // Replace placeholders with environment values
+      xmlPayload = xmlPayload
+        .replace(/{{SABRE_USERNAME}}/g, getEnv("SABRE_USERNAME"))
+        .replace(/{{SABRE_PASSWORD}}/g, getEnv("SABRE_PASSWORD"))
+        .replace(/{{SABRE_ORG}}/g, getEnv("SABRE_ORG"));
       const response = await axios.post(
-        `https://webservices.cert.platform.sabre.com`,
+        getEnv("SABRE_SOAP_API_URL"),
         xmlPayload,
         {
           headers: {
