@@ -36,7 +36,7 @@ import { XmlFileReader } from "@/common/utils/xml-string.util";
       isGlobal: true,
     }),
   ],
-  controllers: [AppController, XmlFileReader],
+  controllers: [AppController],
   providers: [AppService, XmlFileReader],
 })
 export class AppModule {}

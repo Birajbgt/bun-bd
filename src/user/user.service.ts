@@ -1,7 +1,8 @@
-import { DataSource } from "typeorm";
+import { BcryptUtil } from "@/common/utils/bcrypt.util";
 import { UserInput } from "@/user/dtos/user-input.dto";
 import { User } from "@/user/entities/user.entity";
 import { Injectable } from "@nestjs/common";
+import { DataSource } from "typeorm";
 
 @Injectable()
 export class UserService {
@@ -11,8 +12,19 @@ export class UserService {
     return new User();
   }
 
-  createUser(userInput: UserInput): User {
+  async createUser(userInput: UserInput): Promise<User> {
     console.log(userInput);
-    return new User();
+    const userRepo = this.dataSource.getRepository(User);
+
+    const hashedPassword = await BcryptUtil.hashPassword(
+      userInput.hashedPassword,
+    );
+
+    const user = userRepo.create({
+      ...userInput,
+      hashedPassword,
+    });
+
+    return userRepo.save(user);
   }
 }

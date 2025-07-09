@@ -1,7 +1,7 @@
-import { Args, Mutation, Query, Resolver } from "@nestjs/graphql";
-import { User } from "@/user/entities/user.entity";
 import { UserInput } from "@/user/dtos/user-input.dto";
+import { User } from "@/user/entities/user.entity";
 import { UserService } from "@/user/user.service";
+import { Args, Mutation, Query, Resolver } from "@nestjs/graphql";
 
 @Resolver(() => User)
 export class UserResolver {
@@ -13,9 +13,9 @@ export class UserResolver {
   }
 
   @Mutation(() => User)
-  createUser(
+  async createUser(
     @Args("userInput", { type: () => UserInput }) userInput: UserInput,
-  ) {
-    return this.service.createUser(userInput);
+  ): Promise<User> {
+    return await this.service.createUser(userInput);
   }
 }
