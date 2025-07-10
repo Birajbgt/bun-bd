@@ -1,0 +1,36 @@
+<soap-env:Envelope xmlns:soap-env="http://schemas.xmlsoap.org/soap/envelope/">
+          <soap-env:Header>
+              <MessageHeader xmlns="http://www.ebxml.org/namespaces/messageHeader">
+                  <From>
+                      <PartyId type="urn:x12.org:IO5:01">H5WL-SabreJVNplOTA</PartyId>
+                  </From>
+                  <To>
+                      <PartyId type="urn:x12.org:IO5:01">Sabre</PartyId>
+                  </To>
+                  <CPAId>{{SABRE_ORG}}</CPAId>
+                  <ConversationId>SessionTest</ConversationId>
+                  <Service>SessionCreateRQ</Service>
+                  <Action>SessionCreateRQ</Action>
+                  <MessageData>
+                      <MessageId>1000</MessageId>
+                      <Timestamp>2025-02-04T12:00:00</Timestamp>
+                      <TimeToLive>2025-02-04T12:10:00</TimeToLive>
+                  </MessageData>
+              </MessageHeader>
+              <Security xmlns="http://schemas.xmlsoap.org/ws/2002/12/secext">
+                  <UsernameToken>
+                      <Username>{{SABRE_USERNAME}}</Username>
+                      <Password>{{SABRE_PASSWORD}}</Password>
+                      <Organization>{{SABRE_ORG}}</Organization>
+                      <Domain>DEFAULT</Domain>
+                  </UsernameToken>
+              </Security>
+          </soap-env:Header>
+          <soap-env:Body>
+              <SessionCreateRQ xmlns="http://www.opentravel.org/OTA/2002/11">
+                  <POS>
+                      <Source PseudoCityCode="TZ9J"/>
+                  </POS>
+              </SessionCreateRQ>
+          </soap-env:Body>
+      </soap-env:Envelope>
