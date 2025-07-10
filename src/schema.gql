@@ -7,6 +7,15 @@ enum AccountType {
   WEB
 }
 
+input BfmSearchInput {
+  cabin: String!
+  departureDate: String!
+  destination: String!
+  origin: String!
+  passengers: Float!
+  returnDate: String
+}
+
 enum Gender {
   FEMALE
   MALE
@@ -19,6 +28,7 @@ type Mutation {
 
 type Query {
   getUsers: [User!]
+  searchFlights(input: BfmSearchInput!): String!
 }
 
 enum Role {
@@ -51,7 +61,7 @@ type User {
 input UserInput {
   accountType: AccountType! = WEB
   address: String!
-  dateOfBirth: Float!
+  dateOfBirth: Int!
   email: String!
   firstName: String!
   gender: Gender!

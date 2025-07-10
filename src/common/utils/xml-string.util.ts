@@ -10,7 +10,8 @@ export class XmlFileReader {
 
   constructor() {
     // You can customize this directory path if needed
-    this.rootDir = path.join(__dirname, "../xml");
+    // this.rootDir = path.join(__dirname, "../xml");
+    this.rootDir = path.join(process.cwd(), "src", "xml");
   }
 
   /**

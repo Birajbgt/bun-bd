@@ -1,8 +1,10 @@
 import { Module } from "@nestjs/common";
-import { SabreResolver } from "@/bargainFinderMax/bfm.resolver";
+import { BmfService } from "./bfm.service";
+import { BfmResolver } from "./bfm.resolver";
 import { SabreUtils } from "@/common/utils/sabre.util";
+import { XmlFileReader } from "@/common/utils/xml-string.util"; // if it's a service
 
 @Module({
-  providers: [SabreModule, SabreResolver, SabreUtils],
+  providers: [BmfService, BfmResolver, SabreUtils, XmlFileReader],
 })
-export class SabreModule {}
+export class BfmModule {}

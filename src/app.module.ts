@@ -7,14 +7,14 @@ import { UserModule } from "@/user/user.module";
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import * as joiInstance from "joi";
-import { SabreModule } from "./bargainFinderMax/bfm.module";
+import { BfmModule } from "@/bargainFinderMax/bfm.module";
 
 @Module({
   imports: [
     UserModule,
     GraphqlModule,
     DbModule,
-    SabreModule,
+    BfmModule,
     ConfigModule.forRoot({
       validationSchema: joiInstance.object({
         DB_HOST: joiInstance.string().required(),

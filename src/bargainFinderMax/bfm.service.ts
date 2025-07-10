@@ -6,7 +6,7 @@ import { BfmSearchInput } from "@/bargainFinderMax/input/bfm-search.input";
 import { getEnv } from "@/common/utils/getenv.util";
 
 @Injectable()
-export class SabreService {
+export class BmfService {
   constructor(private readonly tokenService: SabreUtils) {}
 
   async searchFlights(input: BfmSearchInput): Promise<any> {

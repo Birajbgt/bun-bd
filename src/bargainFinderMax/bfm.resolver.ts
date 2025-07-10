@@ -1,14 +1,14 @@
 import { Resolver, Query, Args } from "@nestjs/graphql";
-import { SabreService } from "@/bargainFinderMax/bfm.service";
+import { BmfService } from "@/bargainFinderMax/bfm.service";
 import { BfmSearchInput } from "@/bargainFinderMax/input/bfm-search.input";
 
 @Resolver()
-export class SabreResolver {
-  constructor(private readonly sabreService: SabreService) {}
+export class BfmResolver {
+  constructor(private readonly sabreService: BmfService) {}
 
-  @Query(() => String, { description: "Raw JSON as string" })
+  @Query(() => String)
   async searchFlights(@Args("input") input: BfmSearchInput): Promise<string> {
     const result = await this.sabreService.searchFlights(input);
-    return JSON.stringify(result); // or map to GraphQL type
+    return JSON.stringify(result);
   }
 }
