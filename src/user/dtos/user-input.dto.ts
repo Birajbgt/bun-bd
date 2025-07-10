@@ -1,4 +1,4 @@
-import { Field, Float, InputType } from "@nestjs/graphql";
+import { Field, Float, InputType, Int } from "@nestjs/graphql";
 import {
   IsEmail,
   MaxLength,
@@ -45,7 +45,7 @@ export class UserInput {
   @IsEnum(Gender)
   gender: Gender;
 
-  @Field(() => Float)
+  @Field(() => Int)
   @IsNumber()
   dateOfBirth: number;
 

@@ -1,18 +1,20 @@
-import { Module } from "@nestjs/common";
 import { AppController } from "@/app.controller";
 import { AppService } from "@/app.service";
-import { GraphqlModule } from "@/graphql/graphql.module";
+import { XmlFileReader } from "@/common/utils/xml-string.util";
 import { DbModule } from "@/db/db.module";
+import { GraphqlModule } from "@/graphql/graphql.module";
+import { UserModule } from "@/user/user.module";
+import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import * as joiInstance from "joi";
-import { UserModule } from "@/user/user.module";
-import { XmlFileReader } from "@/common/utils/xml-string.util";
+import { SabreModule } from "./bargainFinderMax/bfm.module";
 
 @Module({
   imports: [
     UserModule,
     GraphqlModule,
     DbModule,
+    SabreModule,
     ConfigModule.forRoot({
       validationSchema: joiInstance.object({
         DB_HOST: joiInstance.string().required(),
