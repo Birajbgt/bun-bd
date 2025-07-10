@@ -11,54 +11,43 @@ export class BmfService {
 
   async searchFlights(input: BfmSearchInput): Promise<any> {
     const token = await this.tokenService.getRestToken();
+    console.log(token);
     if (!token) throw new Error("Sabre token missing");
 
     const requestBody = {
       OTA_AirLowFareSearchRQ: {
-        Version: "4.3.0",
-        Target: "Production",
+        Version: "5",
+        ResponseType: "OTA",
         POS: {
           Source: [
             {
-              PseudoCityCode: process.env.SABRE_PCC,
+              PseudoCityCode: "TZ9J",
               RequestorID: {
-                ID: "1",
                 Type: "1",
-                CompanyName: { Code: "TN" },
+                ID: "1",
+                CompanyName: {
+                  Code: "TN",
+                  content: "TN",
+                },
               },
             },
           ],
         },
+        AvailableFlightsOnly: true,
         OriginDestinationInformation: [
           {
             RPH: "1",
             DepartureDateTime: input.departureDate,
             OriginLocation: { LocationCode: input.origin },
             DestinationLocation: { LocationCode: input.destination },
-          },
-          ...(input.returnDate
-            ? [
-                {
-                  RPH: "2",
-                  DepartureDateTime: input.returnDate,
-                  OriginLocation: { LocationCode: input.destination },
-                  DestinationLocation: { LocationCode: input.origin },
-                },
-              ]
-            : []),
-        ],
-        TravelerInfoSummary: {
-          AirTravelerAvail: [
-            {
-              PassengerTypeQuantity: [
-                { Code: "ADT", Quantity: input.passengers },
-              ],
+            TPA_Extensions: {
+              ConnectionTime: {
+                Max: 1440,
+                Min: 60,
+              },
             },
-          ],
-          PriceRequestInformation: {
-            CurrencyCode: "USD",
           },
-        },
+        ],
         TravelPreferences: {
           CabinPref: [
             {
@@ -67,22 +56,68 @@ export class BmfService {
             },
           ],
           TPA_Extensions: {
-            TripType: { Value: input.returnDate ? "Return" : "OneWay" },
+            KeepSameCabin: {
+              Enabled: true,
+            },
+            DataSources: {
+              NDC: "Disable",
+              ATPCO: "Enable",
+              LCC: "Disable",
+            },
+          },
+          Baggage: {
+            RequestType: "A",
+            CarryOnInfo: true,
+            Description: true,
+            FreePieceRequired: true,
+          },
+        },
+        TravelerInfoSummary: {
+          SeatsRequested: [input.passengers],
+          AirTravelerAvail: [
+            {
+              PassengerTypeQuantity: [
+                { Code: "ADT", Quantity: input.passengers },
+              ],
+            },
+          ],
+          PriceRequestInformation: {
+            CurrencyCode: "NPR",
+            TPA_Extensions: {
+              PassengerStatus: {
+                Type: "N",
+                CountryCode: "NP",
+              },
+              BrandedFareIndicators: {
+                SingleBrandedFare: false,
+                MultipleBrandedFares: false,
+                ReturnBrandAncillaries: false,
+              },
+            },
+          },
+        },
+        TPA_Extensions: {
+          IntelliSellTransaction: {
+            RequestType: {
+              Name: "100ITINS",
+            },
           },
         },
       },
     };
+    console.log(requestBody);
 
     const response = await axios.post(
-      getEnv("SABRE_REST_API_URL"),
+      `${getEnv("SABRE_REST_API_URL")}/v5/offers/shop`,
       requestBody,
       {
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.access_token}`,
         },
       },
     );
+    console.log(response.data);
 
     return response.data;
   }
