@@ -1,39 +1,50 @@
 import { InputType, Field } from "@nestjs/graphql";
 import {
   IsString,
-  IsOptional,
-  IsDateString,
   IsNumber,
   Min,
   Max,
+  IsEnum,
+  IsArray,
+  ValidateNested,
+  ArrayMinSize,
 } from "class-validator";
+import { TravelClass } from "@/common/enum/sabre.enum";
+import { Type } from "class-transformer";
+import { SegmentInput } from "@/bargainFinderMax/input/segment.input";
 
 @InputType()
 export class BfmSearchInput {
-  @Field()
-  @IsString()
-  origin: string;
-
-  @Field()
-  @IsString()
-  destination: string;
-
-  @Field()
-  @IsDateString()
-  departureDate: string;
-
-  @Field({ nullable: true })
-  @IsOptional()
-  @IsDateString()
-  returnDate?: string;
+  @Field(() => [SegmentInput])
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => SegmentInput)
+  @ArrayMinSize(1)
+  segments: SegmentInput[];
 
   @Field()
   @IsNumber()
   @Min(1)
   @Max(9)
-  passengers: number;
+  adult: number;
+
+  @Field()
+  @IsNumber()
+  @Min(1)
+  @Max(9)
+  children: number;
+
+  @Field()
+  @IsNumber()
+  @Min(1)
+  @Max(9)
+  infant: number;
+
+  @Field(() => TravelClass)
+  @IsEnum(TravelClass)
+  cabin: TravelClass;
 
   @Field()
   @IsString()
-  cabin: "Y" | "C" | "F" | "W"; // Economy, Business, First, Premium
+  countryCode: string;
 }
