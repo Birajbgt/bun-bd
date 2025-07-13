@@ -3,14 +3,22 @@ import axios from 'axios';
 
 import { SabreUtils } from '@/common/utils/sabre.util';
 import { BfmSearchInput } from '@/bfm/input/bfm-search.input';
-import { getEnv } from '@/common/utils/getenv.util';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class BmfService {
     private readonly restURL;
 
-    constructor(private readonly tokenService: SabreUtils) {
-        this.restURL = getEnv('SABRE_REST_API_URL');
+    constructor(
+        private readonly tokenService: SabreUtils,
+        private configService: ConfigService
+    ) {
+        const sabrerestapiurl =
+            this.configService.get<'string'>('SABRE_REST_API_URL');
+        if (!sabrerestapiurl) {
+            throw new Error('Failed to get SABRE_REST_API_URL from env');
+        }
+        this.restURL = sabrerestapiurl;
     }
 
     async searchFlights(input: BfmSearchInput): Promise<any> {
@@ -113,7 +121,7 @@ export class BmfService {
         console.log(requestBody);
 
         const response = await axios.post(
-            `${getEnv('SABRE_REST_API_URL')}/v5/offers/shop`,
+            `${this.restURL}/v5/offers/shop`,
             requestBody,
             {
                 headers: {

@@ -3,12 +3,26 @@ import axios from 'axios';
 
 import { SabreUtils } from '@/common/utils/sabre.util';
 import { BfmSearchInput } from '@/bargainFinderMax/input/bfm-search.input';
-import { getEnv } from '@/common/utils/getenv.util';
+// import { getEnv } from '@/common/utils/getenv.util';
 import { RequestDto } from '@/bargainFinderMax/dtos/bfm-request.dto';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class BmfService {
-    constructor(private readonly tokenService: SabreUtils) {}
+    private readonly restURL;
+    constructor(
+        private readonly tokenService: SabreUtils,
+        private configService: ConfigService
+    ) {
+        const sabrerestapiurl =
+            this.configService.get<'string'>('SABRE_REST_API_URL');
+        if (!sabrerestapiurl) {
+            throw new Error('Failed to get SABRE_REST_API_URL from env');
+        }
+        this.restURL = sabrerestapiurl;
+    }
+
+    private headers: { 'Content-Type': string; Authorization: string };
 
     async searchFlights(input: BfmSearchInput): Promise<any> {
         const token = await this.tokenService.getRestToken();
@@ -18,14 +32,15 @@ export class BmfService {
         const dto = new RequestDto(input);
         const requestBody = dto.requestBody;
 
+        this.headers = {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token.accessToken}`,
+        };
         const response = await axios.post(
-            `${getEnv('SABRE_REST_API_URL')}/v5/offers/shop`,
+            `${this.restURL}/v5/offers/shop`,
             requestBody,
             {
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token.access_token}`,
-                },
+                headers: this.headers,
             }
         );
 

@@ -8,12 +8,12 @@ enum AccountType {
 }
 
 input BfmSearchInput {
-  adult: Float!
-  cabin: TravelClass!
-  children: Float!
-  countryCode: String!
-  infant: Float!
-  segments: [SegmentInput!]!
+  cabin: String!
+  departureDate: String!
+  destination: String!
+  origin: String!
+  passengers: Float!
+  returnDate: String
 }
 
 enum Gender {
@@ -37,17 +37,6 @@ enum Role {
   AGENT
   SUBADMIN
   USER
-}
-
-input SegmentInput {
-  departureDate: String!
-  destination: String!
-  origin: String!
-}
-
-enum TravelClass {
-  C
-  Y
 }
 
 type User {
