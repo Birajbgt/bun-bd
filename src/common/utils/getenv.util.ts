@@ -9,7 +9,7 @@ export function setConfigService(service: ConfigService) {
 export function getEnv<T = string>(key: string, fallback?: T): T {
     if (!configService) {
         throw new Error(
-            'ConfigService is not set. Call setConfigService() in main.ts',
+            'ConfigService is not set. Call setConfigService() in main.ts'
         );
     }
 
