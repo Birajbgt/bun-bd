@@ -3,76 +3,76 @@
 # ------------------------------------------------------
 
 enum AccountType {
-  GOOGLE
-  WEB
+    GOOGLE
+    WEB
 }
 
 input BfmSearchInput {
-  cabin: String!
-  departureDate: String!
-  destination: String!
-  origin: String!
-  passengers: Float!
-  returnDate: String
+    cabin: String!
+    departureDate: String!
+    destination: String!
+    origin: String!
+    passengers: Float!
+    returnDate: String
 }
 
 enum Gender {
-  FEMALE
-  MALE
-  OTHER
+    FEMALE
+    MALE
+    OTHER
 }
 
 type Mutation {
-  createUser(userInput: UserInput!): User!
+    createUser(userInput: UserInput!): User!
 }
 
 type Query {
-  getUsers: [User!]
-  searchFlights(input: BfmSearchInput!): String!
+    getUsers: [User!]
+    searchFlights(input: BfmSearchInput!): String!
 }
 
 enum Role {
-  ADMIN
-  AGENCY
-  AGENT
-  SUBADMIN
-  USER
+    ADMIN
+    AGENCY
+    AGENT
+    SUBADMIN
+    USER
 }
 
 type User {
-  accountType: AccountType!
-  address: String!
-  dateOfBirth: String!
-  email: String!
-  firstName: String!
-  gender: Gender!
-  id: ID!
-  isEmailVerified: Boolean!
-  isPhoneVerified: Boolean!
-  lastName: String!
-  middleName: String
-  nationality: String!
-  phone: String!
-  role: Role!
-  secondaryEmail: String!
-  secondaryPhone: String!
+    accountType: AccountType!
+    address: String!
+    dateOfBirth: String!
+    email: String!
+    firstName: String!
+    gender: Gender!
+    id: ID!
+    isEmailVerified: Boolean!
+    isPhoneVerified: Boolean!
+    lastName: String!
+    middleName: String
+    nationality: String!
+    phone: String!
+    role: Role!
+    secondaryEmail: String!
+    secondaryPhone: String!
 }
 
 input UserInput {
-  accountType: AccountType! = WEB
-  address: String!
-  dateOfBirth: Int!
-  email: String!
-  firstName: String!
-  gender: Gender!
-  hashedPassword: String!
-  isEmailVerified: Boolean! = false
-  isPhoneVerified: Boolean! = false
-  lastName: String!
-  middleName: String
-  nationality: String!
-  phone: String!
-  role: Role! = USER
-  secondaryEmail: String!
-  secondaryPhone: String!
+    accountType: AccountType! = WEB
+    address: String!
+    dateOfBirth: Int!
+    email: String!
+    firstName: String!
+    gender: Gender!
+    hashedPassword: String!
+    isEmailVerified: Boolean! = false
+    isPhoneVerified: Boolean! = false
+    lastName: String!
+    middleName: String
+    nationality: String!
+    phone: String!
+    role: Role! = USER
+    secondaryEmail: String!
+    secondaryPhone: String!
 }
