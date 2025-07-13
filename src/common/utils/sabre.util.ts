@@ -1,87 +1,95 @@
-import axios, { AxiosRequestConfig, AxiosResponse } from "axios";
-import { Injectable } from "@nestjs/common";
-import { XmlFileReader } from "@/common/utils/xml-string.util";
-import * as cheerio from "cheerio";
-import { getEnv } from "@/common/utils/getenv.util";
+import axios, { AxiosRequestConfig, AxiosResponse } from 'axios';
+import { Injectable } from '@nestjs/common';
+import { XmlFileReader } from '@/common/utils/xml-string.util';
+import * as cheerio from 'cheerio';
+import { getEnv } from '@/common/utils/getenv.util';
 
 interface SabreTokenResponse {
-  access_token: string;
+    accessToken: string;
 }
+
 @Injectable()
 export class SabreUtils {
-  constructor(private readonly xmlFileReader: XmlFileReader) {}
+    private readonly url: string;
+    private readonly username: string;
+    private readonly password: string;
+    private readonly org: string;
+    private readonly credentials: string;
 
-  async getRestToken(): Promise<SabreTokenResponse | null> {
-    try {
-      const data = `grant_type=password&username=${getEnv("SABRE_USERNAME")}-${getEnv("SABRE_ORG")}-AA&password=${getEnv("SABRE_PASSWORD")}`;
-      const config: AxiosRequestConfig = {
-        method: "post",
-        maxBodyLength: Number.POSITIVE_INFINITY,
-        url: ` ${getEnv("SABRE_REST_API_URL")}/v3/auth/token`,
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-          Authorization: `Basic ${getEnv("SABRE_CRENDETIALS")}`,
-        },
-        data: data,
-      };
-
-      const res: AxiosResponse<SabreTokenResponse> =
-        await axios.request(config);
-
-      return { access_token: res.data.access_token };
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        console.error("Axios error:", error.response?.data || error.message);
-      } else {
-        console.error("Unknown error:", error);
-      }
-      return null;
+    constructor(private readonly xmlFileReader: XmlFileReader) {
+        this.url = getEnv('SABRE_REST_API_URL');
+        this.username = getEnv('SABRE_USERNAME');
+        this.password = getEnv('<PASSWORD>');
+        this.org = getEnv('SABRE_ORG');
+        this.credentials = getEnv('SABRE_CREDENTIALS');
     }
-  }
 
-  async getSoapToken(): Promise<SabreTokenResponse | null> {
-    try {
-      let xmlPayload = await this.xmlFileReader.readXmlFile("/sabre/token.xml");
-      // Replace placeholders with environment values
-      xmlPayload = xmlPayload
-        .replace(/{{SABRE_USERNAME}}/g, getEnv("SABRE_USERNAME"))
-        .replace(/{{SABRE_PASSWORD}}/g, getEnv("SABRE_PASSWORD"))
-        .replace(/{{SABRE_ORG}}/g, getEnv("SABRE_ORG"));
-      const response = await axios.post(
-        getEnv("SABRE_SOAP_API_URL"),
-        xmlPayload,
-        {
-          headers: {
-            "Content-Type": "text/xml",
-            Accept: "text/xml",
-            SOAPAction: '"SessionCreateRQ"',
-          },
-        },
-      );
-      console.log("respone", response.data);
-      // 3. Clean the response
-      const xmlData = response.data;
+    async getRestToken(): Promise<SabreTokenResponse | null> {
+        try {
+            const data = `grant_type=password&username=${this.username}-${this.org}-AA&password=${this.password}`;
+            const config: AxiosRequestConfig = {
+                method: 'post',
+                maxBodyLength: Number.POSITIVE_INFINITY,
+                url: this.url,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    Authorization: `Basic ${this.credentials}`,
+                },
+                data: data,
+            };
 
-      const $ = cheerio.load(xmlData, { xmlMode: true });
-
-      let accessToken = $("wsse\\:BinarySecurityToken").text().trim();
-
-      if (!accessToken) {
-        accessToken = $("BinarySecurityToken").text().trim();
-      }
-
-      if (!accessToken) {
-        console.warn("Security token not found in response");
-        return null;
-      }
-      return { access_token: accessToken };
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        console.error("Axios error:", error.response?.data || error.message);
-      } else {
-        console.error("Unknown error:", error);
-      }
-      return null;
+            const res: AxiosResponse<SabreTokenResponse> =
+                await axios.request(config);
+            return { accessToken: res.data.accessToken };
+        } catch (error) {
+            this.logAxiosError(error);
+            return null;
+        }
     }
-  }
+
+    async getSoapToken(): Promise<SabreTokenResponse | null> {
+        try {
+            let xmlPayload =
+                await this.xmlFileReader.readXmlFile('/sabre/token.xml');
+            xmlPayload = xmlPayload
+                .replace(/{{SABRE_USERNAME}}/g, this.username)
+                .replace(/{{SABRE_PASSWORD}}/g, this.password)
+                .replace(/{{SABRE_ORG}}/g, this.org);
+
+            const response = await axios.post(this.url, xmlPayload, {
+                headers: {
+                    'Content-Type': 'text/xml',
+                    Accept: 'text/xml',
+                    SOAPAction: '"SessionCreateRQ"',
+                },
+            });
+
+            const $ = cheerio.load(response.data as unknown as string, {
+                xml: true,
+            });
+
+            const binarySecurityToken = $('wsse\\:BinarySecurityToken')
+                .text()
+                .trim();
+            if (!binarySecurityToken) {
+                console.warn('Security token not found in response');
+                return null;
+            }
+            const accessToken = binarySecurityToken
+                ? binarySecurityToken
+                : $('BinarySecurityToken').text().trim();
+            return { accessToken: accessToken };
+        } catch (error) {
+            this.logAxiosError(error);
+            return null;
+        }
+    }
+
+    protected logAxiosError(error: any) {
+        let msg = error as unknown as string;
+        if (axios.isAxiosError(error)) {
+            msg = error.response?.data || error.message;
+        }
+        console.error('ERROR: ', msg);
+    }
 }
