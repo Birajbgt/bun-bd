@@ -5,7 +5,7 @@ import * as cheerio from 'cheerio';
 import { ConfigService } from '@nestjs/config';
 
 interface SabreTokenResponse {
-    accessToken: string;
+    access_token: string;
 }
 
 @Injectable()
@@ -64,7 +64,7 @@ export class SabreUtils {
             const config: AxiosRequestConfig = {
                 method: 'post',
                 maxBodyLength: Number.POSITIVE_INFINITY,
-                url: this.rest_url,
+                url: `${this.rest_url}/v3/auth/token`,
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
                     Authorization: `Basic ${this.credentials}`,
@@ -74,7 +74,7 @@ export class SabreUtils {
 
             const res: AxiosResponse<SabreTokenResponse> =
                 await axios.request(config);
-            return { accessToken: res.data.accessToken };
+            return { access_token: res.data.access_token };
         } catch (error) {
             this.logAxiosError(error);
             return null;
@@ -112,7 +112,7 @@ export class SabreUtils {
             const accessToken = binarySecurityToken
                 ? binarySecurityToken
                 : $('BinarySecurityToken').text().trim();
-            return { accessToken: accessToken };
+            return { access_token: accessToken };
         } catch (error) {
             this.logAxiosError(error);
             return null;

@@ -1,0 +1,75 @@
+import { InputType, Field } from '@nestjs/graphql';
+import {
+    IsString,
+    IsNumber,
+    Min,
+    Max,
+    IsEnum,
+    IsArray,
+    ValidateNested,
+    ArrayMinSize,
+    MinLength,
+    MaxLength,
+    IsDateString,
+} from 'class-validator';
+import { TravelClass } from '@/common/enum/sabre.enum';
+import { Transform, Type } from 'class-transformer';
+
+@InputType()
+export class BfmRequestInput {
+    @Field(() => [SegmentInput])
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => SegmentInput)
+    @ArrayMinSize(1)
+    segments: SegmentInput[];
+
+    @Field()
+    @IsNumber()
+    @Min(1)
+    @Max(9)
+    adult: number;
+
+    @Field()
+    @IsNumber()
+    @Min(1)
+    @Max(9)
+    children: number;
+
+    @Field()
+    @IsNumber()
+    @Min(1)
+    @Max(9)
+    infant: number;
+
+    @Field(() => TravelClass)
+    @IsEnum(TravelClass)
+    cabin: TravelClass;
+
+    @Field()
+    @IsString()
+    countryCode: string;
+}
+
+@InputType()
+export class SegmentInput {
+    @Field()
+    @IsString()
+    @Type(() => String)
+    @Transform(({ value }: { value: string }) => value?.toUpperCase())
+    @MinLength(3)
+    @MaxLength(3)
+    origin: string;
+
+    @Field()
+    @IsString()
+    @Type(() => String)
+    @Transform(({ value }: { value: string }) => value?.toUpperCase())
+    @MinLength(3)
+    @MaxLength(3)
+    destination: string;
+
+    @Field()
+    @IsDateString()
+    departureDate: string;
+}

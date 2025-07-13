@@ -7,13 +7,13 @@ enum AccountType {
   WEB
 }
 
-input BfmSearchInput {
-  cabin: String!
-  departureDate: String!
-  destination: String!
-  origin: String!
-  passengers: Float!
-  returnDate: String
+input BfmRequestInput {
+  adult: Float!
+  cabin: TravelClass!
+  children: Float!
+  countryCode: String!
+  infant: Float!
+  segments: [SegmentInput!]!
 }
 
 enum Gender {
@@ -28,7 +28,7 @@ type Mutation {
 
 type Query {
   getUsers: [User!]
-  searchFlights(input: BfmSearchInput!): String!
+  searchFlights(input: BfmRequestInput!): String!
 }
 
 enum Role {
@@ -37,6 +37,17 @@ enum Role {
   AGENT
   SUBADMIN
   USER
+}
+
+input SegmentInput {
+  departureDate: String!
+  destination: String!
+  origin: String!
+}
+
+enum TravelClass {
+  C
+  Y
 }
 
 type User {
