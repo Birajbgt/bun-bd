@@ -1,5 +1,5 @@
 import { AccountType, Gender, Role } from '@/common/enum/user.enum';
-import { Field, ID, ObjectType } from '@nestjs/graphql';
+import { Field, ObjectType } from '@nestjs/graphql';
 import {
     IsEmail,
     IsEnum,
@@ -10,15 +10,12 @@ import {
     MaxLength,
     MinLength,
 } from 'class-validator';
-import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, Index } from 'typeorm';
+import { CommonEntity } from '@/common/entities/common.entity';
 
 @Entity()
 @ObjectType()
-export class User {
-    @Field(() => ID)
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
-
+export class UserEntity extends CommonEntity {
     @Field(() => String)
     @Column({ type: 'varchar', nullable: false, unique: true })
     @IsEmail()
@@ -101,16 +98,4 @@ export class User {
     @Field(() => Boolean)
     @Column({ type: 'boolean', default: false })
     isPhoneVerified: boolean;
-
-    @Column({
-        type: 'bigint',
-        default: () => 'ROUND(EXTRACT(EPOCH FROM NOW()) * 1000)::bigint',
-    })
-    createdAt: number;
-
-    @Column({
-        type: 'bigint',
-        default: () => 'ROUND(EXTRACT(EPOCH FROM NOW()) * 1000)::bigint',
-    })
-    updatedAt: number;
 }
