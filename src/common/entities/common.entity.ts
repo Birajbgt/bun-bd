@@ -1,10 +1,16 @@
 import { Field, ID } from '@nestjs/graphql';
-import { Column, PrimaryGeneratedColumn } from 'typeorm';
+import { BeforeInsert, Column, PrimaryColumn } from 'typeorm';
+import { v4 as uuid } from 'uuid';
 
 export class CommonEntity {
     @Field(() => ID)
-    @PrimaryGeneratedColumn('uuid')
+    @PrimaryColumn({ type: 'char', length: 32 })
     id: string;
+
+    @BeforeInsert()
+    generateId() {
+        this.id = uuid().replace(/-/g, '');
+    }
 
     @Column({
         type: 'bigint',
