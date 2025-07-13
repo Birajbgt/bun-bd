@@ -18,10 +18,7 @@ export type GraphqlContext = {
             inject: [],
             useFactory: () => {
                 return {
-                    context: ({
-                        req,
-                        res,
-                    }: GraphqlContext): GraphqlContext => ({
+                    context: ({ req, res }: GraphqlContext): GraphqlContext => ({
                         req,
                         res,
                     }),

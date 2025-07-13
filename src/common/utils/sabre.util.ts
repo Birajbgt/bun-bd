@@ -38,8 +38,7 @@ export class SabreUtils {
                 data: data,
             };
 
-            const res: AxiosResponse<SabreTokenResponse> =
-                await axios.request(config);
+            const res: AxiosResponse<SabreTokenResponse> = await axios.request(config);
             return { accessToken: res.data.accessToken };
         } catch (error) {
             this.logAxiosError(error);
@@ -49,8 +48,7 @@ export class SabreUtils {
 
     async getSoapToken(): Promise<SabreTokenResponse | null> {
         try {
-            let xmlPayload =
-                await this.xmlFileReader.readXmlFile('/sabre/token.xml');
+            let xmlPayload = await this.xmlFileReader.readXmlFile('/sabre/token.xml');
             xmlPayload = xmlPayload
                 .replace(/{{SABRE_USERNAME}}/g, this.username)
                 .replace(/{{SABRE_PASSWORD}}/g, this.password)
@@ -68,16 +66,12 @@ export class SabreUtils {
                 xml: true,
             });
 
-            const binarySecurityToken = $('wsse\\:BinarySecurityToken')
-                .text()
-                .trim();
+            const binarySecurityToken = $('wsse\\:BinarySecurityToken').text().trim();
             if (!binarySecurityToken) {
                 console.warn('Security token not found in response');
                 return null;
             }
-            const accessToken = binarySecurityToken
-                ? binarySecurityToken
-                : $('BinarySecurityToken').text().trim();
+            const accessToken = binarySecurityToken ? binarySecurityToken : $('BinarySecurityToken').text().trim();
             return { accessToken: accessToken };
         } catch (error) {
             this.logAxiosError(error);

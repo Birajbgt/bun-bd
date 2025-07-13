@@ -1,25 +1,14 @@
-import { AuthResolver } from '@/auth/auth.resolver';
 import { Module } from '@nestjs/common';
+import { AuthResolver } from '@/auth/auth.resolver';
+import { AuthService } from '@/auth/auth.service';
 import { UserService } from '@/user/user.service';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { JwtModule } from '@nestjs/jwt';
+import { AdminService } from '@/admin/admin.service';
+import { AgentService } from '@/agent/agent.service';
+import { AgencyService } from '@/agency/agency.service';
 import { TokenUtil } from '@/common/utils/token.util';
 
 @Module({
-    imports: [
-        ConfigModule.forRoot({ isGlobal: true }),
-        JwtModule.registerAsync({
-            imports: [ConfigModule],
-            inject: [ConfigService],
-            useFactory: (configService: ConfigService) => ({
-                secret: configService.get<string>('JWT_SECRET'),
-                signOptions: {
-                    expiresIn: configService.get<string>('JWT_EXPIRES_IN'),
-                },
-            }),
-        }),
-    ],
-    providers: [TokenUtil, AuthResolver, UserService],
-    exports: [TokenUtil],
+    providers: [AuthResolver, AuthService, UserService, AdminService, AgentService, AgencyService, TokenUtil],
+    exports: [],
 })
-export class UserModule {}
+export class AuthModule {}

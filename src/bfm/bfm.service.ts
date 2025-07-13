@@ -81,9 +81,7 @@ export class BmfService {
                     SeatsRequested: [input.passengers],
                     AirTravelerAvail: [
                         {
-                            PassengerTypeQuantity: [
-                                { Code: 'ADT', Quantity: input.passengers },
-                            ],
+                            PassengerTypeQuantity: [{ Code: 'ADT', Quantity: input.passengers }],
                         },
                     ],
                     PriceRequestInformation: {
@@ -112,16 +110,12 @@ export class BmfService {
         };
         console.log(requestBody);
 
-        const response = await axios.post(
-            `${getEnv('SABRE_REST_API_URL')}/v5/offers/shop`,
-            requestBody,
-            {
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token.accessToken}`,
-                },
-            }
-        );
+        const response = await axios.post(`${getEnv('SABRE_REST_API_URL')}/v5/offers/shop`, requestBody, {
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token.accessToken}`,
+            },
+        });
         return response.data;
     }
 }

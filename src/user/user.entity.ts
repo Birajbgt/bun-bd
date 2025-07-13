@@ -1,4 +1,4 @@
-import { AccountType } from '@/common/enum/user.enum';
+import { UserAccountType } from '@/common/enum/user.enum';
 import { Field, ObjectType } from '@nestjs/graphql';
 import { IsEnum, IsOptional, MaxLength, MinLength } from 'class-validator';
 import { Column, Entity } from 'typeorm';
@@ -26,8 +26,8 @@ export class UserEntity extends CommonUserEntity {
     @MaxLength(50)
     lastName: string;
 
-    @Field(() => AccountType)
-    @Column({ type: 'enum', enum: AccountType, default: AccountType.WEB })
-    @IsEnum(AccountType)
-    accountType: AccountType;
+    @Field(() => UserAccountType)
+    @Column({ type: 'enum', enum: UserAccountType, default: UserAccountType.WEB })
+    @IsEnum(UserAccountType)
+    accountType: UserAccountType;
 }

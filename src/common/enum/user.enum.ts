@@ -1,6 +1,6 @@
 import { registerEnumType } from '@nestjs/graphql';
 
-export enum Role {
+export enum UserRole {
     ADMIN = 'ADMIN',
     SUBADMIN = 'SUBADMIN',
     AGENT = 'AGENT',
@@ -8,17 +8,17 @@ export enum Role {
     USER = 'USER',
 }
 
-export enum Gender {
+export enum UserGender {
     MALE = 'MALE',
     FEMALE = 'FEMALE',
     OTHER = 'OTHER',
 }
 
-export enum AccountType {
+export enum UserAccountType {
     GOOGLE = 'GOOGLE',
     WEB = 'WEB',
 }
 
-registerEnumType(Role, { name: 'Role' });
-registerEnumType(Gender, { name: 'Gender' });
-registerEnumType(AccountType, { name: 'AccountType' });
+registerEnumType(UserRole, { name: 'UserRole' });
+registerEnumType(UserGender, { name: 'UserGender' });
+registerEnumType(UserAccountType, { name: 'UserAccountType' });

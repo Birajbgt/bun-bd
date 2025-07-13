@@ -1,22 +1,56 @@
-import { JwtService } from '@nestjs/jwt';
 import { Injectable } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
+import { UserRole } from '@/common/enum/user.enum';
+
+export type UserTokenPayload = {
+    id: string;
+    email: string;
+    role: UserRole;
+};
 
 @Injectable()
 export class TokenUtil {
-    constructor(private readonly jwtService: JwtService) {}
+    private readonly accessTokenSecret: string;
+    private readonly refreshTokenSecret: string;
+    private readonly accessTokenExpiresIn: string;
+    private readonly refreshTokenExpiresIn: string;
 
-    generateToken(payload: any): string {
-        return this.jwtService.sign(payload);
+    constructor(
+        private readonly jwtService: JwtService,
+        private readonly configService: ConfigService
+    ) {
+        this.accessTokenSecret = this.getEnv('ACCESS_TOKEN_SECRET');
+        this.refreshTokenSecret = this.getEnv('REFRESH_TOKEN_SECRET');
+        this.accessTokenExpiresIn = this.getEnv('ACCESS_TOKEN_EXPIRES_IN');
+        this.refreshTokenExpiresIn = this.getEnv('REFRESH_TOKEN_EXPIRES_IN');
     }
 
-    generateRefreshToken(payload: any): string {
+    private getEnv(key: string): string {
+        const value = this.configService.get<string>(key);
+        if (!value) {
+            throw new Error(`Missing environment variable: ${key}`);
+        }
+        return value;
+    }
+
+    generateAccessToken(payload: UserTokenPayload): string {
         return this.jwtService.sign(payload, {
-            expiresIn: '7d',
+            secret: this.accessTokenSecret,
+            expiresIn: this.accessTokenExpiresIn,
         });
     }
 
-    verifyToken(token: string): any {
-        return this.jwtService.verify(token);
+    generateRefreshToken(payload: UserTokenPayload): string {
+        return this.jwtService.sign(payload, {
+            secret: this.refreshTokenSecret,
+            expiresIn: this.refreshTokenExpiresIn,
+        });
+    }
+
+    verifyToken(token: string, isRefresh = false): any {
+        const secret = isRefresh ? this.refreshTokenSecret : this.accessTokenSecret;
+        return this.jwtService.verify(token, { secret });
     }
 
     decodeToken(token: string): any {

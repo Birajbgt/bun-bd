@@ -1,13 +1,13 @@
-import { Mutation, Resolver } from '@nestjs/graphql';
-import { LoginResponse } from '@/auth/auth.schema';
+import { Mutation, Resolver, Args } from '@nestjs/graphql';
+import { LoginInput, LoginResponse } from '@/auth/auth.schema';
+import { AuthService } from '@/auth/auth.service';
 
-@Resolver(() => String)
+@Resolver()
 export class AuthResolver {
+    constructor(private readonly authService: AuthService) {}
+
     @Mutation(() => LoginResponse)
-    login(): LoginResponse {
-        return {
-            accessToken: 'token',
-            refreshToken: 'token',
-        };
+    async login(@Args('input') input: LoginInput): Promise<LoginResponse> {
+        return this.authService.login(input);
     }
 }

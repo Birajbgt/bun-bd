@@ -1,12 +1,5 @@
 import { InputType, Field } from '@nestjs/graphql';
-import {
-    IsString,
-    IsOptional,
-    IsDateString,
-    IsNumber,
-    Min,
-    Max,
-} from 'class-validator';
+import { IsString, IsOptional, IsDateString, IsNumber, Min, Max } from 'class-validator';
 
 @InputType()
 export class BfmSearchInput {

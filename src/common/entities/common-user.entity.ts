@@ -1,15 +1,8 @@
 import { Column, Entity, Index } from 'typeorm';
 import { Field, ObjectType } from '@nestjs/graphql';
 import { CommonEntity } from '@/common/entities/common.entity';
-import {
-    IsEmail,
-    IsEnum,
-    IsNumber,
-    IsPhoneNumber,
-    IsString,
-    MinLength,
-} from 'class-validator';
-import { Gender } from '@/common/enum/user.enum';
+import { IsEmail, IsEnum, IsNumber, IsPhoneNumber, IsString, MinLength } from 'class-validator';
+import { UserGender } from '@/common/enum/user.enum';
 
 @Entity()
 @ObjectType()
@@ -48,10 +41,10 @@ export class CommonUserEntity extends CommonEntity {
     @Column({ type: 'boolean', default: false })
     isPhoneVerified: boolean;
 
-    @Field(() => Gender)
-    @Column({ type: 'enum', enum: Gender, nullable: false })
-    @IsEnum(Gender)
-    gender: Gender;
+    @Field(() => UserGender)
+    @Column({ type: 'enum', enum: UserGender, nullable: false })
+    @IsEnum(UserGender)
+    gender: UserGender;
 
     @Field(() => String)
     @Column({ type: 'bigint', nullable: false })

@@ -7,10 +7,7 @@ export class BcryptUtil {
         return await bcrypt.hash(password, this.SALT_ROUNDS);
     }
 
-    static async comparePasswords(
-        password: string,
-        hashed: string
-    ): Promise<boolean> {
+    static async comparePasswords(password: string, hashed: string): Promise<boolean> {
         return await bcrypt.compare(password, hashed);
     }
 }

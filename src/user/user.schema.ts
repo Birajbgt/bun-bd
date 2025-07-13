@@ -1,15 +1,6 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
-import {
-    IsEmail,
-    MaxLength,
-    MinLength,
-    IsOptional,
-    IsString,
-    IsPhoneNumber,
-    IsEnum,
-    IsNumber,
-} from 'class-validator';
-import { AccountType, Gender, Role } from '@/common/enum/user.enum';
+import { IsEmail, MaxLength, MinLength, IsOptional, IsString, IsPhoneNumber, IsEnum, IsNumber } from 'class-validator';
+import { UserAccountType, UserGender, UserRole } from '@/common/enum/user.enum';
 
 @InputType('UserInput')
 export class UserInput {
@@ -37,13 +28,13 @@ export class UserInput {
     @IsString()
     hashedPassword: string;
 
-    @Field(() => Role, { defaultValue: Role.USER })
-    @IsEnum(Role)
-    role: Role;
+    @Field(() => UserRole, { defaultValue: UserRole.USER })
+    @IsEnum(UserRole)
+    role: UserRole;
 
-    @Field(() => Gender)
-    @IsEnum(Gender)
-    gender: Gender;
+    @Field(() => UserGender)
+    @IsEnum(UserGender)
+    gender: UserGender;
 
     @Field(() => Int)
     @IsNumber()
@@ -69,9 +60,9 @@ export class UserInput {
     @IsString()
     address: string;
 
-    @Field(() => AccountType, { defaultValue: AccountType.WEB })
-    @IsEnum(AccountType)
-    accountType: AccountType;
+    @Field(() => UserAccountType, { defaultValue: UserAccountType.WEB })
+    @IsEnum(UserAccountType)
+    accountType: UserAccountType;
 
     @Field(() => Boolean, { defaultValue: false })
     isEmailVerified: boolean;

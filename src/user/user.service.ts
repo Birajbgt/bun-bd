@@ -8,17 +8,9 @@ import { DataSource } from 'typeorm';
 export class UserService {
     constructor(private readonly dataSource: DataSource) {}
 
-    getUsers(): UserEntity {
-        return new UserEntity();
-    }
-
     async createUser(userInput: UserInput): Promise<UserEntity> {
-        console.log(userInput);
         const userRepo = this.dataSource.getRepository(UserEntity);
-
-        const hashedPassword = await BcryptUtil.hashPassword(
-            userInput.hashedPassword
-        );
+        const hashedPassword = await BcryptUtil.hashPassword(userInput.hashedPassword);
 
         const user = userRepo.create({
             ...userInput,
@@ -26,5 +18,18 @@ export class UserService {
         });
 
         return userRepo.save(user);
+    }
+
+    async getUserById(id: string): Promise<UserEntity> {
+        const userRepo = this.dataSource.getRepository(UserEntity);
+        const user = await userRepo.findOneBy({
+            id: id,
+        });
+
+        if (!user) {
+            throw new Error('User not found');
+        }
+
+        return user;
     }
 }

@@ -1,11 +1,11 @@
 import { Column, Entity } from 'typeorm';
 import { Field, ObjectType } from '@nestjs/graphql';
-import { CommonEntity } from '@/common/entities/common.entity';
 import { MaxLength, MinLength } from 'class-validator';
+import { CommonUserEntity } from '@/common/entities/common-user.entity';
 
 @Entity()
 @ObjectType()
-export class AdminEntity extends CommonEntity {
+export class AgencyEntity extends CommonUserEntity {
     @Field(() => String)
     @Column({ type: 'varchar', nullable: false })
     @MinLength(2)
