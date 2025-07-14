@@ -1,7 +1,7 @@
 import { Column, Entity, Index } from 'typeorm';
 import { Field, ObjectType } from '@nestjs/graphql';
 import { CommonEntity } from '@/common/entities/common.entity';
-import { IsEmail, IsEnum, IsNumber, IsPhoneNumber, IsString, MinLength } from 'class-validator';
+import { IsEmail, IsEnum, IsNumber, IsOptional, IsPhoneNumber, IsString, MaxLength, MinLength } from 'class-validator';
 import { UserGender } from '@/common/enum/user.enum';
 
 @Entity()
@@ -11,53 +11,65 @@ export class CommonUserEntity extends CommonEntity {
     @Column({ type: 'varchar', nullable: false, unique: true })
     @IsEmail()
     @MinLength(5)
+    @MaxLength(255)
     @Index()
     email: string;
 
     @Column({ type: 'varchar', nullable: false })
     @IsString()
+    @MinLength(8)
+    @MaxLength(255)
     hashedPassword: string;
 
-    @Field(() => String)
-    @Column({ type: 'varchar', nullable: false })
+    @Field(() => String, { nullable: true })
+    @Column({ type: 'varchar', nullable: true })
+    @IsOptional()
     @IsPhoneNumber()
-    phone: string;
+    phone?: string;
 
-    @Field(() => String)
-    @Column({ type: 'varchar', nullable: false })
+    @Field(() => String, { nullable: true })
+    @Column({ type: 'varchar', nullable: true })
+    @IsOptional()
     @IsEmail()
-    secondaryEmail: string;
+    secondaryEmail?: string;
 
-    @Field(() => String)
-    @Column({ type: 'varchar', nullable: false })
+    @Field(() => String, { nullable: true })
+    @Column({ type: 'varchar', nullable: true })
+    @IsOptional()
     @IsPhoneNumber()
-    secondaryPhone: string;
+    secondaryPhone?: string;
 
     @Field(() => Boolean)
-    @Column({ type: 'boolean', default: false })
+    @Column({ type: 'boolean', nullable: false, default: false })
     isEmailVerified: boolean;
 
     @Field(() => Boolean)
-    @Column({ type: 'boolean', default: false })
+    @Column({ type: 'boolean', nullable: false, default: false })
     isPhoneVerified: boolean;
 
-    @Field(() => UserGender)
-    @Column({ type: 'enum', enum: UserGender, nullable: false })
+    @Field(() => UserGender, { nullable: true })
+    @Column({ type: 'enum', enum: UserGender, nullable: true })
+    @IsOptional()
     @IsEnum(UserGender)
-    gender: UserGender;
+    gender?: UserGender;
 
-    @Field(() => String)
-    @Column({ type: 'bigint', nullable: false })
+    @Field(() => String, { nullable: true })
+    @Column({ type: 'bigint', nullable: true })
+    @IsOptional()
     @IsNumber()
-    dateOfBirth: number;
+    dateOfBirth?: number;
 
-    @Field(() => String)
-    @Column({ type: 'varchar', nullable: false })
+    @Field(() => String, { nullable: true })
+    @Column({ type: 'varchar', nullable: true })
+    @IsOptional()
     @IsString()
-    nationality: string;
+    @MaxLength(100)
+    nationality?: string;
 
-    @Field(() => String)
-    @Column({ type: 'varchar', nullable: false })
+    @Field(() => String, { nullable: true })
+    @Column({ type: 'varchar', nullable: true })
+    @IsOptional()
     @IsString()
-    address: string;
+    @MaxLength(255)
+    address?: string;
 }

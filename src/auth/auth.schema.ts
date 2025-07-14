@@ -1,21 +1,22 @@
 import { Field, InputType, ObjectType } from '@nestjs/graphql';
-import { IsEmail, IsEnum, IsNotEmpty, MinLength } from 'class-validator';
+import { IsEmail, IsEnum, IsNotEmpty, MaxLength, MinLength } from 'class-validator';
 import { UserRole } from '@/common/enum/user.enum';
 
 @InputType()
 export class LoginInput {
-    @IsNotEmpty()
     @Field(() => String)
+    @IsNotEmpty()
     @IsEmail()
     email: string;
 
-    @IsNotEmpty()
     @Field(() => String)
+    @IsNotEmpty()
     @MinLength(8)
+    @MaxLength(255)
     password: string;
 
-    @IsNotEmpty()
     @Field(() => UserRole)
+    @IsNotEmpty()
     @IsEnum(UserRole, { message: 'Invalid User Role' })
     role: UserRole;
 }
