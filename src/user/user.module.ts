@@ -8,5 +8,6 @@ import { UserService } from '@/user/user.service';
 @Module({
     imports: [DbModule, TypeOrmModule.forFeature([UserEntity])],
     providers: [UserResolver, UserService],
+    exports: [UserService],
 })
 export class UserModule {}

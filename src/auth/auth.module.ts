@@ -1,14 +1,14 @@
 import { Module } from '@nestjs/common';
 import { AuthResolver } from '@/auth/auth.resolver';
 import { AuthService } from '@/auth/auth.service';
-import { UserService } from '@/user/user.service';
-import { AdminService } from '@/admin/admin.service';
-import { AgentService } from '@/agent/agent.service';
-import { AgencyService } from '@/agency/agency.service';
-import { TokenUtil } from '@/common/utils/token.util';
+import { UserModule } from '@/user/user.module';
+import { AdminModule } from '@/admin/admin.module';
+import { AgentModule } from '@/agent/agent.module';
+import { AgencyModule } from '@/agency/agency.module';
+import { CommonModule } from '@/common/common.module';
 
 @Module({
-    providers: [AuthResolver, AuthService, UserService, AdminService, AgentService, AgencyService, TokenUtil],
-    exports: [],
+    imports: [UserModule, AdminModule, AgentModule, AgencyModule, CommonModule],
+    providers: [AuthResolver, AuthService],
 })
 export class AuthModule {}

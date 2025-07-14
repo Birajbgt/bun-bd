@@ -1,4 +1,4 @@
-import { XmlFileReader } from '@/common/utils/xml-string.util';
+import { XMLUtil } from '@/common/utils/xml.util';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios, { AxiosRequestConfig, AxiosResponse } from 'axios';
@@ -9,7 +9,7 @@ interface SabreTokenResponse {
 }
 
 @Injectable()
-export class SabreUtils {
+export class SabreUtil {
     private readonly rest_url: string;
     private readonly username: string;
     private readonly password: string;
@@ -18,7 +18,7 @@ export class SabreUtils {
     private readonly soap_url: string;
 
     constructor(
-        private readonly xmlFileReader: XmlFileReader,
+        private readonly xmlFileReader: XMLUtil,
         private configService: ConfigService
     ) {
         const sabrerestapiurl =

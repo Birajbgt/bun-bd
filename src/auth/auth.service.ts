@@ -49,6 +49,10 @@ export class AuthService {
                 const agency = await this.agencyService.getAgencyByEmail(email);
                 return { id: agency.id, hashedPassword: agency.hashedPassword };
             }
+            case UserRole.USER: {
+                const user = await this.userService.getUserById(email);
+                return { id: user.id, hashedPassword: user.hashedPassword };
+            }
             default:
                 throw new UnauthorizedException('Invalid role');
         }

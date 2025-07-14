@@ -1,5 +1,7 @@
 import * as bcrypt from 'bcrypt';
+import { Injectable } from '@nestjs/common';
 
+@Injectable()
 export class BcryptUtil {
     private static readonly SALT_ROUNDS = 12;
 

@@ -45,6 +45,17 @@ type LegDescDto {
   origin: String!
 }
 
+input LoginInput {
+  email: String!
+  password: String!
+  role: UserRole!
+}
+
+type LoginResponse {
+  accessToken: String!
+  refreshToken: String!
+}
+
 type MessageDto {
   code: String!
   text: String!
@@ -52,6 +63,7 @@ type MessageDto {
 
 type Mutation {
   createUser(userInput: UserInput!): UserEntity!
+  login(input: LoginInput!): LoginResponse!
 }
 
 type ObFeeDescDto {

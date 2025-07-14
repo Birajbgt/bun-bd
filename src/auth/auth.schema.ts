@@ -5,10 +5,12 @@ import { UserRole } from '@/common/enum/user.enum';
 @InputType()
 export class LoginInput {
     @IsNotEmpty()
+    @Field(() => String)
     @IsEmail()
     email: string;
 
     @IsNotEmpty()
+    @Field(() => String)
     @MinLength(8)
     password: string;
 

@@ -1,6 +1,6 @@
 import { AppController } from '@/app.controller';
 import { AppService } from '@/app.service';
-import { XmlFileReader } from '@/common/utils/xml-string.util';
+import { XMLUtil } from '@/common/utils/xml.util';
 import { DbModule } from '@/db/db.module';
 import { GraphqlModule } from '@/graphql/graphql.module';
 import { UserModule } from '@/user/user.module';
@@ -8,10 +8,12 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import * as joiInstance from 'joi';
 import { BfmModule } from '@/bfm/bfm.module';
+import { AuthModule } from '@/auth/auth.module';
 
 @Module({
     imports: [
         UserModule,
+        AuthModule,
         GraphqlModule,
         DbModule,
         BfmModule,
@@ -25,8 +27,10 @@ import { BfmModule } from '@/bfm/bfm.module';
                 DB_SYNC: joiInstance.string().default('false'),
                 DB_LOG: joiInstance.string().default('false'),
                 NAMESPACE: joiInstance.string().required(),
-                JWT_SECRET: joiInstance.string().required(),
-                JWT_EXPIRES_IN: joiInstance.string().required(),
+                ACCESS_TOKEN_SECRET: joiInstance.string().required(),
+                REFRESH_TOKEN_SECRET: joiInstance.string().required(),
+                ACCESS_TOKEN_EXPIRES_IN: joiInstance.string().required(),
+                REFRESH_TOKEN_EXPIRES_IN: joiInstance.string().required(),
                 SABRE_CREDENTIALS: joiInstance.string().required(),
                 SABRE_SOAP_API_URL: joiInstance.string().required(),
                 SABRE_PASSWORD: joiInstance.string().required(),
@@ -39,6 +43,6 @@ import { BfmModule } from '@/bfm/bfm.module';
         }),
     ],
     controllers: [AppController],
-    providers: [AppService, XmlFileReader],
+    providers: [AppService, XMLUtil],
 })
 export class AppModule {}

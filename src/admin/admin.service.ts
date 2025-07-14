@@ -1,5 +1,5 @@
-import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
+import { Injectable } from '@nestjs/common';
 import { AdminEntity } from '@/admin/admin.entity';
 
 @Injectable()

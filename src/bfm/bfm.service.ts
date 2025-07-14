@@ -4,14 +4,14 @@ import axios from 'axios';
 import { BfmRequestInput } from '@/bfm/bfm.schema';
 import { RequestDto } from '@/bfm/dtos/bfm-request.dto';
 import { GroupedItineraryResponseDto } from '@/bfm/dtos/sabre-bfm.dto';
-import { SabreUtils } from '@/common/utils/sabre.util';
+import { SabreUtil } from '@/common/utils/sabre.util';
 import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class BmfService {
     private readonly restURL;
     constructor(
-        private readonly tokenService: SabreUtils,
+        private readonly tokenService: SabreUtil,
         private configService: ConfigService
     ) {
         const sabrerestapiurl =

@@ -3,7 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 @Injectable()
-export class XmlFileReader {
+export class XMLUtil {
     private readonly rootDir: string;
 
     constructor() {
