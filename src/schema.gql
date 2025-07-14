@@ -7,6 +7,10 @@ enum AccountType {
   WEB
 }
 
+type BaggageAllowanceDescDto {
+  pieceCount: String!
+}
+
 input BfmRequestInput {
   adult: Float!
   cabin: TravelClass!
@@ -16,19 +20,59 @@ input BfmRequestInput {
   segments: [SegmentInput!]!
 }
 
+type FareComponentDescDto {
+  amount: String!
+  id: String!
+}
+
 enum Gender {
   FEMALE
   MALE
   OTHER
 }
 
+type GroupedItineraryResponseDto {
+  baggageAllowanceDescs: [BaggageAllowanceDescDto!]!
+  fareComponentDescs: [FareComponentDescDto!]!
+  itineraryGroups: [ItineraryGroupDto!]!
+  legDescs: [LegDescDto!]!
+  messages: [MessageDto!]!
+  obFeeDescs: [ObFeeDescDto!]!
+  scheduleDescs: [ScheduleDescDto!]!
+  statistics: StatisticsDto!
+  taxDescs: [TaxDescDto!]!
+  taxSummaryDescs: [TaxSummaryDescDto!]!
+  version: String!
+}
+
+type ItineraryGroupDto {
+  groupId: String!
+  itineraryIds: [String!]!
+}
+
+type LegDescDto {
+  destination: String!
+  id: String!
+  origin: String!
+}
+
+type MessageDto {
+  code: String!
+  text: String!
+}
+
 type Mutation {
-  createUser(userInput: UserInput!): User!
+  createUser(userInput: UserInput!): UserEntity!
+}
+
+type ObFeeDescDto {
+  amount: String!
+  feeCode: String!
 }
 
 type Query {
-  getUsers: [User!]
-  searchFlights(input: BfmRequestInput!): String!
+  getUsers: [UserEntity!]
+  searchFlights(input: BfmRequestInput!): GroupedItineraryResponseDto
 }
 
 enum Role {
@@ -39,10 +83,29 @@ enum Role {
   USER
 }
 
+type ScheduleDescDto {
+  arrival: String!
+  departure: String!
+  id: String!
+}
+
 input SegmentInput {
   departureDate: String!
   destination: String!
   origin: String!
+}
+
+type StatisticsDto {
+  itineraryCount: Float!
+}
+
+type TaxDescDto {
+  amount: String!
+  code: String!
+}
+
+type TaxSummaryDescDto {
+  totalTax: String!
 }
 
 enum TravelClass {
@@ -50,21 +113,19 @@ enum TravelClass {
   Y
 }
 
-type User {
+type UserEntity {
   accountType: AccountType!
   address: String!
   dateOfBirth: String!
   email: String!
   firstName: String!
   gender: Gender!
-  id: ID!
   isEmailVerified: Boolean!
   isPhoneVerified: Boolean!
   lastName: String!
   middleName: String
   nationality: String!
   phone: String!
-  role: Role!
   secondaryEmail: String!
   secondaryPhone: String!
 }

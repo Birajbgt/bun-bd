@@ -122,7 +122,7 @@ export class RequestDto {
                 ? 'NPR'
                 : 'USD';
 
-        this.travelClass = this.input.cabin || 'Economy';
+        this.travelClass = this.input.cabin || 'Y';
 
         const adultCount = Number(this.input.adult || 0);
         const childrenCount = Number(this.input.children || 0);

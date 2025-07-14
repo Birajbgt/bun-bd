@@ -11,9 +11,12 @@ import {
     MinLength,
     MaxLength,
     IsDateString,
+    Validate,
+    IsOptional,
 } from 'class-validator';
 import { TravelClass } from '@/common/enum/sabre.enum';
 import { Transform, Type } from 'class-transformer';
+import { PassengerCountValidator } from '@/common/validator/custom.validator';
 
 @InputType()
 export class BfmRequestInput {
@@ -23,7 +26,6 @@ export class BfmRequestInput {
     @Type(() => SegmentInput)
     @ArrayMinSize(1)
     segments: SegmentInput[];
-
     @Field()
     @IsNumber()
     @Min(1)
@@ -32,13 +34,13 @@ export class BfmRequestInput {
 
     @Field()
     @IsNumber()
-    @Min(1)
+    @Min(0)
     @Max(9)
     children: number;
 
     @Field()
     @IsNumber()
-    @Min(1)
+    @Min(0)
     @Max(9)
     infant: number;
 
@@ -49,6 +51,9 @@ export class BfmRequestInput {
     @Field()
     @IsString()
     countryCode: string;
+    @Validate(PassengerCountValidator)
+    @IsOptional()
+    _validatePassengerCount?: any;
 }
 
 @InputType()

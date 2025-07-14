@@ -5,6 +5,7 @@ import { SabreUtils } from '@/common/utils/sabre.util';
 import { ConfigService } from '@nestjs/config';
 import { RequestDto } from '@/bfm/dtos/bfm-request.dto';
 import { BfmRequestInput } from '@/bfm/bfm.schema';
+import { GroupedItineraryResponseDto } from '@/bfm/dtos/sabre-bfm.dto';
 
 @Injectable()
 export class BmfService {
@@ -23,7 +24,9 @@ export class BmfService {
 
     private headers: { 'Content-Type': string; Authorization: string };
 
-    async searchFlights(input: BfmRequestInput): Promise<any> {
+    async searchFlights(
+        input: BfmRequestInput
+    ): Promise<GroupedItineraryResponseDto | null> {
         const token = await this.tokenService.getRestToken();
         if (!token) throw new Error('Sabre token missing');
         const dto = new RequestDto(input);
@@ -40,6 +43,7 @@ export class BmfService {
                 headers: this.headers,
             }
         );
+        console.log(response.data);
 
         return response.data;
     }
