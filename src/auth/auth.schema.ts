@@ -1,6 +1,7 @@
 import { Field, InputType, ObjectType } from '@nestjs/graphql';
 import { IsEmail, IsEnum, IsNotEmpty, MaxLength, MinLength } from 'class-validator';
 import { UserRole } from '@/common/enum/user.enum';
+import { CommonResponse } from '@/common/schemas/common.schema';
 
 @InputType()
 export class LoginInput {
@@ -22,7 +23,7 @@ export class LoginInput {
 }
 
 @ObjectType()
-export class LoginResponse {
+export class LoginResponse extends CommonResponse {
     @Field(() => String)
     accessToken: string;
 

@@ -6,19 +6,6 @@ import { AgencyEntity } from '@/agency/agency.entity';
 export class AgencyService {
     constructor(private readonly dataSource: DataSource) {}
 
-    async getAgencyById(id: string): Promise<AgencyEntity> {
-        const agencyRepo = this.dataSource.getRepository(AgencyEntity);
-        const agency = await agencyRepo.findOneBy({
-            id: id,
-        });
-
-        if (!agency) {
-            throw new Error('Agency not found');
-        }
-
-        return agency;
-    }
-
     async getAgencyByEmail(email: string): Promise<AgencyEntity> {
         const agencyRepo = this.dataSource.getRepository(AgencyEntity);
         const agency = await agencyRepo.findOneBy({

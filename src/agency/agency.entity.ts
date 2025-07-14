@@ -26,7 +26,7 @@ export class AgencyEntity extends CommonUserEntity {
 
     @Field(() => String)
     @Column({ type: 'varchar', nullable: false })
-    @MinLength(2)
+    @MinLength(10)
     @MaxLength(50)
     contactPersonNumber: string;
 }

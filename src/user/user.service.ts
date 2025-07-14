@@ -1,23 +1,23 @@
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
-import { UserInput } from '@/user/user.schema';
+import { CreateUserInput } from '@/user/user.schema';
 import { UserEntity } from '@/user/user.entity';
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 @Injectable()
 export class UserService {
-    constructor(private readonly dataSource: DataSource) {}
+    constructor(
+        private readonly dataSource: DataSource,
+        private readonly bcryptUtil: BcryptUtil
+    ) {}
 
-    async createUser(input: UserInput): Promise<UserEntity> {
+    async createUser(input: CreateUserInput): Promise<UserEntity> {
         const userRepo = this.dataSource.getRepository(UserEntity);
-        const hashedPassword = await BcryptUtil.hashPassword(input.password);
-
-        const user = userRepo.create({
-            ...input,
+        const hashedPassword = await this.bcryptUtil.hashPassword(input.password);
+        return userRepo.save({
+            email: input.email,
             hashedPassword,
         });
-
-        return userRepo.save(user);
     }
 
     async getUserById(id: string): Promise<UserEntity> {

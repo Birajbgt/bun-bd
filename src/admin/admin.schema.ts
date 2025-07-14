@@ -1,9 +1,10 @@
-import { Field, InputType } from '@nestjs/graphql';
+import { Field, InputType, ObjectType } from '@nestjs/graphql';
 import { IsEmail, IsEnum, IsNotEmpty, IsNumber, IsPhoneNumber, IsString, MaxLength, MinLength } from 'class-validator';
 import { UserGender } from '@/common/enum/user.enum';
+import { CommonResponse } from '@/common/schemas/common.schema';
 
-@InputType('CreateSubAdminInput')
-export class CreateSubAdminInput {
+@InputType()
+export class CreateAgencyRequest {
     @Field(() => String)
     @IsNotEmpty()
     @IsEmail()
@@ -20,7 +21,7 @@ export class CreateSubAdminInput {
     @IsNotEmpty()
     @IsPhoneNumber()
     @MinLength(10)
-    @MaxLength(15)
+    @MaxLength(50)
     phone: string;
 
     @Field(() => UserGender)
@@ -43,4 +44,10 @@ export class CreateSubAdminInput {
     @MinLength(2)
     @MaxLength(255)
     address?: string;
+}
+
+@ObjectType()
+export class CreateSubAdminResponse extends CommonResponse {
+    @Field(() => String)
+    id: string;
 }

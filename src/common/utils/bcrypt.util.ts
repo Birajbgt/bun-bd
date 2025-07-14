@@ -3,13 +3,13 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class BcryptUtil {
-    private static readonly SALT_ROUNDS = 12;
+    private readonly SALT_ROUNDS = 14;
 
-    static async hashPassword(password: string): Promise<string> {
-        return await bcrypt.hash(password, this.SALT_ROUNDS);
+    async hashPassword(password: string): Promise<string> {
+        return bcrypt.hash(password, this.SALT_ROUNDS);
     }
 
-    static async comparePasswords(password: string, hashed: string): Promise<boolean> {
-        return await bcrypt.compare(password, hashed);
+    async comparePasswords(password: string, hashed: string): Promise<boolean> {
+        return bcrypt.compare(password, hashed);
     }
 }

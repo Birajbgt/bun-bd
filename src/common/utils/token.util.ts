@@ -20,13 +20,13 @@ export class TokenUtil {
         private readonly jwtService: JwtService,
         private readonly configService: ConfigService
     ) {
-        this.accessTokenSecret = this.getEnv('ACCESS_TOKEN_SECRET');
-        this.refreshTokenSecret = this.getEnv('REFRESH_TOKEN_SECRET');
-        this.accessTokenExpiresIn = this.getEnv('ACCESS_TOKEN_EXPIRES_IN');
-        this.refreshTokenExpiresIn = this.getEnv('REFRESH_TOKEN_EXPIRES_IN');
+        this.accessTokenSecret = this.getEnvOrThrow('ACCESS_TOKEN_SECRET');
+        this.refreshTokenSecret = this.getEnvOrThrow('REFRESH_TOKEN_SECRET');
+        this.accessTokenExpiresIn = this.getEnvOrThrow('ACCESS_TOKEN_EXPIRES_IN');
+        this.refreshTokenExpiresIn = this.getEnvOrThrow('REFRESH_TOKEN_EXPIRES_IN');
     }
 
-    private getEnv(key: string): string {
+    private getEnvOrThrow(key: string): string {
         const value = this.configService.get<string>(key);
         if (!value) {
             throw new Error(`Missing environment variable: ${key}`);
@@ -48,12 +48,12 @@ export class TokenUtil {
         });
     }
 
-    verifyToken(token: string, isRefresh = false): any {
+    verifyToken(token: string, isRefresh = false): UserTokenPayload {
         const secret = isRefresh ? this.refreshTokenSecret : this.accessTokenSecret;
-        return this.jwtService.verify(token, { secret });
+        return this.jwtService.verify<UserTokenPayload>(token, { secret });
     }
 
-    decodeToken(token: string): any {
+    decodeToken(token: string): null | UserTokenPayload {
         return this.jwtService.decode(token);
     }
 }
