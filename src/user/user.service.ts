@@ -10,7 +10,7 @@ export class UserService {
 
     async createUser(userInput: UserInput): Promise<UserEntity> {
         const userRepo = this.dataSource.getRepository(UserEntity);
-        const hashedPassword = await BcryptUtil.hashPassword(userInput.hashedPassword);
+        const hashedPassword = await BcryptUtil.hashPassword(userInput.password);
 
         const user = userRepo.create({
             ...userInput,

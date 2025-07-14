@@ -112,19 +112,19 @@ enum UserAccountType {
 
 type UserEntity {
   accountType: UserAccountType!
-  address: String!
-  dateOfBirth: String!
+  address: String
+  dateOfBirth: String
   email: String!
   firstName: String!
-  gender: UserGender!
+  gender: UserGender
   isEmailVerified: Boolean!
   isPhoneVerified: Boolean!
   lastName: String!
   middleName: String
-  nationality: String!
-  phone: String!
-  secondaryEmail: String!
-  secondaryPhone: String!
+  nationality: String
+  phone: String
+  secondaryEmail: String
+  secondaryPhone: String
 }
 
 enum UserGender {
@@ -134,22 +134,8 @@ enum UserGender {
 }
 
 input UserInput {
-  accountType: UserAccountType! = WEB
-  address: String!
-  dateOfBirth: Int!
   email: String!
-  firstName: String!
-  gender: UserGender!
-  hashedPassword: String!
-  isEmailVerified: Boolean! = false
-  isPhoneVerified: Boolean! = false
-  lastName: String!
-  middleName: String
-  nationality: String!
-  phone: String!
-  role: UserRole! = USER
-  secondaryEmail: String!
-  secondaryPhone: String!
+  password: String!
 }
 
 enum UserRole {
