@@ -2,6 +2,20 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type AdminEntity {
+  address: String
+  dateOfBirth: Float
+  email: String!
+  gender: UserGender
+  isEmailVerified: Boolean!
+  isPhoneVerified: Boolean!
+  name: String!
+  nationality: String
+  phone: String
+  secondaryEmail: String
+  secondaryPhone: String
+}
+
 type BaggageAllowanceDescDto {
   pieceCount: String!
 }
@@ -13,6 +27,16 @@ input BfmRequestInput {
   countryCode: String!
   infant: Float!
   segments: [SegmentInput!]!
+}
+
+input CreateSubAdminInput {
+  address: String!
+  dateOfBirth: Float!
+  email: String!
+  gender: UserGender!
+  nationality: String!
+  password: String!
+  phone: String!
 }
 
 type FareComponentDescDto {
@@ -62,6 +86,7 @@ type MessageDto {
 }
 
 type Mutation {
+  createSubAdmin(input: CreateSubAdminInput!): AdminEntity!
   createUser(userInput: UserInput!): UserEntity!
   login(input: LoginInput!): LoginResponse!
 }
@@ -113,7 +138,7 @@ enum UserAccountType {
 type UserEntity {
   accountType: UserAccountType!
   address: String
-  dateOfBirth: String
+  dateOfBirth: Float
   email: String!
   firstName: String!
   gender: UserGender

@@ -9,11 +9,13 @@ import { ConfigModule } from '@nestjs/config';
 import * as joiInstance from 'joi';
 import { BfmModule } from '@/bfm/bfm.module';
 import { AuthModule } from '@/auth/auth.module';
+import { AdminModule } from '@/admin/admin.module';
 
 @Module({
     imports: [
         UserModule,
         AuthModule,
+        AdminModule,
         GraphqlModule,
         DbModule,
         BfmModule,

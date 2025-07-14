@@ -8,12 +8,12 @@ import { DataSource } from 'typeorm';
 export class UserService {
     constructor(private readonly dataSource: DataSource) {}
 
-    async createUser(userInput: UserInput): Promise<UserEntity> {
+    async createUser(input: UserInput): Promise<UserEntity> {
         const userRepo = this.dataSource.getRepository(UserEntity);
-        const hashedPassword = await BcryptUtil.hashPassword(userInput.password);
+        const hashedPassword = await BcryptUtil.hashPassword(input.password);
 
         const user = userRepo.create({
-            ...userInput,
+            ...input,
             hashedPassword,
         });
 

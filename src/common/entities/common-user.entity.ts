@@ -53,7 +53,7 @@ export class CommonUserEntity extends CommonEntity {
     @IsEnum(UserGender)
     gender?: UserGender;
 
-    @Field(() => String, { nullable: true })
+    @Field(() => Number, { nullable: true })
     @Column({ type: 'bigint', nullable: true })
     @IsOptional()
     @IsNumber()

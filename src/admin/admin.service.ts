@@ -1,22 +1,16 @@
 import { DataSource } from 'typeorm';
 import { Injectable } from '@nestjs/common';
 import { AdminEntity } from '@/admin/admin.entity';
+import { CreateSubAdminInput } from '@/admin/admin.schema';
 
 @Injectable()
 export class AdminService {
     constructor(private readonly dataSource: DataSource) {}
 
-    async getAdminById(id: string): Promise<AdminEntity> {
+    async createSubAdmin(input: CreateSubAdminInput): Promise<AdminEntity> {
         const adminRepo = this.dataSource.getRepository(AdminEntity);
-        const admin = await adminRepo.findOneBy({
-            id: id,
-        });
-
-        if (!admin) {
-            throw new Error('Admin not found');
-        }
-
-        return admin;
+        const admin = adminRepo.create(input);
+        return adminRepo.save(admin);
     }
 
     async getAdminByEmail(email: string): Promise<AdminEntity> {
