@@ -9,7 +9,6 @@ export class XmlFileReader {
     constructor() {
         this.rootDir = path.join(process.cwd(), 'src', 'xml');
     }
-
     async readXmlFile(filename: string): Promise<string> {
         const filePath = path.join(this.rootDir, filename);
 
