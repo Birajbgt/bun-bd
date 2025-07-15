@@ -118,68 +118,38 @@ export class ItineraryGroupDto {
     @IsArray()
     itineraryIds: string[];
 }
-
 @ObjectType()
 export class GroupedItineraryResponseDto {
     @Field()
-    @IsString()
     version: string;
 
     @Field(() => [MessageDto])
-    @IsArray()
-    @ValidateNested({ each: true })
-    @Type(() => MessageDto)
     messages: MessageDto[];
 
     @Field(() => StatisticsDto)
-    @Type(() => StatisticsDto)
     statistics: StatisticsDto;
 
-    @Field(() => [ScheduleDescDto])
-    @IsArray()
-    @ValidateNested({ each: true })
-    @Type(() => ScheduleDescDto)
-    scheduleDescs: ScheduleDescDto[];
+    @Field(() => [ScheduleDescDto], { nullable: true })
+    scheduleDescs?: ScheduleDescDto[];
 
-    @Field(() => [TaxDescDto])
-    @IsArray()
-    @ValidateNested({ each: true })
-    @Type(() => TaxDescDto)
-    taxDescs: TaxDescDto[];
+    @Field(() => [TaxDescDto], { nullable: true })
+    taxDescs?: TaxDescDto[];
 
-    @Field(() => [TaxSummaryDescDto])
-    @IsArray()
-    @ValidateNested({ each: true })
-    @Type(() => TaxSummaryDescDto)
-    taxSummaryDescs: TaxSummaryDescDto[];
+    @Field(() => [TaxSummaryDescDto], { nullable: true })
+    taxSummaryDescs?: TaxSummaryDescDto[];
 
-    @Field(() => [ObFeeDescDto])
-    @IsArray()
-    @ValidateNested({ each: true })
-    @Type(() => ObFeeDescDto)
-    obFeeDescs: ObFeeDescDto[];
+    @Field(() => [ObFeeDescDto], { nullable: true })
+    obFeeDescs?: ObFeeDescDto[];
 
-    @Field(() => [FareComponentDescDto])
-    @IsArray()
-    @ValidateNested({ each: true })
-    @Type(() => FareComponentDescDto)
-    fareComponentDescs: FareComponentDescDto[];
+    @Field(() => [FareComponentDescDto], { nullable: true })
+    fareComponentDescs?: FareComponentDescDto[];
 
-    @Field(() => [BaggageAllowanceDescDto])
-    @IsArray()
-    @ValidateNested({ each: true })
-    @Type(() => BaggageAllowanceDescDto)
-    baggageAllowanceDescs: BaggageAllowanceDescDto[];
+    @Field(() => [BaggageAllowanceDescDto], { nullable: true })
+    baggageAllowanceDescs?: BaggageAllowanceDescDto[];
 
-    @Field(() => [LegDescDto])
-    @IsArray()
-    @ValidateNested({ each: true })
-    @Type(() => LegDescDto)
-    legDescs: LegDescDto[];
+    @Field(() => [LegDescDto], { nullable: true })
+    legDescs?: LegDescDto[];
 
-    @Field(() => [ItineraryGroupDto])
-    @IsArray()
-    @ValidateNested({ each: true })
-    @Type(() => ItineraryGroupDto)
-    itineraryGroups: ItineraryGroupDto[];
+    @Field(() => [ItineraryGroupDto], { nullable: true })
+    itineraryGroups?: ItineraryGroupDto[];
 }

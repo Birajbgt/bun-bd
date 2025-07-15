@@ -2,20 +2,6 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
-type AdminEntity {
-  address: String
-  dateOfBirth: Float
-  email: String!
-  gender: UserGender
-  isEmailVerified: Boolean!
-  isPhoneVerified: Boolean!
-  name: String!
-  nationality: String
-  phone: String
-  secondaryEmail: String
-  secondaryPhone: String
-}
-
 type BaggageAllowanceDescDto {
   pieceCount: String!
 }
@@ -29,7 +15,7 @@ input BfmRequestInput {
   segments: [SegmentInput!]!
 }
 
-input CreateSubAdminInput {
+input CreateAgencyRequest {
   address: String!
   dateOfBirth: Float!
   email: String!
@@ -39,22 +25,41 @@ input CreateSubAdminInput {
   phone: String!
 }
 
+type CreateSubAdminResponse {
+  errorCode: String!
+  id: String!
+  message: String!
+  success: Boolean!
+}
+
+input CreateUserInput {
+  email: String!
+  password: String!
+}
+
+type CreateUserResponse {
+  errorCode: String!
+  id: String!
+  message: String!
+  success: Boolean!
+}
+
 type FareComponentDescDto {
   amount: String!
   id: String!
 }
 
 type GroupedItineraryResponseDto {
-  baggageAllowanceDescs: [BaggageAllowanceDescDto!]!
-  fareComponentDescs: [FareComponentDescDto!]!
-  itineraryGroups: [ItineraryGroupDto!]!
-  legDescs: [LegDescDto!]!
+  baggageAllowanceDescs: [BaggageAllowanceDescDto!]
+  fareComponentDescs: [FareComponentDescDto!]
+  itineraryGroups: [ItineraryGroupDto!]
+  legDescs: [LegDescDto!]
   messages: [MessageDto!]!
-  obFeeDescs: [ObFeeDescDto!]!
-  scheduleDescs: [ScheduleDescDto!]!
+  obFeeDescs: [ObFeeDescDto!]
+  scheduleDescs: [ScheduleDescDto!]
   statistics: StatisticsDto!
-  taxDescs: [TaxDescDto!]!
-  taxSummaryDescs: [TaxSummaryDescDto!]!
+  taxDescs: [TaxDescDto!]
+  taxSummaryDescs: [TaxSummaryDescDto!]
   version: String!
 }
 
@@ -77,7 +82,10 @@ input LoginInput {
 
 type LoginResponse {
   accessToken: String!
+  errorCode: String!
+  message: String!
   refreshToken: String!
+  success: Boolean!
 }
 
 type MessageDto {
@@ -86,8 +94,8 @@ type MessageDto {
 }
 
 type Mutation {
-  createSubAdmin(input: CreateSubAdminInput!): AdminEntity!
-  createUser(userInput: UserInput!): UserEntity!
+  createSubAdmin(input: CreateAgencyRequest!): CreateSubAdminResponse!
+  createUser(createUserInput: CreateUserInput!): CreateUserResponse!
   login(input: LoginInput!): LoginResponse!
 }
 
@@ -97,7 +105,7 @@ type ObFeeDescDto {
 }
 
 type Query {
-  searchFlights(input: BfmRequestInput!): GroupedItineraryResponseDto
+  searchFlights(input: BfmRequestInput!): GroupedItineraryResponseDto!
 }
 
 type ScheduleDescDto {
@@ -130,37 +138,10 @@ enum TravelClass {
   Y
 }
 
-enum UserAccountType {
-  GOOGLE
-  WEB
-}
-
-type UserEntity {
-  accountType: UserAccountType!
-  address: String
-  dateOfBirth: Float
-  email: String!
-  firstName: String!
-  gender: UserGender
-  isEmailVerified: Boolean!
-  isPhoneVerified: Boolean!
-  lastName: String!
-  middleName: String
-  nationality: String
-  phone: String
-  secondaryEmail: String
-  secondaryPhone: String
-}
-
 enum UserGender {
   FEMALE
   MALE
   OTHER
-}
-
-input UserInput {
-  email: String!
-  password: String!
 }
 
 enum UserRole {

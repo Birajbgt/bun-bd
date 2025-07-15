@@ -8,10 +8,8 @@ import { GroupedItineraryResponseDto } from '@/bfm/dtos/sabre-bfm.dto';
 export class BfmResolver {
     constructor(private readonly sabreService: BmfService) {}
 
-    @Query(() => GroupedItineraryResponseDto, { nullable: true })
-    async searchFlights(
-        @Args('input') input: BfmRequestInput
-    ): Promise<GroupedItineraryResponseDto | null> {
+    @Query(() => GroupedItineraryResponseDto)
+    async searchFlights(@Args('input') input: BfmRequestInput): Promise<GroupedItineraryResponseDto | null> {
         const result = await this.sabreService.searchFlights(input);
         if (!result) {
             return null;
