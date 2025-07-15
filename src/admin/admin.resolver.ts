@@ -1,4 +1,4 @@
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Mutation, Resolver } from '@nestjs/graphql';
 import { AdminEntity } from '@/admin/admin.entity';
 import { AdminService } from '@/admin/admin.service';
 import { CreateSubAdminRequest, CreateSubAdminResponse } from '@/admin/admin.schema';
