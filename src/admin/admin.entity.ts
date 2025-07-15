@@ -1,7 +1,8 @@
 import { Column, Entity } from 'typeorm';
 import { Field, ObjectType } from '@nestjs/graphql';
-import { MaxLength, MinLength } from 'class-validator';
+import { IsEnum, MaxLength, MinLength } from 'class-validator';
 import { CommonUserEntity } from '@/common/entities/common-user.entity';
+import { AdminRole } from '@/common/enum/admin.enum';
 
 @Entity()
 @ObjectType()
@@ -11,4 +12,9 @@ export class AdminEntity extends CommonUserEntity {
     @MinLength(2)
     @MaxLength(50)
     name: string;
+
+    @Field(() => AdminRole)
+    @Column({ type: 'enum', enum: AdminRole, default: AdminRole.SUBADMIN })
+    @IsEnum(AdminRole)
+    role: AdminRole;
 }

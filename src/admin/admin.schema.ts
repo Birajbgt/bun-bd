@@ -4,7 +4,14 @@ import { UserGender } from '@/common/enum/user.enum';
 import { CommonResponse } from '@/common/schemas/common.schema';
 
 @InputType()
-export class CreateAgencyRequest {
+export class CreateSubAdminRequest {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    @MinLength(2)
+    @MaxLength(50)
+    name: string;
+
     @Field(() => String)
     @IsNotEmpty()
     @IsEmail()

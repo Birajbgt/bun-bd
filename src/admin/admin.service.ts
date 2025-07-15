@@ -1,35 +1,45 @@
-import { Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { plainToInstance } from 'class-transformer';
+import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { AdminEntity } from '@/admin/admin.entity';
-import { CreateAgencyRequest } from '@/admin/admin.schema';
+import { CreateSubAdminRequest } from '@/admin/admin.schema';
+import { AdminRole } from '@/common/enum/admin.enum';
+import { BcryptUtil } from '@/common/utils/bcrypt.util';
+import { AdminRepository } from '@/admin/admin.repository';
 
 @Injectable()
 export class AdminService {
-    constructor(private readonly dataSource: DataSource) {}
+    private readonly logger = new Logger(AdminService.name);
 
-    async createSubAdmin(input: CreateAgencyRequest): Promise<AdminEntity> {
+    constructor(
+        private readonly repo: AdminRepository,
+        private readonly bcryptUtil: BcryptUtil
+    ) {}
+
+    async createSubAdmin(input: CreateSubAdminRequest): Promise<string> {
         try {
-            const adminRepo = this.dataSource.getRepository(AdminEntity);
-            const admin = adminRepo.create(input);
-            return await adminRepo.save(admin);
+            const hashedPassword = await this.bcryptUtil.hashPassword(input.password);
+            const admin: AdminEntity = plainToInstance(AdminEntity, {
+                ...input,
+                hashedPassword,
+                role: AdminRole.SUBADMIN,
+            });
+            return await this.repo.createSubAdmin(admin);
         } catch (error) {
-            console.error('Error creating sub-admin:', error);
+            this.logger.error('Error creating sub-admin:', error);
             throw new InternalServerErrorException('Failed to create sub-admin');
         }
     }
 
-    async getAdminByEmail(email: string): Promise<AdminEntity> {
+    async getAdminByEmail(email: string): Promise<AdminEntity | null> {
         try {
-            const adminRepo = this.dataSource.getRepository(AdminEntity);
-            const admin = await adminRepo.findOneBy({ email });
+            const admin = await this.repo.getAdminByEmail(email);
             if (!admin) {
-                throw new NotFoundException('Admin not found');
+                this.logger.error('Admin not found');
+                return null;
             }
-
             return admin;
         } catch (error) {
-            if (error instanceof NotFoundException) throw error;
-            console.error('Error fetching admin by email:', error);
+            this.logger.error('Error fetching admin by email:', error);
             throw new InternalServerErrorException('Failed to retrieve admin');
         }
     }

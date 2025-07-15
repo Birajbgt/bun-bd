@@ -2,7 +2,24 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
-type AdminEntity {
+type AgencyEntity {
+  address: String
+  contactPersonName: String!
+  contactPersonNumber: String!
+  dateOfBirth: Float
+  email: String!
+  gender: UserGender
+  isEmailVerified: Boolean!
+  isPhoneVerified: Boolean!
+  licenseNumber: String!
+  name: String!
+  nationality: String
+  phone: String
+  secondaryEmail: String
+  secondaryPhone: String
+}
+
+type AgentEntity {
   address: String
   dateOfBirth: Float
   email: String!
@@ -29,14 +46,66 @@ input BfmRequestInput {
   segments: [SegmentInput!]!
 }
 
-input CreateSubAdminInput {
+input CreateAgencyRequest {
+  contactPersonName: String!
+  contactPersonNumber: String!
+  email: String!
+  licenseNumber: String!
+  password: String!
+  phone: String!
+}
+
+type CreateAgencyResponse {
+  errorCode: String!
+  id: String!
+  message: String!
+  success: Boolean!
+}
+
+input CreateAgentRequest {
+  address: String!
+  dateOfBirth: String!
+  email: String!
+  nationality: String!
+  password: String!
+  phone: String!
+}
+
+type CreateAgentResponse {
+  errorCode: String!
+  id: String!
+  message: String!
+  success: Boolean!
+}
+
+input CreateSubAdminRequest {
   address: String!
   dateOfBirth: Float!
   email: String!
   gender: UserGender!
+  name: String!
   nationality: String!
   password: String!
   phone: String!
+}
+
+type CreateSubAdminResponse {
+  errorCode: String!
+  id: String!
+  message: String!
+  success: Boolean!
+}
+
+input CreateUserInput {
+  email: String!
+  password: String!
+}
+
+type CreateUserResponse {
+  errorCode: String!
+  id: String!
+  message: String!
+  success: Boolean!
 }
 
 type FareComponentDescDto {
@@ -77,7 +146,10 @@ input LoginInput {
 
 type LoginResponse {
   accessToken: String!
+  errorCode: String!
+  message: String!
   refreshToken: String!
+  success: Boolean!
 }
 
 type MessageDto {
@@ -86,8 +158,10 @@ type MessageDto {
 }
 
 type Mutation {
-  createSubAdmin(input: CreateSubAdminInput!): AdminEntity!
-  createUser(userInput: UserInput!): UserEntity!
+  createAgency(input: CreateAgencyRequest!): CreateAgencyResponse!
+  createAgent(input: CreateAgentRequest!): CreateAgentResponse!
+  createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
+  createUser(createUserInput: CreateUserInput!): CreateUserResponse!
   login(input: LoginInput!): LoginResponse!
 }
 
@@ -97,6 +171,7 @@ type ObFeeDescDto {
 }
 
 type Query {
+  getAgencyById(id: String!): AgencyEntity!
   searchFlights(input: BfmRequestInput!): GroupedItineraryResponseDto
 }
 
@@ -130,43 +205,15 @@ enum TravelClass {
   Y
 }
 
-enum UserAccountType {
-  GOOGLE
-  WEB
-}
-
-type UserEntity {
-  accountType: UserAccountType!
-  address: String
-  dateOfBirth: Float
-  email: String!
-  firstName: String!
-  gender: UserGender
-  isEmailVerified: Boolean!
-  isPhoneVerified: Boolean!
-  lastName: String!
-  middleName: String
-  nationality: String
-  phone: String
-  secondaryEmail: String
-  secondaryPhone: String
-}
-
 enum UserGender {
   FEMALE
   MALE
   OTHER
 }
 
-input UserInput {
-  email: String!
-  password: String!
-}
-
 enum UserRole {
   ADMIN
   AGENCY
   AGENT
-  SUBADMIN
   USER
 }

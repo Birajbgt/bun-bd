@@ -35,6 +35,11 @@ export class CreateAgencyRequest {
     @MinLength(10)
     @MaxLength(50)
     contactPersonNumber: string;
+
+    @Field(() => String)
+    @MinLength(2)
+    @MaxLength(50)
+    licenseNumber: string;
 }
 
 @ObjectType()

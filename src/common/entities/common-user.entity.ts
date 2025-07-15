@@ -41,11 +41,13 @@ export class CommonUserEntity extends CommonEntity {
 
     @Field(() => Boolean)
     @Column({ type: 'boolean', nullable: false, default: false })
-    isEmailVerified: boolean;
+    @IsOptional()
+    isEmailVerified?: boolean;
 
     @Field(() => Boolean)
     @Column({ type: 'boolean', nullable: false, default: false })
-    isPhoneVerified: boolean;
+    @IsOptional()
+    isPhoneVerified?: boolean;
 
     @Field(() => UserGender, { nullable: true })
     @Column({ type: 'enum', enum: UserGender, nullable: true })

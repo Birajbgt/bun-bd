@@ -10,12 +10,16 @@ import * as joiInstance from 'joi';
 import { BfmModule } from '@/bfm/bfm.module';
 import { AuthModule } from '@/auth/auth.module';
 import { AdminModule } from '@/admin/admin.module';
+import { AgencyModule } from '@/agency/agency.module';
+import { AgentModule } from '@/agent/agent.module';
 
 @Module({
     imports: [
         UserModule,
         AuthModule,
         AdminModule,
+        AgencyModule,
+        AgentModule,
         GraphqlModule,
         DbModule,
         BfmModule,
