@@ -8,6 +8,11 @@ import { TokenUtil } from '@/common/utils/token.util';
 import { UserRole } from '@/common/enum/user.enum';
 import { compareSync } from 'bcryptjs';
 
+type TokenResponse = {
+    accessToken: string;
+    refreshToken: string;
+};
+
 @Injectable()
 export class AuthService {
     constructor(
@@ -18,9 +23,8 @@ export class AuthService {
         private readonly adminService: AdminService
     ) {}
 
-    async login(input: LoginInput): Promise<LoginResponse> {
+    async login(input: LoginInput): Promise<TokenResponse> {
         const { id, hashedPassword } = await this.getUserIdAndPasswordBasedOnRole(input.email, input.role);
-
         const isPasswordValid = compareSync(input.password, hashedPassword);
         if (!isPasswordValid) {
             throw new UnauthorizedException('Invalid credentials');

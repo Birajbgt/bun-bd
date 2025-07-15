@@ -9,6 +9,6 @@ import { XMLUtil } from '@/common/utils/xml.util';
 @Module({
     imports: [JwtModule, ConfigModule],
     providers: [TokenUtil, BcryptUtil, SabreUtil, XMLUtil],
-    exports: [TokenUtil],
+    exports: [TokenUtil, BcryptUtil, SabreUtil, XMLUtil],
 })
 export class CommonModule {}

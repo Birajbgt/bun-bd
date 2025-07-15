@@ -1,12 +1,12 @@
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Module } from '@nestjs/common';
-import { DbModule } from '@/db/db.module';
 import { UserEntity } from '@/user/user.entity';
 import { UserResolver } from '@/user/user.resolver';
 import { UserService } from '@/user/user.service';
+import { CommonModule } from '@/common/common.module';
 
 @Module({
-    imports: [DbModule, TypeOrmModule.forFeature([UserEntity])],
+    imports: [TypeOrmModule.forFeature([UserEntity]), CommonModule],
     providers: [UserResolver, UserService],
     exports: [UserService],
 })

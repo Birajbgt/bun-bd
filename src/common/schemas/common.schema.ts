@@ -7,4 +7,7 @@ export class CommonResponse {
 
     @Field(() => String)
     message: string;
+
+    @Field(() => String, { nullable: false })
+    errorCode?: string;
 }
