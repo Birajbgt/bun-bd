@@ -8,16 +8,16 @@ export class RevalidateBuilder {
         const { query, seatRequested, adults, children, infants } = input;
 
         if (!Array.isArray(query) || query.length === 0) {
-            throw new Error("Query is invalid or empty.");
+            throw new Error('Query is invalid or empty.');
         }
 
         const sharedData = {
             OTA_AirLowFareSearchRQ: {
-                Version: "4.3.0",
+                Version: '4.3.0',
                 TravelPreferences: {
                     TPA_Extensions: {
                         VerificationItinCallLogic: {
-                            Value: "B",
+                            Value: 'B',
                         },
                     },
                 },
@@ -34,9 +34,9 @@ export class RevalidateBuilder {
                     AirTravelerAvail: [
                         {
                             PassengerTypeQuantity: [
-                                adults > 0 && { Code: "ADT", Quantity: adults },
-                                children > 0 && { Code: "CNN", Quantity: children },
-                                infants > 0 && { Code: "INF", Quantity: infants },
+                                adults > 0 && { Code: 'ADT', Quantity: adults },
+                                children > 0 && { Code: 'CNN', Quantity: children },
+                                infants > 0 && { Code: 'INF', Quantity: infants },
                             ].filter(Boolean),
                         },
                     ],
@@ -44,12 +44,12 @@ export class RevalidateBuilder {
                 POS: {
                     Source: [
                         {
-                            PseudoCityCode: "TZ9J",
+                            PseudoCityCode: 'TZ9J',
                             RequestorID: {
-                                Type: "1",
-                                ID: "1",
+                                Type: '1',
+                                ID: '1',
                                 CompanyName: {
-                                    Code: "TN",
+                                    Code: 'TN',
                                 },
                             },
                         },
@@ -58,7 +58,7 @@ export class RevalidateBuilder {
                 TPA_Extensions: {
                     IntelliSellTransaction: {
                         RequestType: {
-                            Name: "50ITINS",
+                            Name: '50ITINS',
                         },
                     },
                 },
@@ -78,10 +78,10 @@ export class RevalidateBuilder {
             } = itinerary;
 
             // Basic validation
-            if (!originLocation) throw new Error("Missing required field: originLocation");
-            if (!destinationLocation) throw new Error("Missing required field: destinationLocation");
-            if (!flightNumber) throw new Error("Missing required field: flightNumber");
-            if (!marketingAirline) throw new Error("Missing required field: marketingAirline");
+            if (!originLocation) throw new Error('Missing required field: originLocation');
+            if (!destinationLocation) throw new Error('Missing required field: destinationLocation');
+            if (!flightNumber) throw new Error('Missing required field: flightNumber');
+            if (!marketingAirline) throw new Error('Missing required field: marketingAirline');
 
             const strippedDeparture = DateUtil.stripTimezone(departureDateTime);
             const strippedArrival = DateUtil.stripTimezone(arrivalDateTime);
@@ -96,15 +96,15 @@ export class RevalidateBuilder {
                 },
                 TPA_Extensions: {
                     SegmentType: {
-                        Code: "O",
+                        Code: 'O',
                     },
                     Flight: [
                         {
                             Number: flightNumber,
                             DepartureDateTime: strippedDeparture,
                             ArrivalDateTime: strippedArrival,
-                            Type: "A",
-                            ClassOfService: "V",
+                            Type: 'A',
+                            ClassOfService: 'V',
                             OriginLocation: {
                                 LocationCode: originLocation,
                             },
