@@ -108,7 +108,7 @@ export class LegDescriptionDto {
 
 @ObjectType()
 export class GroupedItineraryResponseDto {
-    @Field() Statistics: number;
+    @Field() statistics: number;
 
     @Field(() => LegDescriptionDto)
     LegDescription: LegDescriptionDto;

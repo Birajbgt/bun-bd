@@ -2,8 +2,11 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
-type BaggageAllowanceDescDto {
-  pieceCount: String!
+type BaggageInfoDto {
+  airlineCode: String!
+  provisionType: String!
+  unit: String!
+  weight: Float
 }
 
 input BfmRequestInput {
@@ -44,34 +47,30 @@ type CreateUserResponse {
   success: Boolean!
 }
 
-type FareComponentDescDto {
-  amount: String!
-  id: String!
+type FareDetailDto {
+  base_fare: Float!
+  currency: String!
+  tax_fare: Float!
+  total_fare: Float!
 }
 
 type GroupedItineraryResponseDto {
-  baggageAllowanceDescs: [BaggageAllowanceDescDto!]
-  fareComponentDescs: [FareComponentDescDto!]
-  itineraryGroups: [ItineraryGroupDto!]
-  legDescs: [LegDescDto!]
-  messages: [MessageDto!]!
-  obFeeDescs: [ObFeeDescDto!]
-  scheduleDescs: [ScheduleDescDto!]
-  statistics: StatisticsDto!
-  taxDescs: [TaxDescDto!]
-  taxSummaryDescs: [TaxSummaryDescDto!]
-  version: String!
+  LegDescription: LegDescriptionDto!
+  sortedItineraries: [SortedItineraryDto!]!
+  statistics: Float!
 }
 
-type ItineraryGroupDto {
-  groupId: String!
-  itineraryIds: [String!]!
+type ItineraryLegDescDto {
+  arrival_datetime: String!
+  arrival_location: String!
+  departure_datetime: String!
+  departure_location: String!
 }
 
-type LegDescDto {
-  destination: String!
-  id: String!
-  origin: String!
+type LegDescriptionDto {
+  ArrivalLocation: String!
+  DepartureDate: String!
+  DepartureLocation: String!
 }
 
 input LoginInput {
@@ -88,30 +87,52 @@ type LoginResponse {
   success: Boolean!
 }
 
-type MessageDto {
-  code: String!
-  text: String!
-}
-
 type Mutation {
   createSubAdmin(input: CreateAgencyRequest!): CreateSubAdminResponse!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
   login(input: LoginInput!): LoginResponse!
 }
 
-type ObFeeDescDto {
-  amount: String!
-  feeCode: String!
+type PassengerInfoDto {
+  baggage_info: [BaggageInfoDto!]!
+  base_fare: Float!
+  booking_code: String!
+  cabin_code: String!
+  currency: String!
+  fare_basis_code: String!
+  meal_code: String!
+  nonrefundable: String!
+  passenger_number: Float!
+  passenger_type: String!
+  seatsAvailable: Float!
+  tax_fare: Float!
+  total_fare: Float!
 }
 
 type Query {
   searchFlights(input: BfmRequestInput!): GroupedItineraryResponseDto!
 }
 
-type ScheduleDescDto {
-  arrival: String!
-  departure: String!
-  id: String!
+type ScheduleDto {
+  arrival_airport: String!
+  arrival_city: String!
+  arrival_country: String!
+  arrival_date: String!
+  arrival_terminal: String!
+  arrival_time: String!
+  date_adjustment: Float!
+  departure_airport: String!
+  departure_city: String!
+  departure_country: String!
+  departure_date: String!
+  departure_terminal: String!
+  departure_time: String!
+  elapsed_time: Float!
+  flight_number: Float!
+  marketing_code: String!
+  operating_code: String!
+  ref: String!
+  total_miles: Float!
 }
 
 input SegmentInput {
@@ -120,17 +141,28 @@ input SegmentInput {
   origin: String!
 }
 
-type StatisticsDto {
-  itineraryCount: Float!
-}
-
-type TaxDescDto {
-  amount: String!
-  code: String!
-}
-
-type TaxSummaryDescDto {
-  totalTax: String!
+type SortedItineraryDto {
+  airline_code: String!
+  airline_logo: String!
+  airline_name: String!
+  arrival_date: String!
+  arrival_time: String!
+  departure_date: String!
+  departure_time: String!
+  destination_code: String!
+  fare_details: FareDetailDto!
+  flight_duration: Float!
+  gds: String!
+  itinerary_leg_descs: [ItineraryLegDescDto!]!
+  layover_time: String!
+  nonrefundable: Boolean!
+  origin_code: String!
+  passenger_infos: [PassengerInfoDto!]!
+  schedules: [ScheduleDto!]!
+  ticketdate: String!
+  tickettime: String!
+  total_seats: Float!
+  total_stop: Float!
 }
 
 enum TravelClass {

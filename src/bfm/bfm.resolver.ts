@@ -1,7 +1,7 @@
 import { Resolver, Query, Args } from '@nestjs/graphql';
 import { BmfService } from '@/bfm/bfm.service';
 import { BfmRequestInput } from '@/bfm/bfm.schema';
-import { GroupedItineraryResponseDto } from '@/bfm/dtos/sabre-bfm.dto';
+import { GroupedItineraryResponseDto } from '@/bfm/dtos/bfm.dto';
 // import { plainToInstance } from 'class-transformer';
 
 @Resolver()

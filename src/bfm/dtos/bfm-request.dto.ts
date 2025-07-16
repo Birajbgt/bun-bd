@@ -117,10 +117,7 @@ export class RequestDto {
             Business: 'C',
         };
 
-        this.currency =
-            this.input.countryCode === 'NP' || this.input.countryCode === 'IN'
-                ? 'NPR'
-                : 'USD';
+        this.currency = this.input.countryCode === 'NP' || this.input.countryCode === 'IN' ? 'NPR' : 'USD';
 
         this.travelClass = this.input.cabin || 'Y';
 
@@ -130,24 +127,22 @@ export class RequestDto {
 
         this.seatRequested = adultCount + childrenCount + infantCount;
 
-        const OriginDestinationInformation = this.input.segments.map(
-            (segment, index) => ({
-                RPH: (index + 1).toString(),
-                DepartureDateTime: segment.departureDate,
-                OriginLocation: {
-                    LocationCode: segment.origin,
+        const OriginDestinationInformation = this.input.segments.map((segment, index) => ({
+            RPH: (index + 1).toString(),
+            DepartureDateTime: segment.departureDate,
+            OriginLocation: {
+                LocationCode: segment.origin,
+            },
+            DestinationLocation: {
+                LocationCode: segment.destination,
+            },
+            TPA_Extensions: {
+                ConnectionTime: {
+                    Max: 1440,
+                    Min: 60,
                 },
-                DestinationLocation: {
-                    LocationCode: segment.destination,
-                },
-                TPA_Extensions: {
-                    ConnectionTime: {
-                        Max: 1440,
-                        Min: 60,
-                    },
-                },
-            })
-        );
+            },
+        }));
 
         this.requestBody = {
             OTA_AirLowFareSearchRQ: {
@@ -227,8 +222,7 @@ export class RequestDto {
         };
 
         const ptq =
-            this.requestBody.OTA_AirLowFareSearchRQ.TravelerInfoSummary
-                .AirTravelerAvail[0].PassengerTypeQuantity;
+            this.requestBody.OTA_AirLowFareSearchRQ.TravelerInfoSummary.AirTravelerAvail[0].PassengerTypeQuantity;
 
         if (adultCount > 0) {
             ptq.push({ Quantity: adultCount, Code: 'ADT' });

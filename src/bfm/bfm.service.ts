@@ -6,6 +6,7 @@ import { RequestDto } from '@/bfm/dtos/bfm-request.dto';
 import { SabreUtil } from '@/common/utils/sabre.util';
 import { ConfigService } from '@nestjs/config';
 import { NormalizeResponse } from '@/bfm/utils/normalize-response.util';
+import { GroupedItineraryResponseDto } from '@/bfm/dtos/bfm.dto';
 
 @Injectable()
 export class BmfService {
@@ -25,7 +26,7 @@ export class BmfService {
 
     private headers: { 'Content-Type': string; Authorization: string };
 
-    async searchFlights(input: BfmRequestInput): Promise<any> {
+    async searchFlights(input: BfmRequestInput): Promise<GroupedItineraryResponseDto> {
         const token = await this.tokenService.getRestToken();
         if (!token) throw new Error('Sabre token missing');
         const dto = new RequestDto(input);
@@ -42,8 +43,9 @@ export class BmfService {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
         const res = response.data.groupedItineraryResponse;
         // const normalize = NormalizeResponse.normalize(res, input);
-        const normalize = NormalizeResponse.normalizeResponse(res,input);
+        const normalize: GroupedItineraryResponseDto = NormalizeResponse.normalizeResponse(res, input);
         console.log('normalize', normalize);
-        return response.data;
+        // return response.data;
+        return normalize;
     }
 }
