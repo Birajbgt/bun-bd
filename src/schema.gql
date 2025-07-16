@@ -54,6 +54,16 @@ type FareDetailDto {
   total_fare: Float!
 }
 
+input FlightDetailsDto {
+  arrivalDateTime: String!
+  departureDateTime: String!
+  destinationLocation: String!
+  flightNumber: String!
+  marketingAirline: String!
+  operationAirline: String!
+  originLocation: String!
+}
+
 type GroupedItineraryResponseDto {
   LegDescription: LegDescriptionDto!
   sortedItineraries: [SortedItineraryDto!]!
@@ -66,6 +76,11 @@ type ItineraryLegDescDto {
   departure_datetime: String!
   departure_location: String!
 }
+
+"""
+The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf).
+"""
+scalar JSON
 
 type LegDescriptionDto {
   ArrivalLocation: String!
@@ -110,7 +125,16 @@ type PassengerInfoDto {
 }
 
 type Query {
+  getSabreRevalidateBody(input: RevalidateDto!): JSON!
   searchFlights(input: BfmRequestInput!): GroupedItineraryResponseDto!
+}
+
+input RevalidateDto {
+  adults: Float!
+  children: Float!
+  infants: Float!
+  query: [FlightDetailsDto!]!
+  seatRequested: Float!
 }
 
 type ScheduleDto {

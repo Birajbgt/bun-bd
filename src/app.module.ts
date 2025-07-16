@@ -10,6 +10,7 @@ import * as joiInstance from 'joi';
 import { BfmModule } from '@/bfm/bfm.module';
 import { AuthModule } from '@/auth/auth.module';
 import { AdminModule } from '@/admin/admin.module';
+import { RevalidateModule } from '@/lowfaresearch/lfs.module';
 
 @Module({
     imports: [
@@ -19,6 +20,7 @@ import { AdminModule } from '@/admin/admin.module';
         GraphqlModule,
         DbModule,
         BfmModule,
+        RevalidateModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 DB_HOST: joiInstance.string().required(),
