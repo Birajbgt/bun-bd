@@ -1,5 +1,6 @@
 import { RevalidateDto } from '@/lowfaresearch/lfs.schema';
 import { Injectable } from '@nestjs/common';
+import { DateUtil } from '@/common/utils/date-format.util';
 
 @Injectable()
 export class RevalidateBuilder {
@@ -10,7 +11,6 @@ export class RevalidateBuilder {
             throw new Error("Query is invalid or empty.");
         }
 
-        // Shared Sabre request structure
         const sharedData = {
             OTA_AirLowFareSearchRQ: {
                 Version: "4.3.0",
@@ -83,9 +83,11 @@ export class RevalidateBuilder {
             if (!flightNumber) throw new Error("Missing required field: flightNumber");
             if (!marketingAirline) throw new Error("Missing required field: marketingAirline");
 
+            const strippedDeparture = DateUtil.stripTimezone(departureDateTime);
+            const strippedArrival = DateUtil.stripTimezone(arrivalDateTime);
             return {
                 RPH: (index + 1).toString(),
-                DepartureDateTime: departureDateTime,
+                DepartureDateTime: strippedDeparture,
                 OriginLocation: {
                     LocationCode: originLocation,
                 },
@@ -99,8 +101,8 @@ export class RevalidateBuilder {
                     Flight: [
                         {
                             Number: flightNumber,
-                            DepartureDateTime: departureDateTime,
-                            ArrivalDateTime: arrivalDateTime,
+                            DepartureDateTime: strippedDeparture,
+                            ArrivalDateTime: strippedArrival,
                             Type: "A",
                             ClassOfService: "V",
                             OriginLocation: {

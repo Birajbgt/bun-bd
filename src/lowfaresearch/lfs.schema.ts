@@ -1,15 +1,14 @@
-import { IsArray, IsInt, IsNotEmpty, IsString, ValidateNested, IsISO8601, Min } from 'class-validator';
+import { IsArray, IsInt, IsNotEmpty, IsString, ValidateNested, Min, IsNumber } from 'class-validator';
 import { Type } from 'class-transformer';
 import { Field, InputType } from '@nestjs/graphql';
 
 @InputType()
 export class FlightDetailsDto {
     @Field()
-    @IsISO8601()
+    @IsString()
     departureDateTime: string;
-
     @Field()
-    @IsISO8601()
+    @IsString()
     arrivalDateTime: string;
     @Field()
     @IsString()
@@ -28,9 +27,9 @@ export class FlightDetailsDto {
     @IsNotEmpty()
     marketingAirline: string;
     @Field()
-    @IsString()
+    @IsNumber()
     @IsNotEmpty()
-    flightNumber: string;
+    flightNumber: number;
 }
 @InputType()
 export class RevalidateDto {

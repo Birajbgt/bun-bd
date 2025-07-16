@@ -58,7 +58,7 @@ input FlightDetailsDto {
   arrivalDateTime: String!
   departureDateTime: String!
   destinationLocation: String!
-  flightNumber: String!
+  flightNumber: Float!
   marketingAirline: String!
   operationAirline: String!
   originLocation: String!

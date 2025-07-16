@@ -9,6 +9,6 @@ export class RevalidateResolver {
 
     @Query(() => GraphQLJSON) // or a custom output type if you want
     getSabreRevalidateBody(@Args('input') input: RevalidateDto): any {
-        return this.revalidateService.searchFlights(input);
+        return this.revalidateService.RevalidateFlights(input);
     }
 }
