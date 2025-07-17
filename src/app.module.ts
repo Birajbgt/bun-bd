@@ -11,6 +11,7 @@ import { BfmModule } from '@/bfm/bfm.module';
 import { AuthModule } from '@/auth/auth.module';
 import { AdminModule } from '@/admin/admin.module';
 import { RevalidateModule } from '@/lowfaresearch/lfs.module';
+import { PnrModule } from '@/pnr/pnr.module';
 
 @Module({
     imports: [
@@ -21,6 +22,7 @@ import { RevalidateModule } from '@/lowfaresearch/lfs.module';
         DbModule,
         BfmModule,
         RevalidateModule,
+        PnrModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 DB_HOST: joiInstance.string().required(),

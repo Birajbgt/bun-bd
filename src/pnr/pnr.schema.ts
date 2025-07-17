@@ -1,0 +1,131 @@
+import { InputType, Field } from '@nestjs/graphql';
+import { IsOptional, IsString, IsEmail, IsDateString, IsIn, IsNumber } from 'class-validator';
+
+@InputType()
+export class PassengerInput {
+    @Field()
+    @IsString()
+    firstName: string;
+
+    @Field({ nullable: true })
+    @IsString()
+    @IsOptional()
+    midddleName?: string;
+
+    @Field()
+    @IsString()
+    lastName: string;
+
+    @Field()
+    @IsDateString()
+    dob: string;
+
+    @Field()
+    @IsIn(['M', 'F'])
+    gender: string;
+
+    @Field()
+    @IsString()
+    nationality: string;
+
+    @Field()
+    @IsString()
+    passportNumber: string;
+
+    @Field()
+    @IsString()
+    passportIssueCountry: string;
+
+    @Field()
+    @IsDateString()
+    passportExpiry: string;
+
+    @Field()
+    @IsString()
+    passengerType: string;
+}
+
+@InputType()
+export class PnrSegmentInput {
+    @Field()
+    @IsString()
+    origin: string;
+
+    @Field()
+    @IsString()
+    destination: string;
+
+    @Field()
+    @IsDateString()
+    departureDateTime: string;
+
+    @Field()
+    @IsDateString()
+    arrivalDateTime: string;
+
+    @Field()
+    @IsString()
+    flightNumber: string;
+
+    @Field()
+    @IsString()
+    bookingCode: string;
+
+    @Field()
+    @IsString()
+    marketingAirline: string;
+}
+
+@InputType()
+export class ContactPerson {
+    @Field()
+    @IsString()
+    firstName: string;
+
+    @Field({ nullable: true })
+    @IsString()
+    @IsOptional()
+    midddleName?: string;
+
+    @Field()
+    @IsString()
+    lastName: string;
+
+    @Field()
+    @IsEmail()
+    email: string;
+
+    @Field()
+    @IsString()
+    phone: string;
+}
+
+@InputType()
+export class Price {
+    @Field()
+    @IsString()
+    currency: string;
+
+    @Field()
+    @IsNumber()
+    amount: number;
+}
+
+@InputType()
+export class CreatePnrInput {
+    @Field(() => [PassengerInput])
+    passengers: PassengerInput[];
+
+    @Field(() => [PnrSegmentInput])
+    segments: PnrSegmentInput[];
+
+    @Field(() => ContactPerson)
+    contactPerson: ContactPerson;
+
+    @Field(() => Price)
+    price: Price;
+
+    @Field()
+    @IsString()
+    tripType: string;
+}

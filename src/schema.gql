@@ -18,6 +18,14 @@ input BfmRequestInput {
   segments: [SegmentInput!]!
 }
 
+input ContactPerson {
+  email: String!
+  firstName: String!
+  lastName: String!
+  midddleName: String
+  phone: String!
+}
+
 input CreateAgencyRequest {
   address: String!
   dateOfBirth: Float!
@@ -26,6 +34,14 @@ input CreateAgencyRequest {
   nationality: String!
   password: String!
   phone: String!
+}
+
+input CreatePnrInput {
+  contactPerson: ContactPerson!
+  passengers: [PassengerInput!]!
+  price: Price!
+  segments: [PnrSegmentInput!]!
+  tripType: String!
 }
 
 type CreateSubAdminResponse {
@@ -124,7 +140,36 @@ type PassengerInfoDto {
   total_fare: Float!
 }
 
+input PassengerInput {
+  dob: String!
+  firstName: String!
+  gender: String!
+  lastName: String!
+  midddleName: String
+  nationality: String!
+  passengerType: String!
+  passportExpiry: String!
+  passportIssueCountry: String!
+  passportNumber: String!
+}
+
+input PnrSegmentInput {
+  arrivalDateTime: String!
+  bookingCode: String!
+  departureDateTime: String!
+  destination: String!
+  flightNumber: String!
+  marketingAirline: String!
+  origin: String!
+}
+
+input Price {
+  amount: Float!
+  currency: String!
+}
+
 type Query {
+  getSabrePnrBody(input: CreatePnrInput!): JSON!
   getSabreRevalidateBody(input: RevalidateDto!): JSON!
   searchFlights(input: BfmRequestInput!): GroupedItineraryResponseDto!
 }
