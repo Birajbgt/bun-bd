@@ -121,6 +121,7 @@ type LoginResponse {
 type Mutation {
   createSubAdmin(input: CreateAgencyRequest!): CreateSubAdminResponse!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
+  getAirTicket(input: Ticket!): JSON!
   login(input: LoginInput!): LoginResponse!
 }
 
@@ -232,6 +233,10 @@ type SortedItineraryDto {
   tickettime: String!
   total_seats: Float!
   total_stop: Float!
+}
+
+input Ticket {
+  PNR_Id: String!
 }
 
 enum TravelClass {
