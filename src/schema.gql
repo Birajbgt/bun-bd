@@ -2,6 +2,26 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type AdminEntity {
+  address: String
+  dateOfBirth: Float
+  email: String!
+  gender: UserGender
+  isEmailVerified: Boolean!
+  isPhoneVerified: Boolean!
+  name: String!
+  nationality: String
+  phone: String
+  role: AdminRole!
+  secondaryEmail: String
+  secondaryPhone: String
+}
+
+enum AdminRole {
+  SUBADMIN
+  SUPERADMIN
+}
+
 type AgencyEntity {
   address: String
   contactPersonName: String!
@@ -172,6 +192,13 @@ type ObFeeDescDto {
 
 type Query {
   getAgencyById(id: String!): AgencyEntity!
+  getAgentById(id: String!): AgentEntity!
+  getAllAgencies(limit: Float!, offset: Float!): [AgencyEntity!]!
+  getAllAgents(limit: Float!, offset: Float!): [AgentEntity!]!
+  getAllSubAdmins(limit: Float!, offset: Float!): [AdminEntity!]!
+  getAllUsers(limit: Float!, offset: Float!): [UserEntity!]!
+  getSubAdminById(id: String!): AdminEntity!
+  getUserById(id: String!): UserEntity!
   searchFlights(input: BfmRequestInput!): GroupedItineraryResponseDto
 }
 
@@ -203,6 +230,28 @@ type TaxSummaryDescDto {
 enum TravelClass {
   C
   Y
+}
+
+enum UserAccountType {
+  GOOGLE
+  WEB
+}
+
+type UserEntity {
+  accountType: UserAccountType!
+  address: String
+  dateOfBirth: Float
+  email: String!
+  firstName: String!
+  gender: UserGender
+  isEmailVerified: Boolean!
+  isPhoneVerified: Boolean!
+  lastName: String!
+  middleName: String
+  nationality: String
+  phone: String
+  secondaryEmail: String
+  secondaryPhone: String
 }
 
 enum UserGender {

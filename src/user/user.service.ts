@@ -27,9 +27,28 @@ export class UserService {
         }
     }
 
+    async getAllUsers(limit: number, offset: number): Promise<{ users: UserEntity[]; total: number }> {
+        try {
+            const [users, total] = await this.userRepo.getAllUsers(limit, offset);
+            return { users, total };
+        } catch (error) {
+            this.logger.error('Error retrieving users:', error);
+            throw error;
+        }
+    }
+
     async getUserById(id: string): Promise<UserEntity | null> {
         try {
             return await this.userRepo.getUserById(id);
+        } catch (error) {
+            this.logger.error('Error retrieving user by ID:', error);
+            throw error;
+        }
+    }
+
+    async getUserIdAndHashedPasswordByEmail(id: string): Promise<Pick<UserEntity, 'id' | 'hashedPassword'> | null> {
+        try {
+            return await this.userRepo.getUserIdAndHashedPasswordByEmail(id);
         } catch (error) {
             this.logger.error('Error retrieving user by ID:', error);
             throw error;

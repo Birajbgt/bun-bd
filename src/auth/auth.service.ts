@@ -45,28 +45,28 @@ export class AuthService {
     ): Promise<{ id: string; hashedPassword: string }> {
         switch (role) {
             case UserRole.ADMIN: {
-                const admin = await this.adminService.getAdminByEmail(email);
+                const admin = await this.adminService.getAdminIdAndHashedPasswordByEmail(email);
                 if (!admin) {
                     throw new UnauthorizedException('Invalid email');
                 }
                 return { id: admin.id, hashedPassword: admin.hashedPassword };
             }
             case UserRole.AGENT: {
-                const agent = await this.agentService.getAgentByEmail(email);
+                const agent = await this.agentService.getAgentIdAndPasswordHashByEmail(email);
                 if (!agent) {
                     throw new UnauthorizedException('Invalid agent');
                 }
                 return { id: agent.id, hashedPassword: agent.hashedPassword };
             }
             case UserRole.AGENCY: {
-                const agency = await this.agencyService.getAgencyByEmail(email);
+                const agency = await this.agencyService.getAgencyIdAndHashedPasswordByEmail(email);
                 if (!agency) {
                     throw new UnauthorizedException('Invalid agency');
                 }
                 return { id: agency.id, hashedPassword: agency.hashedPassword };
             }
             case UserRole.USER: {
-                const user = await this.userService.getUserById(email);
+                const user = await this.userService.getUserIdAndHashedPasswordByEmail(email);
                 if (!user) {
                     throw new UnauthorizedException('Invalid user');
                 }
