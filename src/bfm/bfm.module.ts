@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
 import { BmfService } from '@/bfm/bfm.service';
 import { BfmResolver } from '@/bfm/bfm.resolver';
-import { SabreUtil } from '@/common/utils/sabre.util';
-import { XMLUtil } from '@/common/utils/xml.util';
 import { NormalizeResponse } from '@/bfm/utils/normalize-response.util';
+import { CommonModule } from '@/common/common.module';
 
 @Module({
-    providers: [BmfService, BfmResolver, SabreUtil, XMLUtil, NormalizeResponse],
+    imports: [CommonModule],
+    providers: [BmfService, BfmResolver, NormalizeResponse],
 })
 export class BfmModule {}
