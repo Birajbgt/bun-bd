@@ -16,5 +16,8 @@ export class PnrResolver {
     getPnrRetrivalBody(@Args('input') input: Ticket): any {
         return this.pnrService.PnrRetrival(input);
     }
-    // @Mutation(())
+    @Mutation(() => String)
+    deletePnr(@Args('input') input: Ticket): any {
+        return this.pnrService.deletePnr(input);
+    }
 }

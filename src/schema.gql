@@ -121,6 +121,7 @@ type LoginResponse {
 type Mutation {
   createSubAdmin(input: CreateAgencyRequest!): CreateSubAdminResponse!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
+  deletePnr(input: Ticket!): String!
   getAirTicket(input: Ticket!): JSON!
   login(input: LoginInput!): LoginResponse!
 }

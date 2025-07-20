@@ -10,8 +10,8 @@ import { XMLUtil } from '@/common/utils/xml.util';
 
 @Injectable()
 export class PnrService {
-    private readonly restURL;
-    private readonly soapURL;
+    private readonly restURL: string;
+    private readonly soapURL: string;
     constructor(
         private readonly tokenService: SabreUtil,
         private configService: ConfigService,
@@ -83,7 +83,34 @@ export class PnrService {
             console.log(response);
             return response;
         } catch (error) {
+            console.error('Error deleting PNR:', error);
             return null;
+        }
+    }
+    async deletePnr(input: Ticket) {
+        const token = await this.tokenService.getSoapToken();
+        if (!token) throw new Error('Sabre token missing');
+        const pnrResponse = await this.PnrRetrival(input);
+        if (!pnrResponse) {
+            throw new Error('PNR retrieval failed, cannot delete.');
+        }
+        try {
+            let deleteXmlPayload = await this.xmlFileReader.readXmlFile('/sabre/pnr-delete.xml');
+            deleteXmlPayload = deleteXmlPayload.replace(/{{token}}/g, token.access_token);
+
+            const deleteResponse = await axios.post(this.soapURL, deleteXmlPayload, {
+                headers: {
+                    'Content-Type': 'text/xml',
+                    Accept: 'text/xml',
+                    Action: 'EnhancedEndTransactionRQ',
+                },
+            });
+
+            console.log('PNR deletion response:', deleteResponse.data);
+            return deleteResponse.data;
+        } catch (error) {
+            console.error('Error deleting PNR:', error);
+            throw error;
         }
     }
 }
