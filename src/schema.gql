@@ -200,10 +200,11 @@ type PassengerInfoDto {
   currency: String!
   fareBasisCode: String!
   mealCode: String!
-  nonRefundable: String!
+  nonRefundable: Boolean!
   passengerNumber: Float!
   passengerType: String!
   seatsAvailable: Float!
+  segmentDetails: [segmentDetailsDTO!]!
   taxFare: Float!
   totalFare: Float!
 }
@@ -324,4 +325,12 @@ enum UserRole {
   AGENCY
   AGENT
   USER
+}
+
+type segmentDetailsDTO {
+  availabilityBreak: Boolean!
+  bookingCode: String!
+  cabinCode: String!
+  mealCode: String!
+  seatsAvailable: Float!
 }
