@@ -1,6 +1,5 @@
 import { Field, ObjectType } from '@nestjs/graphql';
-import { Type } from 'class-transformer';
-import { IsArray, ValidateNested, IsString } from 'class-validator';
+import { IsArray, IsString } from 'class-validator';
 
 @ObjectType()
 export class MessageDto {
@@ -32,8 +31,6 @@ export class ScheduleDescDto {
     @Field()
     @IsString()
     arrival: string;
-
-    // Add more fields as needed
 }
 
 @ObjectType()
@@ -45,8 +42,6 @@ export class TaxDescDto {
     @Field()
     @IsString()
     amount: string;
-
-    // Extend with other fields
 }
 
 @ObjectType()

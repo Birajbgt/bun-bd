@@ -1,4 +1,5 @@
 import { BfmRequestInput } from '@/bfm/bfm.schema';
+import { DateUtil } from '@/common/utils/date-format.util';
 
 interface PassengerTypeQuantity {
     Quantity: number;
@@ -117,7 +118,7 @@ export class RequestDto {
             Business: 'C',
         };
 
-        this.currency = this.input.countryCode === 'NP' || this.input.countryCode === 'IN' ? 'NPR' : 'USD';
+        this.currency = this.input.countryCode === 'NP' || this.input.countryCode === 'IN' ? 'NPR' : 'NPR';
 
         this.travelClass = this.input.cabin || 'Y';
 
@@ -129,7 +130,7 @@ export class RequestDto {
 
         const OriginDestinationInformation = this.input.segments.map((segment, index) => ({
             RPH: (index + 1).toString(),
-            DepartureDateTime: segment.departureDate,
+            DepartureDateTime: DateUtil.stripTimezone(segment.departureDate),
             OriginLocation: {
                 LocationCode: segment.origin,
             },
