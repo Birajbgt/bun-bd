@@ -13,12 +13,16 @@ import { AdminModule } from '@/admin/admin.module';
 import { RevalidateModule } from '@/lowfaresearch/lfs.module';
 import { PnrModule } from '@/pnr/pnr.module';
 import { TicketModule } from '@/ticket/ticket.module';
+import { AgencyModule } from '@/agency/agency.module';
+import { AgentModule } from '@/agent/agent.module';
 
 @Module({
     imports: [
         UserModule,
         AuthModule,
         AdminModule,
+        AgencyModule,
+        AgentModule,
         GraphqlModule,
         DbModule,
         BfmModule,

@@ -1,11 +1,13 @@
-import { CreateUserInput, CreateUserResponse } from '@/user/user.schema';
-import { UserEntity } from '@/user/user.entity';
-import { UserService } from '@/user/user.service';
-import { Args, Mutation, Resolver } from '@nestjs/graphql';
-import { InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
+import { Resolver, Mutation, Args } from '@nestjs/graphql';
+import { InternalServerErrorException, Logger, UnauthorizedException } from '@nestjs/common';
+import { CreateUserInput, CreateUserResponse } from './user.schema';
+import { UserService } from './user.service';
+import { UserEntity } from './user.entity';
 
 @Resolver(() => UserEntity)
 export class UserResolver {
+    private readonly logger = new Logger(UserResolver.name);
+
     constructor(private readonly service: UserService) {}
 
     @Mutation(() => CreateUserResponse)
@@ -13,18 +15,18 @@ export class UserResolver {
         @Args('createUserInput', { type: () => CreateUserInput }) createUserInput: CreateUserInput
     ): Promise<CreateUserResponse> {
         try {
-            const user = await this.service.createUser(createUserInput);
+            const id = await this.service.createUser(createUserInput);
             return {
                 success: true,
                 message: 'User created successfully',
-                id: user.id,
+                id: id,
             };
         } catch (error) {
             if (error instanceof UnauthorizedException) {
                 throw error;
             }
-            console.error('Unexpected error during create user:', error);
-            throw new InternalServerErrorException('Failed to login');
+            this.logger.error('Unexpected error during user creation:', error);
+            throw new InternalServerErrorException('Failed to create user');
         }
     }
 }

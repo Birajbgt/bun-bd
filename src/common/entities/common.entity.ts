@@ -1,26 +1,38 @@
 import { Field, ID } from '@nestjs/graphql';
-import { BeforeInsert, Column, PrimaryColumn } from 'typeorm';
+import { BeforeInsert, BeforeUpdate, Column, PrimaryColumn } from 'typeorm';
 import { v4 as uuid } from 'uuid';
 
-export class CommonEntity {
+export abstract class CommonEntity {
     @Field(() => ID)
-    @PrimaryColumn({ type: 'char', length: 32 })
+    @PrimaryColumn({
+        type: 'char',
+        length: 32,
+        comment: 'uuid v4 as 32-character hex string (no dashes)',
+    })
     id: string;
-
-    @BeforeInsert()
-    generateId() {
-        this.id = uuid().replace(/-/g, '');
-    }
 
     @Column({
         type: 'bigint',
-        default: () => 'ROUND(EXTRACT(EPOCH FROM NOW()) * 1000)::bigint',
+        comment: 'Unix timestamp in milliseconds',
     })
     createdAt: number;
 
     @Column({
         type: 'bigint',
-        default: () => 'ROUND(EXTRACT(EPOCH FROM NOW()) * 1000)::bigint',
+        comment: 'Unix timestamp in milliseconds',
     })
     updatedAt: number;
+
+    @BeforeInsert()
+    generateIdAndTimestamps() {
+        this.id = uuid().replace(/-/g, '');
+        const now = Date.now();
+        this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    @BeforeUpdate()
+    updateTimestamp() {
+        this.updatedAt = Date.now();
+    }
 }

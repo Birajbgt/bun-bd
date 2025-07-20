@@ -1,5 +1,5 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { LoginInput, LoginResponse } from '@/auth/auth.schema';
+import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { LoginInput } from '@/auth/auth.schema';
 import { UserService } from '@/user/user.service';
 import { AdminService } from '@/admin/admin.service';
 import { AgentService } from '@/agent/agent.service';
@@ -15,6 +15,8 @@ type TokenResponse = {
 
 @Injectable()
 export class AuthService {
+    private readonly logger = new Logger(AuthService.name);
+
     constructor(
         private readonly tokenUtil: TokenUtil,
         private readonly userService: UserService,
@@ -27,6 +29,7 @@ export class AuthService {
         const { id, hashedPassword } = await this.getUserIdAndPasswordBasedOnRole(input.email, input.role);
         const isPasswordValid = compareSync(input.password, hashedPassword);
         if (!isPasswordValid) {
+            this.logger.error('Invalid login credentials');
             throw new UnauthorizedException('Invalid credentials');
         }
 
@@ -43,21 +46,34 @@ export class AuthService {
         switch (role) {
             case UserRole.ADMIN: {
                 const admin = await this.adminService.getAdminByEmail(email);
+                if (!admin) {
+                    throw new UnauthorizedException('Invalid email');
+                }
                 return { id: admin.id, hashedPassword: admin.hashedPassword };
             }
             case UserRole.AGENT: {
                 const agent = await this.agentService.getAgentByEmail(email);
+                if (!agent) {
+                    throw new UnauthorizedException('Invalid agent');
+                }
                 return { id: agent.id, hashedPassword: agent.hashedPassword };
             }
             case UserRole.AGENCY: {
                 const agency = await this.agencyService.getAgencyByEmail(email);
+                if (!agency) {
+                    throw new UnauthorizedException('Invalid agency');
+                }
                 return { id: agency.id, hashedPassword: agency.hashedPassword };
             }
             case UserRole.USER: {
                 const user = await this.userService.getUserById(email);
+                if (!user) {
+                    throw new UnauthorizedException('Invalid user');
+                }
                 return { id: user.id, hashedPassword: user.hashedPassword };
             }
             default:
+                this.logger.error('Invalid login credentials');
                 throw new UnauthorizedException('Invalid role');
         }
     }
