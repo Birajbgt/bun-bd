@@ -1,12 +1,118 @@
-//
-// export class BfmDto {
-//
-//     constructor() {
-//         this.getUserToken()
-//     }
-//
-//     getUserToken(role {
-//
-//     })
-//
-// }
+import { Field, ObjectType } from '@nestjs/graphql';
+
+@ObjectType()
+export class PassengerInfoDto {
+    @Field() passengerType: string;
+    @Field() passengerNumber: number;
+    @Field() cabinCode: string;
+    @Field() seatsAvailable: number;
+    @Field() bookingCode: string;
+    @Field() mealCode: string;
+    @Field() nonRefundable: string;
+    @Field() currency: string;
+    @Field() fareBasisCode: string;
+    @Field() baseFare: number;
+    @Field() taxFare: number;
+    @Field() totalFare: number;
+
+    @Field(() => [BaggageInfoDto])
+    baggageInfo: BaggageInfoDto[];
+}
+
+@ObjectType()
+export class BaggageInfoDto {
+    @Field() provisionType: string;
+    @Field() airlineCode: string;
+    @Field({ nullable: true }) weight?: number;
+    @Field() unit: string;
+}
+
+@ObjectType()
+export class FareDetailDto {
+    @Field() currency: string;
+    @Field() baseFare: number;
+    @Field() taxFare: number;
+    @Field() totalFare: number;
+}
+
+@ObjectType()
+export class ScheduleDto {
+    @Field() ref: string;
+    @Field() operatingCode: string;
+    @Field() marketingCode: string;
+    @Field() flightNumber: number;
+    @Field() departureAirport: string;
+    @Field() departureCity: string;
+    @Field() departureCountry: string;
+    @Field() departureDate: string;
+    @Field() departureTime: string;
+    @Field() departureTerminal: string;
+    @Field() arrivalAirport: string;
+    @Field() arrivalCity: string;
+    @Field() arrivalCountry: string;
+    @Field() arrivalDate: string;
+    @Field() arrivalTime: string;
+    @Field() arrivalTerminal: string;
+    @Field() elapsedTime: number;
+    @Field() totalMiles: number;
+    @Field() dateAdjustment: number;
+}
+
+@ObjectType()
+export class ItineraryLegDescDto {
+    @Field() departureLocation: string;
+    @Field() departureDateTime: string;
+    @Field() arrivalLocation: string;
+    @Field() arrivalDateTime: string;
+}
+
+@ObjectType()
+export class SortedItineraryDto {
+    @Field() gds: string;
+    @Field() destinationCode: string;
+    @Field() originCode: string;
+    @Field() departureDate: string;
+    @Field() arrivalDate: string;
+    @Field() ticketDate: string;
+    @Field() ticketTime: string;
+    @Field() departureTime: string;
+    @Field() arrivalTime: string;
+    @Field() totalStops: number;
+    @Field() flightDuration: number;
+    @Field() layoverTime: string;
+    @Field() airlineCode: string;
+    @Field() airlineName: string;
+    @Field() airlineLogo: string;
+    @Field() nonRefundable: boolean;
+    @Field() totalSeats: number;
+
+    @Field(() => [ScheduleDto])
+    schedules: ScheduleDto[];
+
+    @Field(() => [PassengerInfoDto])
+    passengerInfos: PassengerInfoDto[];
+
+    @Field(() => FareDetailDto)
+    fareDetails: FareDetailDto;
+
+    @Field(() => [ItineraryLegDescDto])
+    itineraryLegDescs: ItineraryLegDescDto[];
+}
+@ObjectType()
+export class LegDescriptionDto {
+    @Field() DepartureDate: string;
+    @Field() DepartureLocation: string;
+    @Field() ArrivalLocation: string;
+}
+
+
+@ObjectType()
+export class GroupedItineraryResponseDto {
+    @Field() statistics: number;
+
+    @Field(() => LegDescriptionDto)
+    LegDescription: LegDescriptionDto;
+
+    @Field(() => [SortedItineraryDto])
+    sortedItineraries: SortedItineraryDto[];
+}
