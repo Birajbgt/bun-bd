@@ -170,6 +170,7 @@ input Price {
 }
 
 type Query {
+  getPnrRetrivalBody(input: Ticket!): JSON!
   getSabrePnrBody(input: CreatePnrInput!): JSON!
   getSabreRevalidateBody(input: RevalidateDto!): JSON!
   searchFlights(input: BfmRequestInput!): GroupedItineraryResponseDto!
