@@ -257,9 +257,16 @@ input Price {
 
 type Query {
   getAgencyById(id: String!): AgencyEntity!
+  getAgentById(id: String!): AgentEntity!
+  getAllAgencies(limit: Float!, offset: Float!): [AgencyEntity!]!
+  getAllAgents(limit: Float!, offset: Float!): [AgentEntity!]!
+  getAllSubAdmins(limit: Float!, offset: Float!): [AdminEntity!]!
+  getAllUsers(limit: Float!, offset: Float!): [UserEntity!]!
   getPnrRetrivalBody(input: Ticket!): JSON!
   getSabrePnrBody(input: CreatePnrInput!): JSON!
   getSabreRevalidateBody(input: RevalidateDto!): JSON!
+  getSubAdminById(id: String!): AdminEntity!
+  getUserById(id: String!): UserEntity!
   searchFlights(input: BfmRequestInput!): GroupedItineraryResponseDto!
 }
 
@@ -269,14 +276,6 @@ input RevalidateDto {
   infants: Float!
   query: [FlightDetailsDto!]!
   seatRequested: Float!
-  getAgentById(id: String!): AgentEntity!
-  getAllAgencies(limit: Float!, offset: Float!): [AgencyEntity!]!
-  getAllAgents(limit: Float!, offset: Float!): [AgentEntity!]!
-  getAllSubAdmins(limit: Float!, offset: Float!): [AdminEntity!]!
-  getAllUsers(limit: Float!, offset: Float!): [UserEntity!]!
-  getSubAdminById(id: String!): AdminEntity!
-  getUserById(id: String!): UserEntity!
-  searchFlights(input: BfmRequestInput!): GroupedItineraryResponseDto
 }
 
 type ScheduleDto {

@@ -8,7 +8,6 @@ import { BfmRequestInput } from '@/bfm/bfm.schema';
 export class PassengerCountValidator implements ValidatorConstraintInterface {
     validate(_: any, args: ValidationArguments) {
         const input = args.object as BfmRequestInput;
-        console.log(input);
 
         const { adult, children, infant } = input;
 

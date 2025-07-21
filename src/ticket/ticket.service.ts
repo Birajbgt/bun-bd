@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 
 import { SabreUtil } from '@/common/utils/sabre.util';
@@ -8,6 +8,7 @@ import { TicketRequestDto } from '@/ticket/dtos/ticket-request.dto';
 
 @Injectable()
 export class TicketService {
+    private readonly logger = new Logger(TicketService.name);
     private readonly restURL;
     constructor(
         private readonly tokenService: SabreUtil,
@@ -27,7 +28,6 @@ export class TicketService {
         if (!token) throw new Error('Sabre token missing');
         const dto = new TicketRequestDto(input);
         const requestBody = dto.requestbody;
-        console.log(requestBody);
 
         this.headers = {
             Authorization: `Bearer ${token.access_token}`,
@@ -37,14 +37,13 @@ export class TicketService {
             const response = await axios.post(`${this.restURL}/v1.3.0/air/ticket`, requestBody, {
                 headers: this.headers,
             });
-            console.log(response.data);
 
             return response.data;
         } catch (error) {
             if (axios.isAxiosError(error)) {
-                console.error('Axios error:', error.response?.data || error.message);
+                this.logger.error('Axios error:', error.response?.data || error.message);
             } else {
-                console.error('Unexpected error:', error);
+                this.logger.error('Unexpected error:', error);
             }
             throw error;
         }
