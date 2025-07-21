@@ -20,11 +20,48 @@ export class AgentRepository {
         }
     }
 
-    async getAgentByEmail(email: string): Promise<AgentEntity | null> {
+    async getAllAgents(limit: number, offset: number): Promise<[agents: AgentEntity[], total: number]> {
         try {
             const agentRepo = this.dataSource.getRepository(AgentEntity);
-            const agent = await agentRepo.findOneBy({
-                email,
+            return await agentRepo.findAndCount({
+                skip: offset,
+                take: limit,
+                select: ['id', 'name', 'email', 'nationality', 'phone'],
+            });
+        } catch (error) {
+            this.logger.error('Error fetching agents:', error);
+            throw error;
+        }
+    }
+
+    async getAgentById(id: string): Promise<AgentEntity | null> {
+        try {
+            const agentRepo = this.dataSource.getRepository(AgentEntity);
+            const agent = await agentRepo.findOne({
+                where: {
+                    id,
+                },
+                select: ['id', 'name', 'email', 'phone', 'nationality', 'address', 'dateOfBirth', 'gender'],
+            });
+
+            if (!agent) {
+                this.logger.warn(`Agent not found with ID: ${id}`);
+                return null;
+            }
+
+            return agent;
+        } catch (error) {
+            this.logger.error('Error fetching agent by ID:', error);
+            throw error;
+        }
+    }
+
+    async getAgentIdAndPasswordHashByEmail(email: string): Promise<Pick<AgentEntity, 'id' | 'hashedPassword'> | null> {
+        try {
+            const agentRepo = this.dataSource.getRepository(AgentEntity);
+            const agent = await agentRepo.findOne({
+                where: { email },
+                select: ['id', 'hashedPassword'],
             });
             if (!agent) {
                 this.logger.error('Agent not found with email: ' + email);

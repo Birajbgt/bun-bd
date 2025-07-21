@@ -1,7 +1,12 @@
-import { Args, Mutation, Resolver } from '@nestjs/graphql';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { AdminEntity } from '@/admin/admin.entity';
 import { AdminService } from '@/admin/admin.service';
-import { CreateSubAdminRequest, CreateSubAdminResponse } from '@/admin/admin.schema';
+import {
+    CreateSubAdminRequest,
+    CreateSubAdminResponse,
+    GetAllSubAdminsResponse,
+    GetSubAdminByIdResponse,
+} from '@/admin/admin.schema';
 import { InternalServerErrorException, Logger } from '@nestjs/common';
 
 @Resolver(() => AdminEntity)
@@ -22,6 +27,44 @@ export class AdminResolver {
         } catch (error) {
             this.logger.error('Error creating sub-admin:', error);
             throw new InternalServerErrorException('Could not create sub-admin');
+        }
+    }
+
+    @Query(() => [AdminEntity])
+    async getAllSubAdmins(
+        @Args('limit') limit: number,
+        @Args('offset') offset: number
+    ): Promise<GetAllSubAdminsResponse> {
+        try {
+            const res = await this.service.getAllSubAdmins(limit, offset);
+            return {
+                success: true,
+                message: 'Sub Admins fetched successfully',
+                admins: res.admins,
+                total: res.total,
+            };
+        } catch (error) {
+            this.logger.error('Error fetching sub-admins:', error);
+            throw new InternalServerErrorException('Could not fetch sub-admins');
+        }
+    }
+
+    @Query(() => AdminEntity)
+    async getSubAdminById(@Args('id') id: string): Promise<GetSubAdminByIdResponse | null> {
+        try {
+            const res = await this.service.getSubAdminById(id);
+            if (!res) {
+                this.logger.error('Sub Admin not found with id: ' + id + '');
+                return null;
+            }
+            return {
+                success: true,
+                message: 'Sub Admin fetched successfully',
+                admin: res,
+            };
+        } catch (error) {
+            this.logger.error('Error fetching sub-admin by id:', error);
+            throw new InternalServerErrorException('Could not fetch sub-admin by id');
         }
     }
 }

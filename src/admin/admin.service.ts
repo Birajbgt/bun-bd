@@ -30,9 +30,35 @@ export class AdminService {
         }
     }
 
-    async getAdminByEmail(email: string): Promise<AdminEntity | null> {
+    async getAllSubAdmins(limit: number, offset: number): Promise<{ admins: AdminEntity[]; total: number }> {
         try {
-            const admin = await this.repo.getAdminByEmail(email);
+            const [admins, total] = await this.repo.getAllSubAdmins(limit, offset);
+            return { admins, total };
+        } catch (error) {
+            this.logger.error('Error fetching sub-admins:', error);
+            throw new InternalServerErrorException('Failed to retrieve sub-admins');
+        }
+    }
+
+    async getSubAdminById(id: string): Promise<AdminEntity | null> {
+        try {
+            const admin = await this.repo.getSubAdminById(id);
+            if (!admin) {
+                this.logger.error('Sub-admin not found');
+                return null;
+            }
+            return admin;
+        } catch (error) {
+            this.logger.error('Error fetching sub-admin by ID:', error);
+            throw new InternalServerErrorException('Failed to retrieve sub-admin');
+        }
+    }
+
+    async getAdminIdAndHashedPasswordByEmail(
+        email: string
+    ): Promise<Pick<AdminEntity, 'id' | 'hashedPassword'> | null> {
+        try {
+            const admin = await this.repo.getAdminIdAndHashedPasswordByEmail(email);
             if (!admin) {
                 this.logger.error('Admin not found');
                 return null;

@@ -1,7 +1,12 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { InternalServerErrorException, Logger } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 import { AgentService } from '@/agent/agent.service';
-import { CreateAgentRequest, CreateAgentResponse } from '@/agent/agent.schema';
+import {
+    CreateAgentRequest,
+    CreateAgentResponse,
+    GetAgentByIdResponse,
+    GetAllAgentsResponse,
+} from '@/agent/agent.schema';
 import { AgentEntity } from '@/agent/agent.entity';
 
 @Resolver()
@@ -25,18 +30,38 @@ export class AgentResolver {
         }
     }
 
-    @Query(() => AgentEntity)
-    async getAgencyById(@Args('id') id: string): Promise<AgentEntity | null> {
+    @Query(() => [AgentEntity])
+    async getAllAgents(@Args('limit') limit: number, @Args('offset') offset: number): Promise<GetAllAgentsResponse> {
         try {
-            const agent = await this.service.getAgentByEmail(id);
-            if (!agent) {
+            const res = await this.service.getAllAgents(limit, offset);
+            return {
+                success: true,
+                message: 'Agencies fetched successfully',
+                agents: res.agents,
+                total: res.total,
+            };
+        } catch (error) {
+            this.logger.error('Error fetching agencies:', error);
+            throw error;
+        }
+    }
+
+    @Query(() => AgentEntity)
+    async getAgentById(@Args('id') id: string): Promise<GetAgentByIdResponse | null> {
+        try {
+            const res = await this.service.getAgentById(id);
+            if (!res) {
                 this.logger.error('Agent not found with id: ' + id + '');
                 return null;
             }
-            return agent;
+            return {
+                success: true,
+                message: 'Agent fetched successfully',
+                agency: res,
+            };
         } catch (error) {
-            this.logger.error('Error fetching agent by id:', error);
-            throw new InternalServerErrorException('Could not fetch agent by id');
+            this.logger.error('Error fetching agency by id:', error);
+            throw error;
         }
     }
 }

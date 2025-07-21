@@ -28,9 +28,33 @@ export class AgentService {
         }
     }
 
-    async getAgentByEmail(email: string): Promise<AgentEntity | null> {
+    async getAllAgents(limit: number, offset: number): Promise<{ agents: AgentEntity[]; total: number }> {
         try {
-            const agent = await this.repo.getAgentByEmail(email);
+            const [agents, total] = await this.repo.getAllAgents(limit, offset);
+            return { agents, total };
+        } catch (error) {
+            this.logger.error('Error fetching agents:', error);
+            throw error;
+        }
+    }
+
+    async getAgentById(id: string): Promise<AgentEntity | null> {
+        try {
+            const agent = await this.repo.getAgentById(id);
+            if (!agent) {
+                this.logger.error('Agent not found');
+                return null;
+            }
+            return agent;
+        } catch (error) {
+            this.logger.error('Error fetching agent by ID:', error);
+            throw error;
+        }
+    }
+
+    async getAgentIdAndPasswordHashByEmail(email: string): Promise<Pick<AgentEntity, 'id' | 'hashedPassword'> | null> {
+        try {
+            const agent = await this.repo.getAgentIdAndPasswordHashByEmail(email);
             if (!agent) {
                 this.logger.error('Agent not found for email: ' + email + '');
                 return null;
