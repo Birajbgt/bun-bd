@@ -1,6 +1,13 @@
 ﻿import { Injectable } from '@nestjs/common';
 import { BfmRequestInput } from '@/bfm/bfm.schema';
 import { GroupedItineraryResponseDto, PassengerInfoDto, ScheduleDto, SortedItineraryDto } from '@/bfm/dtos/bfm.dto';
+import {
+    BaggageAllowanceDescDto,
+    baggageInformationDto,
+    groupedItineraryResponseDto,
+    segmentDTO,
+} from '@/bfm/dtos/sabre-bfm.dto';
+import { formatDescriptionToKgOnly, formatIfPieceCount } from '@/common/utils/baggage.util';
 
 @Injectable()
 export class NormalizeResponse {
@@ -23,7 +30,7 @@ export class NormalizeResponse {
             ArrivalLocation: firstSegment.destination,
         };
     }
-    static getSortedItineraries(sabreData: any): SortedItineraryDto[] {
+    static getSortedItineraries(sabreData: groupedItineraryResponseDto): SortedItineraryDto[] {
         const itineraries: SortedItineraryDto[] = [];
         const groups = sabreData?.itineraryGroups || [];
         const legDescs = sabreData?.legDescs || [];
@@ -108,47 +115,58 @@ export class NormalizeResponse {
                     }
                 }
 
-                if (itinerary.passengerDetails) {
-                    for (const pax of itinerary.passengerDetails) {
-                        passengerInfos.push({
-                            passengerType: pax.passengerType || 'ADT',
-                            passengerNumber: pax.passengerNumber || 1,
-                            cabinCode: pax.cabinCode || 'h',
-                            seatsAvailable: pax.seatsAvailable || 9,
-                            bookingCode: pax.bookingCode || '',
-                            mealCode: pax.mealCode || '',
-                            nonRefundable: pax.nonrefundable || 'N',
-                            currency: totalFare?.currency || 'UkkD',
-                            fareBasisCode: pax.fareBasisCode || '',
-                            baseFare: pax.baseFare || 0,
-                            taxFare: pax.taxFare || 0,
-                            totalFare: pax.totalFare || 0,
-                            baggageInfo: pax.baggageInfo || [],
-                        });
-                    }
-                } else if (itinerary.pricingInformation?.length > 0) {
+                if (itinerary.pricingInformation?.length > 0) {
                     const firstPricing = itinerary.pricingInformation[0];
-                    const currency = firstPricing.fare?.currency || 'USD';
                     const passengerInfoList = firstPricing.fare?.passengerInfoList || [];
+                    const refundable = firstPricing.fare?.passengerInfoList?.[0]?.passengerInfo?.nonRefundable || false;
+                    const baggageAllowanceDescs = sabreData?.baggageAllowanceDescs || [];
+                    const baggageAllowanceDescsMap: Record<string | number, BaggageAllowanceDescDto> =
+                        Object.fromEntries(
+                            baggageAllowanceDescs.map((desc: BaggageAllowanceDescDto) => [desc.id, desc])
+                        );
 
                     for (const info of passengerInfoList) {
                         const pax = info.passengerInfo;
                         if (!pax) continue;
-
+                        const passengerFare = pax.passengerTotalFare;
                         passengerInfos.push({
                             passengerType: pax.passengerType || 'ADT',
                             passengerNumber: pax.passengerNumber || 1,
-                            cabinCode: pax.cabinCode || 'Y',
-                            seatsAvailable: pax.seatsAvailable || 9,
-                            bookingCode: pax.bookingCode || '',
-                            mealCode: pax.mealCode || '',
-                            nonRefundable: pax.nonrefundable || 'N',
-                            currency: totalFare?.currency || 'USD',
-                            fareBasisCode: currency || 'uieiuq',
-                            baseFare: totalFare.equivalentAmount || 0,
-                            taxFare: totalFare.totalTaxAmount || 0,
-                            totalFare: totalFare.totalPrice || totalFare.baseFare + totalFare.totalTaxAmount || 0,
-                            baggageInfo: pax.baggageInfo || [],
+                            cabinCode: pax?.fareComponents?.[0]?.segments?.[0]?.segment?.cabinCode || 'z',
+                            bookingCode: pax?.fareComponents?.[0]?.segments?.[0]?.segment.bookingCode || '',
+                            mealCode: pax?.fareComponents?.[0]?.segments?.[0]?.segment.mealCode || '',
+                            nonRefundable: refundable || true,
+                            currency: passengerFare?.currency || 'USD',
+                            baseFare: passengerFare.equivalentAmount || 0,
+                            taxFare: passengerFare.totalTaxAmount || 0,
+                            totalFare:
+                                passengerFare.totalFare ||
+                                passengerFare.equivalentAmount + totalFare.totalTaxAmount ||
+                                0,
+                            baggageInfo: (pax.baggageInformation || []).map((baggage: baggageInformationDto) => {
+                                const allowance = baggageAllowanceDescsMap[baggage.allowance.ref] || {};
+                                const defaultDescription = formatDescriptionToKgOnly(allowance?.description1 || '');
+                                const fallbackDescription = formatIfPieceCount(baggage.provisionType, allowance);
+
+                                return {
+                                    provisionType: baggage.provisionType || '',
+                                    airlineCode: baggage.airlineCode || '',
+                                    weight: allowance?.weight,
+                                    unit: allowance?.unit || '',
+                                    description: defaultDescription || fallbackDescription,
+                                    description1: allowance?.description2,
+                                };
+                            }),
+                            segmentDetails:
+                                pax?.fareComponents?.flatMap((fc: { segments: segmentDTO[] }) =>
+                                    fc.segments.map((seg) => ({
+                                        bookingCode: seg?.segment?.bookingCode || '',
+                                        cabinCode: seg?.segment?.cabinCode || '',
+                                        mealCode: seg?.segment?.mealCode,
+                                        seatsAvailable: seg?.segment?.seatsAvailable ?? '',
+                                        availabilityBreak: seg?.segment?.availabilityBreak,
+                                    }))
+                                ) || [],
                         });
                     }
                 }
@@ -172,20 +190,22 @@ export class NormalizeResponse {
                         layoverTime: itinerary.totalLayoverTime || '0:00',
                         airlineCode: schedules[0]?.operatingCode || '',
                         airlineName: schedules[0]?.marketingCode || '',
-                        airlineLogo:
-                            `https://pics.avs.io/200/200/${schedules[0]?.operatingCode}@2x.png` ||
-                            `https://pics.avs.io/200/200/${schedules[0]?.marketingCode}@2x.png`,
-                        nonRefundable: itinerary.nonRefundable === 'Y',
+                        airlineLogo: schedules[0]?.operatingCode
+                            ? `https://pics.avs.io/200/200/${schedules[0]?.operatingCode}@2x.png`
+                            : `https://pics.avs.io/200/200/${schedules[0]?.marketingCode}@2x.png`,
+                        nonRefundable:
+                            itinerary?.pricingInformation?.[0].fare.passengerInfoList?.[0].passengerInfo
+                                .nonRefundable || false,
                         totalSeats:
                             itinerary?.pricingInformation?.[0]?.fare?.passengerInfoList?.[0]?.passengerInfo
                                 ?.fareComponents?.[0]?.segments?.[0]?.segment?.seatsAvailable || -1,
                         schedules,
                         passengerInfos: passengerInfos,
                         fareDetails: {
-                            currency: passengerInfos[0]?.currency || 'USD',
-                            baseFare: passengerInfos[0]?.baseFare || 0,
-                            taxFare: passengerInfos[0]?.taxFare,
-                            totalFare: passengerInfos[0]?.totalFare,
+                            currency: totalFare?.currency || 'USD',
+                            baseFare: totalFare?.equivalentAmount || 0,
+                            taxFare: totalFare?.totalTaxAmount || 0,
+                            totalFare: totalFare?.totalPrice || 0,
                         },
                         itineraryLegDescs: schedules.map((s) => ({
                             departureLocation: s.departureAirport,
@@ -208,8 +228,8 @@ export class NormalizeResponse {
             ArrivalLocation: '',
         };
 
-        if (data.messages?.itineraryGroups?.[0]?.itineraries?.[0]?.legs?.[0]) {
-            const firstLeg = data.messages.itineraryGroups[0].itineraries[0].legs[0];
+        if (data?.itineraryGroups?.[0]?.itineraries?.[0]?.legs?.[0]) {
+            const firstLeg = data.itineraryGroups[0].itineraries[0].legs[0];
             legDescription = {
                 DepartureDate: firstLeg.departureDate || '',
                 DepartureLocation: firstLeg.departureLocation || '',

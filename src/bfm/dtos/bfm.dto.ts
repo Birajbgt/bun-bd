@@ -5,18 +5,19 @@ export class PassengerInfoDto {
     @Field() passengerType: string;
     @Field() passengerNumber: number;
     @Field() cabinCode: string;
-    @Field() seatsAvailable: number;
     @Field() bookingCode: string;
     @Field() mealCode: string;
-    @Field() nonRefundable: string;
+    @Field() nonRefundable: boolean;
     @Field() currency: string;
-    @Field() fareBasisCode: string;
     @Field() baseFare: number;
     @Field() taxFare: number;
     @Field() totalFare: number;
 
     @Field(() => [BaggageInfoDto])
     baggageInfo: BaggageInfoDto[];
+
+    @Field(() => [segmentDetailsDTO])
+    segmentDetails: segmentDetailsDTO[];
 }
 
 @ObjectType()
@@ -25,6 +26,19 @@ export class BaggageInfoDto {
     @Field() airlineCode: string;
     @Field({ nullable: true }) weight?: number;
     @Field() unit: string;
+}
+@ObjectType()
+export class segmentDetailsDTO {
+    @Field() bookingCode: string;
+
+    @Field() cabinCode: string;
+
+    @Field() mealCode: string;
+
+    @Field() seatsAvailable: number;
+
+    @Field(() => Boolean, { nullable: true })
+    availabilityBreak?: boolean | null;
 }
 
 @ObjectType()
@@ -104,7 +118,6 @@ export class LegDescriptionDto {
     @Field() DepartureLocation: string;
     @Field() ArrivalLocation: string;
 }
-
 
 @ObjectType()
 export class GroupedItineraryResponseDto {

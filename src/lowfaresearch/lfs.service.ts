@@ -35,6 +35,7 @@ export class LfsService {
             const response = await axios.post(`${this.restURL}/v4/shop/flights/revalidate`, requestBody, {
                 headers: this.headers,
             });
+            const res = response.data;
 
             return response.data;
         } catch (error) {
