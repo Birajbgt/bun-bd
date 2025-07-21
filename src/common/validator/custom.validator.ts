@@ -1,8 +1,4 @@
-import {
-    ValidatorConstraint,
-    ValidatorConstraintInterface,
-    ValidationArguments,
-} from 'class-validator';
+import { ValidatorConstraint, ValidatorConstraintInterface, ValidationArguments } from 'class-validator';
 import { BfmRequestInput } from '@/bfm/bfm.schema';
 @ValidatorConstraint({ name: 'PassengerCountValidator', async: false })
 export class PassengerCountValidator implements ValidatorConstraintInterface {
@@ -12,9 +8,7 @@ export class PassengerCountValidator implements ValidatorConstraintInterface {
         const { adult, children, infant } = input;
 
         if (children > adult || infant > adult) return false;
-        if (adult + children + infant > 9) return false;
-
-        return true;
+        return adult + children + infant <= 9;
     }
 
     defaultMessage(args: ValidationArguments) {

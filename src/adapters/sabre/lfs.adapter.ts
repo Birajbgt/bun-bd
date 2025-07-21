@@ -44,7 +44,6 @@ export class SabreLfsAdapterService {
             const res: groupedItineraryResponseDto = response.data.groupedItineraryResponse;
             // const normalize = NormalizeResponse.normalizeResponse(res, input);
             return res;
-
         } catch (error) {
             this.logger.error('Error during flight search:', error);
             throw new Error('Failed to search flights');
