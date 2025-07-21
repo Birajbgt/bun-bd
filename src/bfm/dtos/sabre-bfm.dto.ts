@@ -63,6 +63,9 @@ export class DepartureArrivalDto {
 
     @Field({ nullable: true })
     terminal?: string;
+
+    @Field({ nullable: true })
+    dateAdjustment?: string;
 }
 
 @ObjectType()

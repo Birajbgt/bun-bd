@@ -5,6 +5,8 @@ import {
     BaggageAllowanceDescDto,
     baggageInformationDto,
     groupedItineraryResponseDto,
+    LegDescsDto,
+    ScheduleDescsDto,
     segmentDTO,
 } from '@/bfm/dtos/sabre-bfm.dto';
 import { formatDescriptionToKgOnly, formatIfPieceCount } from '@/common/utils/baggage.util';
@@ -35,20 +37,26 @@ export class NormalizeResponse {
         const groups = sabreData?.itineraryGroups || [];
         const legDescs = sabreData?.legDescs || [];
 
-        const legMap = legDescs.reduce((map: Record<string, any>, desc: any) => {
-            if (desc?.id) {
-                map[desc.id] = desc;
-            }
-            return map;
-        }, {});
+        const legMap = legDescs.reduce(
+            (map: Record<string, LegDescsDto>, desc: LegDescsDto) => {
+                if (desc?.id) {
+                    map[desc.id] = desc;
+                }
+                return map;
+            },
+            {} as Record<string, LegDescsDto>
+        );
 
         const scheduleDescs = sabreData?.scheduleDescs || [];
-        const scheduleMap = scheduleDescs.reduce((map: Record<string, any>, desc: any) => {
-            if (desc?.id) {
-                map[desc.id] = desc;
-            }
-            return map;
-        }, {});
+        const scheduleMap = scheduleDescs.reduce(
+            (map: Record<string, ScheduleDescsDto>, desc: ScheduleDescsDto) => {
+                if (desc?.id) {
+                    map[desc.id] = desc;
+                }
+                return map;
+            },
+            {} as Record<string, ScheduleDescsDto>
+        );
 
         for (const group of groups) {
             const itinerariesInGroup = group.itineraries || [];
@@ -81,19 +89,21 @@ export class NormalizeResponse {
                                 const currentDepartureDate = previousArrivalDate;
                                 let arrivalDate = currentDepartureDate;
 
-                                if (sched?.arrival?.dateAdjustment && sched.arrival.dateAdjustment > 0) {
+                                const dateAdjustment = Number(sched?.arrival?.dateAdjustment || 0);
+
+                                if (dateAdjustment > 0) {
                                     const depDateObj = new Date(currentDepartureDate);
-                                    depDateObj.setDate(depDateObj.getDate() + sched.arrival.dateAdjustment);
+                                    depDateObj.setDate(depDateObj.getDate() + dateAdjustment);
                                     arrivalDate = depDateObj.toISOString().split('T')[0];
                                 }
 
                                 previousArrivalDate = arrivalDate;
 
-                                schedules.push({
+                                schedules.push(<ScheduleDto>{
                                     ref: sched.id || '',
                                     operatingCode: sched.carrier?.operating || '',
                                     marketingCode: sched.carrier?.marketing || '',
-                                    flightNumber: parseInt(sched.carrier?.operatingFlightNumber || '0', 10),
+                                    flightNumber: parseInt(String(sched.carrier?.operatingFlightNumber || '0'), 10),
                                     departureAirport: sched.departure?.airport || '',
                                     departureCity: sched.departure?.city || '',
                                     departureCountry: sched.departure?.country || '',
@@ -220,23 +230,11 @@ export class NormalizeResponse {
 
         return itineraries;
     }
-    static normalizeResponse(sabreResponse: any, input: BfmRequestInput): GroupedItineraryResponseDto {
+    static normalizeResponse(
+        sabreResponse: groupedItineraryResponseDto,
+        input: BfmRequestInput
+    ): GroupedItineraryResponseDto {
         const data = sabreResponse || {};
-        let legDescription = {
-            DepartureDate: '',
-            DepartureLocation: '',
-            ArrivalLocation: '',
-        };
-
-        if (data?.itineraryGroups?.[0]?.itineraries?.[0]?.legs?.[0]) {
-            const firstLeg = data.itineraryGroups[0].itineraries[0].legs[0];
-            legDescription = {
-                DepartureDate: firstLeg.departureDate || '',
-                DepartureLocation: firstLeg.departureLocation || '',
-                ArrivalLocation: firstLeg.arrivalLocation || '',
-            };
-        }
-
         return {
             statistics: data?.statistics?.itineraryCount || 0,
             LegDescription: this.getLegDescriptionFromInput(input),
