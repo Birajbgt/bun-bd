@@ -8,5 +8,6 @@ import { AdapterModule } from '@/adapters/adapter.module';
 @Module({
     imports: [CommonModule, AdapterModule],
     providers: [BmfService, BfmResolver, NormalizeResponse],
+    exports: [BmfService],
 })
 export class BfmModule {}

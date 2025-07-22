@@ -11,7 +11,7 @@ export class LfsService {
 
     async RevalidateFlights(input: RevalidateDto): Promise<any> {
         try {
-            return await this.sabreAdapterService.sabrelfs(input);
+            return await this.sabreAdapterService.sabreLfs(input);
         } catch (error) {
             if (axios.isAxiosError(error)) {
                 this.logger.error('Axios error:', error.response?.data || error.message);

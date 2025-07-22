@@ -7,10 +7,21 @@ import { SabreUtil } from '@/common/utils/sabre.util';
 import { XMLUtil } from '@/common/utils/xml.util';
 import { DateUtil } from '@/common/utils/date-format.util';
 import { NormalizeResponse } from '@/common/utils/normalize-bfm-response.util';
+import { NormalizeLfsResponse } from '@/common/utils/normalize-lfs-response.util';
+import { MessageDto } from '@/common/dto/bfm.dto';
 
 @Module({
     imports: [JwtModule, ConfigModule],
-    providers: [TokenUtil, BcryptUtil, SabreUtil, XMLUtil, DateUtil, NormalizeResponse],
-    exports: [TokenUtil, BcryptUtil, SabreUtil, XMLUtil, DateUtil, NormalizeResponse],
+    providers: [
+        TokenUtil,
+        BcryptUtil,
+        SabreUtil,
+        XMLUtil,
+        DateUtil,
+        NormalizeResponse,
+        NormalizeLfsResponse,
+        MessageDto,
+    ],
+    exports: [TokenUtil, BcryptUtil, SabreUtil, XMLUtil, DateUtil, NormalizeResponse, NormalizeLfsResponse, MessageDto],
 })
 export class CommonModule {}

@@ -196,8 +196,6 @@ export class NormalizeResponse {
                         ticketDate: ticketDate || '',
                         ticketTime: ticketTime || '',
                         totalStops: schedules.length - 1,
-                        flightDuration: itinerary.totalFlightDuration || 0,
-                        layoverTime: itinerary.totalLayoverTime || '0:00',
                         airlineCode: schedules[0]?.operatingCode || '',
                         airlineName: schedules[0]?.marketingCode || '',
                         airlineLogo: schedules[0]?.operatingCode
@@ -237,6 +235,7 @@ export class NormalizeResponse {
         const data = sabreResponse || {};
         return {
             statistics: data?.statistics?.itineraryCount || 0,
+            messages: data.messages,
             LegDescription: this.getLegDescriptionFromInput(input),
             sortedItineraries: this.getSortedItineraries(data) || [],
         };
