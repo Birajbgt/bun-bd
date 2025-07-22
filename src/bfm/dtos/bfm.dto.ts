@@ -1,4 +1,5 @@
 import { Field, ObjectType } from '@nestjs/graphql';
+import { MessageDto } from '@/common/dto/bfm.dto';
 
 @ObjectType()
 export class PassengerInfoDto {
@@ -92,8 +93,6 @@ export class SortedItineraryDto {
     @Field() departureTime: string;
     @Field() arrivalTime: string;
     @Field() totalStops: number;
-    @Field() flightDuration: number;
-    @Field() layoverTime: string;
     @Field() airlineCode: string;
     @Field() airlineName: string;
     @Field() airlineLogo: string;
@@ -122,6 +121,9 @@ export class LegDescriptionDto {
 @ObjectType()
 export class GroupedItineraryResponseDto {
     @Field() statistics: number;
+
+    @Field(() => [MessageDto])
+    messages: MessageDto[];
 
     @Field(() => LegDescriptionDto)
     LegDescription: LegDescriptionDto;
