@@ -6,6 +6,7 @@ import axios, { AxiosResponse } from 'axios';
 import { groupedItineraryResponseDto, SabreBfmRawResponseDto } from '@/bfm/dtos/sabre-bfm.dto';
 import { RevalidateDto } from '@/lowfaresearch/lfs.schema';
 import { RevalidateBuilder } from '@/lowfaresearch/dtos/lfs-request.dto';
+import { NormalizeLfsResponse } from '@/common/utils/normalize-lfs-response.util';
 
 @Injectable()
 export class SabreLfsAdapterService {
@@ -25,7 +26,7 @@ export class SabreLfsAdapterService {
         }
         this.restURL = sabrerestapiurl;
     }
-    async sabrelfs(input: RevalidateDto): Promise<any> {
+    async sabreLfs(input: RevalidateDto): Promise<any> {
         const token = await this.tokenService.getRestToken();
         if (!token) throw new Error('Sabre token missing');
         const requestBody = RevalidateBuilder.getRevalidateRequestBody(input);
@@ -42,8 +43,7 @@ export class SabreLfsAdapterService {
             );
 
             const res: groupedItineraryResponseDto = response.data.groupedItineraryResponse;
-            // const normalize = NormalizeResponse.normalizeResponse(res, input);
-            return res;
+            return NormalizeLfsResponse.normalizeLfsResponse(res, input);
         } catch (error) {
             this.logger.error('Error during flight search:', error);
             throw new Error('Failed to search flights');
