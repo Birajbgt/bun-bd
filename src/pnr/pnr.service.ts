@@ -73,14 +73,13 @@ export class PnrService {
                 .replace(/{{token}}/g, token.access_token)
                 .replace(/{{confirmationId}}/g, input.PNR_Id);
 
-            const response = await axios.post(this.soapURL, xmlPayload, {
+            return await axios.post(this.soapURL, xmlPayload, {
                 headers: {
                     'Content-Type': 'text/xml',
                     Accept: 'text/xml',
                     Action: 'GetReservationRQ',
                 },
             });
-            return response;
         } catch (error) {
             this.logger.error('Error deleting PNR:', error);
             return null;
