@@ -1,6 +1,5 @@
-// flight.service.ts
 import { Injectable, Logger } from '@nestjs/common';
-import {  RevalidateDto } from '@/lowfaresearch/lfs.schema';
+import { RevalidateDto } from '@/lowfaresearch/lfs.schema';
 import { RevalidateResponseDto } from '@/lowfaresearch/dtos/lfs_response.dto';
 @Injectable()
 export class FlightService {
