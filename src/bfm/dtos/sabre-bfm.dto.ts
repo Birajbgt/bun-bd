@@ -1,22 +1,13 @@
 import { Field, Float, Int, ObjectType } from '@nestjs/graphql';
 import { segmentDetailsDTO } from '@/bfm/dtos/bfm.dto';
+import { MessageDto } from '@/common/dto/bfm.dto';
 
 @ObjectType()
 export class SabreBfmRawResponseDto {
-    @Field(() => groupedItineraryResponseDto)
-    groupedItineraryResponse: groupedItineraryResponseDto;
+    @Field(() => groupedItineraryResponseDto, { nullable: true })
+    groupedItineraryResponse!: groupedItineraryResponseDto;
 }
-@ObjectType()
-export class MessageDto {
-    @Field()
-    severity: string;
-    @Field()
-    code: string;
-    @Field()
-    text: string;
-    @Field()
-    type: string;
-}
+
 @ObjectType()
 export class ScheduleDescsDto {
     @Field(() => Int)
@@ -311,25 +302,24 @@ export class pricingInformationDto {
     @Field(() => FareDto)
     fare: FareDto;
 }
+@ObjectType()
+export class diversitySwapperDto {
+    @Field()
+    weighedPrice: number;
+}
 
 @ObjectType()
 export class itinerariesDto {
     @Field(() => Int)
     id: number;
     @Field()
-    totalLayoverTime: string;
-    @Field()
-    totalMilesFlown: string;
-    @Field()
-    totalElapsedTime: string;
-    @Field()
-    totalStops: string;
-    @Field()
-    totalFlightDuration: number;
+    pricingSource: string;
     @Field(() => [legsDto])
     legs: legsDto[];
     @Field(() => [pricingInformationDto])
     pricingInformation: pricingInformationDto[];
+    @Field(() => diversitySwapperDto)
+    diversitySwapper: diversitySwapperDto;
 }
 
 @ObjectType()

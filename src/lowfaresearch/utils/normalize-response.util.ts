@@ -29,12 +29,9 @@ export class FlightService {
         const firstSegment = segments[0];
         const data = sabreResponse;
 
-        // Create mapping dictionaries
         const legMap = this.createMap(data?.legDescs);
         const schedMap = this.createMap(data?.scheduleDescs);
-        const baggageMap = this.createMap(data?.baggageAllowanceDescs);
 
-        // Process itineraries
         const sortedItineraries =
             data?.itineraryGroups?.flatMap((group: any) => {
                 return group?.itineraries?.map((itinerary: any) => {
@@ -56,7 +53,6 @@ export class FlightService {
                             arrival_date: s?.arrival?.dateAdjustment
                                 ? this.adjustDate(legDate, s.arrival.dateAdjustment)
                                 : legDate,
-                            // Add other schedule properties
                         }));
 
                         return {
@@ -89,7 +85,7 @@ export class FlightService {
             }) || [];
 
         if (!sortedItineraries.length) {
-            throw new Error('No flights found');
+            this.logger.warn('No itineraries found');
         }
 
         return { sortedItineraries };

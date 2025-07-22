@@ -162,7 +162,6 @@ export class NormalizeLfsResponse {
         const itineraries: SortedItineraryDto[] = [];
         const groups = sabreData?.itineraryGroups || [];
 
-        // Create leg and schedule maps
         const legMap = (sabreData?.legDescs || []).reduce(
             (map: Record<string, LegDescsDto>, desc) => (desc?.id ? { ...map, [desc.id]: desc } : map),
             {}
@@ -180,7 +179,6 @@ export class NormalizeLfsResponse {
                 const ticketTime = pricingInfo?.lastTicketTime || 'N/A';
                 const totalFare = pricingInfo?.totalFare;
 
-                // Build schedules and passenger info
                 const schedules = this.buildSchedules(itinerary, legMap, scheduleMap, group);
                 const passengerInfos = this.buildPassengerInfos(itinerary, sabreData.baggageAllowanceDescs || []);
 

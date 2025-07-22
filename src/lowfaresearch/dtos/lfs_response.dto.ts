@@ -1,4 +1,3 @@
-// revalidate-request.dto.ts
 import { IsArray, IsNumber, IsString, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 
@@ -38,8 +37,6 @@ export class ScheduleDto {
 
     @IsString()
     arrival_date: string;
-
-    // Add other schedule properties as needed
 }
 
 export class ItineraryLegDescDto {
