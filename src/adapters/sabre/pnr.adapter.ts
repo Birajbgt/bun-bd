@@ -5,6 +5,8 @@ import { NormalizeResponse } from '@/common/utils/normalize-bfm-response.util';
 import axios from 'axios';
 import { CreatePnrInput } from '@/pnr/pnr.schema';
 import { PnrRequestDto } from '@/pnr/dtos/pnr-request.dto';
+import { Ticket } from '@/ticket/ticket.schema';
+import { XMLUtil } from '@/common/utils/xml.util';
 
 @Injectable()
 export class SabrePnrAdapterService {
@@ -14,6 +16,7 @@ export class SabrePnrAdapterService {
     private readonly soapURL: string;
     private headers: { Authorization: string };
     private params: { mode: string };
+    private xmlFileReader: XMLUtil;
 
     constructor(
         private readonly tokenService: SabreUtil,
@@ -31,7 +34,7 @@ export class SabrePnrAdapterService {
         }
         this.soapURL = soapAPIURL;
     }
-    async sabrePnr(input: CreatePnrInput): Promise<any> {
+    async sabreCreatePnr(input: CreatePnrInput): Promise<any> {
         const token = await this.tokenService.getRestToken();
         if (!token) throw new Error('Sabre token missing');
         const dto = new PnrRequestDto(input);
@@ -50,6 +53,31 @@ export class SabrePnrAdapterService {
             return response.data;
         } catch (error) {
             this.logger.error('Error during flight search:', error);
+            throw new Error('Failed to search flights');
+        }
+    }
+
+    async sabreRetrivalPnr(input: Ticket): Promise<any> {
+        const token = await this.tokenService.getSoapToken();
+        if (!token) {
+            this.logger.error('Sabre token missing');
+            throw new Error('Sabre token missing');
+        }
+        try {
+            let xmlPayload = await this.xmlFileReader.readXmlFile('/sabre/pnr-retrival.xml');
+            xmlPayload = xmlPayload
+                .replace(/{{token}}/g, token?.access_token)
+                .replace(/{{confirmationId}}/g, input.PNR_Id);
+
+            return await axios.post(this.soapURL, xmlPayload, {
+                headers: {
+                    'Content-Type': 'text/xml',
+                    Accept: 'text/xml',
+                    Action: 'GetReservationRQ',
+                },
+            });
+        } catch (e) {
+            this.logger.error('Error during flight search:', e);
             throw new Error('Failed to search flights');
         }
     }

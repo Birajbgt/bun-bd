@@ -2,7 +2,6 @@ import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 
 import { SabreUtil } from '@/common/utils/sabre.util';
-import { ConfigService } from '@nestjs/config';
 import { CreatePnrInput } from '@/pnr/pnr.schema';
 import { Ticket } from '@/ticket/ticket.schema';
 import { XMLUtil } from '@/common/utils/xml.util';
@@ -15,20 +14,13 @@ export class PnrService {
     private readonly soapURL: string;
     constructor(
         private readonly tokenService: SabreUtil,
-        private configService: ConfigService,
         private xmlFileReader: XMLUtil,
         private readonly sabrePnrAdapterService: SabrePnrAdapterService
-    ) {
-        const soapAPIURL = this.configService.get<'string'>('SABRE_SOAP_API_URL');
-        if (!soapAPIURL) {
-            throw new Error('Failed to get SABRE_SOAP_API_URL from env');
-        }
-        this.soapURL = soapAPIURL;
-    }
+    ) {}
 
     async Pnr(input: CreatePnrInput): Promise<any> {
         try {
-            return await this.sabrePnrAdapterService.sabrePnr(input);
+            return await this.sabrePnrAdapterService.sabreCreatePnr(input);
         } catch (error) {
             if (axios.isAxiosError(error)) {
                 this.logger.error('Axios error:', error.response?.data || error.message);
@@ -40,21 +32,8 @@ export class PnrService {
     }
 
     async PnrRetrival(input: Ticket) {
-        const token = await this.tokenService.getSoapToken();
-        if (!token) throw new Error('Sabre token missing');
         try {
-            let xmlPayload = await this.xmlFileReader.readXmlFile('/sabre/pnr-retrival.xml');
-            xmlPayload = xmlPayload
-                .replace(/{{token}}/g, token.access_token)
-                .replace(/{{confirmationId}}/g, input.PNR_Id);
-
-            return await axios.post(this.soapURL, xmlPayload, {
-                headers: {
-                    'Content-Type': 'text/xml',
-                    Accept: 'text/xml',
-                    Action: 'GetReservationRQ',
-                },
-            });
+            return await this.sabrePnrAdapterService.sabreRetrivalPnr(input);
         } catch (error) {
             this.logger.error('Error deleting PNR:', error);
             return null;
