@@ -8,7 +8,6 @@ import { SabrePnrAdapterService } from '@/adapters/sabre/pnr.adapter';
 export class PnrService {
     private readonly logger = new Logger(PnrService.name);
 
-    private readonly soapURL: string;
     constructor(private readonly sabrePnrAdapterService: SabrePnrAdapterService) {}
 
     async Pnr(input: CreatePnrInput): Promise<any> {

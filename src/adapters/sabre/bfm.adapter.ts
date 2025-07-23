@@ -42,7 +42,7 @@ export class SabreAdapterService {
             );
 
             const res: groupedItineraryResponseDto = response.data.groupedItineraryResponse;
-            return NormalizeResponse.normalizeResponse(res, input);
+            return this.normalizeResponse.normalizeResponse(res, input);
         } catch (error) {
             this.logger.error('Error during flight search:', error);
             throw new Error('Failed to search flights');
