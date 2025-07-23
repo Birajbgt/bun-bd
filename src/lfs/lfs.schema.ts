@@ -1,5 +1,5 @@
-import { IsArray, IsInt, IsNotEmpty, IsString, ValidateNested, Min, IsNumber } from 'class-validator';
-import { Transform, Type } from 'class-transformer';
+import { IsArray, IsInt, IsNotEmpty, IsString, ValidateNested, Min } from 'class-validator';
+import { Type } from 'class-transformer';
 import { Field, InputType } from '@nestjs/graphql';
 
 @InputType()
