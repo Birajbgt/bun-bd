@@ -60,14 +60,14 @@ interface TicketRequest {
 
 export class TicketRequestDto {
     input: Ticket;
-    requestbody: TicketRequest;
+    requestBody: TicketRequest;
 
     constructor(input: Ticket) {
         this.input = input;
         // static record and commission need to change
         const dynamicRecords: DynamicRecord[] = [{ Number: 1 }];
         const commission = 0;
-        this.requestbody = {
+        this.requestBody = {
             AirTicketRQ: {
                 version: '1.3.0',
                 targetCity: 'TZ9J',
