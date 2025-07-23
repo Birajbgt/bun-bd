@@ -4,7 +4,11 @@ import { ValidationPipe } from '@nestjs/common';
 import { GraphQLExceptionFilter } from '@/common/filters/graphql-exception-filter';
 
 async function bootstrap() {
-    const app = await NestFactory.create(AppModule);
+    const app = await NestFactory.create(AppModule, {
+        cors: {
+            origin: ['*'],
+        },
+    });
     app.useGlobalPipes(
         new ValidationPipe({
             transform: true,
