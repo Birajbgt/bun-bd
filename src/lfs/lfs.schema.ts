@@ -1,5 +1,5 @@
 import { IsArray, IsInt, IsNotEmpty, IsString, ValidateNested, Min } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { Field, InputType } from '@nestjs/graphql';
 
 @InputType()
@@ -21,9 +21,11 @@ export class FlightDetailsDto {
     @Field()
     @IsString()
     @IsNotEmpty()
+    @Transform(({ value }: { value: string }) => value?.toUpperCase())
     operationAirline: string;
     @Field()
     @IsString()
+    @Transform(({ value }: { value: string }) => value?.toUpperCase())
     @IsNotEmpty()
     marketingAirline: string;
     @Field()
@@ -40,26 +42,29 @@ export class RevalidateDto {
     query: FlightDetailsDto[];
     @Field()
     @IsInt()
-    @Min(0)
+    @Min(1)
     adults: number;
     @Field()
     @IsInt()
     @Min(0)
-    children: number;
+    children?: number;
     @Field()
     @IsInt()
     @Min(0)
-    infants: number;
+    infants?: number;
     @Field()
     @IsString()
     @IsNotEmpty()
+    @Transform(({ value }: { value: string }) => value?.toUpperCase())
     cabinCode: string;
     @Field()
     @IsString()
     @IsNotEmpty()
+    @Transform(({ value }: { value: string }) => value?.toUpperCase())
     bookingCode: string;
     @Field()
     @IsString()
     @IsNotEmpty()
+    @Transform(({ value }: { value: string }) => value?.toUpperCase())
     countryCode: string;
 }
