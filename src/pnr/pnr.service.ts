@@ -31,34 +31,17 @@ export class PnrService {
         }
     }
 
-    async PnrRetrival(input: Ticket) {
+    async PnrRetrieval(input: Ticket) {
         try {
-            return await this.sabrePnrAdapterService.sabreRetrivalPnr(input);
+            return await this.sabrePnrAdapterService.sabreRetrievalPnr(input);
         } catch (error) {
             this.logger.error('Error deleting PNR:', error);
             return null;
         }
     }
     async deletePnr(input: Ticket) {
-        const token = await this.tokenService.getSoapToken();
-        if (!token) throw new Error('Sabre token missing');
-        const pnrResponse = await this.PnrRetrival(input);
-        if (!pnrResponse) {
-            throw new Error('PNR retrieval failed, cannot delete.');
-        }
         try {
-            let deleteXmlPayload = await this.xmlFileReader.readXmlFile('/sabre/pnr-delete.xml');
-            deleteXmlPayload = deleteXmlPayload.replace(/{{token}}/g, token.access_token);
-
-            const deleteResponse = await axios.post(this.soapURL, deleteXmlPayload, {
-                headers: {
-                    'Content-Type': 'text/xml',
-                    Accept: 'text/xml',
-                    Action: 'EnhancedEndTransactionRQ',
-                },
-            });
-
-            return deleteResponse.data;
+            return await this.sabrePnrAdapterService.sabreDeletePnr(input);
         } catch (error) {
             this.logger.error('Error deleting PNR:', error);
             throw error;

@@ -1,7 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { SabreUtil } from '@/common/utils/sabre.util';
 import { ConfigService } from '@nestjs/config';
-import { NormalizeResponse } from '@/common/utils/normalize-bfm-response.util';
 import axios from 'axios';
 import { CreatePnrInput } from '@/pnr/pnr.schema';
 import { PnrRequestDto } from '@/pnr/dtos/pnr-request.dto';
@@ -20,8 +19,7 @@ export class SabrePnrAdapterService {
 
     constructor(
         private readonly tokenService: SabreUtil,
-        private configService: ConfigService,
-        private normalizeResponse: NormalizeResponse
+        private configService: ConfigService
     ) {
         const sabrerestapiurl = this.configService.get<'string'>('SABRE_REST_API_URL');
         if (!sabrerestapiurl) {
@@ -57,7 +55,7 @@ export class SabrePnrAdapterService {
         }
     }
 
-    async sabreRetrivalPnr(input: Ticket): Promise<any> {
+    async sabreRetrievalPnr(input: Ticket): Promise<any> {
         const token = await this.tokenService.getSoapToken();
         if (!token) {
             this.logger.error('Sabre token missing');
@@ -79,6 +77,35 @@ export class SabrePnrAdapterService {
         } catch (e) {
             this.logger.error('Error during flight search:', e);
             throw new Error('Failed to search flights');
+        }
+    }
+
+    async sabreDeletePnr(input: Ticket) {
+        const token = await this.tokenService.getSoapToken();
+        if (!token) {
+            this.logger.error('Sabre token missing');
+            throw new Error('Sabre token missing');
+        }
+        const pnrResponse = await this.sabreRetrievalPnr(input);
+        if (!pnrResponse) {
+            throw new Error('PNR retrieval failed, cannot delete.');
+        }
+        try {
+            let deleteXmlPayload = await this.xmlFileReader.readXmlFile('/sabre/pnr-delete.xml');
+            deleteXmlPayload = deleteXmlPayload.replace(/{{token}}/g, token.access_token);
+
+            const deleteResponse = await axios.post(this.soapURL, deleteXmlPayload, {
+                headers: {
+                    'Content-Type': 'text/xml',
+                    Accept: 'text/xml',
+                    Action: 'EnhancedEndTransactionRQ',
+                },
+            });
+
+            return deleteResponse.data;
+        } catch (error) {
+            this.logger.error('Error deleting PNR:', error);
+            throw error;
         }
     }
 }
