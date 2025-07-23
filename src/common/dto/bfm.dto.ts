@@ -11,3 +11,11 @@ export class MessageDto {
     @Field()
     type: string;
 }
+
+@ObjectType()
+export class PassengerTypeQuantity {
+    @Field()
+    Code: string;
+    @Field()
+    Quantity: number;
+}
