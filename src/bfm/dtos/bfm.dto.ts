@@ -1,22 +1,24 @@
 import { Field, ObjectType } from '@nestjs/graphql';
+import { MessageDto } from '@/common/dto/bfm.dto';
 
 @ObjectType()
 export class PassengerInfoDto {
     @Field() passengerType: string;
     @Field() passengerNumber: number;
     @Field() cabinCode: string;
-    @Field() seatsAvailable: number;
     @Field() bookingCode: string;
     @Field() mealCode: string;
-    @Field() nonRefundable: string;
+    @Field() nonRefundable: boolean;
     @Field() currency: string;
-    @Field() fareBasisCode: string;
     @Field() baseFare: number;
     @Field() taxFare: number;
     @Field() totalFare: number;
 
     @Field(() => [BaggageInfoDto])
     baggageInfo: BaggageInfoDto[];
+
+    @Field(() => [segmentDetailsDTO])
+    segmentDetails: segmentDetailsDTO[];
 }
 
 @ObjectType()
@@ -25,6 +27,19 @@ export class BaggageInfoDto {
     @Field() airlineCode: string;
     @Field({ nullable: true }) weight?: number;
     @Field() unit: string;
+}
+@ObjectType()
+export class segmentDetailsDTO {
+    @Field() bookingCode: string;
+
+    @Field() cabinCode: string;
+
+    @Field() mealCode: string;
+
+    @Field() seatsAvailable: number;
+
+    @Field(() => Boolean, { nullable: true })
+    availabilityBreak?: boolean | null;
 }
 
 @ObjectType()
@@ -78,8 +93,6 @@ export class SortedItineraryDto {
     @Field() departureTime: string;
     @Field() arrivalTime: string;
     @Field() totalStops: number;
-    @Field() flightDuration: number;
-    @Field() layoverTime: string;
     @Field() airlineCode: string;
     @Field() airlineName: string;
     @Field() airlineLogo: string;
@@ -105,10 +118,12 @@ export class LegDescriptionDto {
     @Field() ArrivalLocation: string;
 }
 
-
 @ObjectType()
 export class GroupedItineraryResponseDto {
     @Field() statistics: number;
+
+    @Field(() => [MessageDto])
+    messages: MessageDto[];
 
     @Field(() => LegDescriptionDto)
     LegDescription: LegDescriptionDto;

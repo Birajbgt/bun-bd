@@ -65,7 +65,6 @@ export class RevalidateBuilder {
             },
         };
 
-        // Create OriginDestinationInformation array
         const originDestinationInformation = query.map((itinerary, index) => {
             const {
                 departureDateTime,
@@ -77,7 +76,6 @@ export class RevalidateBuilder {
                 flightNumber,
             } = itinerary;
 
-            // Basic validation
             if (!originLocation) throw new Error('Missing required field: originLocation');
             if (!destinationLocation) throw new Error('Missing required field: destinationLocation');
             if (!flightNumber) throw new Error('Missing required field: flightNumber');
@@ -120,8 +118,6 @@ export class RevalidateBuilder {
                 },
             };
         });
-
-        // Final merge
         return {
             ...sharedData,
             OTA_AirLowFareSearchRQ: {

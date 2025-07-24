@@ -1,150 +1,355 @@
-import { Field, ObjectType } from '@nestjs/graphql';
-import { IsArray, IsString } from 'class-validator';
+import { Field, Float, Int, ObjectType } from '@nestjs/graphql';
+import { segmentDetailsDTO } from '@/bfm/dtos/bfm.dto';
+import { MessageDto } from '@/common/dto/bfm.dto';
 
 @ObjectType()
-export class MessageDto {
-    @Field()
-    @IsString()
-    text: string;
+export class SabreBfmRawResponseDto {
+    @Field(() => groupedItineraryResponseDto, { nullable: true })
+    groupedItineraryResponse!: groupedItineraryResponseDto;
+}
+
+@ObjectType()
+export class ScheduleDescsDto {
+    @Field(() => Int)
+    id: number;
 
     @Field()
-    @IsString()
+    frequency: string;
+
+    @Field(() => Int)
+    stopCount: number;
+
+    @Field()
+    eTicketable: boolean;
+
+    @Field(() => Int)
+    totalMilesFlown: number;
+
+    @Field(() => Int)
+    elapsedTime: number;
+
+    @Field(() => DepartureArrivalDto)
+    departure: DepartureArrivalDto;
+
+    @Field(() => DepartureArrivalDto)
+    arrival: DepartureArrivalDto;
+
+    @Field(() => CarrierDto)
+    carrier: CarrierDto;
+}
+
+@ObjectType()
+export class DepartureArrivalDto {
+    @Field()
+    airport: string;
+
+    @Field()
+    city: string;
+
+    @Field()
+    country: string;
+
+    @Field()
+    time: string;
+
+    @Field({ nullable: true })
+    terminal?: string;
+
+    @Field({ nullable: true })
+    dateAdjustment?: string;
+}
+
+@ObjectType()
+export class CarrierDto {
+    @Field()
+    marketing: string;
+
+    @Field(() => Int)
+    marketingFlightNumber: number;
+
+    @Field()
+    operating: string;
+
+    @Field(() => Int)
+    operatingFlightNumber: number;
+
+    @Field(() => EquipmentDto)
+    equipment: EquipmentDto;
+}
+
+@ObjectType()
+export class EquipmentDto {
+    @Field()
     code: string;
-}
-
-@ObjectType()
-export class StatisticsDto {
-    @Field()
-    itineraryCount: number;
-}
-
-@ObjectType()
-export class ScheduleDescDto {
-    @Field()
-    @IsString()
-    id: string;
 
     @Field()
-    @IsString()
-    departure: string;
+    typeForFirstLeg: string;
 
     @Field()
-    @IsString()
-    arrival: string;
-}
-
-@ObjectType()
-export class TaxDescDto {
-    @Field()
-    @IsString()
-    code: string;
-
-    @Field()
-    @IsString()
-    amount: string;
-}
-
-@ObjectType()
-export class TaxSummaryDescDto {
-    @Field()
-    @IsString()
-    totalTax: string;
-
-    // Extend with other fields
-}
-
-@ObjectType()
-export class ObFeeDescDto {
-    @Field()
-    @IsString()
-    feeCode: string;
-
-    @Field()
-    @IsString()
-    amount: string;
-}
-
-@ObjectType()
-export class FareComponentDescDto {
-    @Field()
-    @IsString()
-    id: string;
-
-    @Field()
-    @IsString()
-    amount: string;
-
-    // Add other relevant fields
+    typeForLastLeg: string;
 }
 
 @ObjectType()
 export class BaggageAllowanceDescDto {
-    @Field()
-    @IsString()
-    pieceCount: string;
+    @Field(() => Int)
+    id: number;
 
-    // Extend with other fields
+    @Field(() => Int, { nullable: true })
+    weight?: number;
+
+    @Field({ nullable: true })
+    unit?: string;
+
+    @Field(() => Int, { nullable: true })
+    pieceCount?: number;
+
+    @Field({ nullable: true })
+    description1?: string;
+
+    @Field({ nullable: true })
+    description2?: string;
 }
 
 @ObjectType()
-export class LegDescDto {
-    @Field()
-    @IsString()
-    id: string;
+export class ScheduleRefDto {
+    @Field(() => Int)
+    ref: number;
 
-    @Field()
-    @IsString()
-    origin: string;
-
-    @Field()
-    @IsString()
-    destination: string;
-
-    // Add more fields
+    @Field(() => Int, { nullable: true })
+    departureDateAdjustment?: number;
 }
 
 @ObjectType()
-export class ItineraryGroupDto {
-    @Field()
-    @IsString()
-    groupId: string;
+export class LegDescsDto {
+    @Field(() => Int)
+    id: number;
 
-    @Field(() => [String])
-    @IsArray()
-    itineraryIds: string[];
+    @Field(() => Int)
+    elapsedTime: number;
+
+    @Field(() => [ScheduleRefDto])
+    schedules: ScheduleRefDto[];
+}
+
+@ObjectType()
+export class legDescriptionsDto {
+    @Field()
+    departureDate: string;
+    @Field()
+    departureLocation: string;
+    @Field()
+    arrivalLocation: string;
+}
+
+@ObjectType()
+export class groupDescriptionDto {
+    @Field(() => [legDescriptionsDto])
+    legDescriptions: legDescriptionsDto[];
 }
 @ObjectType()
-export class GroupedItineraryResponseDto {
+export class legsDto {
+    @Field()
+    ref: number;
+}
+@ObjectType()
+export class totalFareDto {
+    @Field(() => Float)
+    totalPrice: number;
+
+    @Field(() => Float)
+    totalTaxAmount: number;
+
+    @Field()
+    currency: string;
+
+    @Field(() => Float)
+    baseFareAmount: number;
+
+    @Field()
+    baseFareCurrency: string;
+
+    @Field(() => Float)
+    constructionAmount: number;
+
+    @Field()
+    constructionCurrency: string;
+
+    @Field(() => Float)
+    equivalentAmount: number;
+
+    @Field()
+    equivalentCurrency: string;
+}
+
+@ObjectType()
+export class PassengerTotalFareDto {
+    @Field(() => Number)
+    totalFare: number;
+
+    @Field(() => Number)
+    totalTaxAmount: number;
+
+    @Field()
+    currency: string;
+
+    @Field(() => Number)
+    baseFareAmount: number;
+
+    @Field()
+    baseFareCurrency: string;
+
+    @Field(() => Number)
+    equivalentAmount: number;
+
+    @Field()
+    equivalentCurrency: string;
+
+    @Field(() => Number)
+    constructionAmount: number;
+
+    @Field()
+    constructionCurrency: string;
+
+    @Field(() => Number)
+    exchangeRateOne: number;
+}
+@ObjectType()
+export class segmentDTO {
+    @Field(() => segmentDetailsDTO)
+    segment: segmentDetailsDTO;
+}
+@ObjectType()
+export class fareComponentsDto {
+    @Field()
+    ref: number;
+    @Field()
+    beginAirport: string;
+    @Field()
+    endAirport: string;
+    @Field(() => [segmentDTO])
+    segments: segmentDTO[];
+}
+@ObjectType()
+export class baggageInformationDto {
+    @Field()
+    provisionType: string;
+
+    @Field()
+    airlineCode: string;
+
+    @Field(() => [BaggageSegmentDto])
+    segments: BaggageSegmentDto[];
+
+    @Field(() => AllowanceRefDto)
+    allowance: AllowanceRefDto;
+}
+@ObjectType()
+export class BaggageSegmentDto {
+    @Field(() => Int)
+    id: number;
+}
+
+@ObjectType()
+export class AllowanceRefDto {
+    @Field(() => Int)
+    ref: number;
+}
+
+@ObjectType()
+export class passengerInfoDto {
+    @Field()
+    passengerType: string;
+    @Field()
+    passengerNumber: number;
+    @Field()
+    nonRefundable: boolean;
+    @Field(() => [fareComponentsDto])
+    fareComponents: fareComponentsDto[];
+    @Field(() => PassengerTotalFareDto)
+    passengerTotalFare: PassengerTotalFareDto;
+    @Field(() => [baggageInformationDto])
+    baggageInformation: baggageInformationDto[];
+}
+
+@ObjectType()
+export class passengerInfoListDto {
+    @Field(() => passengerInfoDto)
+    passengerInfo: passengerInfoDto;
+}
+
+@ObjectType()
+export class FareDto {
+    @Field()
+    lastTicketDate: string;
+    @Field()
+    lastTicketTime: string;
+    @Field()
+    governingCarriers: string;
+    @Field()
+    eTicketable: boolean;
+    @Field(() => totalFareDto)
+    totalFare: totalFareDto;
+    @Field(() => [passengerInfoListDto])
+    passengerInfoList: passengerInfoListDto[];
+}
+
+@ObjectType()
+export class pricingInformationDto {
+    @Field()
+    pricingSubsource: string;
+    @Field()
+    distributionModel: number;
+    @Field(() => FareDto)
+    fare: FareDto;
+}
+@ObjectType()
+export class diversitySwapperDto {
+    @Field()
+    weighedPrice: number;
+}
+
+@ObjectType()
+export class itinerariesDto {
+    @Field(() => Int)
+    id: number;
+    @Field()
+    pricingSource: string;
+    @Field(() => [legsDto])
+    legs: legsDto[];
+    @Field(() => [pricingInformationDto])
+    pricingInformation: pricingInformationDto[];
+    @Field(() => diversitySwapperDto)
+    diversitySwapper: diversitySwapperDto;
+}
+
+@ObjectType()
+export class itineraryGroupsDto {
+    @Field(() => groupDescriptionDto)
+    groupDescription: groupDescriptionDto;
+    @Field(() => [itinerariesDto])
+    itineraries: itinerariesDto[];
+}
+
+@ObjectType()
+export class groupedItineraryResponseDto {
     @Field()
     version: string;
 
     @Field(() => [MessageDto])
     messages: MessageDto[];
+    @Field()
+    'statistics': {
+        itineraryCount: number;
+    };
+    @Field(() => [ScheduleDescsDto])
+    scheduleDescs: ScheduleDescsDto[];
 
-    @Field(() => StatisticsDto)
-    statistics: StatisticsDto;
+    @Field(() => [BaggageAllowanceDescDto])
+    baggageAllowanceDescs: BaggageAllowanceDescDto[];
 
-    @Field(() => [ScheduleDescDto], { nullable: true })
-    scheduleDescs?: ScheduleDescDto[];
+    @Field(() => [LegDescsDto])
+    legDescs: LegDescsDto[];
 
-    @Field(() => [TaxDescDto], { nullable: true })
-    taxDescs?: TaxDescDto[];
-
-    @Field(() => [TaxSummaryDescDto], { nullable: true })
-    taxSummaryDescs?: TaxSummaryDescDto[];
-
-    @Field(() => [ObFeeDescDto], { nullable: true })
-    obFeeDescs?: ObFeeDescDto[];
-
-    @Field(() => [FareComponentDescDto], { nullable: true })
-    fareComponentDescs?: FareComponentDescDto[];
-
-    @Field(() => [BaggageAllowanceDescDto], { nullable: true })
-    baggageAllowanceDescs?: BaggageAllowanceDescDto[];
-
-    @Field(() => [LegDescDto], { nullable: true })
-    legDescs?: LegDescDto[];
-
-    @Field(() => [ItineraryGroupDto], { nullable: true })
-    itineraryGroups?: ItineraryGroupDto[];
+    @Field(() => [itineraryGroupsDto])
+    itineraryGroups: itineraryGroupsDto[];
 }

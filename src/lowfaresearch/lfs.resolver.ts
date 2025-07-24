@@ -7,7 +7,7 @@ import GraphQLJSON from 'graphql-type-json';
 export class RevalidateResolver {
     constructor(private readonly revalidateService: LfsService) {}
 
-    @Query(() => GraphQLJSON) // or a custom output type if you want
+    @Query(() => GraphQLJSON)
     getSabreRevalidateBody(@Args('input') input: RevalidateDto): any {
         return this.revalidateService.RevalidateFlights(input);
     }

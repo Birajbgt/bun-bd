@@ -166,6 +166,7 @@ input FlightDetailsDto {
 
 type GroupedItineraryResponseDto {
   LegDescription: LegDescriptionDto!
+  messages: [MessageDto!]!
   sortedItineraries: [SortedItineraryDto!]!
   statistics: Float!
 }
@@ -202,6 +203,13 @@ type LoginResponse {
   success: Boolean!
 }
 
+type MessageDto {
+  code: String!
+  severity: String!
+  text: String!
+  type: String!
+}
+
 type Mutation {
   createAgency(input: CreateAgencyRequest!): CreateAgencyResponse!
   createAgent(input: CreateAgentRequest!): CreateAgentResponse!
@@ -218,12 +226,11 @@ type PassengerInfoDto {
   bookingCode: String!
   cabinCode: String!
   currency: String!
-  fareBasisCode: String!
   mealCode: String!
-  nonRefundable: String!
+  nonRefundable: Boolean!
   passengerNumber: Float!
   passengerType: String!
-  seatsAvailable: Float!
+  segmentDetails: [segmentDetailsDTO!]!
   taxFare: Float!
   totalFare: Float!
 }
@@ -317,10 +324,8 @@ type SortedItineraryDto {
   departureTime: String!
   destinationCode: String!
   fareDetails: FareDetailDto!
-  flightDuration: Float!
   gds: String!
   itineraryLegDescs: [ItineraryLegDescDto!]!
-  layoverTime: String!
   nonRefundable: Boolean!
   originCode: String!
   passengerInfos: [PassengerInfoDto!]!
@@ -373,4 +378,12 @@ enum UserRole {
   AGENCY
   AGENT
   USER
+}
+
+type segmentDetailsDTO {
+  availabilityBreak: Boolean
+  bookingCode: String!
+  cabinCode: String!
+  mealCode: String!
+  seatsAvailable: Float!
 }

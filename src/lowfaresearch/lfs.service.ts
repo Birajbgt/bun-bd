@@ -1,47 +1,22 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
-
-import { SabreUtil } from '@/common/utils/sabre.util';
-import { ConfigService } from '@nestjs/config';
 import { RevalidateDto } from '@/lowfaresearch/lfs.schema';
-import { RevalidateBuilder } from '@/lowfaresearch/dtos/lfs-request.dto';
+import { SabreLfsAdapterService } from '@/adapters/sabre/lfs.adapter';
 
 @Injectable()
 export class LfsService {
-    private readonly restURL;
-    constructor(
-        private readonly tokenService: SabreUtil,
-        private configService: ConfigService
-        // private readonly sabreService: SabreService
-    ) {
-        const sabrerestapiurl = this.configService.get<'string'>('SABRE_REST_API_URL');
-        if (!sabrerestapiurl) {
-            throw new Error('Failed to get SABRE_REST_API_URL from env');
-        }
-        this.restURL = sabrerestapiurl;
-    }
+    private readonly logger = new Logger(LfsService.name);
 
-    private headers: { Authorization: string };
+    constructor(private readonly sabreAdapterService: SabreLfsAdapterService) {}
 
     async RevalidateFlights(input: RevalidateDto): Promise<any> {
-        const token = await this.tokenService.getRestToken();
-        if (!token) throw new Error('Sabre token missing');
-        const requestBody = RevalidateBuilder.getRevalidateRequestBody(input);
-        this.headers = {
-            Authorization: `Bearer ${token.access_token}`,
-        };
-
         try {
-            const response = await axios.post(`${this.restURL}/v4/shop/flights/revalidate`, requestBody, {
-                headers: this.headers,
-            });
-
-            return response.data;
+            return await this.sabreAdapterService.sabreLfs(input);
         } catch (error) {
             if (axios.isAxiosError(error)) {
-                console.error('Axios error:', error.response?.data || error.message);
+                this.logger.error('Axios error:', error.response?.data || error.message);
             } else {
-                console.error('Unexpected error:', error);
+                this.logger.error('Unexpected error:', error);
             }
             throw error;
         }

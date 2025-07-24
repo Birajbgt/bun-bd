@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 
 import { SabreUtil } from '@/common/utils/sabre.util';
@@ -10,6 +10,8 @@ import { XMLUtil } from '@/common/utils/xml.util';
 
 @Injectable()
 export class PnrService {
+    private readonly logger = new Logger(PnrService.name);
+
     private readonly restURL: string;
     private readonly soapURL: string;
     constructor(
@@ -37,7 +39,6 @@ export class PnrService {
         if (!token) throw new Error('Sabre token missing');
         const dto = new PnrRequestDto(input);
         const requestBody = dto.requestBody;
-        console.log(requestBody);
 
         this.headers = {
             Authorization: `Bearer ${token.access_token}`,
@@ -51,14 +52,13 @@ export class PnrService {
                 headers: this.headers,
                 params: this.params,
             });
-            console.log(response.data);
 
             return response.data;
         } catch (error) {
             if (axios.isAxiosError(error)) {
-                console.error('Axios error:', error.response?.data || error.message);
+                this.logger.error('Axios error:', error.response?.data || error.message);
             } else {
-                console.error('Unexpected error:', error);
+                this.logger.error('Unexpected error:', error);
             }
             throw error;
         }
@@ -73,17 +73,15 @@ export class PnrService {
                 .replace(/{{token}}/g, token.access_token)
                 .replace(/{{confirmationId}}/g, input.PNR_Id);
 
-            const response = await axios.post(this.soapURL, xmlPayload, {
+            return await axios.post(this.soapURL, xmlPayload, {
                 headers: {
                     'Content-Type': 'text/xml',
                     Accept: 'text/xml',
                     Action: 'GetReservationRQ',
                 },
             });
-            console.log(response);
-            return response;
         } catch (error) {
-            console.error('Error deleting PNR:', error);
+            this.logger.error('Error deleting PNR:', error);
             return null;
         }
     }
@@ -106,10 +104,9 @@ export class PnrService {
                 },
             });
 
-            console.log('PNR deletion response:', deleteResponse.data);
             return deleteResponse.data;
         } catch (error) {
-            console.error('Error deleting PNR:', error);
+            this.logger.error('Error deleting PNR:', error);
             throw error;
         }
     }
