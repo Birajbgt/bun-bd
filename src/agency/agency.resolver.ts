@@ -6,10 +6,12 @@ import {
     GetAgencyByIdResponse,
     GetAllAgenciesResponse,
 } from '@/agency/agency.schema';
-import { Logger } from '@nestjs/common';
+import { Logger, UseGuards } from '@nestjs/common';
 import { AgencyEntity } from '@/agency/agency.entity';
+import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 
 @Resolver()
+@UseGuards(JwtAuthGuard)
 export class AgencyResolver {
     private readonly logger = new Logger(AgencyResolver.name);
 

@@ -1,5 +1,5 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { Logger } from '@nestjs/common';
+import { Logger, UseGuards } from '@nestjs/common';
 import { AgentService } from '@/agent/agent.service';
 import {
     CreateAgentRequest,
@@ -8,8 +8,10 @@ import {
     GetAllAgentsResponse,
 } from '@/agent/agent.schema';
 import { AgentEntity } from '@/agent/agent.entity';
+import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 
 @Resolver()
+@UseGuards(JwtAuthGuard)
 export class AgentResolver {
     private readonly logger = new Logger(AgentResolver.name);
 

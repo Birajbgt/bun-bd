@@ -7,9 +7,11 @@ import {
     GetAllSubAdminsResponse,
     GetSubAdminByIdResponse,
 } from '@/admin/admin.schema';
-import { InternalServerErrorException, Logger } from '@nestjs/common';
+import { InternalServerErrorException, Logger, UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 
 @Resolver(() => AdminEntity)
+@UseGuards(JwtAuthGuard)
 export class AdminResolver {
     private readonly logger = new Logger(AdminResolver.name);
 
