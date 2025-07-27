@@ -1,6 +1,6 @@
 import { plainToInstance } from 'class-transformer';
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
-import { AdminEntity } from '@/admin/admin.entity';
+import { Admin } from '@/admin/admin.entity';
 import { CreateSubAdminRequest } from '@/admin/admin.schema';
 import { AdminRole } from '@/common/enum/admin.enum';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
@@ -18,7 +18,7 @@ export class AdminService {
     async createSubAdmin(input: CreateSubAdminRequest): Promise<string> {
         try {
             const hashedPassword = await this.bcryptUtil.hashPassword(input.password);
-            const admin: AdminEntity = plainToInstance(AdminEntity, {
+            const admin: Admin = plainToInstance(Admin, {
                 ...input,
                 hashedPassword,
                 role: AdminRole.SUBADMIN,
@@ -30,9 +30,33 @@ export class AdminService {
         }
     }
 
-    async getAdminByEmail(email: string): Promise<AdminEntity | null> {
+    async getAllSubAdmins(limit: number, offset: number): Promise<{ admins: Admin[]; total: number }> {
         try {
-            const admin = await this.repo.getAdminByEmail(email);
+            const [admins, total] = await this.repo.getAllSubAdmins(limit, offset);
+            return { admins, total };
+        } catch (error) {
+            this.logger.error('Error fetching sub-admins:', error);
+            throw new InternalServerErrorException('Failed to retrieve sub-admins');
+        }
+    }
+
+    async getSubAdminById(id: string): Promise<Admin | null> {
+        try {
+            const admin = await this.repo.getSubAdminById(id);
+            if (!admin) {
+                this.logger.error('Sub-admin not found');
+                return null;
+            }
+            return admin;
+        } catch (error) {
+            this.logger.error('Error fetching sub-admin by ID:', error);
+            throw new InternalServerErrorException('Failed to retrieve sub-admin');
+        }
+    }
+
+    async getAdminIdAndHashedPasswordByEmail(email: string): Promise<Pick<Admin, 'id' | 'hashedPassword'> | null> {
+        try {
+            const admin = await this.repo.getAdminIdAndHashedPasswordByEmail(email);
             if (!admin) {
                 this.logger.error('Admin not found');
                 return null;

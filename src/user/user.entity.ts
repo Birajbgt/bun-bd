@@ -4,9 +4,9 @@ import { IsEnum, IsOptional, MaxLength, MinLength } from 'class-validator';
 import { Column, Entity } from 'typeorm';
 import { CommonUserEntity } from '@/common/entities/common-user.entity';
 
-@Entity()
+@Entity('users')
 @ObjectType()
-export class UserEntity extends CommonUserEntity {
+export class User extends CommonUserEntity {
     @Field(() => String)
     @Column({ type: 'varchar', nullable: false })
     @MinLength(2)

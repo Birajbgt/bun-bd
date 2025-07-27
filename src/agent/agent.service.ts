@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
 import { plainToInstance } from 'class-transformer';
 import { AgentRepository } from '@/agent/agent.repository';
-import { AgentEntity } from '@/agent/agent.entity';
+import { Agent } from '@/agent/agent.entity';
 import { CreateAgentRequest } from '@/agent/agent.schema';
 
 @Injectable()
@@ -17,7 +17,7 @@ export class AgentService {
     async createAgent(input: CreateAgentRequest): Promise<string> {
         try {
             const hashedPassword = await this.bcryptUtil.hashPassword(input.password);
-            const agency = plainToInstance(AgentEntity, {
+            const agency = plainToInstance(Agent, {
                 ...input,
                 hashedPassword,
             });
@@ -28,9 +28,33 @@ export class AgentService {
         }
     }
 
-    async getAgentByEmail(email: string): Promise<AgentEntity | null> {
+    async getAllAgents(limit: number, offset: number): Promise<{ agents: Agent[]; total: number }> {
         try {
-            const agent = await this.repo.getAgentByEmail(email);
+            const [agents, total] = await this.repo.getAllAgents(limit, offset);
+            return { agents, total };
+        } catch (error) {
+            this.logger.error('Error fetching agents:', error);
+            throw error;
+        }
+    }
+
+    async getAgentById(id: string): Promise<Agent | null> {
+        try {
+            const agent = await this.repo.getAgentById(id);
+            if (!agent) {
+                this.logger.error('Agent not found');
+                return null;
+            }
+            return agent;
+        } catch (error) {
+            this.logger.error('Error fetching agent by ID:', error);
+            throw error;
+        }
+    }
+
+    async getAgentIdAndPasswordHashByEmail(email: string): Promise<Pick<Agent, 'id' | 'hashedPassword'> | null> {
+        try {
+            const agent = await this.repo.getAgentIdAndPasswordHashByEmail(email);
             if (!agent) {
                 this.logger.error('Agent not found for email: ' + email + '');
                 return null;

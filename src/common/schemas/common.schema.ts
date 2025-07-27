@@ -1,4 +1,5 @@
-import { Field, ObjectType } from '@nestjs/graphql';
+import { Field, InputType, ObjectType } from '@nestjs/graphql';
+import { IsNumber } from 'class-validator';
 
 @ObjectType()
 export class CommonResponse {
@@ -8,6 +9,22 @@ export class CommonResponse {
     @Field(() => String)
     message: string;
 
-    @Field(() => String, { nullable: false })
+    @Field(() => String, { nullable: true })
     errorCode?: string;
+}
+
+@InputType()
+export class PaginationRequest {
+    @Field(() => Number)
+    @IsNumber()
+    limit: number;
+
+    @Field(() => Number)
+    @IsNumber()
+    offset: number;
+}
+
+export class PaginationResponse extends CommonResponse {
+    @Field(() => Number)
+    total: number;
 }

@@ -10,7 +10,7 @@ export class GraphQLExceptionFilter implements GqlExceptionFilter {
         const response = error.getResponse();
 
         let message = 'Internal server error';
-        let errorCode = 'INTERNAL_ERROR';
+        let errorCode = 'INTERNAL_SERVER__ERROR';
 
         if (typeof response === 'string') {
             message = response;

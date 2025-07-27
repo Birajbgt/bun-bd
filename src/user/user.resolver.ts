@@ -1,10 +1,11 @@
-import { Resolver, Mutation, Args } from '@nestjs/graphql';
-import { InternalServerErrorException, Logger, UnauthorizedException } from '@nestjs/common';
-import { CreateUserInput, CreateUserResponse } from './user.schema';
-import { UserService } from './user.service';
-import { UserEntity } from './user.entity';
+import { Resolver, Mutation, Args, Query } from '@nestjs/graphql';
+import { InternalServerErrorException, Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { CreateUserInput, CreateUserResponse, GetAllUsersResponse, GetUserByIdResponse } from '@/user/user.schema';
+import { UserService } from '@/user/user.service';
+import { User } from '@/user/user.entity';
+import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 
-@Resolver(() => UserEntity)
+@Resolver(() => User)
 export class UserResolver {
     private readonly logger = new Logger(UserResolver.name);
 
@@ -27,6 +28,43 @@ export class UserResolver {
             }
             this.logger.error('Unexpected error during user creation:', error);
             throw new InternalServerErrorException('Failed to create user');
+        }
+    }
+
+    @Query(() => [User])
+    @UseGuards(JwtAuthGuard)
+    async getAllUsers(@Args('limit') limit: number, @Args('offset') offset: number): Promise<GetAllUsersResponse> {
+        try {
+            const res = await this.service.getAllUsers(limit, offset);
+            return {
+                success: true,
+                message: 'Users fetched successfully',
+                users: res.users,
+                total: res.total,
+            };
+        } catch (error) {
+            this.logger.error('Error fetching users:', error);
+            throw new InternalServerErrorException('Failed to fetch users');
+        }
+    }
+
+    @Query(() => User)
+    @UseGuards(JwtAuthGuard)
+    async getUserById(@Args('id') id: string): Promise<GetUserByIdResponse | null> {
+        try {
+            const res = await this.service.getUserById(id);
+            if (!res) {
+                this.logger.error('User not found with id: ' + id + '');
+                return null;
+            }
+            return {
+                success: true,
+                message: 'User fetched successfully',
+                user: res,
+            };
+        } catch (error) {
+            this.logger.error('Error fetching user by id:', error);
+            throw new InternalServerErrorException('Failed to fetch user by id');
         }
     }
 }

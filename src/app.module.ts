@@ -10,11 +10,13 @@ import * as joiInstance from 'joi';
 import { BfmModule } from '@/bfm/bfm.module';
 import { AuthModule } from '@/auth/auth.module';
 import { AdminModule } from '@/admin/admin.module';
-import { RevalidateModule } from '@/lowfaresearch/lfs.module';
+import { RevalidateModule } from '@/lfs/lfs.module';
 import { PnrModule } from '@/pnr/pnr.module';
 import { TicketModule } from '@/ticket/ticket.module';
 import { AgencyModule } from '@/agency/agency.module';
 import { AgentModule } from '@/agent/agent.module';
+import { AdapterModule } from '@/adapters/adapter.module';
+import { UploadModule } from '@/upload/upload.module';
 
 @Module({
     imports: [
@@ -29,8 +31,11 @@ import { AgentModule } from '@/agent/agent.module';
         RevalidateModule,
         PnrModule,
         TicketModule,
+        AdapterModule,
+        UploadModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
+                // Database config
                 DB_HOST: joiInstance.string().required(),
                 DB_PORT: joiInstance.string().required(),
                 DB_USERNAME: joiInstance.string().required(),
@@ -38,17 +43,33 @@ import { AgentModule } from '@/agent/agent.module';
                 DB_DATABASE: joiInstance.string().required(),
                 DB_SYNC: joiInstance.string().default('false'),
                 DB_LOG: joiInstance.string().default('false'),
+
+                // Application config
                 NAMESPACE: joiInstance.string().required(),
+                PORT: joiInstance.string().default('3000'),
+                CORS_ORIGINS: joiInstance.string().default('http://localhost:3000'),
+
+                // JWT config
                 ACCESS_TOKEN_SECRET: joiInstance.string().required(),
                 REFRESH_TOKEN_SECRET: joiInstance.string().required(),
                 ACCESS_TOKEN_EXPIRES_IN: joiInstance.string().required(),
                 REFRESH_TOKEN_EXPIRES_IN: joiInstance.string().required(),
+
+                // Sabre API config
                 SABRE_CREDENTIALS: joiInstance.string().required(),
                 SABRE_SOAP_API_URL: joiInstance.string().required(),
                 SABRE_PASSWORD: joiInstance.string().required(),
                 SABRE_REST_API_URL: joiInstance.string().required(),
                 SABRE_USERNAME: joiInstance.string().required(),
                 SABRE_ORG: joiInstance.string().required(),
+
+                // Redis config
+                REDIS_HOST: joiInstance.string().default('localhost'),
+                REDIS_PORT: joiInstance.string().default('6379'),
+
+                // RabbitMQ config
+                RMQ_URL: joiInstance.string().default('amqp://localhost:5672'),
+                RMQ_EMAIL_QUEUE: joiInstance.string().default('email_queue'),
             }),
             validationOptions: { abortEarly: true },
             isGlobal: true,

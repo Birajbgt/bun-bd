@@ -1,12 +1,11 @@
-import { Column, Entity, Index } from 'typeorm';
+import { Column, Index } from 'typeorm';
 import { Field, ObjectType } from '@nestjs/graphql';
 import { CommonEntity } from '@/common/entities/common.entity';
 import { IsEmail, IsEnum, IsNumber, IsOptional, IsPhoneNumber, IsString, MaxLength, MinLength } from 'class-validator';
 import { UserGender } from '@/common/enum/user.enum';
 
-@Entity()
 @ObjectType()
-export class CommonUserEntity extends CommonEntity {
+export abstract class CommonUserEntity extends CommonEntity {
     @Field(() => String)
     @Column({ type: 'varchar', nullable: false, unique: true })
     @IsEmail()

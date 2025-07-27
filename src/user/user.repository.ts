@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { UserEntity } from './user.entity';
+import { User } from '@/user/user.entity';
 
 @Injectable()
 export class UserRepository {
@@ -8,9 +8,9 @@ export class UserRepository {
 
     constructor(private readonly dataSource: DataSource) {}
 
-    async createUser(data: Partial<UserEntity>): Promise<UserEntity> {
+    async createUser(data: Partial<User>): Promise<User> {
         try {
-            const userRepo = this.dataSource.getRepository(UserEntity);
+            const userRepo = this.dataSource.getRepository(User);
             const user = userRepo.create(data);
             return await userRepo.save(user);
         } catch (error) {
@@ -19,12 +19,63 @@ export class UserRepository {
         }
     }
 
-    async getUserById(id: string): Promise<UserEntity | null> {
+    async getAllUsers(limit: number, offset: number): Promise<[users: User[], total: number]> {
         try {
-            const userRepo = this.dataSource.getRepository(UserEntity);
-            const user = await userRepo.findOneBy({ id });
+            const userRepo = this.dataSource.getRepository(User);
+            return await userRepo.findAndCount({
+                skip: offset,
+                take: limit,
+                select: ['id', 'firstName', 'middleName', 'lastName', 'accountType', 'email', 'nationality', 'phone'],
+            });
+        } catch (error) {
+            this.logger.error('Error fetching agents:', error);
+            throw error;
+        }
+    }
+
+    async getUserById(id: string): Promise<User | null> {
+        try {
+            const userRepo = this.dataSource.getRepository(User);
+            const user = await userRepo.findOne({
+                where: {
+                    id,
+                },
+                select: [
+                    'id',
+                    'firstName',
+                    'middleName',
+                    'lastName',
+                    'accountType',
+                    'email',
+                    'nationality',
+                    'phone',
+                    'address',
+                    'dateOfBirth',
+                    'gender',
+                ],
+            });
+
             if (!user) {
-                this.logger.warn(`User not found with id: ${id}`);
+                this.logger.warn(`User not found with ID: ${id}`);
+                return null;
+            }
+
+            return user;
+        } catch (error) {
+            this.logger.error('Error fetching user by ID:', error);
+            throw error;
+        }
+    }
+
+    async getUserIdAndHashedPasswordByEmail(email: string): Promise<Pick<User, 'id' | 'hashedPassword'> | null> {
+        try {
+            const userRepo = this.dataSource.getRepository(User);
+            const user = await userRepo.findOne({
+                where: { email },
+                select: ['id', 'hashedPassword'],
+            });
+            if (!user) {
+                this.logger.warn(`User not found with email: ${email}`);
                 return null;
             }
             return user;

@@ -1,16 +1,19 @@
 ﻿import { Injectable } from '@nestjs/common';
 import { BfmRequestInput } from '@/bfm/bfm.schema';
+import { GroupedItineraryResponseDto, PassengerInfoDto, ScheduleDto, SortedItineraryDto } from '@/bfm/dtos/bfm.dto';
 import {
-    BaggageInfoDto,
-    GroupedItineraryResponseDto,
-    PassengerInfoDto,
-    ScheduleDto,
-    SortedItineraryDto,
-} from '@/bfm/dtos/bfm.dto';
+    BaggageAllowanceDescDto,
+    baggageInformationDto,
+    groupedItineraryResponseDto,
+    LegDescsDto,
+    ScheduleDescsDto,
+    segmentDTO,
+} from '@/bfm/dtos/sabre-bfm.dto';
+import { formatDescriptionToKgOnly, formatIfPieceCount } from '@/common/utils/baggage.util';
 
 @Injectable()
 export class NormalizeResponse {
-    static getLegDescriptionFromInput(input: BfmRequestInput): {
+    getLegDescriptionFromInput(input: BfmRequestInput): {
         DepartureDate: string;
         DepartureLocation: string;
         ArrivalLocation: string;
@@ -29,25 +32,31 @@ export class NormalizeResponse {
             ArrivalLocation: firstSegment.destination,
         };
     }
-    static getSortedItineraries(sabreData: any): SortedItineraryDto[] {
+    getSortedItineraries(sabreData: groupedItineraryResponseDto): SortedItineraryDto[] {
         const itineraries: SortedItineraryDto[] = [];
         const groups = sabreData?.itineraryGroups || [];
         const legDescs = sabreData?.legDescs || [];
 
-        const legMap = legDescs.reduce((map: Record<string, any>, desc: any) => {
-            if (desc?.id) {
-                map[desc.id] = desc;
-            }
-            return map;
-        }, {});
+        const legMap = legDescs.reduce(
+            (map: Record<string, LegDescsDto>, desc: LegDescsDto) => {
+                if (desc?.id) {
+                    map[desc.id] = desc;
+                }
+                return map;
+            },
+            {} as Record<string, LegDescsDto>
+        );
 
         const scheduleDescs = sabreData?.scheduleDescs || [];
-        const scheduleMap = scheduleDescs.reduce((map: Record<string, any>, desc: any) => {
-            if (desc?.id) {
-                map[desc.id] = desc;
-            }
-            return map;
-        }, {});
+        const scheduleMap = scheduleDescs.reduce(
+            (map: Record<string, ScheduleDescsDto>, desc: ScheduleDescsDto) => {
+                if (desc?.id) {
+                    map[desc.id] = desc;
+                }
+                return map;
+            },
+            {} as Record<string, ScheduleDescsDto>
+        );
 
         for (const group of groups) {
             const itinerariesInGroup = group.itineraries || [];
@@ -80,19 +89,21 @@ export class NormalizeResponse {
                                 const currentDepartureDate = previousArrivalDate;
                                 let arrivalDate = currentDepartureDate;
 
-                                if (sched?.arrival?.dateAdjustment && sched.arrival.dateAdjustment > 0) {
+                                const dateAdjustment = Number(sched?.arrival?.dateAdjustment || 0);
+
+                                if (dateAdjustment > 0) {
                                     const depDateObj = new Date(currentDepartureDate);
-                                    depDateObj.setDate(depDateObj.getDate() + sched.arrival.dateAdjustment);
+                                    depDateObj.setDate(depDateObj.getDate() + dateAdjustment);
                                     arrivalDate = depDateObj.toISOString().split('T')[0];
                                 }
 
                                 previousArrivalDate = arrivalDate;
 
-                                schedules.push({
+                                schedules.push(<ScheduleDto>{
                                     ref: sched.id || '',
                                     operatingCode: sched.carrier?.operating || '',
                                     marketingCode: sched.carrier?.marketing || '',
-                                    flightNumber: parseInt(sched.carrier?.operatingFlightNumber || '0', 10),
+                                    flightNumber: parseInt(String(sched.carrier?.operatingFlightNumber || '0'), 10),
                                     departureAirport: sched.departure?.airport || '',
                                     departureCity: sched.departure?.city || '',
                                     departureCountry: sched.departure?.country || '',
@@ -118,30 +129,54 @@ export class NormalizeResponse {
                     const firstPricing = itinerary.pricingInformation[0];
                     const passengerInfoList = firstPricing.fare?.passengerInfoList || [];
                     const refundable = firstPricing.fare?.passengerInfoList?.[0]?.passengerInfo?.nonRefundable || false;
+                    const baggageAllowanceDescs = sabreData?.baggageAllowanceDescs || [];
+                    const baggageAllowanceDescsMap: Record<string | number, BaggageAllowanceDescDto> =
+                        Object.fromEntries(
+                            baggageAllowanceDescs.map((desc: BaggageAllowanceDescDto) => [desc.id, desc])
+                        );
 
                     for (const info of passengerInfoList) {
                         const pax = info.passengerInfo;
                         if (!pax) continue;
                         const passengerFare = pax.passengerTotalFare;
-                        // const baggageInfo: BaggageInfoDto[] = (pax.baggageInformation || []).map(baggage => {
-                        //     const allowance = baggageMap.get(baggage?.allowance?.ref) || {};
-                        //     return BaggageInfoDto.fromSabreData(baggage, allowance);
-                        // });
                         passengerInfos.push({
                             passengerType: pax.passengerType || 'ADT',
                             passengerNumber: pax.passengerNumber || 1,
                             cabinCode: pax?.fareComponents?.[0]?.segments?.[0]?.segment?.cabinCode || 'z',
-                            seatsAvailable: pax.seatsAvailable || 9,
                             bookingCode: pax?.fareComponents?.[0]?.segments?.[0]?.segment.bookingCode || '',
                             mealCode: pax?.fareComponents?.[0]?.segments?.[0]?.segment.mealCode || '',
                             nonRefundable: refundable || true,
                             currency: passengerFare?.currency || 'USD',
-                            fareBasisCode: pax.passengerTotalFare?.equivalentAmount || 'uieiuq',
                             baseFare: passengerFare.equivalentAmount || 0,
                             taxFare: passengerFare.totalTaxAmount || 0,
-                            totalFare: passengerFare.totalFare || totalFare.baseFare + totalFare.totalTaxAmount || 0,
-                            baggageInfo: pax.baggageInfo,
-                            segmentDetails: [],
+                            totalFare:
+                                passengerFare.totalFare ||
+                                passengerFare.equivalentAmount + totalFare.totalTaxAmount ||
+                                0,
+                            baggageInfo: (pax.baggageInformation || []).map((baggage: baggageInformationDto) => {
+                                const allowance = baggageAllowanceDescsMap[baggage.allowance.ref] || {};
+                                const defaultDescription = formatDescriptionToKgOnly(allowance?.description1 || '');
+                                const fallbackDescription = formatIfPieceCount(baggage.provisionType, allowance);
+
+                                return {
+                                    provisionType: baggage.provisionType || '',
+                                    airlineCode: baggage.airlineCode || '',
+                                    weight: allowance?.weight,
+                                    unit: allowance?.unit || '',
+                                    description: defaultDescription || fallbackDescription,
+                                    description1: allowance?.description2,
+                                };
+                            }),
+                            segmentDetails:
+                                pax?.fareComponents?.flatMap((fc: { segments: segmentDTO[] }) =>
+                                    fc.segments.map((seg) => ({
+                                        bookingCode: seg?.segment?.bookingCode || '',
+                                        cabinCode: seg?.segment?.cabinCode || '',
+                                        mealCode: seg?.segment?.mealCode,
+                                        seatsAvailable: seg?.segment?.seatsAvailable ?? '',
+                                        availabilityBreak: seg?.segment?.availabilityBreak,
+                                    }))
+                                ) || [],
                         });
                     }
                 }
@@ -161,14 +196,14 @@ export class NormalizeResponse {
                         ticketDate: ticketDate || '',
                         ticketTime: ticketTime || '',
                         totalStops: schedules.length - 1,
-                        flightDuration: itinerary.totalFlightDuration || 0,
-                        layoverTime: itinerary.totalLayoverTime || '0:00',
                         airlineCode: schedules[0]?.operatingCode || '',
                         airlineName: schedules[0]?.marketingCode || '',
-                        airlineLogo:
-                            `https://pics.avs.io/200/200/${schedules[0]?.operatingCode}@2x.png` ||
-                            `https://pics.avs.io/200/200/${schedules[0]?.marketingCode}@2x.png`,
-                        nonRefundable: itinerary?.pricingInformation?.[0].nonRefundable || false,
+                        airlineLogo: schedules[0]?.operatingCode
+                            ? `https://pics.avs.io/200/200/${schedules[0]?.operatingCode}@2x.png`
+                            : `https://pics.avs.io/200/200/${schedules[0]?.marketingCode}@2x.png`,
+                        nonRefundable:
+                            itinerary?.pricingInformation?.[0].fare.passengerInfoList?.[0].passengerInfo
+                                .nonRefundable || false,
                         totalSeats:
                             itinerary?.pricingInformation?.[0]?.fare?.passengerInfoList?.[0]?.passengerInfo
                                 ?.fareComponents?.[0]?.segments?.[0]?.segment?.seatsAvailable || -1,
@@ -193,25 +228,11 @@ export class NormalizeResponse {
 
         return itineraries;
     }
-    static normalizeResponse(sabreResponse: any, input: BfmRequestInput): GroupedItineraryResponseDto {
+    normalizeResponse(sabreResponse: groupedItineraryResponseDto, input: BfmRequestInput): GroupedItineraryResponseDto {
         const data = sabreResponse || {};
-        let legDescription = {
-            DepartureDate: '',
-            DepartureLocation: '',
-            ArrivalLocation: '',
-        };
-
-        if (data?.itineraryGroups?.[0]?.itineraries?.[0]?.legs?.[0]) {
-            const firstLeg = data.itineraryGroups[0].itineraries[0].legs[0];
-            legDescription = {
-                DepartureDate: firstLeg.departureDate || '',
-                DepartureLocation: firstLeg.departureLocation || '',
-                ArrivalLocation: firstLeg.arrivalLocation || '',
-            };
-        }
-
         return {
             statistics: data?.statistics?.itineraryCount || 0,
+            messages: data.messages,
             LegDescription: this.getLegDescriptionFromInput(input),
             sortedItineraries: this.getSortedItineraries(data) || [],
         };

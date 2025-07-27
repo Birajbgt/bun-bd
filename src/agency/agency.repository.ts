@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { AgencyEntity } from '@/agency/agency.entity';
+import { Agency } from '@/agency/agency.entity';
 import { DataSource } from 'typeorm';
 
 @Injectable()
@@ -8,9 +8,9 @@ export class AgencyRepository {
 
     constructor(private readonly dataSource: DataSource) {}
 
-    async createAgency(input: AgencyEntity): Promise<string> {
+    async createAgency(input: Agency): Promise<string> {
         try {
-            const agencyRepo = this.dataSource.getRepository(AgencyEntity);
+            const agencyRepo = this.dataSource.getRepository(Agency);
             const agency = agencyRepo.create(input);
             await agencyRepo.save(agency);
             return agency.id;
@@ -20,11 +20,48 @@ export class AgencyRepository {
         }
     }
 
-    async getAgencyByEmail(email: string): Promise<AgencyEntity | null> {
+    async getAllAgencies(limit: number, offset: number): Promise<[agencies: Agency[], total: number]> {
         try {
-            const agencyRepo = this.dataSource.getRepository(AgencyEntity);
-            const agency = await agencyRepo.findOneBy({
-                email,
+            const agencyRepo = this.dataSource.getRepository(Agency);
+            return await agencyRepo.findAndCount({
+                skip: offset,
+                take: limit,
+                select: ['id', 'name', 'email', 'nationality', 'phone'],
+            });
+        } catch (error) {
+            this.logger.error('Error fetching agencies:', error);
+            throw error;
+        }
+    }
+
+    async getAgencyById(id: string): Promise<Agency | null> {
+        try {
+            const agencyRepo = this.dataSource.getRepository(Agency);
+            const agency = await agencyRepo.findOne({
+                where: {
+                    id,
+                },
+                select: ['id', 'name', 'email', 'phone', 'nationality', 'address', 'dateOfBirth', 'gender'],
+            });
+
+            if (!agency) {
+                this.logger.warn(`Agency not found with ID: ${id}`);
+                return null;
+            }
+
+            return agency;
+        } catch (error) {
+            this.logger.error('Error fetching agency by ID:', error);
+            throw error;
+        }
+    }
+
+    async getAgencyIdAndHashedPasswordByEmail(email: string): Promise<Pick<Agency, 'id' | 'hashedPassword'> | null> {
+        try {
+            const agencyRepo = this.dataSource.getRepository(Agency);
+            const agency = await agencyRepo.findOne({
+                where: { email },
+                select: ['id', 'hashedPassword'],
             });
             if (!agency) {
                 this.logger.error('Agency not found with email: ' + email);

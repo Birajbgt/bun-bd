@@ -2,7 +2,27 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
-type AgencyEntity {
+type Admin {
+  address: String
+  dateOfBirth: Float
+  email: String!
+  gender: UserGender
+  isEmailVerified: Boolean!
+  isPhoneVerified: Boolean!
+  name: String!
+  nationality: String
+  phone: String
+  role: AdminRole!
+  secondaryEmail: String
+  secondaryPhone: String
+}
+
+enum AdminRole {
+  SUBADMIN
+  SUPERADMIN
+}
+
+type Agency {
   address: String
   contactPersonName: String!
   contactPersonNumber: String!
@@ -19,7 +39,7 @@ type AgencyEntity {
   secondaryPhone: String
 }
 
-type AgentEntity {
+type Agent {
   address: String
   dateOfBirth: Float
   email: String!
@@ -67,7 +87,7 @@ input CreateAgencyRequest {
 }
 
 type CreateAgencyResponse {
-  errorCode: String!
+  errorCode: String
   id: String!
   message: String!
   success: Boolean!
@@ -83,7 +103,7 @@ input CreateAgentRequest {
 }
 
 type CreateAgentResponse {
-  errorCode: String!
+  errorCode: String
   id: String!
   message: String!
   success: Boolean!
@@ -109,7 +129,7 @@ input CreateSubAdminRequest {
 }
 
 type CreateSubAdminResponse {
-  errorCode: String!
+  errorCode: String
   id: String!
   message: String!
   success: Boolean!
@@ -117,11 +137,14 @@ type CreateSubAdminResponse {
 
 input CreateUserInput {
   email: String!
+  firstName: String!
+  lastName: String!
+  middleName: String
   password: String!
 }
 
 type CreateUserResponse {
-  errorCode: String!
+  errorCode: String
   id: String!
   message: String!
   success: Boolean!
@@ -138,7 +161,7 @@ input FlightDetailsDto {
   arrivalDateTime: String!
   departureDateTime: String!
   destinationLocation: String!
-  flightNumber: Float!
+  flightNumber: String!
   marketingAirline: String!
   operationAirline: String!
   originLocation: String!
@@ -146,6 +169,7 @@ input FlightDetailsDto {
 
 type GroupedItineraryResponseDto {
   LegDescription: LegDescriptionDto!
+  messages: [MessageDto!]!
   sortedItineraries: [SortedItineraryDto!]!
   statistics: Float!
 }
@@ -176,10 +200,17 @@ input LoginInput {
 
 type LoginResponse {
   accessToken: String!
-  errorCode: String!
+  errorCode: String
   message: String!
   refreshToken: String!
   success: Boolean!
+}
+
+type MessageDto {
+  code: String!
+  severity: String!
+  text: String!
+  type: String!
 }
 
 type Mutation {
@@ -198,12 +229,10 @@ type PassengerInfoDto {
   bookingCode: String!
   cabinCode: String!
   currency: String!
-  fareBasisCode: String!
   mealCode: String!
   nonRefundable: Boolean!
   passengerNumber: Float!
   passengerType: String!
-  seatsAvailable: Float!
   segmentDetails: [segmentDetailsDTO!]!
   taxFare: Float!
   totalFare: Float!
@@ -238,19 +267,28 @@ input Price {
 }
 
 type Query {
-  getAgencyById(id: String!): AgencyEntity!
+  getAgencyById(id: String!): Agency!
+  getAgentById(id: String!): Agent!
+  getAllAgencies(limit: Float!, offset: Float!): [Agency!]!
+  getAllAgents(limit: Float!, offset: Float!): [Agent!]!
+  getAllSubAdmins(limit: Float!, offset: Float!): [Admin!]!
+  getAllUsers(limit: Float!, offset: Float!): [User!]!
   getPnrRetrivalBody(input: Ticket!): JSON!
   getSabrePnrBody(input: CreatePnrInput!): JSON!
   getSabreRevalidateBody(input: RevalidateDto!): JSON!
+  getSubAdminById(id: String!): Admin!
+  getUserById(id: String!): User!
   searchFlights(input: BfmRequestInput!): GroupedItineraryResponseDto!
 }
 
 input RevalidateDto {
   adults: Float!
+  bookingCode: String!
+  cabinCode: String!
   children: Float!
+  countryCode: String!
   infants: Float!
   query: [FlightDetailsDto!]!
-  seatRequested: Float!
 }
 
 type ScheduleDto {
@@ -291,10 +329,8 @@ type SortedItineraryDto {
   departureTime: String!
   destinationCode: String!
   fareDetails: FareDetailDto!
-  flightDuration: Float!
   gds: String!
   itineraryLegDescs: [ItineraryLegDescDto!]!
-  layoverTime: String!
   nonRefundable: Boolean!
   originCode: String!
   passengerInfos: [PassengerInfoDto!]!
@@ -314,6 +350,28 @@ enum TravelClass {
   Y
 }
 
+type User {
+  accountType: UserAccountType!
+  address: String
+  dateOfBirth: Float
+  email: String!
+  firstName: String!
+  gender: UserGender
+  isEmailVerified: Boolean!
+  isPhoneVerified: Boolean!
+  lastName: String!
+  middleName: String
+  nationality: String
+  phone: String
+  secondaryEmail: String
+  secondaryPhone: String
+}
+
+enum UserAccountType {
+  GOOGLE
+  WEB
+}
+
 enum UserGender {
   FEMALE
   MALE
@@ -328,7 +386,7 @@ enum UserRole {
 }
 
 type segmentDetailsDTO {
-  availabilityBreak: Boolean!
+  availabilityBreak: Boolean
   bookingCode: String!
   cabinCode: String!
   mealCode: String!

@@ -13,8 +13,8 @@ export class PnrResolver {
         return this.pnrService.Pnr(input);
     }
     @Query(() => GraphQLJSON)
-    getPnrRetrivalBody(@Args('input') input: Ticket): any {
-        return this.pnrService.PnrRetrival(input);
+    getPnrRetrievalBody(@Args('input') input: Ticket): any {
+        return this.pnrService.PnrRetrieval(input);
     }
     @Mutation(() => String)
     deletePnr(@Args('input') input: Ticket): any {

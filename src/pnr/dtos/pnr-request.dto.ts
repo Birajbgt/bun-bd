@@ -132,7 +132,6 @@ export class PnrRequestDto {
     constructor(input: CreatePnrInput) {
         this.input = input;
 
-        // Map passenger info - CORRECTED: Removed document info from here
         const passengerInfo = input.passengers.map((passenger, index) => {
             const nameNumber = `${index + 1}.1`;
             return {
@@ -145,7 +144,6 @@ export class PnrRequestDto {
             };
         });
 
-        // Map flight segments
         const flightSegments = input.segments.map((segment) => ({
             DepartureDateTime: DateUtil.stripTimezone(segment.departureDateTime),
             FlightNumber: segment.flightNumber,
@@ -158,7 +156,6 @@ export class PnrRequestDto {
             OriginLocation: { LocationCode: segment.origin },
         }));
 
-        // Group passengers by type for pricing qualifier - FIXED: Proper grouping
         const passengerTypeCounts = input.passengers.reduce(
             (acc, passenger) => {
                 acc[passenger.passengerType] = (acc[passenger.passengerType] || 0) + 1;

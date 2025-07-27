@@ -1,5 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { AgencyEntity } from '@/agency/agency.entity';
+import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
+import { Agency } from '@/agency/agency.entity';
 import { CreateAgencyRequest } from '@/agency/agency.schema';
 import { AgencyRepository } from '@/agency/agency.repository';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
@@ -17,7 +17,7 @@ export class AgencyService {
     async createAgency(input: CreateAgencyRequest): Promise<string> {
         try {
             const hashedPassword = await this.bcryptUtil.hashPassword(input.password);
-            const agency = plainToInstance(AgencyEntity, {
+            const agency = plainToInstance(Agency, {
                 ...input,
                 hashedPassword,
             });
@@ -28,9 +28,33 @@ export class AgencyService {
         }
     }
 
-    async getAgencyByEmail(email: string): Promise<AgencyEntity | null> {
+    async getAllAgencies(limit: number, offset: number): Promise<{ admins: Agency[]; total: number }> {
         try {
-            const agency = await this.repo.getAgencyByEmail(email);
+            const [agencies, total] = await this.repo.getAllAgencies(limit, offset);
+            return { admins: agencies, total };
+        } catch (error) {
+            this.logger.error('Error fetching agencies:', error);
+            throw new InternalServerErrorException('Failed to retrieve agencies');
+        }
+    }
+
+    async getAgencyById(id: string): Promise<Agency | null> {
+        try {
+            const admin = await this.repo.getAgencyById(id);
+            if (!admin) {
+                this.logger.error('Agency not found');
+                return null;
+            }
+            return admin;
+        } catch (error) {
+            this.logger.error('Error fetching agency by ID:', error);
+            throw new InternalServerErrorException('Failed to retrieve agency');
+        }
+    }
+
+    async getAgencyIdAndHashedPasswordByEmail(email: string): Promise<Pick<Agency, 'id' | 'hashedPassword'> | null> {
+        try {
+            const agency = await this.repo.getAgencyIdAndHashedPasswordByEmail(email);
             if (!agency) {
                 this.logger.error('Agency Not found for email: ' + email + '');
                 return null;
