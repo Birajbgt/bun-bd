@@ -4,7 +4,7 @@ import { IsEnum, MaxLength, MinLength } from 'class-validator';
 import { CommonUserEntity } from '@/common/entities/common-user.entity';
 import { AdminRole } from '@/common/enum/admin.enum';
 
-@Entity()
+@Entity('admins')
 @ObjectType()
 export class Admin extends CommonUserEntity {
     @Field(() => String)

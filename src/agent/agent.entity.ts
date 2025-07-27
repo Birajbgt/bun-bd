@@ -3,7 +3,7 @@ import { Field, ObjectType } from '@nestjs/graphql';
 import { MaxLength, MinLength } from 'class-validator';
 import { CommonUserEntity } from '@/common/entities/common-user.entity';
 
-@Entity()
+@Entity('agents')
 @ObjectType()
 export class Agent extends CommonUserEntity {
     @Field(() => String)

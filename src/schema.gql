@@ -2,7 +2,7 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
-type AdminEntity {
+type Admin {
   address: String
   dateOfBirth: Float
   email: String!
@@ -22,7 +22,7 @@ enum AdminRole {
   SUPERADMIN
 }
 
-type AgencyEntity {
+type Agency {
   address: String
   contactPersonName: String!
   contactPersonNumber: String!
@@ -39,7 +39,7 @@ type AgencyEntity {
   secondaryPhone: String
 }
 
-type AgentEntity {
+type Agent {
   address: String
   dateOfBirth: Float
   email: String!
@@ -267,17 +267,17 @@ input Price {
 }
 
 type Query {
-  getAgencyById(id: String!): AgencyEntity!
-  getAgentById(id: String!): AgentEntity!
-  getAllAgencies(limit: Float!, offset: Float!): [AgencyEntity!]!
-  getAllAgents(limit: Float!, offset: Float!): [AgentEntity!]!
-  getAllSubAdmins(limit: Float!, offset: Float!): [AdminEntity!]!
-  getAllUsers(limit: Float!, offset: Float!): [UserEntity!]!
+  getAgencyById(id: String!): Agency!
+  getAgentById(id: String!): Agent!
+  getAllAgencies(limit: Float!, offset: Float!): [Agency!]!
+  getAllAgents(limit: Float!, offset: Float!): [Agent!]!
+  getAllSubAdmins(limit: Float!, offset: Float!): [Admin!]!
+  getAllUsers(limit: Float!, offset: Float!): [User!]!
   getPnrRetrivalBody(input: Ticket!): JSON!
   getSabrePnrBody(input: CreatePnrInput!): JSON!
   getSabreRevalidateBody(input: RevalidateDto!): JSON!
-  getSubAdminById(id: String!): AdminEntity!
-  getUserById(id: String!): UserEntity!
+  getSubAdminById(id: String!): Admin!
+  getUserById(id: String!): User!
   searchFlights(input: BfmRequestInput!): GroupedItineraryResponseDto!
 }
 
@@ -348,12 +348,7 @@ enum TravelClass {
   Y
 }
 
-enum UserAccountType {
-  GOOGLE
-  WEB
-}
-
-type UserEntity {
+type User {
   accountType: UserAccountType!
   address: String
   dateOfBirth: Float
@@ -368,6 +363,11 @@ type UserEntity {
   phone: String
   secondaryEmail: String
   secondaryPhone: String
+}
+
+enum UserAccountType {
+  GOOGLE
+  WEB
 }
 
 enum UserGender {
