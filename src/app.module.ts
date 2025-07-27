@@ -35,6 +35,7 @@ import { UploadModule } from '@/upload/upload.module';
         UploadModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
+                // Database config
                 DB_HOST: joiInstance.string().required(),
                 DB_PORT: joiInstance.string().required(),
                 DB_USERNAME: joiInstance.string().required(),
@@ -42,17 +43,29 @@ import { UploadModule } from '@/upload/upload.module';
                 DB_DATABASE: joiInstance.string().required(),
                 DB_SYNC: joiInstance.string().default('false'),
                 DB_LOG: joiInstance.string().default('false'),
+
+                // Application config
                 NAMESPACE: joiInstance.string().required(),
+                PORT: joiInstance.string().default('3000'),
+                CORS_ORIGINS: joiInstance.string().default('http://localhost:3000'),
+
+                // JWT config
                 ACCESS_TOKEN_SECRET: joiInstance.string().required(),
                 REFRESH_TOKEN_SECRET: joiInstance.string().required(),
                 ACCESS_TOKEN_EXPIRES_IN: joiInstance.string().required(),
                 REFRESH_TOKEN_EXPIRES_IN: joiInstance.string().required(),
+
+                // Sabre API config
                 SABRE_CREDENTIALS: joiInstance.string().required(),
                 SABRE_SOAP_API_URL: joiInstance.string().required(),
                 SABRE_PASSWORD: joiInstance.string().required(),
                 SABRE_REST_API_URL: joiInstance.string().required(),
                 SABRE_USERNAME: joiInstance.string().required(),
                 SABRE_ORG: joiInstance.string().required(),
+
+                // RabbitMQ config
+                RMQ_URL: joiInstance.string().default('amqp://localhost:5672'),
+                RMQ_EMAIL_QUEUE: joiInstance.string().default('email_queue'),
             }),
             validationOptions: { abortEarly: true },
             isGlobal: true,
