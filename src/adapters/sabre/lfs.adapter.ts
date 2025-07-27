@@ -1,7 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { SabreUtil } from '@/common/utils/sabre.util';
 import { ConfigService } from '@nestjs/config';
-import { NormalizeResponse } from '@/common/utils/normalize-bfm-response.util';
 import axios, { AxiosResponse } from 'axios';
 import { groupedItineraryResponseDto, SabreBfmRawResponseDto } from '@/bfm/dtos/sabre-bfm.dto';
 import { RevalidateDto } from '@/lfs/lfs.schema';
@@ -12,20 +11,20 @@ import { NormalizeLfsResponse } from '@/common/utils/normalize-lfs-response.util
 export class SabreLfsAdapterService {
     private readonly logger = new Logger(SabreLfsAdapterService.name);
 
-    private readonly restURL;
+    private readonly restURL: string;
     private headers: { Authorization: string };
 
     constructor(
         private readonly tokenService: SabreUtil,
-        private configService: ConfigService,
-        private normalizeResponse: NormalizeResponse
+        private configService: ConfigService
     ) {
-        const sabrerestapiurl = this.configService.get<string>('SABRE_REST_API_URL');
-        if (!sabrerestapiurl) {
+        const sabreRestAPIUrl = this.configService.get<string>('SABRE_REST_API_URL');
+        if (!sabreRestAPIUrl) {
             throw new Error('Failed to get SABRE_REST_API_URL from env');
         }
-        this.restURL = sabrerestapiurl;
+        this.restURL = sabreRestAPIUrl;
     }
+
     async sabreLfs(input: RevalidateDto): Promise<any> {
         const token = await this.tokenService.getRestToken();
         if (!token) throw new Error('Sabre token missing');
