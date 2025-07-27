@@ -1,8 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
 import { CreateUserInput } from './user.schema';
-import { UserEntity } from './user.entity';
+import { User } from './user.entity';
 import { UserRepository } from './user.repository';
+import { UserAccountType } from '@/common/enum/user.enum';
 
 @Injectable()
 export class UserService {
@@ -18,6 +19,10 @@ export class UserService {
             const hashedPassword = await this.bcryptUtil.hashPassword(input.password);
             const user = await this.userRepo.createUser({
                 email: input.email,
+                firstName: input.firstName,
+                middleName: input.middleName,
+                lastName: input.lastName,
+                accountType: UserAccountType.WEB,
                 hashedPassword,
             });
             return user.id;
@@ -27,7 +32,7 @@ export class UserService {
         }
     }
 
-    async getAllUsers(limit: number, offset: number): Promise<{ users: UserEntity[]; total: number }> {
+    async getAllUsers(limit: number, offset: number): Promise<{ users: User[]; total: number }> {
         try {
             const [users, total] = await this.userRepo.getAllUsers(limit, offset);
             return { users, total };
@@ -37,7 +42,7 @@ export class UserService {
         }
     }
 
-    async getUserById(id: string): Promise<UserEntity | null> {
+    async getUserById(id: string): Promise<User | null> {
         try {
             return await this.userRepo.getUserById(id);
         } catch (error) {
@@ -46,7 +51,7 @@ export class UserService {
         }
     }
 
-    async getUserIdAndHashedPasswordByEmail(id: string): Promise<Pick<UserEntity, 'id' | 'hashedPassword'> | null> {
+    async getUserIdAndHashedPasswordByEmail(id: string): Promise<Pick<User, 'id' | 'hashedPassword'> | null> {
         try {
             return await this.userRepo.getUserIdAndHashedPasswordByEmail(id);
         } catch (error) {

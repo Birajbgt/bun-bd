@@ -6,7 +6,7 @@ import { AdminRole } from '@/common/enum/admin.enum';
 
 @Entity()
 @ObjectType()
-export class AdminEntity extends CommonUserEntity {
+export class Admin extends CommonUserEntity {
     @Field(() => String)
     @Column({ type: 'varchar', nullable: false })
     @MinLength(2)

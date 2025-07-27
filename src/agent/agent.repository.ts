@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { AgentEntity } from '@/agent/agent.entity';
+import { Agent } from '@/agent/agent.entity';
 
 @Injectable()
 export class AgentRepository {
@@ -8,9 +8,9 @@ export class AgentRepository {
 
     constructor(private readonly dataSource: DataSource) {}
 
-    async createAgent(data: AgentEntity): Promise<string> {
+    async createAgent(data: Agent): Promise<string> {
         try {
-            const agentRepo = this.dataSource.getRepository(AgentEntity);
+            const agentRepo = this.dataSource.getRepository(Agent);
             const agent = agentRepo.create(data);
             await agentRepo.save(agent);
             return agent.id;
@@ -20,9 +20,9 @@ export class AgentRepository {
         }
     }
 
-    async getAllAgents(limit: number, offset: number): Promise<[agents: AgentEntity[], total: number]> {
+    async getAllAgents(limit: number, offset: number): Promise<[agents: Agent[], total: number]> {
         try {
-            const agentRepo = this.dataSource.getRepository(AgentEntity);
+            const agentRepo = this.dataSource.getRepository(Agent);
             return await agentRepo.findAndCount({
                 skip: offset,
                 take: limit,
@@ -34,9 +34,9 @@ export class AgentRepository {
         }
     }
 
-    async getAgentById(id: string): Promise<AgentEntity | null> {
+    async getAgentById(id: string): Promise<Agent | null> {
         try {
-            const agentRepo = this.dataSource.getRepository(AgentEntity);
+            const agentRepo = this.dataSource.getRepository(Agent);
             const agent = await agentRepo.findOne({
                 where: {
                     id,
@@ -56,9 +56,9 @@ export class AgentRepository {
         }
     }
 
-    async getAgentIdAndPasswordHashByEmail(email: string): Promise<Pick<AgentEntity, 'id' | 'hashedPassword'> | null> {
+    async getAgentIdAndPasswordHashByEmail(email: string): Promise<Pick<Agent, 'id' | 'hashedPassword'> | null> {
         try {
-            const agentRepo = this.dataSource.getRepository(AgentEntity);
+            const agentRepo = this.dataSource.getRepository(Agent);
             const agent = await agentRepo.findOne({
                 where: { email },
                 select: ['id', 'hashedPassword'],

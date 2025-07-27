@@ -5,7 +5,7 @@ import { CommonUserEntity } from '@/common/entities/common-user.entity';
 
 @Entity()
 @ObjectType()
-export class AgentEntity extends CommonUserEntity {
+export class Agent extends CommonUserEntity {
     @Field(() => String)
     @Column({ type: 'varchar', nullable: false })
     @MinLength(2)

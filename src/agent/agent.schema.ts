@@ -1,7 +1,7 @@
 import { Field, InputType, ObjectType } from '@nestjs/graphql';
 import { IsEmail, IsNotEmpty, IsNumber, IsPhoneNumber, IsString, MaxLength, MinLength } from 'class-validator';
 import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
-import { AgentEntity } from '@/agent/agent.entity';
+import { Agent } from '@/agent/agent.entity';
 
 @InputType()
 export class CreateAgentRequest {
@@ -52,12 +52,12 @@ export class CreateAgentResponse extends CommonResponse {
 
 @ObjectType()
 export class GetAllAgentsResponse extends PaginationResponse {
-    @Field(() => [AgentEntity])
-    agents: AgentEntity[];
+    @Field(() => [Agent])
+    agents: Agent[];
 }
 
 @ObjectType()
 export class GetAgentByIdResponse extends CommonResponse {
-    @Field(() => AgentEntity)
-    agency: AgentEntity;
+    @Field(() => Agent)
+    agency: Agent;
 }

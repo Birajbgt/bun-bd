@@ -11,20 +11,20 @@ import { groupedItineraryResponseDto, SabreBfmRawResponseDto } from '@/bfm/dtos/
 export class SabreAdapterService {
     private readonly logger = new Logger(SabreAdapterService.name);
 
-    private readonly restURL;
+    private readonly restURL: string;
     private headers: { 'Content-Type': string; Authorization: string };
 
     constructor(
         private readonly tokenService: SabreUtil,
-        private configService: ConfigService,
-        private normalizeResponse: NormalizeResponse
+        private configService: ConfigService
     ) {
-        const sabrerestapiurl = this.configService.get<string>('SABRE_REST_API_URL');
-        if (!sabrerestapiurl) {
+        const sabreRestAPIUrl = this.configService.get<string>('SABRE_REST_API_URL');
+        if (!sabreRestAPIUrl) {
             throw new Error('Failed to get SABRE_REST_API_URL from env');
         }
-        this.restURL = sabrerestapiurl;
+        this.restURL = sabreRestAPIUrl;
     }
+
     async sabreBfm(input: BfmRequestInput): Promise<any> {
         const token = await this.tokenService.getRestToken();
         if (!token) throw new Error('Sabre token missing');
@@ -38,14 +38,11 @@ export class SabreAdapterService {
             const response: AxiosResponse<SabreBfmRawResponseDto> = await axios.post(
                 `${this.restURL}/v5/offers/shop`,
                 requestBody,
-                {
-                    headers: this.headers,
-                }
+                { headers: this.headers }
             );
 
             const res: groupedItineraryResponseDto = response.data.groupedItineraryResponse;
-            const normalize = NormalizeResponse.normalizeResponse(res, input);
-            return normalize;
+            return NormalizeResponse.normalizeResponse(res, input);
         } catch (error) {
             this.logger.error('Error during flight search:', error);
             throw new Error('Failed to search flights');

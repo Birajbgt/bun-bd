@@ -9,6 +9,7 @@ import { DateUtil } from '@/common/utils/date-format.util';
 import { NormalizeResponse } from '@/common/utils/normalize-bfm-response.util';
 import { NormalizeLfsResponse } from '@/common/utils/normalize-lfs-response.util';
 import { MessageDto } from '@/common/dto/bfm.dto';
+import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 
 @Module({
     imports: [JwtModule, ConfigModule],
@@ -21,7 +22,19 @@ import { MessageDto } from '@/common/dto/bfm.dto';
         NormalizeResponse,
         NormalizeLfsResponse,
         MessageDto,
+        JwtAuthGuard,
     ],
-    exports: [TokenUtil, BcryptUtil, SabreUtil, XMLUtil, DateUtil, NormalizeResponse, NormalizeLfsResponse, MessageDto],
+    exports: [
+        JwtModule,
+        TokenUtil,
+        BcryptUtil,
+        SabreUtil,
+        XMLUtil,
+        DateUtil,
+        NormalizeResponse,
+        NormalizeLfsResponse,
+        MessageDto,
+        JwtAuthGuard,
+    ],
 })
 export class CommonModule {}

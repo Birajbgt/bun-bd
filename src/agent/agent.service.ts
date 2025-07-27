@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
 import { plainToInstance } from 'class-transformer';
 import { AgentRepository } from '@/agent/agent.repository';
-import { AgentEntity } from '@/agent/agent.entity';
+import { Agent } from '@/agent/agent.entity';
 import { CreateAgentRequest } from '@/agent/agent.schema';
 
 @Injectable()
@@ -17,7 +17,7 @@ export class AgentService {
     async createAgent(input: CreateAgentRequest): Promise<string> {
         try {
             const hashedPassword = await this.bcryptUtil.hashPassword(input.password);
-            const agency = plainToInstance(AgentEntity, {
+            const agency = plainToInstance(Agent, {
                 ...input,
                 hashedPassword,
             });
@@ -28,7 +28,7 @@ export class AgentService {
         }
     }
 
-    async getAllAgents(limit: number, offset: number): Promise<{ agents: AgentEntity[]; total: number }> {
+    async getAllAgents(limit: number, offset: number): Promise<{ agents: Agent[]; total: number }> {
         try {
             const [agents, total] = await this.repo.getAllAgents(limit, offset);
             return { agents, total };
@@ -38,7 +38,7 @@ export class AgentService {
         }
     }
 
-    async getAgentById(id: string): Promise<AgentEntity | null> {
+    async getAgentById(id: string): Promise<Agent | null> {
         try {
             const agent = await this.repo.getAgentById(id);
             if (!agent) {
@@ -52,7 +52,7 @@ export class AgentService {
         }
     }
 
-    async getAgentIdAndPasswordHashByEmail(email: string): Promise<Pick<AgentEntity, 'id' | 'hashedPassword'> | null> {
+    async getAgentIdAndPasswordHashByEmail(email: string): Promise<Pick<Agent, 'id' | 'hashedPassword'> | null> {
         try {
             const agent = await this.repo.getAgentIdAndPasswordHashByEmail(email);
             if (!agent) {

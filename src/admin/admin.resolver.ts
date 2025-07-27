@@ -1,5 +1,5 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { AdminEntity } from '@/admin/admin.entity';
+import { Admin } from '@/admin/admin.entity';
 import { AdminService } from '@/admin/admin.service';
 import {
     CreateSubAdminRequest,
@@ -10,7 +10,7 @@ import {
 import { InternalServerErrorException, Logger, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 
-@Resolver(() => AdminEntity)
+@Resolver(() => Admin)
 @UseGuards(JwtAuthGuard)
 export class AdminResolver {
     private readonly logger = new Logger(AdminResolver.name);
@@ -32,7 +32,7 @@ export class AdminResolver {
         }
     }
 
-    @Query(() => [AdminEntity])
+    @Query(() => [Admin])
     async getAllSubAdmins(
         @Args('limit') limit: number,
         @Args('offset') offset: number
@@ -51,7 +51,7 @@ export class AdminResolver {
         }
     }
 
-    @Query(() => AdminEntity)
+    @Query(() => Admin)
     async getSubAdminById(@Args('id') id: string): Promise<GetSubAdminByIdResponse | null> {
         try {
             const res = await this.service.getSubAdminById(id);

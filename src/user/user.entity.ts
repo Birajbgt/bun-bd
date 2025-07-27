@@ -6,7 +6,7 @@ import { CommonUserEntity } from '@/common/entities/common-user.entity';
 
 @Entity()
 @ObjectType()
-export class UserEntity extends CommonUserEntity {
+export class User extends CommonUserEntity {
     @Field(() => String)
     @Column({ type: 'varchar', nullable: false })
     @MinLength(2)

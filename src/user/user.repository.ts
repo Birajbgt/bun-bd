@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { UserEntity } from '@/user/user.entity';
+import { User } from '@/user/user.entity';
 
 @Injectable()
 export class UserRepository {
@@ -8,9 +8,9 @@ export class UserRepository {
 
     constructor(private readonly dataSource: DataSource) {}
 
-    async createUser(data: Partial<UserEntity>): Promise<UserEntity> {
+    async createUser(data: Partial<User>): Promise<User> {
         try {
-            const userRepo = this.dataSource.getRepository(UserEntity);
+            const userRepo = this.dataSource.getRepository(User);
             const user = userRepo.create(data);
             return await userRepo.save(user);
         } catch (error) {
@@ -19,9 +19,9 @@ export class UserRepository {
         }
     }
 
-    async getAllUsers(limit: number, offset: number): Promise<[users: UserEntity[], total: number]> {
+    async getAllUsers(limit: number, offset: number): Promise<[users: User[], total: number]> {
         try {
-            const userRepo = this.dataSource.getRepository(UserEntity);
+            const userRepo = this.dataSource.getRepository(User);
             return await userRepo.findAndCount({
                 skip: offset,
                 take: limit,
@@ -33,9 +33,9 @@ export class UserRepository {
         }
     }
 
-    async getUserById(id: string): Promise<UserEntity | null> {
+    async getUserById(id: string): Promise<User | null> {
         try {
-            const userRepo = this.dataSource.getRepository(UserEntity);
+            const userRepo = this.dataSource.getRepository(User);
             const user = await userRepo.findOne({
                 where: {
                     id,
@@ -67,9 +67,9 @@ export class UserRepository {
         }
     }
 
-    async getUserIdAndHashedPasswordByEmail(email: string): Promise<Pick<UserEntity, 'id' | 'hashedPassword'> | null> {
+    async getUserIdAndHashedPasswordByEmail(email: string): Promise<Pick<User, 'id' | 'hashedPassword'> | null> {
         try {
-            const userRepo = this.dataSource.getRepository(UserEntity);
+            const userRepo = this.dataSource.getRepository(User);
             const user = await userRepo.findOne({
                 where: { email },
                 select: ['id', 'hashedPassword'],

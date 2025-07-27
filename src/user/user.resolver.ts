@@ -2,10 +2,10 @@ import { Resolver, Mutation, Args, Query } from '@nestjs/graphql';
 import { InternalServerErrorException, Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { CreateUserInput, CreateUserResponse, GetAllUsersResponse, GetUserByIdResponse } from '@/user/user.schema';
 import { UserService } from '@/user/user.service';
-import { UserEntity } from '@/user/user.entity';
+import { User } from '@/user/user.entity';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 
-@Resolver(() => UserEntity)
+@Resolver(() => User)
 export class UserResolver {
     private readonly logger = new Logger(UserResolver.name);
 
@@ -31,7 +31,7 @@ export class UserResolver {
         }
     }
 
-    @Query(() => [UserEntity])
+    @Query(() => [User])
     @UseGuards(JwtAuthGuard)
     async getAllUsers(@Args('limit') limit: number, @Args('offset') offset: number): Promise<GetAllUsersResponse> {
         try {
@@ -48,7 +48,7 @@ export class UserResolver {
         }
     }
 
-    @Query(() => UserEntity)
+    @Query(() => User)
     @UseGuards(JwtAuthGuard)
     async getUserById(@Args('id') id: string): Promise<GetUserByIdResponse | null> {
         try {

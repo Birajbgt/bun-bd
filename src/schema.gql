@@ -137,6 +137,9 @@ type CreateSubAdminResponse {
 
 input CreateUserInput {
   email: String!
+  firstName: String!
+  lastName: String!
+  middleName: String
   password: String!
 }
 

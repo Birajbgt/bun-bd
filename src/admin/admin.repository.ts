@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource, Not } from 'typeorm';
-import { AdminEntity } from '@/admin/admin.entity';
+import { Admin } from '@/admin/admin.entity';
 import { AdminRole } from '@/common/enum/admin.enum';
 
 @Injectable()
@@ -9,9 +9,9 @@ export class AdminRepository {
 
     constructor(private readonly dataSource: DataSource) {}
 
-    async createSubAdmin(input: AdminEntity): Promise<string> {
+    async createSubAdmin(input: Admin): Promise<string> {
         try {
-            const adminRepo = this.dataSource.getRepository(AdminEntity);
+            const adminRepo = this.dataSource.getRepository(Admin);
             const admin = adminRepo.create(input);
             await adminRepo.save(admin);
             return admin.id;
@@ -21,9 +21,9 @@ export class AdminRepository {
         }
     }
 
-    async getAllSubAdmins(limit: number, offset: number): Promise<[admins: AdminEntity[], total: number]> {
+    async getAllSubAdmins(limit: number, offset: number): Promise<[admins: Admin[], total: number]> {
         try {
-            const adminRepo = this.dataSource.getRepository(AdminEntity);
+            const adminRepo = this.dataSource.getRepository(Admin);
             return await adminRepo.findAndCount({
                 skip: offset,
                 take: limit,
@@ -36,9 +36,9 @@ export class AdminRepository {
         }
     }
 
-    async getSubAdminById(id: string): Promise<AdminEntity | null> {
+    async getSubAdminById(id: string): Promise<Admin | null> {
         try {
-            const adminRepo = this.dataSource.getRepository(AdminEntity);
+            const adminRepo = this.dataSource.getRepository(Admin);
 
             const admin = await adminRepo.findOne({
                 where: {
@@ -62,9 +62,9 @@ export class AdminRepository {
 
     async getAdminIdAndHashedPasswordByEmail(
         email: string
-    ): Promise<Pick<AdminEntity, 'id' | 'hashedPassword'> | null> {
+    ): Promise<Pick<Admin, 'id' | 'hashedPassword'> | null> {
         try {
-            const adminRepo = this.dataSource.getRepository(AdminEntity);
+            const adminRepo = this.dataSource.getRepository(Admin);
             const admin = await adminRepo.findOne({
                 where: { email },
                 select: ['id', 'hashedPassword'],

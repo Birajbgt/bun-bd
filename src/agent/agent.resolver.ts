@@ -7,7 +7,7 @@ import {
     GetAgentByIdResponse,
     GetAllAgentsResponse,
 } from '@/agent/agent.schema';
-import { AgentEntity } from '@/agent/agent.entity';
+import { Agent } from '@/agent/agent.entity';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 
 @Resolver()
@@ -32,7 +32,7 @@ export class AgentResolver {
         }
     }
 
-    @Query(() => [AgentEntity])
+    @Query(() => [Agent])
     async getAllAgents(@Args('limit') limit: number, @Args('offset') offset: number): Promise<GetAllAgentsResponse> {
         try {
             const res = await this.service.getAllAgents(limit, offset);
@@ -48,7 +48,7 @@ export class AgentResolver {
         }
     }
 
-    @Query(() => AgentEntity)
+    @Query(() => Agent)
     async getAgentById(@Args('id') id: string): Promise<GetAgentByIdResponse | null> {
         try {
             const res = await this.service.getAgentById(id);
