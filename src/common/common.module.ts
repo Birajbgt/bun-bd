@@ -10,9 +10,10 @@ import { NormalizeResponse } from '@/common/utils/normalize-bfm-response.util';
 import { NormalizeLfsResponse } from '@/common/utils/normalize-lfs-response.util';
 import { MessageDto } from '@/common/dto/bfm.dto';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
+import { CacheModule } from '@nestjs/cache-manager';
 
 @Module({
-    imports: [JwtModule, ConfigModule],
+    imports: [CacheModule.register(), JwtModule, ConfigModule],
     providers: [
         TokenUtil,
         BcryptUtil,

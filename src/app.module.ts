@@ -17,6 +17,7 @@ import { AgencyModule } from '@/agency/agency.module';
 import { AgentModule } from '@/agent/agent.module';
 import { AdapterModule } from '@/adapters/adapter.module';
 import { UploadModule } from '@/upload/upload.module';
+import { CacheModule } from '@nestjs/cache-manager';
 
 @Module({
     imports: [
@@ -70,6 +71,7 @@ import { UploadModule } from '@/upload/upload.module';
             validationOptions: { abortEarly: true },
             isGlobal: true,
         }),
+        CacheModule.register(),
     ],
     controllers: [AppController],
     providers: [AppService, XMLUtil],

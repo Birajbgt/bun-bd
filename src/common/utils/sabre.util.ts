@@ -1,5 +1,5 @@
 import { XMLUtil } from '@/common/utils/xml.util';
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios, { AxiosRequestConfig, AxiosResponse } from 'axios';
 import * as cheerio from 'cheerio';
@@ -18,6 +18,8 @@ export class SabreUtil {
     private readonly org: string;
     private readonly credentials: string;
     private readonly soap_url: string;
+    private readonly ttl: number;
+    private readonly logger = new Logger(SabreUtil.name);
 
     constructor(
         private readonly xmlFileReader: XMLUtil,
@@ -25,6 +27,8 @@ export class SabreUtil {
         @Inject(CACHE_MANAGER)
         private readonly cacheManager: Cache
     ) {
+        const sabrettl = 12;
+        this.ttl = sabrettl;
         const sabrerestapiurl = this.configService.get<'string'>('SABRE_REST_API_URL');
         if (!sabrerestapiurl) {
             throw new Error('Failed to get SABRE_REST_API_URL from env');
@@ -74,25 +78,26 @@ export class SabreUtil {
                 },
                 data: data,
             };
-            //
-            // const res: AxiosResponse<SabreTokenResponse> = await axios.request(config);
-            // return { access_token: res.data.access_token };
-
-            const res: AxiosResponse<{ access_token: string; expires_in: number }> = await axios.request(config);
+            const res: AxiosResponse<SabreTokenResponse> = await axios.request(config);
             const token = res.data.access_token;
 
-            const ttl = 60;
-            await this.cacheManager.set('sabre_rest_token', token, ttl * 1000);
+           await this.cacheManager.set('sabre_rest_token', token, this.ttl * 1000);
 
             return { access_token: token };
         } catch (error) {
-            this.logAxiosError(error);
+            this.logger.error(error);
             return null;
         }
     }
 
     async getSoapToken(): Promise<SabreTokenResponse | null> {
         try {
+            const cachedToken = await this.cacheManager.get<string>('sabre_soap_token');
+
+            if (cachedToken) {
+                return { access_token: cachedToken };
+            }
+
             let xmlPayload = await this.xmlFileReader.readXmlFile('/sabre/token.xml');
             xmlPayload = xmlPayload
                 .replace(/{{SABRE_USERNAME}}/g, this.username)
@@ -116,19 +121,13 @@ export class SabreUtil {
                 console.warn('Security token not found in response');
                 return null;
             }
-            const accessToken = binarySecurityToken ? binarySecurityToken : $('BinarySecurityToken').text().trim();
-            return { access_token: accessToken };
+            const token = binarySecurityToken ? binarySecurityToken : $('BinarySecurityToken').text().trim();
+            await this.cacheManager.set('sabre_rest_token', token, this.ttl * 1000);
+
+            return { access_token: token };
         } catch (error) {
-            this.logAxiosError(error);
+            this.logger.error(error);
             return null;
         }
-    }
-
-    protected logAxiosError(error: any) {
-        let msg = error as unknown as string;
-        if (axios.isAxiosError(error)) {
-            msg = error.response?.data || error.message;
-        }
-        console.error('ERROR: ', msg);
     }
 }
