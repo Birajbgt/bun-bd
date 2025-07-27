@@ -16,6 +16,7 @@ import { TicketModule } from '@/ticket/ticket.module';
 import { AgencyModule } from '@/agency/agency.module';
 import { AgentModule } from '@/agent/agent.module';
 import { AdapterModule } from '@/adapters/adapter.module';
+import { UploadModule } from '@/upload/upload.module';
 
 @Module({
     imports: [
@@ -31,6 +32,7 @@ import { AdapterModule } from '@/adapters/adapter.module';
         PnrModule,
         TicketModule,
         AdapterModule,
+        UploadModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 DB_HOST: joiInstance.string().required(),
