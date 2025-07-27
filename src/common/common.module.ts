@@ -13,7 +13,15 @@ import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { CacheModule } from '@nestjs/cache-manager';
 
 @Module({
-    imports: [CacheModule.register(), JwtModule, ConfigModule],
+    imports: [
+        CacheModule.register({
+            ttl: 0,
+            max: 100,
+            isGlobal: true,
+        }),
+        JwtModule,
+        ConfigModule,
+    ],
     providers: [
         TokenUtil,
         BcryptUtil,

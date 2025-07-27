@@ -53,6 +53,11 @@ type Agent {
   secondaryPhone: String
 }
 
+type BFMResponse {
+  data: GroupedItineraryResponseDto!
+  hashKey: String!
+}
+
 type BaggageInfoDto {
   airlineCode: String!
   provisionType: String!
@@ -278,7 +283,7 @@ type Query {
   getSabreRevalidateBody(input: RevalidateDto!): JSON!
   getSubAdminById(id: String!): Admin!
   getUserById(id: String!): User!
-  searchFlights(input: BfmRequestInput!): GroupedItineraryResponseDto!
+  searchFlights(input: BfmRequestInput!): BFMResponse!
 }
 
 input RevalidateDto {

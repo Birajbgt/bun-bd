@@ -27,33 +27,32 @@ export class SabreUtil {
         @Inject(CACHE_MANAGER)
         private readonly cacheManager: Cache
     ) {
-        const sabrettl = 12;
-        this.ttl = sabrettl;
-        const sabrerestapiurl = this.configService.get<'string'>('SABRE_REST_API_URL');
-        if (!sabrerestapiurl) {
+        this.ttl = 12;
+        const sabreRestAPIUrl = this.configService.get<'string'>('SABRE_REST_API_URL');
+        if (!sabreRestAPIUrl) {
             throw new Error('Failed to get SABRE_REST_API_URL from env');
         }
-        this.rest_url = sabrerestapiurl;
+        this.rest_url = sabreRestAPIUrl;
         const soapAPIURL = this.configService.get<'string'>('SABRE_SOAP_API_URL');
         if (!soapAPIURL) {
             throw new Error('Failed to get SABRE_SOAP_API_URL from env');
         }
         this.soap_url = soapAPIURL;
-        const sabreusername = this.configService.get<'string'>('SABRE_USERNAME');
-        if (!sabreusername) {
+        const sabreUserName = this.configService.get<'string'>('SABRE_USERNAME');
+        if (!sabreUserName) {
             throw new Error('Failed to get SABRE_USERNAME from env');
         }
-        this.username = sabreusername;
-        const sabrepassword = this.configService.get<'string'>('SABRE_PASSWORD');
-        if (!sabrepassword) {
+        this.username = sabreUserName;
+        const sabrePassword = this.configService.get<'string'>('SABRE_PASSWORD');
+        if (!sabrePassword) {
             throw new Error('Failed to get SABRE_PASSWORD from env');
         }
-        this.password = sabrepassword;
-        const sabreorg = this.configService.get<'string'>('SABRE_ORG');
-        if (!sabreorg) {
+        this.password = sabrePassword;
+        const sabreOrg = this.configService.get<'string'>('SABRE_ORG');
+        if (!sabreOrg) {
             throw new Error('Failed to get SABRE_ORG from env');
         }
-        this.org = sabreorg;
+        this.org = sabreOrg;
         const credentials = this.configService.get<'string'>('SABRE_CREDENTIALS');
         if (!credentials) {
             throw new Error('Failed to get SABRE_CREDENTIALS from env');
@@ -81,7 +80,7 @@ export class SabreUtil {
             const res: AxiosResponse<SabreTokenResponse> = await axios.request(config);
             const token = res.data.access_token;
 
-           await this.cacheManager.set('sabre_rest_token', token, this.ttl * 1000);
+            await this.cacheManager.set('sabre_rest_token', token, this.ttl * 1000);
 
             return { access_token: token };
         } catch (error) {

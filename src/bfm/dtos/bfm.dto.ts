@@ -131,3 +131,11 @@ export class GroupedItineraryResponseDto {
     @Field(() => [SortedItineraryDto])
     sortedItineraries: SortedItineraryDto[];
 }
+
+@ObjectType()
+export class BFMResponse {
+    @Field(() => GroupedItineraryResponseDto)
+    data: GroupedItineraryResponseDto;
+    @Field()
+    hashKey: string;
+}
