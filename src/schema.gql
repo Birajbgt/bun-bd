@@ -273,7 +273,7 @@ type Query {
   getAllAgents(limit: Float!, offset: Float!): [Agent!]!
   getAllSubAdmins(limit: Float!, offset: Float!): [Admin!]!
   getAllUsers(limit: Float!, offset: Float!): [User!]!
-  getPnrRetrivalBody(input: Ticket!): JSON!
+  getPnrRetrievalBody(input: Ticket!): JSON!
   getSabrePnrBody(input: CreatePnrInput!): JSON!
   getSabreRevalidateBody(input: RevalidateDto!): JSON!
   getSubAdminById(id: String!): Admin!

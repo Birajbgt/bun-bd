@@ -1,8 +1,10 @@
 import { XMLUtil } from '@/common/utils/xml.util';
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios, { AxiosRequestConfig, AxiosResponse } from 'axios';
 import * as cheerio from 'cheerio';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import type { Cache } from 'cache-manager';
 
 interface SabreTokenResponse {
     access_token: string;
@@ -19,7 +21,9 @@ export class SabreUtil {
 
     constructor(
         private readonly xmlFileReader: XMLUtil,
-        private configService: ConfigService
+        private configService: ConfigService,
+        @Inject(CACHE_MANAGER)
+        private readonly cacheManager: Cache
     ) {
         const sabrerestapiurl = this.configService.get<'string'>('SABRE_REST_API_URL');
         if (!sabrerestapiurl) {
@@ -55,6 +59,10 @@ export class SabreUtil {
 
     async getRestToken(): Promise<SabreTokenResponse | null> {
         try {
+            const cachedToken = await this.cacheManager.get<string>('sabre_rest_token');
+            if (cachedToken) {
+                return { access_token: cachedToken };
+            }
             const data = `grant_type=password&username=${this.username}-${this.org}-AA&password=${this.password}`;
             const config: AxiosRequestConfig = {
                 method: 'post',
@@ -66,9 +74,17 @@ export class SabreUtil {
                 },
                 data: data,
             };
+            //
+            // const res: AxiosResponse<SabreTokenResponse> = await axios.request(config);
+            // return { access_token: res.data.access_token };
 
-            const res: AxiosResponse<SabreTokenResponse> = await axios.request(config);
-            return { access_token: res.data.access_token };
+            const res: AxiosResponse<{ access_token: string; expires_in: number }> = await axios.request(config);
+            const token = res.data.access_token;
+
+            const ttl = 60;
+            await this.cacheManager.set('sabre_rest_token', token, ttl * 1000);
+
+            return { access_token: token };
         } catch (error) {
             this.logAxiosError(error);
             return null;
