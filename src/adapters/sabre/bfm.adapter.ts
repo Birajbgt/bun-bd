@@ -16,7 +16,8 @@ export class SabreAdapterService {
 
     constructor(
         private readonly tokenService: SabreUtil,
-        private configService: ConfigService
+        private configService: ConfigService,
+        private normalizeResponse: NormalizeResponse
     ) {
         const sabreRestAPIUrl = this.configService.get<string>('SABRE_REST_API_URL');
         if (!sabreRestAPIUrl) {

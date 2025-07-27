@@ -1,6 +1,6 @@
 import { IsString, IsNotEmpty, IsDateString } from 'class-validator';
 import { InputType, Field } from '@nestjs/graphql';
-import { RevalidateDto } from '@/lowfaresearch/lfs.schema';
+import { RevalidateDto } from '@/lfs/lfs.schema';
 import { DateUtil } from '@/common/utils/date-format.util';
 import { PassengerTypeQuantity } from '@/common/dto/bfm.dto';
 

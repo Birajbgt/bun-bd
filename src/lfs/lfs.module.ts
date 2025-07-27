@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { RevalidateResolver } from '@/lowfaresearch/lfs.resolver';
-import { LfsService } from '@/lowfaresearch/lfs.service';
+import { RevalidateResolver } from '@/lfs/lfs.resolver';
+import { LfsService } from '@/lfs/lfs.service';
 import { AdapterModule } from '@/adapters/adapter.module';
 
 @Module({

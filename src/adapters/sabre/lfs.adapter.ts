@@ -3,9 +3,9 @@ import { SabreUtil } from '@/common/utils/sabre.util';
 import { ConfigService } from '@nestjs/config';
 import axios, { AxiosResponse } from 'axios';
 import { groupedItineraryResponseDto, SabreBfmRawResponseDto } from '@/bfm/dtos/sabre-bfm.dto';
-import { RevalidateDto } from '@/lowfaresearch/lfs.schema';
+import { RevalidateDto } from '@/lfs/lfs.schema';
 import { NormalizeLfsResponse } from '@/common/utils/normalize-lfs-response.util';
-import { RevalidateRequestDto } from '@/lowfaresearch/dtos/lfs-request.dto';
+import { RevalidateRequestDto } from '@/lfs/dtos/lfs-request.dto';
 
 @Injectable()
 export class SabreLfsAdapterService {
