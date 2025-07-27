@@ -10,7 +10,7 @@ import {
     segmentDTO,
 } from '@/bfm/dtos/sabre-bfm.dto';
 import { formatDescriptionToKgOnly, formatIfPieceCount } from '@/common/utils/baggage.util';
-import { RevalidateDto } from '@/lowfaresearch/lfs.schema';
+import { RevalidateDto } from '@/lfs/lfs.schema';
 
 @Injectable()
 export class NormalizeLfsResponse {

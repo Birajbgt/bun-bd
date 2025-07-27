@@ -1,6 +1,6 @@
 import { Args, Query, Resolver } from '@nestjs/graphql';
-import { RevalidateDto } from '@/lowfaresearch/lfs.schema';
-import { LfsService } from '@/lowfaresearch/lfs.service';
+import { RevalidateDto } from '@/lfs/lfs.schema';
+import { LfsService } from '@/lfs/lfs.service';
 import GraphQLJSON from 'graphql-type-json';
 
 @Resolver()

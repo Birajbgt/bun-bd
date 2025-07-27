@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
-import { RevalidateDto } from '@/lowfaresearch/lfs.schema';
+import { RevalidateDto } from '@/lfs/lfs.schema';
 import { SabreLfsAdapterService } from '@/adapters/sabre/lfs.adapter';
 
 @Injectable()

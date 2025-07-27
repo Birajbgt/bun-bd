@@ -10,7 +10,7 @@ import * as joiInstance from 'joi';
 import { BfmModule } from '@/bfm/bfm.module';
 import { AuthModule } from '@/auth/auth.module';
 import { AdminModule } from '@/admin/admin.module';
-import { RevalidateModule } from '@/lowfaresearch/lfs.module';
+import { RevalidateModule } from '@/lfs/lfs.module';
 import { PnrModule } from '@/pnr/pnr.module';
 import { TicketModule } from '@/ticket/ticket.module';
 import { AgencyModule } from '@/agency/agency.module';

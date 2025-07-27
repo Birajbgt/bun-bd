@@ -87,7 +87,7 @@ input CreateAgencyRequest {
 }
 
 type CreateAgencyResponse {
-  errorCode: String!
+  errorCode: String
   id: String!
   message: String!
   success: Boolean!
@@ -103,7 +103,7 @@ input CreateAgentRequest {
 }
 
 type CreateAgentResponse {
-  errorCode: String!
+  errorCode: String
   id: String!
   message: String!
   success: Boolean!
@@ -129,7 +129,7 @@ input CreateSubAdminRequest {
 }
 
 type CreateSubAdminResponse {
-  errorCode: String!
+  errorCode: String
   id: String!
   message: String!
   success: Boolean!
@@ -144,7 +144,7 @@ input CreateUserInput {
 }
 
 type CreateUserResponse {
-  errorCode: String!
+  errorCode: String
   id: String!
   message: String!
   success: Boolean!
@@ -200,7 +200,7 @@ input LoginInput {
 
 type LoginResponse {
   accessToken: String!
-  errorCode: String!
+  errorCode: String
   message: String!
   refreshToken: String!
   success: Boolean!

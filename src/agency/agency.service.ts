@@ -52,9 +52,7 @@ export class AgencyService {
         }
     }
 
-    async getAgencyIdAndHashedPasswordByEmail(
-        email: string
-    ): Promise<Pick<Agency, 'id' | 'hashedPassword'> | null> {
+    async getAgencyIdAndHashedPasswordByEmail(email: string): Promise<Pick<Agency, 'id' | 'hashedPassword'> | null> {
         try {
             const agency = await this.repo.getAgencyIdAndHashedPasswordByEmail(email);
             if (!agency) {

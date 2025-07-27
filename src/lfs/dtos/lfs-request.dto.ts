@@ -1,4 +1,4 @@
-import { RevalidateDto } from '@/lowfaresearch/lfs.schema';
+import { RevalidateDto } from '@/lfs/lfs.schema';
 import { Injectable } from '@nestjs/common';
 import { DateUtil } from '@/common/utils/date-format.util';
 

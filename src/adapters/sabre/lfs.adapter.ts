@@ -4,8 +4,8 @@ import { ConfigService } from '@nestjs/config';
 import { NormalizeResponse } from '@/common/utils/normalize-bfm-response.util';
 import axios, { AxiosResponse } from 'axios';
 import { groupedItineraryResponseDto, SabreBfmRawResponseDto } from '@/bfm/dtos/sabre-bfm.dto';
-import { RevalidateDto } from '@/lowfaresearch/lfs.schema';
-import { RevalidateBuilder } from '@/lowfaresearch/dtos/lfs-request.dto';
+import { RevalidateDto } from '@/lfs/lfs.schema';
+import { RevalidateBuilder } from '@/lfs/dtos/lfs-request.dto';
 import { NormalizeLfsResponse } from '@/common/utils/normalize-lfs-response.util';
 
 @Injectable()
