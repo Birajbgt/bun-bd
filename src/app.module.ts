@@ -63,6 +63,10 @@ import { UploadModule } from '@/upload/upload.module';
                 SABRE_USERNAME: joiInstance.string().required(),
                 SABRE_ORG: joiInstance.string().required(),
 
+                // Redis config
+                REDIS_HOST: joiInstance.string().default('localhost'),
+                REDIS_PORT: joiInstance.string().default('6379'),
+
                 // RabbitMQ config
                 RMQ_URL: joiInstance.string().default('amqp://localhost:5672'),
                 RMQ_EMAIL_QUEUE: joiInstance.string().default('email_queue'),
