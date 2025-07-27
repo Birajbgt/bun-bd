@@ -186,6 +186,7 @@ export class NormalizeResponse {
                     const arrivalTime = schedules[schedules.length - 1]?.arrivalTime || '';
 
                     itineraries.push({
+                        id: itineraries.length + 1,
                         gds: 'Sabre',
                         originCode: schedules[0].departureAirport || '',
                         destinationCode: schedules[schedules.length - 1].arrivalAirport || '',

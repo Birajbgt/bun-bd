@@ -83,6 +83,7 @@ export class ItineraryLegDescDto {
 
 @ObjectType()
 export class SortedItineraryDto {
+    @Field() id: number;
     @Field() gds: string;
     @Field() destinationCode: string;
     @Field() originCode: string;

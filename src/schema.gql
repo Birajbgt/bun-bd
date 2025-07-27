@@ -335,6 +335,7 @@ type SortedItineraryDto {
   destinationCode: String!
   fareDetails: FareDetailDto!
   gds: String!
+  id: Float!
   itineraryLegDescs: [ItineraryLegDescDto!]!
   nonRefundable: Boolean!
   originCode: String!
