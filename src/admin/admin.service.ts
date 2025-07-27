@@ -1,6 +1,6 @@
 import { plainToInstance } from 'class-transformer';
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
-import { Admin } from '@/admin/admin.entity';
+import { AdminEntity } from '@/admin/admin.entity';
 import { CreateSubAdminRequest } from '@/admin/admin.schema';
 import { AdminRole } from '@/common/enum/admin.enum';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
@@ -18,7 +18,7 @@ export class AdminService {
     async createSubAdmin(input: CreateSubAdminRequest): Promise<string> {
         try {
             const hashedPassword = await this.bcryptUtil.hashPassword(input.password);
-            const admin: Admin = plainToInstance(Admin, {
+            const admin: AdminEntity = plainToInstance(AdminEntity, {
                 ...input,
                 hashedPassword,
                 role: AdminRole.SUBADMIN,
@@ -30,7 +30,7 @@ export class AdminService {
         }
     }
 
-    async getAllSubAdmins(limit: number, offset: number): Promise<{ admins: Admin[]; total: number }> {
+    async getAllSubAdmins(limit: number, offset: number): Promise<{ admins: AdminEntity[]; total: number }> {
         try {
             const [admins, total] = await this.repo.getAllSubAdmins(limit, offset);
             return { admins, total };
@@ -40,7 +40,7 @@ export class AdminService {
         }
     }
 
-    async getSubAdminById(id: string): Promise<Admin | null> {
+    async getSubAdminById(id: string): Promise<AdminEntity | null> {
         try {
             const admin = await this.repo.getSubAdminById(id);
             if (!admin) {
@@ -54,7 +54,7 @@ export class AdminService {
         }
     }
 
-    async getAdminIdAndHashedPasswordByEmail(email: string): Promise<Pick<Admin, 'id' | 'hashedPassword'> | null> {
+    async getAdminIdAndHashedPasswordByEmail(email: string): Promise<Pick<AdminEntity, 'id' | 'hashedPassword'> | null> {
         try {
             const admin = await this.repo.getAdminIdAndHashedPasswordByEmail(email);
             if (!admin) {

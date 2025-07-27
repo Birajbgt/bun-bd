@@ -14,7 +14,7 @@ import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
                     username: configService.get<string>('DB_USERNAME'),
                     password: configService.get<string>('DB_PASSWORD'),
                     database: configService.get<string>('DB_DATABASE'),
-                    synchronize: configService.get<string>('DB_SYNC') === 'true',
+                    synchronize: configService.get<string>('DB_SYNC') === 'false',
                     logging: configService.get<string>('DB_LOG') === 'true',
                     entities: ['dist/**/*.entity{.ts,.js}'],
                     migrations: ['dist/migrations/*{.ts,.js}'],

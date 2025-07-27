@@ -2,7 +2,7 @@ import { Field, InputType, ObjectType } from '@nestjs/graphql';
 import { IsEmail, IsEnum, IsNotEmpty, IsNumber, IsPhoneNumber, IsString, MaxLength, MinLength } from 'class-validator';
 import { UserGender } from '@/common/enum/user.enum';
 import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
-import { Admin } from '@/admin/admin.entity';
+import { AdminEntity } from '@/admin/admin.entity';
 
 @InputType()
 export class CreateSubAdminRequest {
@@ -62,12 +62,12 @@ export class CreateSubAdminResponse extends CommonResponse {
 
 @ObjectType()
 export class GetAllSubAdminsResponse extends PaginationResponse {
-    @Field(() => [Admin])
-    admins: Admin[];
+    @Field(() => [AdminEntity])
+    admins: AdminEntity[];
 }
 
 @ObjectType()
 export class GetSubAdminByIdResponse extends CommonResponse {
-    @Field(() => Admin)
-    admin: Admin;
+    @Field(() => AdminEntity)
+    admin: AdminEntity;
 }
