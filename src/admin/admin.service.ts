@@ -54,9 +54,7 @@ export class AdminService {
         }
     }
 
-    async getAdminIdAndHashedPasswordByEmail(
-        email: string
-    ): Promise<Pick<Admin, 'id' | 'hashedPassword'> | null> {
+    async getAdminIdAndHashedPasswordByEmail(email: string): Promise<Pick<Admin, 'id' | 'hashedPassword'> | null> {
         try {
             const admin = await this.repo.getAdminIdAndHashedPasswordByEmail(email);
             if (!admin) {

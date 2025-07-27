@@ -56,9 +56,7 @@ export class AgencyRepository {
         }
     }
 
-    async getAgencyIdAndHashedPasswordByEmail(
-        email: string
-    ): Promise<Pick<Agency, 'id' | 'hashedPassword'> | null> {
+    async getAgencyIdAndHashedPasswordByEmail(email: string): Promise<Pick<Agency, 'id' | 'hashedPassword'> | null> {
         try {
             const agencyRepo = this.dataSource.getRepository(Agency);
             const agency = await agencyRepo.findOne({
