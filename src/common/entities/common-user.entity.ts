@@ -1,7 +1,17 @@
 import { Column, Index } from 'typeorm';
 import { Field, ObjectType } from '@nestjs/graphql';
 import { CommonEntity } from '@/common/entities/common.entity';
-import { IsEmail, IsEnum, IsNumber, IsOptional, IsPhoneNumber, IsString, MaxLength, MinLength } from 'class-validator';
+import {
+    IsEmail,
+    IsEnum,
+    IsNumber,
+    IsOptional,
+    IsPhoneNumber,
+    IsString,
+    Length,
+    MaxLength,
+    MinLength,
+} from 'class-validator';
 import { UserGender } from '@/common/enum/user.enum';
 
 @ObjectType()
@@ -14,10 +24,9 @@ export abstract class CommonUserEntity extends CommonEntity {
     @Index()
     email: string;
 
-    @Column({ name: 'hashed_password', type: 'varchar', nullable: false })
+    @Column({ name: 'hashed_password', type: 'char', nullable: false, length: 60 })
     @IsString()
-    @MinLength(8)
-    @MaxLength(255)
+    @Length(60)
     hashedPassword: string;
 
     @Field(() => String, { nullable: true })

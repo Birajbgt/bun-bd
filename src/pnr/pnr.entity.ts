@@ -1,0 +1,19 @@
+import { Entity, Column } from 'typeorm';
+import { CommonEntity } from '@/common/entities/common.entity';
+import { UserRole } from '@/common/enum/user.enum';
+import { PnrStatus } from '@/common/enum/pnr.enum';
+
+@Entity('pnrs')
+export class PnrEntity extends CommonEntity {
+    @Column('enum', { enum: UserRole, name: 'booked_by_type' })
+    bookedByType: UserRole;
+
+    @Column('char', { name: 'booked_by_id', length: 32, nullable: true })
+    bookedById?: string;
+
+    @Column('boolean', { name: 'is_paid', default: false })
+    isPaid: boolean;
+
+    @Column('enum', { enum: PnrStatus, name: 'status', default: PnrStatus.ACTIVE })
+    status: PnrStatus;
+}

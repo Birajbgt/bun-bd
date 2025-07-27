@@ -8,26 +8,26 @@ import { CommonUserEntity } from '@/common/entities/common-user.entity';
 @ObjectType()
 export class User extends CommonUserEntity {
     @Field(() => String)
-    @Column({ type: 'varchar', nullable: false })
+    @Column({ name: 'first_name', type: 'varchar', nullable: false })
     @MinLength(2)
     @MaxLength(50)
     firstName: string;
 
     @Field(() => String, { nullable: true })
-    @Column({ type: 'varchar', nullable: true })
+    @Column({ name: 'middle_name', type: 'varchar', nullable: true })
     @IsOptional()
     @MinLength(2)
     @MaxLength(50)
     middleName?: string;
 
     @Field(() => String)
-    @Column({ type: 'varchar', nullable: false })
+    @Column({ name: 'last_name', type: 'varchar', nullable: false })
     @MinLength(2)
     @MaxLength(50)
     lastName: string;
 
     @Field(() => UserAccountType)
-    @Column({ type: 'enum', enum: UserAccountType, default: UserAccountType.WEB })
+    @Column({ name: 'account_type', type: 'enum', enum: UserAccountType, default: UserAccountType.WEB })
     @IsEnum(UserAccountType)
     accountType: UserAccountType;
 }
