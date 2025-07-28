@@ -5,6 +5,7 @@ import {
     baggageInformationDto,
     groupedItineraryResponseDto,
     itinerariesDto,
+    itineraryGroupsDto,
     LegDescsDto,
     ScheduleDescsDto,
     segmentDTO,
@@ -38,7 +39,7 @@ export class NormalizeLfsResponse {
         itinerary: itinerariesDto,
         legMap: Record<string, LegDescsDto>,
         scheduleMap: Record<string, ScheduleDescsDto>,
-        group: any
+        group: itineraryGroupsDto
     ): ScheduleDto[] {
         const schedules: ScheduleDto[] = [];
         if (!itinerary.legs) return schedules;

@@ -161,7 +161,7 @@ input FlightDetailsDto {
   arrivalDateTime: String!
   departureDateTime: String!
   destinationLocation: String!
-  flightNumber: Float!
+  flightNumber: String!
   marketingAirline: String!
   operationAirline: String!
   originLocation: String!
@@ -283,10 +283,12 @@ type Query {
 
 input RevalidateDto {
   adults: Float!
+  bookingCode: String!
+  cabinCode: String!
   children: Float!
+  countryCode: String!
   infants: Float!
   query: [FlightDetailsDto!]!
-  seatRequested: Float!
 }
 
 type ScheduleDto {

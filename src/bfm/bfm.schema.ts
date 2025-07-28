@@ -50,6 +50,7 @@ export class BfmRequestInput {
 
     @Field()
     @IsString()
+    @Transform(({ value }: { value: string }) => value?.toUpperCase())
     countryCode: string;
     @Validate(PassengerCountValidator)
     @IsOptional()

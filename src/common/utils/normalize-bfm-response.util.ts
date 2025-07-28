@@ -13,7 +13,7 @@ import { formatDescriptionToKgOnly, formatIfPieceCount } from '@/common/utils/ba
 
 @Injectable()
 export class NormalizeResponse {
-    static getLegDescriptionFromInput(input: BfmRequestInput): {
+    getLegDescriptionFromInput(input: BfmRequestInput): {
         DepartureDate: string;
         DepartureLocation: string;
         ArrivalLocation: string;
@@ -32,7 +32,7 @@ export class NormalizeResponse {
             ArrivalLocation: firstSegment.destination,
         };
     }
-    static getSortedItineraries(sabreData: groupedItineraryResponseDto): SortedItineraryDto[] {
+    getSortedItineraries(sabreData: groupedItineraryResponseDto): SortedItineraryDto[] {
         const itineraries: SortedItineraryDto[] = [];
         const groups = sabreData?.itineraryGroups || [];
         const legDescs = sabreData?.legDescs || [];
@@ -228,10 +228,7 @@ export class NormalizeResponse {
 
         return itineraries;
     }
-    static normalizeResponse(
-        sabreResponse: groupedItineraryResponseDto,
-        input: BfmRequestInput
-    ): GroupedItineraryResponseDto {
+    normalizeResponse(sabreResponse: groupedItineraryResponseDto, input: BfmRequestInput): GroupedItineraryResponseDto {
         const data = sabreResponse || {};
         return {
             statistics: data?.statistics?.itineraryCount || 0,

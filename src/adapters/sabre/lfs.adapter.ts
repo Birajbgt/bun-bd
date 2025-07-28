@@ -4,31 +4,31 @@ import { ConfigService } from '@nestjs/config';
 import axios, { AxiosResponse } from 'axios';
 import { groupedItineraryResponseDto, SabreBfmRawResponseDto } from '@/bfm/dtos/sabre-bfm.dto';
 import { RevalidateDto } from '@/lfs/lfs.schema';
-import { RevalidateBuilder } from '@/lfs/dtos/lfs-request.dto';
 import { NormalizeLfsResponse } from '@/common/utils/normalize-lfs-response.util';
+import { RevalidateRequestDto } from '@/lfs/dtos/lfs-request.dto';
 
 @Injectable()
 export class SabreLfsAdapterService {
     private readonly logger = new Logger(SabreLfsAdapterService.name);
 
-    private readonly restURL: string;
+    private readonly restURL;
     private headers: { Authorization: string };
 
     constructor(
         private readonly tokenService: SabreUtil,
         private configService: ConfigService
     ) {
-        const sabreRestAPIUrl = this.configService.get<string>('SABRE_REST_API_URL');
-        if (!sabreRestAPIUrl) {
+        const sabrerestapiurl = this.configService.get<string>('SABRE_REST_API_URL');
+        if (!sabrerestapiurl) {
             throw new Error('Failed to get SABRE_REST_API_URL from env');
         }
-        this.restURL = sabreRestAPIUrl;
+        this.restURL = sabrerestapiurl;
     }
-
     async sabreLfs(input: RevalidateDto): Promise<any> {
         const token = await this.tokenService.getRestToken();
         if (!token) throw new Error('Sabre token missing');
-        const requestBody = RevalidateBuilder.getRevalidateRequestBody(input);
+        const dto = new RevalidateRequestDto(input);
+        const requestBody = dto.requestBody;
         this.headers = {
             Authorization: `Bearer ${token.access_token}`,
         };

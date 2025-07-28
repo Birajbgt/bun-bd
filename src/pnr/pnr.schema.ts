@@ -1,5 +1,6 @@
 import { InputType, Field } from '@nestjs/graphql';
 import { IsOptional, IsString, IsEmail, IsDateString, IsIn, IsNumber } from 'class-validator';
+import { Transform } from 'class-transformer';
 
 @InputType()
 export class PassengerInput {
@@ -26,6 +27,7 @@ export class PassengerInput {
 
     @Field()
     @IsString()
+    @Transform(({ value }: { value: string }) => value?.toUpperCase())
     nationality: string;
 
     @Field()
@@ -49,10 +51,12 @@ export class PassengerInput {
 export class PnrSegmentInput {
     @Field()
     @IsString()
+    @Transform(({ value }: { value: string }) => value?.toUpperCase())
     origin: string;
 
     @Field()
     @IsString()
+    @Transform(({ value }: { value: string }) => value?.toUpperCase())
     destination: string;
 
     @Field()
@@ -69,10 +73,12 @@ export class PnrSegmentInput {
 
     @Field()
     @IsString()
+    @Transform(({ value }: { value: string }) => value?.toUpperCase())
     bookingCode: string;
 
     @Field()
     @IsString()
+    @Transform(({ value }: { value: string }) => value?.toUpperCase())
     marketingAirline: string;
 }
 

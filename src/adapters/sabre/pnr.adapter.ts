@@ -1,0 +1,111 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { SabreUtil } from '@/common/utils/sabre.util';
+import { ConfigService } from '@nestjs/config';
+import axios from 'axios';
+import { CreatePnrInput } from '@/pnr/pnr.schema';
+import { PnrRequestDto } from '@/pnr/dtos/pnr-request.dto';
+import { Ticket } from '@/ticket/ticket.schema';
+import { XMLUtil } from '@/common/utils/xml.util';
+
+@Injectable()
+export class SabrePnrAdapterService {
+    private readonly logger = new Logger(SabrePnrAdapterService.name);
+
+    private readonly restURL;
+    private readonly soapURL: string;
+    private headers: { Authorization: string };
+    private params: { mode: string };
+    private xmlFileReader: XMLUtil;
+
+    constructor(
+        private readonly tokenService: SabreUtil,
+        private configService: ConfigService
+    ) {
+        const sabrerestapiurl = this.configService.get<'string'>('SABRE_REST_API_URL');
+        if (!sabrerestapiurl) {
+            throw new Error('Failed to get SABRE_REST_API_URL from env');
+        }
+        this.restURL = sabrerestapiurl;
+        const soapAPIURL = this.configService.get<'string'>('SABRE_SOAP_API_URL');
+        if (!soapAPIURL) {
+            throw new Error('Failed to get SABRE_SOAP_API_URL from env');
+        }
+        this.soapURL = soapAPIURL;
+    }
+    async sabreCreatePnr(input: CreatePnrInput): Promise<any> {
+        const token = await this.tokenService.getRestToken();
+        if (!token) throw new Error('Sabre token missing');
+        const dto = new PnrRequestDto(input);
+        const requestBody = dto.requestBody;
+        this.headers = {
+            Authorization: `Bearer ${token.access_token}`,
+        };
+        this.params = {
+            mode: 'create',
+        };
+        try {
+            const response = await axios.post(`${this.restURL}/v2.5.0/passenger/records`, requestBody, {
+                headers: this.headers,
+                params: this.params,
+            });
+            return response.data;
+        } catch (error) {
+            this.logger.error('Error during flight search:', error);
+            throw new Error('Failed to search flights');
+        }
+    }
+
+    async sabreRetrievalPnr(input: Ticket): Promise<any> {
+        const token = await this.tokenService.getSoapToken();
+        if (!token) {
+            this.logger.error('Sabre token missing');
+            throw new Error('Sabre token missing');
+        }
+        try {
+            let xmlPayload = await this.xmlFileReader.readXmlFile('/sabre/pnr-retrival.xml');
+            xmlPayload = xmlPayload
+                .replace(/{{token}}/g, token?.access_token)
+                .replace(/{{confirmationId}}/g, input.PNR_Id);
+
+            return await axios.post(this.soapURL, xmlPayload, {
+                headers: {
+                    'Content-Type': 'text/xml',
+                    Accept: 'text/xml',
+                    Action: 'GetReservationRQ',
+                },
+            });
+        } catch (e) {
+            this.logger.error('Error during flight search:', e);
+            throw new Error('Failed to search flights');
+        }
+    }
+
+    async sabreDeletePnr(input: Ticket) {
+        const token = await this.tokenService.getSoapToken();
+        if (!token) {
+            this.logger.error('Sabre token missing');
+            throw new Error('Sabre token missing');
+        }
+        const pnrResponse = await this.sabreRetrievalPnr(input);
+        if (!pnrResponse) {
+            throw new Error('PNR retrieval failed, cannot delete.');
+        }
+        try {
+            let deleteXmlPayload = await this.xmlFileReader.readXmlFile('/sabre/pnr-delete.xml');
+            deleteXmlPayload = deleteXmlPayload.replace(/{{token}}/g, token.access_token);
+
+            const deleteResponse = await axios.post(this.soapURL, deleteXmlPayload, {
+                headers: {
+                    'Content-Type': 'text/xml',
+                    Accept: 'text/xml',
+                    Action: 'EnhancedEndTransactionRQ',
+                },
+            });
+
+            return deleteResponse.data;
+        } catch (error) {
+            this.logger.error('Error deleting PNR:', error);
+            throw error;
+        }
+    }
+}
