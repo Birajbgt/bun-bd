@@ -17,11 +17,9 @@ export class BmfService {
 
     async searchFlights(input: BfmRequestInput): Promise<BFMResponse> {
         try {
-            // hash bnf response
             const hashKey = this.generateHash(input);
             const cachedData = await this.cacheManager.get<GroupedItineraryResponseDto>(hashKey);
             if (cachedData) {
-                this.logger.log(`Returning cached result for key: ${hashKey}`);
                 return { hashKey, data: cachedData };
             }
 

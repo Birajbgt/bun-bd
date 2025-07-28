@@ -279,6 +279,7 @@ type Query {
   getAllSubAdmins(limit: Float!, offset: Float!): [Admin!]!
   getAllUsers(limit: Float!, offset: Float!): [User!]!
   getPnrRetrievalBody(input: Ticket!): JSON!
+  getRevalidateBody(input: RevalidateFlightId!): JSON!
   getSabrePnrBody(input: CreatePnrInput!): JSON!
   getSabreRevalidateBody(input: RevalidateDto!): JSON!
   getSubAdminById(id: String!): Admin!
@@ -294,6 +295,12 @@ input RevalidateDto {
   countryCode: String!
   infants: Float!
   query: [FlightDetailsDto!]!
+}
+
+input RevalidateFlightId {
+  countryCode: String!
+  hashedKey: String!
+  id: Float!
 }
 
 type ScheduleDto {

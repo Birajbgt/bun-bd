@@ -1,5 +1,5 @@
 import { Args, Query, Resolver } from '@nestjs/graphql';
-import { RevalidateDto } from '@/lfs/lfs.schema';
+import { RevalidateDto, RevalidateFlightId } from '@/lfs/lfs.schema';
 import { LfsService } from '@/lfs/lfs.service';
 import GraphQLJSON from 'graphql-type-json';
 
@@ -10,5 +10,9 @@ export class RevalidateResolver {
     @Query(() => GraphQLJSON)
     getSabreRevalidateBody(@Args('input') input: RevalidateDto): any {
         return this.revalidateService.RevalidateFlights(input);
+    }
+    @Query(() => GraphQLJSON)
+    getRevalidateBody(@Args('input') input: RevalidateFlightId): any {
+        return this.revalidateService.RevalidateFlightId(input);
     }
 }
