@@ -70,6 +70,14 @@ import { UploadModule } from '@/upload/upload.module';
                 // RabbitMQ config
                 RMQ_URL: joiInstance.string().default('amqp://localhost:5672'),
                 RMQ_EMAIL_QUEUE: joiInstance.string().default('email_queue'),
+
+                // Email config
+                EMAIL_FROM: joiInstance.string().default('noreply@gotravel.com'),
+                EMAIL_HOST: joiInstance.string().default('smtp.gmail.com'),
+                EMAIL_PORT: joiInstance.number().default(587),
+                EMAIL_SECURE: joiInstance.boolean().default(false),
+                EMAIL_USER: joiInstance.string().default('service@gotravel.com'),
+                EMAIL_PASS: joiInstance.string().default('to-be-implemented'),
             }),
             validationOptions: { abortEarly: true },
             isGlobal: true,

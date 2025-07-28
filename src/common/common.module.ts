@@ -10,6 +10,7 @@ import { NormalizeResponse } from '@/common/utils/normalize-bfm-response.util';
 import { NormalizeLfsResponse } from '@/common/utils/normalize-lfs-response.util';
 import { MessageDto } from '@/common/dto/bfm.dto';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
+import { EmailUtil } from '@/common/utils/email.util';
 
 @Module({
     imports: [JwtModule, ConfigModule],
@@ -23,6 +24,7 @@ import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
         NormalizeLfsResponse,
         MessageDto,
         JwtAuthGuard,
+        EmailUtil,
     ],
     exports: [
         JwtModule,
@@ -30,6 +32,7 @@ import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
         BcryptUtil,
         SabreUtil,
         XMLUtil,
+        EmailUtil,
         DateUtil,
         NormalizeResponse,
         NormalizeLfsResponse,
