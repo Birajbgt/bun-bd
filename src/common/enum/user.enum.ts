@@ -5,6 +5,7 @@ export enum UserRole {
     AGENT = 'AGENT',
     AGENCY = 'AGENCY',
     USER = 'USER',
+    GUEST = 'GUEST',
 }
 
 export enum UserGender {

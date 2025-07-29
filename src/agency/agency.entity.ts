@@ -5,27 +5,27 @@ import { CommonUserEntity } from '@/common/entities/common-user.entity';
 
 @Entity('agencies')
 @ObjectType()
-export class Agency extends CommonUserEntity {
+export class AgencyEntity extends CommonUserEntity {
     @Field(() => String)
-    @Column({ type: 'varchar', nullable: false })
+    @Column({ name: 'name', type: 'varchar', nullable: false })
     @MinLength(2)
     @MaxLength(50)
     name: string;
 
     @Field(() => String)
-    @Column({ type: 'varchar', nullable: false })
+    @Column({ name: 'license_number', type: 'varchar', nullable: false })
     @MinLength(2)
     @MaxLength(50)
     licenseNumber: string;
 
     @Field(() => String)
-    @Column({ type: 'varchar', nullable: false })
+    @Column({ name: 'contact_person_name', type: 'varchar', nullable: false })
     @MinLength(2)
     @MaxLength(50)
     contactPersonName: string;
 
     @Field(() => String)
-    @Column({ type: 'varchar', nullable: false })
+    @Column({ name: 'contact_person_number', type: 'varchar', nullable: false })
     @MinLength(10)
     @MaxLength(50)
     contactPersonNumber: string;

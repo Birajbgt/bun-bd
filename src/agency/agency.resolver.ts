@@ -7,7 +7,7 @@ import {
     GetAllAgenciesResponse,
 } from '@/agency/agency.schema';
 import { Logger, UseGuards } from '@nestjs/common';
-import { Agency } from '@/agency/agency.entity';
+import { AgencyEntity } from '@/agency/agency.entity';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 
 @Resolver()
@@ -32,7 +32,7 @@ export class AgencyResolver {
         }
     }
 
-    @Query(() => [Agency])
+    @Query(() => [AgencyEntity])
     async getAllAgencies(
         @Args('limit') limit: number,
         @Args('offset') offset: number
@@ -51,7 +51,7 @@ export class AgencyResolver {
         }
     }
 
-    @Query(() => Agency)
+    @Query(() => AgencyEntity)
     async getAgencyById(@Args('id') id: string): Promise<GetAgencyByIdResponse | null> {
         try {
             const res = await this.service.getAgencyById(id);

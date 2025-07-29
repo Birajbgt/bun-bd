@@ -11,6 +11,7 @@ import { NormalizeLfsResponse } from '@/common/utils/normalize-lfs-response.util
 import { MessageDto } from '@/common/dto/bfm.dto';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { CacheModule } from '@nestjs/cache-manager';
+import { EmailUtil } from '@/common/utils/email.util';
 
 @Module({
     imports: [
@@ -32,6 +33,7 @@ import { CacheModule } from '@nestjs/cache-manager';
         NormalizeLfsResponse,
         MessageDto,
         JwtAuthGuard,
+        EmailUtil,
     ],
     exports: [
         JwtModule,
@@ -39,6 +41,7 @@ import { CacheModule } from '@nestjs/cache-manager';
         BcryptUtil,
         SabreUtil,
         XMLUtil,
+        EmailUtil,
         DateUtil,
         NormalizeResponse,
         NormalizeLfsResponse,

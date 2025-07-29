@@ -6,15 +6,15 @@ import { AdminRole } from '@/common/enum/admin.enum';
 
 @Entity('admins')
 @ObjectType()
-export class Admin extends CommonUserEntity {
+export class AdminEntity extends CommonUserEntity {
     @Field(() => String)
-    @Column({ type: 'varchar', nullable: false })
+    @Column({ name: 'name', type: 'varchar', nullable: false })
     @MinLength(2)
     @MaxLength(50)
     name: string;
 
     @Field(() => AdminRole)
-    @Column({ type: 'enum', enum: AdminRole, default: AdminRole.SUBADMIN })
+    @Column({ name: 'role', type: 'enum', enum: AdminRole, default: AdminRole.SUBADMIN })
     @IsEnum(AdminRole)
     role: AdminRole;
 }
