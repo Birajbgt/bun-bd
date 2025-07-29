@@ -18,6 +18,7 @@ import { AgentModule } from '@/agent/agent.module';
 import { AdapterModule } from '@/adapters/adapter.module';
 import { UploadModule } from '@/upload/upload.module';
 import { CacheModule } from '@nestjs/cache-manager';
+import { join } from 'path';
 
 @Module({
     imports: [

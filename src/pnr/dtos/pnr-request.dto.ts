@@ -134,15 +134,37 @@ export class PnrRequestDto {
 
         const passengerInfo = input.passengers.map((passenger, index) => {
             const nameNumber = `${index + 1}.1`;
+
+            let nameReference = '';
+            if (passenger.passengerType === 'INF') {
+                nameReference = `I${DateUtil.calculateMonths(passenger.dob)}`;
+            } else if (passenger.passengerType === 'CNN') {
+                nameReference = `C${DateUtil.calculateAge(passenger.dob)}`;
+            }
             return {
                 NameNumber: nameNumber,
-                ...(passenger.passengerType === 'INF' ? { NameReference: `I${passenger.dob}`, Infant: true } : {}),
-                ...(passenger.passengerType === 'CNN' ? { NameReference: `C${passenger.dob}` } : {}),
+                ...(nameReference ? { NameReference: nameReference } : {}),
                 PassengerType: passenger.passengerType,
                 GivenName: passenger.firstName,
                 Surname: passenger.lastName,
             };
         });
+
+        // const passengerInfo = input.passengers.map((passenger, index) => {
+        //     const nameNumber = `${index + 1}.1`;
+        //     return {
+        //         NameNumber: nameNumber,
+        //         ...(passenger.passengerType === 'INF'
+        //             ? { NameReference: `I${DateUtil.calculateMonths(passenger.dob)}`, Infant: true }
+        //             : {}),
+        //         ...(passenger.passengerType === 'CNN'
+        //             ? { NameReference: `C${DateUtil.calculateAge(passenger.dob)}` }
+        //             : {}),
+        //         PassengerType: passenger.passengerType,
+        //         GivenName: passenger.firstName,
+        //         Surname: passenger.lastName,
+        //     };
+        // });
 
         const flightSegments = input.segments.map((segment) => ({
             DepartureDateTime: DateUtil.stripTimezone(segment.departureDateTime),
