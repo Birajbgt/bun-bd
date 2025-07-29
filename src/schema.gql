@@ -2,7 +2,7 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
-type Admin {
+type AdminEntity {
   address: String
   dateOfBirth: Float
   email: String!
@@ -22,7 +22,7 @@ enum AdminRole {
   SUPERADMIN
 }
 
-type Agency {
+type AgencyEntity {
   address: String
   contactPersonName: String!
   contactPersonNumber: String!
@@ -272,17 +272,17 @@ input Price {
 }
 
 type Query {
-  getAgencyById(id: String!): Agency!
+  getAgencyById(id: String!): AgencyEntity!
   getAgentById(id: String!): Agent!
-  getAllAgencies(limit: Float!, offset: Float!): [Agency!]!
+  getAllAgencies(limit: Float!, offset: Float!): [AgencyEntity!]!
   getAllAgents(limit: Float!, offset: Float!): [Agent!]!
-  getAllSubAdmins(limit: Float!, offset: Float!): [Admin!]!
+  getAllSubAdmins(limit: Float!, offset: Float!): [AdminEntity!]!
   getAllUsers(limit: Float!, offset: Float!): [User!]!
   getPnrRetrievalBody(input: Ticket!): JSON!
   getRevalidateBody(input: RevalidateFlightId!): JSON!
   getSabrePnrBody(input: CreatePnrInput!): JSON!
   getSabreRevalidateBody(input: RevalidateDto!): JSON!
-  getSubAdminById(id: String!): Admin!
+  getSubAdminById(id: String!): AdminEntity!
   getUserById(id: String!): User!
   searchFlights(input: BfmRequestInput!): BFMResponse!
 }
@@ -395,6 +395,7 @@ enum UserRole {
   ADMIN
   AGENCY
   AGENT
+  GUEST
   USER
 }
 

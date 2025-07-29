@@ -53,17 +53,31 @@ export class SuccessDto {
     @Field()
     timeStamp: string;
 }
+@ObjectType()
+export class ErrorDto {
+    @Field()
+    type: string;
+
+    @Field()
+    timeStamp: string;
+
+    @Field(() => [SystemSpecificResultDto])
+    SystemSpecificResults: SystemSpecificResultDto[];
+}
 
 @ObjectType()
 export class ApplicationResultsDto {
     @Field()
     status: string;
 
-    @Field(() => [SuccessDto])
+    @Field(() => [SuccessDto], { nullable: true })
     Success: SuccessDto[];
 
     @Field(() => [WarningDto], { nullable: true })
     Warning?: WarningDto[];
+
+    @Field(() => [ErrorDto], { nullable: true })
+    Error?: ErrorDto[];
 }
 
 @ObjectType()
