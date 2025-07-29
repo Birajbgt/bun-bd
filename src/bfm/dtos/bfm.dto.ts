@@ -83,6 +83,7 @@ export class ItineraryLegDescDto {
 
 @ObjectType()
 export class SortedItineraryDto {
+    @Field() id: number;
     @Field() gds: string;
     @Field() destinationCode: string;
     @Field() originCode: string;
@@ -130,4 +131,12 @@ export class GroupedItineraryResponseDto {
 
     @Field(() => [SortedItineraryDto])
     sortedItineraries: SortedItineraryDto[];
+}
+
+@ObjectType()
+export class BFMResponse {
+    @Field(() => GroupedItineraryResponseDto)
+    data: GroupedItineraryResponseDto;
+    @Field()
+    hashKey: string;
 }

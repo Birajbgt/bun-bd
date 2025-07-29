@@ -1,5 +1,5 @@
 import { InputType, Field } from '@nestjs/graphql';
-import { IsOptional, IsString, IsEmail, IsDateString, IsIn, IsNumber } from 'class-validator';
+import { IsOptional, IsString, IsEmail, IsDateString, IsIn, IsNumber, IsNotEmpty } from 'class-validator';
 import { Transform } from 'class-transformer';
 
 @InputType()
@@ -120,15 +120,19 @@ export class Price {
 @InputType()
 export class CreatePnrInput {
     @Field(() => [PassengerInput])
+    @IsNotEmpty()
     passengers: PassengerInput[];
 
     @Field(() => [PnrSegmentInput])
+    @IsNotEmpty()
     segments: PnrSegmentInput[];
 
     @Field(() => ContactPerson)
+    @IsNotEmpty()
     contactPerson: ContactPerson;
 
     @Field(() => Price)
+    @IsNotEmpty()
     price: Price;
 
     @Field()

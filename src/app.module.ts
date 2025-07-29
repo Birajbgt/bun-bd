@@ -17,6 +17,8 @@ import { AgencyModule } from '@/agency/agency.module';
 import { AgentModule } from '@/agent/agent.module';
 import { AdapterModule } from '@/adapters/adapter.module';
 import { UploadModule } from '@/upload/upload.module';
+import { CacheModule } from '@nestjs/cache-manager';
+import { join } from 'path';
 
 @Module({
     imports: [
@@ -63,10 +65,6 @@ import { UploadModule } from '@/upload/upload.module';
                 SABRE_USERNAME: joiInstance.string().required(),
                 SABRE_ORG: joiInstance.string().required(),
 
-                // Redis config
-                REDIS_HOST: joiInstance.string().default('localhost'),
-                REDIS_PORT: joiInstance.string().default('6379'),
-
                 // RabbitMQ config
                 RMQ_URL: joiInstance.string().default('amqp://localhost:5672'),
                 RMQ_EMAIL_QUEUE: joiInstance.string().default('email_queue'),
@@ -82,6 +80,7 @@ import { UploadModule } from '@/upload/upload.module';
             validationOptions: { abortEarly: true },
             isGlobal: true,
         }),
+        CacheModule.register(),
     ],
     controllers: [AppController],
     providers: [AppService, XMLUtil],

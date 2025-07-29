@@ -53,6 +53,11 @@ type Agent {
   secondaryPhone: String
 }
 
+type BFMResponse {
+  data: GroupedItineraryResponseDto!
+  hashKey: String!
+}
+
 type BaggageInfoDto {
   airlineCode: String!
   provisionType: String!
@@ -273,12 +278,13 @@ type Query {
   getAllAgents(limit: Float!, offset: Float!): [Agent!]!
   getAllSubAdmins(limit: Float!, offset: Float!): [Admin!]!
   getAllUsers(limit: Float!, offset: Float!): [User!]!
-  getPnrRetrivalBody(input: Ticket!): JSON!
+  getPnrRetrievalBody(input: Ticket!): JSON!
+  getRevalidateBody(input: RevalidateFlightId!): JSON!
   getSabrePnrBody(input: CreatePnrInput!): JSON!
   getSabreRevalidateBody(input: RevalidateDto!): JSON!
   getSubAdminById(id: String!): Admin!
   getUserById(id: String!): User!
-  searchFlights(input: BfmRequestInput!): GroupedItineraryResponseDto!
+  searchFlights(input: BfmRequestInput!): BFMResponse!
 }
 
 input RevalidateDto {
@@ -289,6 +295,12 @@ input RevalidateDto {
   countryCode: String!
   infants: Float!
   query: [FlightDetailsDto!]!
+}
+
+input RevalidateFlightId {
+  countryCode: String!
+  hashedKey: String!
+  id: Float!
 }
 
 type ScheduleDto {
@@ -330,6 +342,7 @@ type SortedItineraryDto {
   destinationCode: String!
   fareDetails: FareDetailDto!
   gds: String!
+  id: Float!
   itineraryLegDescs: [ItineraryLegDescDto!]!
   nonRefundable: Boolean!
   originCode: String!

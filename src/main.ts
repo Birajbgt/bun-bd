@@ -40,14 +40,6 @@ async function bootstrap() {
             },
         });
 
-        app.connectMicroservice<MicroserviceOptions>({
-            transport: Transport.REDIS,
-            options: {
-                host: configService.get<string>('REDIS_HOST', 'localhost'),
-                port: configService.get<number>('REDIS_PORT', 6379),
-            },
-        });
-
         logger.log(`Email queue consumer configured: ${emailQueue}`);
 
         app.useGlobalPipes(

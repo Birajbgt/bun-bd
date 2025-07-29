@@ -1,4 +1,4 @@
-import { IsArray, IsInt, IsNotEmpty, IsString, ValidateNested, Min } from 'class-validator';
+import { IsArray, IsInt, IsNotEmpty, IsString, ValidateNested, Min, IsNumber } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 import { Field, InputType } from '@nestjs/graphql';
 
@@ -62,6 +62,25 @@ export class RevalidateDto {
     @IsNotEmpty()
     @Transform(({ value }: { value: string }) => value?.toUpperCase())
     bookingCode: string;
+    @Field()
+    @IsString()
+    @IsNotEmpty()
+    @Transform(({ value }: { value: string }) => value?.toUpperCase())
+    countryCode: string;
+}
+
+@InputType()
+export class RevalidateFlightId {
+    @Field()
+    @IsString()
+    @IsNotEmpty()
+    hashedKey: string;
+
+    @Field()
+    @IsNumber()
+    @IsNotEmpty()
+    id: number;
+
     @Field()
     @IsString()
     @IsNotEmpty()

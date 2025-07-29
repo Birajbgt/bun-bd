@@ -189,6 +189,7 @@ export class NormalizeLfsResponse {
                     const operatingCode = firstSchedule.operatingCode || firstSchedule.marketingCode;
 
                     itineraries.push({
+                        id: itineraries.length + 1,
                         gds: 'Sabre',
                         originCode: firstSchedule.departureAirport,
                         destinationCode: lastSchedule.arrivalAirport,

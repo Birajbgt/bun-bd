@@ -1,13 +1,20 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
-import { RevalidateDto } from '@/lfs/lfs.schema';
+import { FlightDetailsDto, RevalidateDto, RevalidateFlightId } from '@/lfs/lfs.schema';
 import { SabreLfsAdapterService } from '@/adapters/sabre/lfs.adapter';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import type { Cache } from 'cache-manager';
+import { PassengerInfoDto, ScheduleDto, SortedItineraryDto } from '@/bfm/dtos/bfm.dto';
 
 @Injectable()
 export class LfsService {
     private readonly logger = new Logger(LfsService.name);
 
-    constructor(private readonly sabreAdapterService: SabreLfsAdapterService) {}
+    constructor(
+        private readonly sabreAdapterService: SabreLfsAdapterService,
+        @Inject(CACHE_MANAGER)
+        private readonly cacheManager: Cache
+    ) {}
 
     async RevalidateFlights(input: RevalidateDto): Promise<any> {
         try {
@@ -20,5 +27,59 @@ export class LfsService {
             }
             throw error;
         }
+    }
+    async RevalidateFlightId(input: RevalidateFlightId): Promise<any> {
+        try {
+            const { hashedKey, id, countryCode } = input;
+            const cachedData = await this.cacheManager.get<any>(hashedKey);
+            if (!cachedData) {
+                this.logger.warn(`No cached data found for key: ${hashedKey}`);
+            }
+            const filteredItinerary = cachedData?.sortedItineraries?.find(
+                (itinerary: SortedItineraryDto) => itinerary.id === id
+            );
+            if (!filteredItinerary) {
+                this.logger.error(`No itinerary found with ID: ${id}`);
+            }
+            const revalidateDto = this.buildRevalidateDto(filteredItinerary, countryCode);
+            return await this.sabreAdapterService.sabreLfs(revalidateDto);
+        } catch (error) {
+            if (axios.isAxiosError(error)) {
+                this.logger.error('Axios error:', error.response?.data || error.message);
+            } else {
+                this.logger.error('Unexpected error:', error);
+            }
+        }
+    }
+    private buildRevalidateDto(itinerary: SortedItineraryDto, countryCode: string): RevalidateDto {
+        const { schedules, passengerInfos } = itinerary;
+
+        const query: FlightDetailsDto[] = schedules.map((s: ScheduleDto) => ({
+            departureDateTime: `${s.departureDate}T${s.departureTime}`,
+            arrivalDateTime: `${s.arrivalDate}T${s.arrivalTime}`,
+            originLocation: s.departureAirport,
+            destinationLocation: s.arrivalAirport,
+            operationAirline: s.operatingCode,
+            marketingAirline: s.marketingCode,
+            flightNumber: s.flightNumber.toString(),
+        }));
+
+        const adults = passengerInfos.filter((p: PassengerInfoDto) => p.passengerType === 'ADT').length;
+        const children = passengerInfos.filter((p: PassengerInfoDto) => p.passengerType === 'CNN').length;
+        const infants = passengerInfos.filter((p: PassengerInfoDto) => p.passengerType === 'INF').length;
+
+        const firstAdult = passengerInfos.find((p: PassengerInfoDto) => p.passengerType === 'ADT');
+        const cabinCode = firstAdult?.cabinCode || '';
+        const bookingCode = firstAdult?.bookingCode || '';
+
+        return {
+            query,
+            adults,
+            children,
+            infants,
+            cabinCode,
+            bookingCode,
+            countryCode,
+        };
     }
 }
