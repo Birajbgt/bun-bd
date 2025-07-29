@@ -1,5 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { FlightSegmentDto, itemDto, SabrePnrResponseDto } from '@/pnr/dtos/sabre-pnr-response.dto';
+import {
+    FlightSegmentDto,
+    itemDto,
+    ItineraryPriceDto,
+    PricedItinerary,
+    PriceQuote,
+    SabrePnrResponseDto,
+} from '@/pnr/dtos/sabre-pnr-response.dto';
 
 @Injectable()
 export class NormalizePnrResponse {
@@ -45,12 +52,36 @@ export class NormalizePnrResponse {
             const baggageProvisions =
                 sabreResponse?.CreatePassengerNameRecordRS?.AirPrice?.[0]?.PriceQuote?.MiscInformation
                     ?.HeaderInformation?.[0]?.Text || [];
+            const totalsArray: any[] = [];
+            const priceq: ItineraryPriceDto = itineraryInfo?.ItineraryPricing;
+            priceq?.PriceQuote.forEach((quote: PriceQuote) => {
+                quote.PricedItinerary.forEach((itinerary: PricedItinerary) => {
+                    const PassengerType = itinerary.AirItineraryPricingInfo?.PassengerTypeQuantity[0]?.Code;
+                    const passengerQuantity = itinerary.AirItineraryPricingInfo?.PassengerTypeQuantity[0]?.Quantity;
+
+                    const totals = itinerary.AirItineraryPricingInfo?.ItinTotalFare;
+
+                    const totalFareArray = totals[0]?.Totals;
+
+                    const taxes = totals[0]?.Taxes || {};
+
+                    if (totals || PassengerType) {
+                        totalsArray.push({
+                            TotalFare: totalFareArray,
+                            Taxes: taxes,
+                            PassengerType: PassengerType || 'No passenger type data available',
+                            passengerQuantity: passengerQuantity || 'No Passenger quantity data available',
+                        });
+                    }
+                });
+            });
 
             return {
                 data: sabreResponse.CreatePassengerNameRecordRS,
                 pnrId: itineraryId,
                 segment: flightDetails,
                 baggageDetails: baggageProvisions,
+                price: totalsArray,
             };
         }
     }

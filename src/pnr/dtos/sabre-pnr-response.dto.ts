@@ -89,16 +89,6 @@ export class LocationCodeDto {
 }
 
 @ObjectType()
-export class MarketingAirlineDto {
-    @Field()
-    Code: string;
-
-    @Field()
-    FlightNumber: string;
-}
-
-
-@ObjectType()
 export class OriginDestinationOptionDto {
     @Field(() => [FlightSegmentDto])
     FlightSegment: FlightSegmentDto[];
@@ -462,10 +452,10 @@ export class TaxDto {
     TaxCode: string;
 
     @Field()
-    TaxName: string;
+    TaxName?: string;
 
     @Field()
-    TicketingTaxCode: string;
+    TicketingTaxCode?: string;
 }
 
 @ObjectType()
@@ -766,7 +756,6 @@ export class cabinDto {
     lang?: string;
 }
 
-
 export class FlightSegmentDto {
     @IsOptional() @IsNumber() AirMilesFlown?: number;
     @IsOptional() @IsString() ArrivalDateTime?: string;
@@ -919,11 +908,414 @@ export class ReservationItemsDto {
     @Field(() => [itemDto])
     Item: itemDto[];
 }
+@ObjectType()
+export class AmountDto {
+    @Field()
+    Amount: string;
+}
+
+@ObjectType()
+export class TaxsDto {
+    @Field(() => AmountDto)
+    Tax: AmountDto;
+}
+
+@ObjectType()
+export class PriceQuoteTotalsDto {
+    @Field(() => AmountDto)
+    BaseFare: AmountDto;
+
+    @Field(() => AmountDto)
+    EquivFare: AmountDto;
+
+    @Field(() => TaxsDto)
+    Taxes: TaxsDto;
+
+    @Field(() => AmountDto)
+    TotalFare: AmountDto;
+}
+
+@ObjectType()
+export class TicketingDto {
+    @Field()
+    RPH: string;
+    @Field()
+    TicketTimeLimit: string;
+}
+
+@ObjectType()
+export class ResponseHeaderDto {
+    @Field(() => [String])
+    Text: string[];
+}
+
+@ObjectType()
+export class PriceQuotePlusDto {
+    @Field()
+    DomesticIntlInd: string;
+
+    @Field()
+    PricingStatus: string;
+
+    @Field()
+    VerifyFareCalc: boolean;
+
+    @Field()
+    ItineraryChanged: boolean;
+
+    @Field()
+    ManualFare: boolean;
+
+    @Field()
+    NegotiatedFare: boolean;
+
+    @Field()
+    SystemIndicator: string;
+
+    @Field()
+    NUCSuppresion: boolean;
+
+    @Field()
+    SubjToGovtApproval: boolean;
+
+    @Field()
+    IT_BT_Fare: string;
+
+    @Field()
+    DisplayOnly: boolean;
+
+    @Field()
+    DiscountAmount: string;
+
+    @Field(() => PassengerInfoDto)
+    PassengerInfo: PassengerInfoDto;
+
+    @Field(() => TicketingInstructionsInfoDto)
+    TicketingInstructionsInfo: TicketingInstructionsInfoDto;
+}
+@ObjectType()
+export class PassengerInfoDto {
+    @Field()
+    PassengerType: string;
+
+    @Field(() => [PassengerDataDto])
+    PassengerData: PassengerDataDto[];
+}
+@ObjectType()
+export class TicketingInstructionsInfoDto {}
+
+@ObjectType()
+export class PassengerDataDto {
+    @Field()
+    NameNumber: string;
+
+    @Field()
+    content: string;
+}
+
+@ObjectType()
+export class PricedItinerary {
+    @Field()
+    DisplayOnly: boolean;
+
+    @Field()
+    InputMessage: string;
+
+    @Field()
+    RPH: string;
+
+    @Field()
+    StatusCode: string;
+
+    @Field()
+    TaxExempt: boolean;
+
+    @Field()
+    ValidatingCarrier: string;
+
+    @Field()
+    StoredDateTime: string;
+
+    @Field(() => AirItineraryPricingInfo)
+    AirItineraryPricingInfo: AirItineraryPricingInfo;
+}
+@ObjectType()
+export class AirItineraryPricingInfo {
+    @Field(() => [ItinTotalFare])
+    ItinTotalFare: ItinTotalFare[];
+
+    @Field(() => [PassengerTypeQuantity])
+    PassengerTypeQuantity: PassengerTypeQuantity[];
+
+    @Field(() => [PTCFareBreakdownDto])
+    PTC_FareBreakdown: PTCFareBreakdownDto[];
+}
+@ObjectType()
+export class PTCFareBreakdownDto {
+    @Field(() => Endorsements)
+    Endorsements: Endorsements;
+
+    @Field(() => [FareBasisCodeDto])
+    FareBasis: FareBasisCodeDto[];
+
+    @Field(() => FareCalculation)
+    FareCalculation: FareCalculation;
+
+    @Field()
+    FareSource: string;
+
+    @Field(() => [FlightSegment])
+    FlightSegment: FlightSegment[];
+
+    @Field(() => [FareComponentDto])
+    FareComponent: FareComponentDto[];
+}
+@ObjectType()
+export class FareComponentDto {
+    @Field()
+    FareBasisCode: string;
+
+    @Field()
+    FareDirectionality: string;
+
+    @Field()
+    Amount: string;
+
+    @Field()
+    TicketDesignator: string;
+
+    @Field()
+    GoverningCarrier: string;
+
+    @Field()
+    FareComponentNumber: string;
+
+    @Field(() => Location)
+    Location: Location;
+
+    @Field(() => DatesDto)
+    Dates: DatesDto;
+
+    @Field(() => FlightSegmentNumbersDto)
+    FlightSegmentNumbers: FlightSegmentNumbersDto;
+}
+
+@ObjectType()
+export class Location {
+    @Field()
+    Origin: string;
+
+    @Field()
+    Destination: string;
+}
+
+@ObjectType()
+export class DatesDto {
+    @Field()
+    DepartureDateTime: string;
+
+    @Field()
+    ArrivalDateTime: string;
+}
+
+@ObjectType()
+export class FlightSegmentNumbersDto {
+    @Field(() => [String])
+    FlightSegmentNumber: string[];
+}
+
+@ObjectType()
+export class Endorsements {
+    @Field(() => [EndorsementDto])
+    Endorsement: EndorsementDto[];
+}
+@ObjectType()
+export class FlightSegment {
+    @Field({ nullable: true })
+    ConnectionInd?: string;
+
+    @Field({ nullable: true })
+    DepartureDateTime?: string;
+
+    @Field({ nullable: true })
+    FlightNumber?: string;
+
+    @Field({ nullable: true })
+    ResBookDesigCode?: string;
+
+    @Field({ nullable: true })
+    SegmentNumber?: string;
+
+    @Field({ nullable: true })
+    Status?: string;
+
+    @Field(() => BaggageAllowanceDto, { nullable: true })
+    BaggageAllowance?: BaggageAllowanceDto;
+
+    @Field(() => FareBasisCodeDto, { nullable: true })
+    FareBasis?: FareBasisCodeDto;
+
+    @Field(() => MarketingAirlineDto, { nullable: true })
+    MarketingAirline?: MarketingAirlineDto;
+
+    @Field(() => OriginLocationDto)
+    OriginLocation: OriginLocationDto;
+
+    @Field(() => ValidityDatesDto, { nullable: true })
+    ValidityDates?: ValidityDatesDto;
+}
+
+@ObjectType()
+export class BaggageAllowanceDto {
+    @Field()
+    Number: string;
+}
+
+@ObjectType()
+export class MarketingAirlineDto {
+    @Field()
+    Code: string;
+
+    @Field()
+    FlightNumber: string;
+}
+
+@ObjectType()
+export class OriginLocationDto {
+    @Field()
+    LocationCode: string;
+}
+
+@ObjectType()
+export class ValidityDatesDto {
+    @Field()
+    NotValidBefore: string;
+
+    @Field()
+    NotValidAfter: string;
+}
+
+@ObjectType()
+export class EndorsementDto {
+    @Field()
+    type: string;
+
+    @Field()
+    Text: string;
+}
+
+@ObjectType()
+export class FareBasisCodeDto {
+    @Field()
+    Code: string;
+}
+
+@ObjectType()
+export class FareCalculation {
+    @Field(() => [String])
+    Text: string[];
+}
+
+@ObjectType()
+export class ItinTotalFare {
+    @Field(() => FareAmountWithCurrencyDto)
+    BaseFare: FareAmountWithCurrencyDto;
+
+    @Field(() => FareAmountWithCurrencyDto)
+    EquivFare: FareAmountWithCurrencyDto;
+
+    @Field(() => TaxesWithBreakdownDto)
+    Taxes: TaxesWithBreakdownDto;
+
+    @Field(() => FareAmountWithCurrencyDto)
+    TotalFare: FareAmountWithCurrencyDto;
+
+    @Field(() => TotalsDto)
+    Totals: TotalsDto;
+}
+
+@ObjectType()
+export class TaxesWithBreakdownDto {
+    @Field(() => TaxDto)
+    Tax: TaxDto;
+
+    @Field(() => [TaxBreakdownCodeDto])
+    TaxBreakdownCode: TaxBreakdownCodeDto[];
+}
+
+@ObjectType()
+export class TaxBreakdownCodeDto {
+    @Field()
+    TaxPaid: boolean;
+
+    @Field()
+    content: string;
+}
+
+@ObjectType()
+export class FareAmountWithCurrencyDto {
+    @Field()
+    Amount: string;
+
+    @Field()
+    CurrencyCode: string;
+}
+
+@ObjectType()
+export class TotalsDto {
+    @Field(() => FareAmountDto)
+    BaseFare: FareAmountDto;
+
+    @Field(() => FareAmountDto)
+    EquivFare: FareAmountDto;
+
+    @Field(() => FareAmountDto)
+    TotalFare: FareAmountDto;
+
+    @Field(() => TaxesDto)
+    Taxes: TaxesDto;
+}
+
+@ObjectType()
+export class FareAmountDto {
+    @Field()
+    Amount: string;
+}
+@ObjectType()
+export class PriceQuote {
+    @Field()
+    RPH: string;
+
+    @Field(() => MiscInformationDto)
+    MiscInformation: MiscInformationDto;
+
+    @Field(() => [PricedItinerary])
+    PricedItinerary: PricedItinerary[];
+
+    @Field(() => ResponseHeaderDto)
+    ResponseHeader: ResponseHeaderDto;
+
+    @Field(() => PriceQuotePlusDto)
+    PriceQuotePlus: PriceQuotePlusDto;
+}
+
+@ObjectType()
+export class ItineraryPriceDto {
+    @Field(() => [PriceQuote])
+    PriceQuote: PriceQuote[];
+    @Field(() => PriceQuoteTotalsDto)
+    PriceQuoteTotals: PriceQuoteTotalsDto;
+}
 
 @ObjectType()
 export class ItineraryInfoDto {
+    @Field(() => ItineraryPriceDto)
+    ItineraryPricing: ItineraryPriceDto;
+
     @Field(() => ReservationItemsDto)
     ReservationItems: ReservationItemsDto;
+    @Field(() => [TicketingDto])
+    Ticketing: TicketingDto[];
 }
 @ObjectType()
 export class CustomerInfoDto {
