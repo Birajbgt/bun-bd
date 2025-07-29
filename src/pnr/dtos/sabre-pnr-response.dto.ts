@@ -1,5 +1,7 @@
 import { Field, ObjectType } from '@nestjs/graphql';
 import { PassengerTypeQuantity } from '@/common/dto/bfm.dto';
+import { IsArray, IsNumber, IsOptional, IsString, ValidateNested } from 'class-validator';
+import { Type } from 'class-transformer';
 
 @ObjectType()
 export class SabrePnrResponseDto {
@@ -95,38 +97,6 @@ export class MarketingAirlineDto {
     FlightNumber: string;
 }
 
-@ObjectType()
-export class FlightSegmentDto {
-    @Field()
-    ArrivalDateTime: string;
-
-    @Field()
-    DepartureDateTime: string;
-
-    @Field()
-    eTicket: boolean;
-
-    @Field()
-    FlightNumber: string;
-
-    @Field()
-    NumberInParty: string;
-
-    @Field()
-    ResBookDesigCode: string;
-
-    @Field()
-    Status: string;
-
-    @Field(() => LocationCodeDto)
-    DestinationLocation: LocationCodeDto;
-
-    @Field(() => MarketingAirlineDto)
-    MarketingAirline: MarketingAirlineDto;
-
-    @Field(() => LocationCodeDto)
-    OriginLocation: LocationCodeDto;
-}
 
 @ObjectType()
 export class OriginDestinationOptionDto {
@@ -634,6 +604,359 @@ export class SolutionInformationDto {
     TotalAmount: string;
 }
 
+@ObjectType()
+export class TravelItineraryReadDto {
+    @Field()
+    TravelItinerary: TravelItineraryDto;
+}
+@ObjectType()
+export class AddressLineDto {
+    @Field()
+    Id: string;
+
+    @Field()
+    type: string;
+
+    @Field()
+    content: string;
+}
+
+@ObjectType()
+export class AddressDto {
+    @Field(() => [AddressLineDto])
+    AddressLine: AddressLineDto[];
+}
+
+@ObjectType()
+export class ContactNumberDto {
+    @Field()
+    LocationCode: string;
+
+    @Field()
+    Phone: string;
+
+    @Field()
+    RPH: string;
+
+    @Field()
+    Id: string;
+}
+
+@ObjectType()
+export class ContactNumbersDto {
+    @Field(() => [ContactNumberDto])
+    ContactNumber: ContactNumberDto[];
+}
+
+@ObjectType()
+export class PaymentTextDto {
+    @Field()
+    content: string;
+}
+
+@ObjectType()
+export class PaymentFormDto {
+    @Field()
+    RPH: string;
+
+    @Field()
+    Id: string;
+
+    @Field(() => [PaymentTextDto])
+    Text: PaymentTextDto[];
+}
+
+@ObjectType()
+export class PaymentDto {
+    @Field(() => [PaymentFormDto])
+    Form: PaymentFormDto[];
+}
+
+@ObjectType()
+export class PaymentInfoDto {
+    @Field(() => PaymentDto)
+    Payment: PaymentDto;
+}
+
+export class LocationDto {
+    @IsOptional()
+    @IsString()
+    LocationCode?: string;
+
+    @IsOptional()
+    @IsString()
+    Terminal?: string;
+
+    @IsOptional()
+    @IsString()
+    TerminalCode?: string;
+}
+
+export class EquipmentDto {
+    @IsOptional()
+    @IsString()
+    AirEquipType?: string;
+}
+
+export class AirlineDto {
+    @IsOptional()
+    @IsString()
+    Code?: string;
+
+    @IsOptional()
+    @IsString()
+    FlightNumber?: string;
+
+    @IsOptional()
+    @IsString()
+    ResBookDesigCode?: string;
+
+    @IsOptional()
+    @IsString()
+    Banner?: string;
+}
+
+export class CabinDto {
+    @IsOptional()
+    @IsString()
+    Code?: string;
+
+    @IsOptional()
+    @IsString()
+    SabreCode?: string;
+
+    @IsOptional()
+    @IsString()
+    Name?: string;
+
+    @IsOptional()
+    @IsString()
+    ShortName?: string;
+
+    @IsOptional()
+    @IsString()
+    Lang?: string;
+}
+
+export class MealDto {
+    @IsOptional()
+    @IsString()
+    Code?: string;
+}
+
+export class cabinDto {
+    @IsOptional()
+    @IsString()
+    code?: string;
+
+    @IsOptional()
+    @IsString()
+    sabreCode?: string;
+
+    @IsOptional()
+    @IsString()
+    name?: string;
+
+    @IsOptional()
+    @IsString()
+    shortName?: string;
+
+    @IsOptional()
+    @IsString()
+    lang?: string;
+}
+
+
+export class FlightSegmentDto {
+    @IsOptional() @IsNumber() AirMilesFlown?: number;
+    @IsOptional() @IsString() ArrivalDateTime?: string;
+    @IsOptional() @IsString() DayOfWeekInd?: string;
+    @IsOptional() @IsString() DepartureDateTime?: string;
+    @IsOptional() @IsString() SegmentBookedDate?: string;
+    @IsOptional() @IsString() ElapsedTime?: string;
+    @IsOptional() eTicket?: boolean;
+    @IsOptional() @IsString() FlightNumber?: string;
+    @IsOptional() @IsString() NumberInParty?: string;
+    @IsOptional() @IsString() ResBookDesigCode?: string;
+    @IsOptional() @IsString() SegmentNumber?: string;
+    @IsOptional() SmokingAllowed?: boolean;
+    @IsOptional() SpecialMeal?: boolean;
+    @IsOptional() @IsString() Status?: string;
+    @IsOptional() @IsString() StopQuantity?: string;
+    @IsOptional() IsPast?: boolean;
+    @IsOptional() CodeShare?: boolean;
+    @IsOptional() @IsString() Id?: string;
+
+    @ValidateNested() @Type(() => LocationDto) @IsOptional() DestinationLocation?: LocationDto;
+    @ValidateNested() @Type(() => LocationDto) @IsOptional() OriginLocation?: LocationDto;
+    @ValidateNested() @Type(() => EquipmentDto) @IsOptional() Equipment?: EquipmentDto;
+    @ValidateNested() @Type(() => AirlineDto) @IsOptional() MarketingAirline?: AirlineDto;
+    @ValidateNested({ each: true }) @Type(() => AirlineDto) @IsOptional() OperatingAirline?: AirlineDto[];
+    @ValidateNested() @Type(() => AirlineDto) @IsOptional() OperatingAirlinePricing?: AirlineDto;
+    @ValidateNested() @Type(() => AirlineDto) @IsOptional() DisclosureCarrier?: AirlineDto;
+    @ValidateNested() @Type(() => CabinDto) @IsOptional() Cabin?: CabinDto;
+    @ValidateNested({ each: true }) @Type(() => MealDto) @IsOptional() Meal?: MealDto[];
+
+    @IsOptional()
+    SupplierRef?: {
+        ID?: string;
+    };
+
+    @IsOptional() @IsString() UpdatedArrivalTime?: string;
+    @IsOptional() @IsString() UpdatedDepartureTime?: string;
+}
+
+export class AirProductDto {
+    @IsOptional() sequence?: number;
+    @IsOptional() segmentAssociationId?: number;
+
+    @IsOptional() @IsString() DepartureAirport?: string;
+    @IsOptional() @IsString() DepartureTerminalName?: string;
+    @IsOptional() @IsString() DepartureTerminalCode?: string;
+    @IsOptional() @IsString() ArrivalAirport?: string;
+    @IsOptional() @IsString() ArrivalTerminalName?: string;
+    @IsOptional() @IsString() ArrivalTerminalCode?: string;
+
+    @IsOptional() @IsString() EquipmentType?: string;
+    @IsOptional() @IsString() MarketingAirlineCode?: string;
+    @IsOptional() @IsString() MarketingFlightNumber?: string;
+    @IsOptional() @IsString() MarketingClassOfService?: string;
+    @IsOptional() @IsString() FlightNumber?: string;
+    @IsOptional() @IsString() ClassOfService?: string;
+    @IsOptional() @IsString() ActionCode?: string;
+    @IsOptional() @IsString() SegmentBookedDate?: string;
+
+    @IsOptional() @IsString() DepartureDateTime?: string;
+    @IsOptional() @IsString() ArrivalDateTime?: string;
+
+    @IsOptional() NumberInParty?: number;
+    @IsOptional() inBoundConnection?: boolean;
+    @IsOptional() outBoundConnection?: boolean;
+    @IsOptional() Eticket?: boolean;
+    @IsOptional() ScheduleChangeIndicator?: boolean;
+
+    @IsOptional() ElapsedTime?: number;
+    @IsOptional() AirMilesFlown?: number;
+
+    @IsOptional()
+    Cabin?: cabinDto;
+
+    @IsOptional()
+    MealCode?: string[];
+
+    @IsOptional()
+    DisclosureCarrier?: AirlineDto;
+
+    @IsOptional()
+    AirlineRefId?: string;
+}
+
+export class ProductDetailsDto {
+    @IsOptional() @IsString() productCategory?: string;
+
+    @IsOptional()
+    ProductName?: {
+        type?: string;
+        content?: string;
+    };
+
+    @ValidateNested()
+    @Type(() => AirProductDto)
+    @IsOptional()
+    Air?: AirProductDto;
+}
+
+export class ProductDto {
+    @ValidateNested()
+    @Type(() => ProductDetailsDto)
+    @IsOptional()
+    ProductDetails?: ProductDetailsDto;
+}
+
+export class itemDto {
+    @IsOptional()
+    @IsString()
+    RPH?: string;
+
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => FlightSegmentDto)
+    @IsOptional()
+    FlightSegment?: FlightSegmentDto[];
+
+    @ValidateNested()
+    @Type(() => ProductDto)
+    @IsOptional()
+    Product?: ProductDto;
+}
+
+@ObjectType()
+export class PersonNameDto {
+    @Field()
+    WithInfant: string;
+
+    @Field()
+    NameNumber: string;
+
+    @Field()
+    PassengerType: string;
+
+    @Field()
+    RPH: string;
+
+    @Field()
+    elementId: string;
+
+    @Field()
+    GivenName: string;
+
+    @Field()
+    Surname: string;
+}
+
+@ObjectType()
+export class ReservationItemsDto {
+    @Field(() => [itemDto])
+    Item: itemDto[];
+}
+
+@ObjectType()
+export class ItineraryInfoDto {
+    @Field(() => ReservationItemsDto)
+    ReservationItems: ReservationItemsDto;
+}
+@ObjectType()
+export class CustomerInfoDto {
+    @Field(() => AddressDto)
+    Address: AddressDto;
+
+    @Field(() => ContactNumbersDto)
+    ContactNumbers: ContactNumbersDto;
+
+    @Field(() => PaymentInfoDto)
+    PaymentInfo: PaymentInfoDto;
+
+    @Field(() => [PersonNameDto])
+    PersonName: PersonNameDto[];
+}
+@ObjectType()
+export class TravelItineraryDto {
+    @Field(() => CustomerInfoDto)
+    CustomerInfo: CustomerInfoDto;
+
+    @Field(() => ItineraryInfoDto)
+    ItineraryInfo: ItineraryInfoDto;
+
+    @Field(() => ItineraryRefDto)
+    ItineraryRef: ItineraryRefDto;
+
+    @Field({ nullable: true })
+    SpecialServiceInfo?: string;
+
+    @Field({ nullable: true })
+    OpenReservationElements?: string;
+}
+
 export class CreatePassengerNameRecordRSDto {
     @Field(() => ApplicationResultsDto)
     ApplicationResults: ApplicationResultsDto;
@@ -644,5 +967,5 @@ export class CreatePassengerNameRecordRSDto {
     @Field(() => [PriceQuoteDto])
     AirPrice: PriceQuoteDto[];
     @Field()
-    TravelItineraryRead: string;
+    TravelItineraryRead: TravelItineraryReadDto;
 }
