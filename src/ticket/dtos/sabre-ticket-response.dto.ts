@@ -11,7 +11,6 @@ export class ApplicationSuccessDto {
 export class WarningMessageDto {
     @Field({ nullable: true })
     code?: string;
-
     @Field()
     content: string;
 }
@@ -99,7 +98,6 @@ export class AirTicketRSDto {
     @Field(() => [SummaryDto])
     Summary: SummaryDto[];
 }
-
 
 @ObjectType()
 export class SabreAirTicketResponseDto {

@@ -9,6 +9,6 @@ export class TicketResolver {
 
     @Mutation(() => GraphQLJSON)
     getAirTicket(@Args('input') input: Ticket): any {
-        return this.ticketService.Ticket(input);
+        return this.ticketService.ticket(input);
     }
 }

@@ -225,6 +225,7 @@ type Mutation {
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
   deletePnr(input: Ticket!): String!
   getAirTicket(input: Ticket!): JSON!
+  getSabrePnrBody(input: CreatePnrInput!): JSON!
   login(input: LoginInput!): LoginResponse!
 }
 
@@ -279,9 +280,8 @@ type Query {
   getAllSubAdmins(limit: Float!, offset: Float!): [AdminEntity!]!
   getAllUsers(limit: Float!, offset: Float!): [User!]!
   getPnrRetrievalBody(input: Ticket!): JSON!
-  getRevalidateBody(input: RevalidateFlightId!): JSON!
-  getSabrePnrBody(input: CreatePnrInput!): JSON!
-  getSabreRevalidateBody(input: RevalidateDto!): JSON!
+  getRevalidateBody(input: RevalidateFlightId!): GroupedItineraryResponseDto!
+  getSabreRevalidateBody(input: RevalidateDto!): GroupedItineraryResponseDto!
   getSubAdminById(id: String!): AdminEntity!
   getUserById(id: String!): User!
   searchFlights(input: BfmRequestInput!): BFMResponse!

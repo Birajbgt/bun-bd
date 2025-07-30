@@ -7,22 +7,24 @@ import {
     PriceQuote,
     SabrePnrResponseDto,
 } from '@/pnr/dtos/sabre-pnr-response.dto';
+import { FlightDetailDto, PnrErrorResponseDto, PnrSuccessResponseDto } from '@/pnr/dtos/pnr-response.dto';
 
 @Injectable()
 export class NormalizePnrResponse {
-    normalizePnrResponse(sabreResponse: SabrePnrResponseDto) {
+    normalizePnrResponse(sabreResponse: SabrePnrResponseDto): PnrSuccessResponseDto | PnrErrorResponseDto {
         const status = sabreResponse?.CreatePassengerNameRecordRS?.ApplicationResults?.status;
         if (status !== 'Complete') {
-            return {
-                status: 'Failed',
+            const errorResponse: PnrErrorResponseDto = {
+                status: status,
                 message: sabreResponse.CreatePassengerNameRecordRS.ApplicationResults.Warning,
             };
+            return errorResponse;
         } else {
             const itinerary = sabreResponse.CreatePassengerNameRecordRS.TravelItineraryRead.TravelItinerary;
             const itineraryInfo = itinerary.ItineraryInfo;
             const itineraryId = itinerary.ItineraryRef.ID;
             const reservationItems: itemDto[] = itineraryInfo.ReservationItems.Item || [];
-            const flightDetails = reservationItems.flatMap((item: itemDto) => {
+            const flightDetails: FlightDetailDto[] = reservationItems.flatMap((item: itemDto) => {
                 const air = item?.Product?.ProductDetails?.Air;
 
                 return (item?.FlightSegment || []).map((seg: FlightSegmentDto) => ({
@@ -45,7 +47,10 @@ export class NormalizePnrResponse {
                     cabinClass: seg?.Cabin?.Name || air?.Cabin?.name || 'Unknown',
                     aircraft: seg?.Equipment?.AirEquipType || air?.EquipmentType || 'Unknown',
                     distance: seg?.AirMilesFlown || air?.AirMilesFlown || 0,
-                    duration: air?.ElapsedTime || `${air?.ElapsedTime} mins` || 'Unknown',
+                    duration:
+                        typeof air?.ElapsedTime === 'number'
+                            ? `${air.ElapsedTime} mins`
+                            : air?.ElapsedTime || 'Unknown',
                     mealCode: seg?.Meal?.[0]?.Code || air?.MealCode?.[0] || 'Unknown',
                 }));
             });
@@ -75,14 +80,14 @@ export class NormalizePnrResponse {
                     }
                 });
             });
-
-            return {
+            const response: PnrSuccessResponseDto = {
                 data: sabreResponse.CreatePassengerNameRecordRS,
                 pnrId: itineraryId,
                 segment: flightDetails,
                 baggageDetails: baggageProvisions,
                 price: totalsArray,
             };
+            return response;
         }
     }
 }
