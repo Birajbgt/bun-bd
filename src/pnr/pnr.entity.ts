@@ -16,4 +16,7 @@ export class PnrEntity extends CommonEntity {
 
     @Column('enum', { enum: PnrStatus, name: 'status', default: PnrStatus.ACTIVE })
     status: PnrStatus;
+
+    @Column('varchar', { name: 'pnr_number', length: 10 })
+    pnrNumber: string;
 }

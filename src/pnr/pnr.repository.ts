@@ -6,6 +6,9 @@ import { PnrTaxEntity } from '@/pnr-tax/pnr-tax.entity';
 import { PnrFlightDetailEntity } from '@/pnr-flight-details/pnr-flight-details.entity';
 import { PnrBaggageDetailEntity } from '@/pnr-baggage/pnr-baggage.entity';
 import { PnrContactDetailEntity } from '@/pnr-contact-person/pnr-contact-person.entity';
+import { CreatePnrInput } from '@/pnr/pnr.schema';
+import { UserRole } from '@/common/enum/user.enum';
+import { PnrStatus } from '@/common/enum/pnr.enum';
 
 @Injectable()
 export class PnrRepository {
@@ -81,6 +84,24 @@ export class PnrRepository {
             return await pnrRepo.save(pnr);
         } catch (error) {
             this.logger.error('Error creating PNR:', error);
+            throw error;
+        }
+    }
+    async createPnrFromSabreResponse(response: any, input: CreatePnrInput): Promise<PnrEntity> {
+        try {
+            const pnrRepo = this.dataSource.getRepository(PnrEntity);
+            const pnr = pnrRepo.create({
+                bookedByType: UserRole.USER,
+                bookedById: 'tyuijh34546554832',
+                isPaid: false,
+                status: PnrStatus.ACTIVE,
+                pnrNumber: response?.pnrId || response?.pnrId || 'ABCPDF',
+            });
+            this.logger.log('PNR created from Sabre response:', pnr);
+
+            return await pnrRepo.save(pnr);
+        } catch (error) {
+            this.logger.error('Error creating PNR from Sabre response:', error);
             throw error;
         }
     }
