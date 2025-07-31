@@ -28,4 +28,16 @@ export class DateUtil {
         if (today.getDate() < birthDate.getDate()) totalMonths--;
         return totalMonths < 10 ? `0${totalMonths}` : `${totalMonths}`;
     };
+
+    static fixPartialDate(dateStr: string | undefined): string | null {
+        if (!dateStr) return null;
+
+        const isPartial = /^\d{2}-\d{2}T\d{2}:\d{2}$/.test(dateStr);
+        if (isPartial) {
+            const year = new Date().getFullYear();
+            return `${year}-${dateStr}`;
+        }
+
+        return dateStr;
+    }
 }

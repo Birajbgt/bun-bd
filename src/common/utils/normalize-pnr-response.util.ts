@@ -8,6 +8,7 @@ import {
     SabrePnrResponseDto,
 } from '@/pnr/dtos/sabre-pnr-response.dto';
 import { FlightDetailDto, PnrErrorResponseDto, PnrSuccessResponseDto } from '@/pnr/dtos/pnr-response.dto';
+import { DateUtil } from '@/common/utils/date-format.util';
 
 @Injectable()
 export class NormalizePnrResponse {
@@ -43,8 +44,11 @@ export class NormalizePnrResponse {
                         air?.ArrivalTerminalName ||
                         air?.ArrivalTerminalCode ||
                         'Unknown',
-                    arrivalDateTime: seg?.ArrivalDateTime || air?.ArrivalDateTime || 'Unknown',
-                    cabinClass: seg?.Cabin?.Name || air?.Cabin?.name || 'Unknown',
+                    arrivalDateTime:
+                        DateUtil.fixPartialDate(seg?.ArrivalDateTime) ||
+                        DateUtil.fixPartialDate(air?.ArrivalDateTime) ||
+                        'Unknown',
+                    cabinClass: seg?.Cabin?.Code || air?.Cabin?.code || 'Unknown',
                     aircraft: seg?.Equipment?.AirEquipType || air?.EquipmentType || 'Unknown',
                     distance: seg?.AirMilesFlown || air?.AirMilesFlown || 0,
                     duration:

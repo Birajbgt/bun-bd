@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { DataSource, DeepPartial } from 'typeorm';
+import { DataSource } from 'typeorm';
 import { PnrEntity } from '@/pnr/pnr.entity';
 import { PnrPassengerEntity } from '@/pnr-passenger/pnr-passenger.entity';
 import { PnrTaxEntity } from '@/pnr-tax/pnr-tax.entity';
@@ -9,6 +9,7 @@ import { PnrContactDetailEntity } from '@/pnr-contact-person/pnr-contact-person.
 import { CreatePnrInput } from '@/pnr/pnr.schema';
 import { UserRole } from '@/common/enum/user.enum';
 import { PnrStatus } from '@/common/enum/pnr.enum';
+import { FlightDetailDto } from '@/pnr/dtos/pnr-response.dto';
 
 @Injectable()
 export class PnrRepository {
@@ -87,20 +88,29 @@ export class PnrRepository {
             throw error;
         }
     }
-    async createPnrFromSabreResponse(response: any, input: CreatePnrInput) {
+    async createPnrFromSabreResponse(response: any, input: CreatePnrInput): Promise<PnrEntity> {
+        const queryRunner = this.dataSource.createQueryRunner();
+
+        await queryRunner.connect();
+        await queryRunner.startTransaction();
+
         try {
-            const pnrRepo = this.dataSource.getRepository(PnrEntity);
+            const pnrRepo = queryRunner.manager.getRepository(PnrEntity);
+            const passengerRepo = queryRunner.manager.getRepository(PnrPassengerEntity);
+            const contactRepo = queryRunner.manager.getRepository(PnrContactDetailEntity);
+            const taxRepo = queryRunner.manager.getRepository(PnrTaxEntity);
+            const flightRepo = queryRunner.manager.getRepository(PnrFlightDetailEntity);
+
             const pnr = pnrRepo.create({
                 bookedByType: UserRole.USER,
                 bookedById: 'tyuijh34546554832',
                 isPaid: false,
                 status: PnrStatus.ACTIVE,
-                pnrNumber: response?.pnrId || response?.pnrId || 'ABCPDF',
+                pnrNumber: response?.pnrId || 'ABCPDF',
             });
             const savedPnr = await pnrRepo.save(pnr);
-            const passengerRepo = this.dataSource.getRepository(PnrPassengerEntity);
 
-            const passengerData: DeepPartial<PnrPassengerEntity>[] = input.passengers.map((p) => ({
+            const passengerData = input.passengers.map((p) => ({
                 pnrId: savedPnr.id,
                 firstName: p.firstName,
                 middleName: p.middleName,
@@ -114,9 +124,40 @@ export class PnrRepository {
             }));
             const passengerEntities = passengerRepo.create(passengerData);
             await passengerRepo.save(passengerEntities);
+
+            const contact = contactRepo.create({
+                pnrId: savedPnr.id,
+                firstName: input.contactPerson.firstName,
+                lastName: input.contactPerson.lastName,
+                phone: input.contactPerson.phone,
+                email: input.contactPerson.email,
+            });
+            await contactRepo.save(contact);
+            const flightSegments = response?.segment || []; // Adjust based on actual response shape
+
+            const flightData = flightSegments.map((seg:FlightDetailDto) => ({
+                pnrId: savedPnr.id,
+                airline: seg.airline || seg.airline || '',
+                flightNumber: seg.flightNumber || '',
+                departureAirport: seg.departureAirport || '',
+                arrivalAirport: seg.arrivalAirport || '',
+                departureTime: new Date(seg.departureDateTime).getTime(),
+                arrivalTime: new Date(seg.arrivalDateTime).getTime(),
+                aircraftType: seg.aircraft || undefined,
+                bookingClass: seg.cabinClass || undefined,
+            }));
+
+            await flightRepo.save(flightRepo.create(flightData));
+
+            await queryRunner.commitTransaction();
+
+            return savedPnr;
         } catch (error) {
+            await queryRunner.rollbackTransaction();
             this.logger.error('Error creating PNR from Sabre response:', error);
             throw error;
+        } finally {
+            await queryRunner.release();
         }
     }
 }
