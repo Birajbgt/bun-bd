@@ -11,7 +11,7 @@ export class PassengerInput {
     @Field({ nullable: true })
     @IsString()
     @IsOptional()
-    midddleName?: string;
+    middleName?: string;
 
     @Field()
     @IsString()
@@ -22,8 +22,8 @@ export class PassengerInput {
     dob: string;
 
     @Field()
-    @IsIn(['M', 'F'])
-    gender: string;
+    @IsIn(['M', 'F', 'U'])
+    gender: 'M' | 'F' | 'U';
 
     @Field()
     @IsString()
@@ -43,8 +43,8 @@ export class PassengerInput {
     passportExpiry: string;
 
     @Field()
-    @IsString()
-    passengerType: string;
+    @IsIn(['ADT', 'CNN', 'INF'])
+    passengerType: 'ADT' | 'CNN' | 'INF';
 }
 
 @InputType()

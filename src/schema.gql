@@ -249,7 +249,7 @@ input PassengerInput {
   firstName: String!
   gender: String!
   lastName: String!
-  midddleName: String
+  middleName: String
   nationality: String!
   passengerType: String!
   passportExpiry: String!

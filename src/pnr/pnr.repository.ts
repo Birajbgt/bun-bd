@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { DataSource, DeepPartial } from 'typeorm';
 import { PnrEntity } from '@/pnr/pnr.entity';
 import { PnrPassengerEntity } from '@/pnr-passenger/pnr-passenger.entity';
 import { PnrTaxEntity } from '@/pnr-tax/pnr-tax.entity';
@@ -87,7 +87,7 @@ export class PnrRepository {
             throw error;
         }
     }
-    async createPnrFromSabreResponse(response: any, input: CreatePnrInput): Promise<PnrEntity> {
+    async createPnrFromSabreResponse(response: any, input: CreatePnrInput) {
         try {
             const pnrRepo = this.dataSource.getRepository(PnrEntity);
             const pnr = pnrRepo.create({
@@ -97,9 +97,23 @@ export class PnrRepository {
                 status: PnrStatus.ACTIVE,
                 pnrNumber: response?.pnrId || response?.pnrId || 'ABCPDF',
             });
-            this.logger.log('PNR created from Sabre response:', pnr);
+            const savedPnr = await pnrRepo.save(pnr);
+            const passengerRepo = this.dataSource.getRepository(PnrPassengerEntity);
 
-            return await pnrRepo.save(pnr);
+            const passengerData: DeepPartial<PnrPassengerEntity>[] = input.passengers.map((p) => ({
+                pnrId: savedPnr.id,
+                firstName: p.firstName,
+                middleName: p.middleName,
+                lastName: p.lastName,
+                passengerType: p.passengerType,
+                gender: p.gender,
+                dateOfBirth: new Date(p.dob).getTime(),
+                nationality: p.nationality,
+                passportNumber: p.passportNumber,
+                passportExpire: new Date(p.passportExpiry).getTime(),
+            }));
+            const passengerEntities = passengerRepo.create(passengerData);
+            await passengerRepo.save(passengerEntities);
         } catch (error) {
             this.logger.error('Error creating PNR from Sabre response:', error);
             throw error;
