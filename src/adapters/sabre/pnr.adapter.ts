@@ -52,8 +52,8 @@ export class SabrePnrAdapterService {
                 params: this.params,
             });
             const pnr: SabrePnrResponseDto = response.data;
-            const normalizeResponse = this.normalizeResponse.normalizePnrResponse(pnr);
-            return { normalizeResponse };
+            return this.normalizeResponse.normalizePnrResponse(pnr);
+            // return { normalizeResponse };
         } catch (error) {
             this.logger.error('Error during flight search:', error);
             throw new Error('Failed to search flights');

@@ -13,6 +13,7 @@ import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { CacheModule } from '@nestjs/cache-manager';
 import { EmailUtil } from '@/common/utils/email.util';
 import { NormalizePnrResponse } from '@/common/utils/normalize-pnr-response.util';
+import { PnrRepository } from '@/pnr/pnr.repository';
 
 @Module({
     imports: [
@@ -36,6 +37,7 @@ import { NormalizePnrResponse } from '@/common/utils/normalize-pnr-response.util
         MessageDto,
         JwtAuthGuard,
         EmailUtil,
+        PnrRepository,
     ],
     exports: [
         JwtModule,
@@ -50,6 +52,7 @@ import { NormalizePnrResponse } from '@/common/utils/normalize-pnr-response.util
         NormalizePnrResponse,
         MessageDto,
         JwtAuthGuard,
+        PnrRepository,
     ],
 })
 export class CommonModule {}
