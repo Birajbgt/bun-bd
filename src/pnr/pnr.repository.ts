@@ -135,7 +135,7 @@ export class PnrRepository {
             await contactRepo.save(contact);
             const flightSegments = response?.segment || []; // Adjust based on actual response shape
 
-            const flightData = flightSegments.map((seg:FlightDetailDto) => ({
+            const flightData = flightSegments.map((seg: FlightDetailDto) => ({
                 pnrId: savedPnr.id,
                 airline: seg.airline || seg.airline || '',
                 flightNumber: seg.flightNumber || '',
