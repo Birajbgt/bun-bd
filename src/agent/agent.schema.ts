@@ -59,5 +59,5 @@ export class GetAllAgentsResponse extends PaginationResponse {
 @ObjectType()
 export class GetAgentByIdResponse extends CommonResponse {
     @Field(() => Agent)
-    agency: Agent;
+    agent: Agent;
 }

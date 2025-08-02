@@ -23,7 +23,7 @@ export class AgentResolver {
             const id = await this.service.createAgent(input);
             return {
                 success: true,
-                message: 'Agency created successfully',
+                message: 'Agent created successfully',
                 id: id,
             };
         } catch (error) {
@@ -59,7 +59,7 @@ export class AgentResolver {
             return {
                 success: true,
                 message: 'Agent fetched successfully',
-                agency: res,
+                agent: res,
             };
         } catch (error) {
             this.logger.error('Error fetching agency by id:', error);
