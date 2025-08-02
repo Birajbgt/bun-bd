@@ -100,7 +100,6 @@ export class AirTicketRSDto {
     Summary: SummaryDto[];
 }
 
-
 @ObjectType()
 export class SabreAirTicketResponseDto {
     @Field(() => AirTicketRSDto)

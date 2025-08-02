@@ -248,8 +248,8 @@ export class RevalidateRequestDto {
                             DestinationLocation: {
                                 LocationCode: destinationLocation,
                             },
-                            DepartureDateTime:  DateUtil.stripTimezone(departureDateTime),
-                            ArrivalDateTime:  DateUtil.stripTimezone(arrivalDateTime),
+                            DepartureDateTime: DateUtil.stripTimezone(departureDateTime),
+                            ArrivalDateTime: DateUtil.stripTimezone(arrivalDateTime),
                             Type: 'A',
                         },
                     ],

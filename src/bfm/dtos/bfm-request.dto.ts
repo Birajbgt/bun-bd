@@ -2,7 +2,6 @@ import { BfmRequestInput } from '@/bfm/bfm.schema';
 import { DateUtil } from '@/common/utils/date-format.util';
 import { PassengerTypeQuantity } from '@/common/dto/bfm.dto';
 
-
 interface AirTravelerAvail {
     PassengerTypeQuantity: PassengerTypeQuantity[];
 }

@@ -49,7 +49,7 @@ export class SabrePnrAdapterService {
                 params: this.params,
             });
             const pnr = response.data;
-            return { requestBody: requestBody, response:pnr };
+            return { requestBody: requestBody, response: pnr };
         } catch (error) {
             this.logger.error('Error during flight search:', error);
             throw new Error('Failed to search flights');
