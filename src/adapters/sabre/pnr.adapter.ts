@@ -21,11 +21,11 @@ export class SabrePnrAdapterService {
         private readonly tokenService: SabreUtil,
         private configService: ConfigService
     ) {
-        const sabrerestapiurl = this.configService.get<'string'>('SABRE_REST_API_URL');
-        if (!sabrerestapiurl) {
+        const sabreRestApiUrl = this.configService.get<'string'>('SABRE_REST_API_URL');
+        if (!sabreRestApiUrl) {
             throw new Error('Failed to get SABRE_REST_API_URL from env');
         }
-        this.restURL = sabrerestapiurl;
+        this.restURL = sabreRestApiUrl;
         const soapAPIURL = this.configService.get<'string'>('SABRE_SOAP_API_URL');
         if (!soapAPIURL) {
             throw new Error('Failed to get SABRE_SOAP_API_URL from env');

@@ -18,11 +18,11 @@ export class SabreLfsAdapterService {
         private readonly tokenService: SabreUtil,
         private configService: ConfigService
     ) {
-        const sabrerestapiurl = this.configService.get<string>('SABRE_REST_API_URL');
-        if (!sabrerestapiurl) {
+        const sabreRestApiUrl = this.configService.get<string>('SABRE_REST_API_URL');
+        if (!sabreRestApiUrl) {
             throw new Error('Failed to get SABRE_REST_API_URL from env');
         }
-        this.restURL = sabrerestapiurl;
+        this.restURL = sabreRestApiUrl;
     }
     async sabreLfs(input: RevalidateDto): Promise<any> {
         const token = await this.tokenService.getRestToken();
