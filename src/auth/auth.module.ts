@@ -6,9 +6,10 @@ import { AdminModule } from '@/admin/admin.module';
 import { AgentModule } from '@/agent/agent.module';
 import { AgencyModule } from '@/agency/agency.module';
 import { CommonModule } from '@/common/common.module';
+import { TokenModule } from '@/tokens/token.module';
 
 @Module({
-    imports: [UserModule, AdminModule, AgentModule, AgencyModule, CommonModule],
+    imports: [UserModule, AdminModule, AgentModule, AgencyModule, CommonModule, TokenModule],
     providers: [AuthResolver, AuthService],
 })
 export class AuthModule {}

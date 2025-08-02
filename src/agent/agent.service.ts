@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
 import { plainToInstance } from 'class-transformer';
 import { AgentRepository } from '@/agent/agent.repository';
@@ -52,7 +52,9 @@ export class AgentService {
         }
     }
 
-    async getAgentIdAndPasswordHashByEmail(email: string): Promise<Pick<Agent, 'id' | 'hashedPassword'> | null> {
+    async getAgentIdAndPasswordHashByEmail(
+        email: string
+    ): Promise<Pick<Agent, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
         try {
             const agent = await this.repo.getAgentIdAndPasswordHashByEmail(email);
             if (!agent) {
@@ -63,6 +65,15 @@ export class AgentService {
         } catch (error) {
             this.logger.error('Error fetching agent by email:', error);
             throw error;
+        }
+    }
+
+    async updateTwoFactorStatus(id: string, enable: boolean): Promise<void> {
+        try {
+            await this.repo.updateTwoFactorStatus(id, enable);
+        } catch (error) {
+            this.logger.error(`Error updating 2FA status for agent ${id}:`, error);
+            throw new InternalServerErrorException('Failed to update 2FA status');
         }
     }
 }

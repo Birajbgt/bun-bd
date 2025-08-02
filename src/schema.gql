@@ -2,7 +2,7 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
-type Admin {
+type AdminEntity {
   address: String
   dateOfBirth: Float
   email: String!
@@ -15,6 +15,7 @@ type Admin {
   role: AdminRole!
   secondaryEmail: String
   secondaryPhone: String
+  twoFactorEnabled: Boolean!
 }
 
 enum AdminRole {
@@ -22,7 +23,7 @@ enum AdminRole {
   SUPERADMIN
 }
 
-type Agency {
+type AgencyEntity {
   address: String
   contactPersonName: String!
   contactPersonNumber: String!
@@ -37,6 +38,7 @@ type Agency {
   phone: String
   secondaryEmail: String
   secondaryPhone: String
+  twoFactorEnabled: Boolean!
 }
 
 type Agent {
@@ -51,6 +53,7 @@ type Agent {
   phone: String
   secondaryEmail: String
   secondaryPhone: String
+  twoFactorEnabled: Boolean!
 }
 
 type BFMResponse {
@@ -72,6 +75,12 @@ input BfmRequestInput {
   countryCode: String!
   infant: Float!
   segments: [SegmentInput!]!
+}
+
+type CommonResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
 }
 
 input ContactPerson {
@@ -224,8 +233,11 @@ type Mutation {
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
   deletePnr(input: Ticket!): String!
+  enableTwoFactorAuth(input: TwoFactorAuthInput!): CommonResponse!
   getAirTicket(input: Ticket!): JSON!
   login(input: LoginInput!): LoginResponse!
+  refreshToken(input: RefreshTokenInput!): LoginResponse!
+  verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
 }
 
 type PassengerInfoDto {
@@ -272,19 +284,23 @@ input Price {
 }
 
 type Query {
-  getAgencyById(id: String!): Agency!
+  getAgencyById(id: String!): AgencyEntity!
   getAgentById(id: String!): Agent!
-  getAllAgencies(limit: Float!, offset: Float!): [Agency!]!
+  getAllAgencies(limit: Float!, offset: Float!): [AgencyEntity!]!
   getAllAgents(limit: Float!, offset: Float!): [Agent!]!
-  getAllSubAdmins(limit: Float!, offset: Float!): [Admin!]!
+  getAllSubAdmins(limit: Float!, offset: Float!): [AdminEntity!]!
   getAllUsers(limit: Float!, offset: Float!): [User!]!
   getPnrRetrievalBody(input: Ticket!): JSON!
   getRevalidateBody(input: RevalidateFlightId!): JSON!
   getSabrePnrBody(input: CreatePnrInput!): JSON!
   getSabreRevalidateBody(input: RevalidateDto!): JSON!
-  getSubAdminById(id: String!): Admin!
+  getSubAdminById(id: String!): AdminEntity!
   getUserById(id: String!): User!
   searchFlights(input: BfmRequestInput!): BFMResponse!
+}
+
+input RefreshTokenInput {
+  refreshToken: String!
 }
 
 input RevalidateDto {
@@ -363,6 +379,12 @@ enum TravelClass {
   Y
 }
 
+input TwoFactorAuthInput {
+  email: String!
+  enable: Boolean!
+  role: UserRole!
+}
+
 type User {
   accountType: UserAccountType!
   address: String
@@ -378,6 +400,7 @@ type User {
   phone: String
   secondaryEmail: String
   secondaryPhone: String
+  twoFactorEnabled: Boolean!
 }
 
 enum UserAccountType {
@@ -395,7 +418,14 @@ enum UserRole {
   ADMIN
   AGENCY
   AGENT
+  GUEST
   USER
+}
+
+input VerifyTwoFactorAuthInput {
+  code: String!
+  email: String!
+  role: UserRole!
 }
 
 type segmentDetailsDTO {

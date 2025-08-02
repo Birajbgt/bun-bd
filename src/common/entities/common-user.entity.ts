@@ -24,7 +24,7 @@ export abstract class CommonUserEntity extends CommonEntity {
     @Index()
     email: string;
 
-    @Column({ name: 'hashed_password', type: 'char', nullable: false, length: 60 })
+    @Column({ name: 'hashed_password', type: 'char', length: 60 })
     @IsString()
     @Length(60)
     hashedPassword: string;
@@ -56,6 +56,11 @@ export abstract class CommonUserEntity extends CommonEntity {
     @Column({ name: 'is_phone_verified', type: 'boolean', nullable: false, default: false })
     @IsOptional()
     isPhoneVerified?: boolean;
+
+    @Field(() => Boolean)
+    @Column({ name: 'two_factor_enabled', type: 'boolean', nullable: false, default: false })
+    @IsOptional()
+    twoFactorEnabled?: boolean;
 
     @Field(() => UserGender, { nullable: true })
     @Column({ name: 'gender', type: 'enum', enum: UserGender, nullable: true })

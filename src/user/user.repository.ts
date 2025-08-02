@@ -67,12 +67,24 @@ export class UserRepository {
         }
     }
 
-    async getUserIdAndHashedPasswordByEmail(email: string): Promise<Pick<User, 'id' | 'hashedPassword'> | null> {
+    async updateTwoFactorStatus(id: string, enable: boolean): Promise<void> {
+        try {
+            const userRepo = this.dataSource.getRepository(User);
+            await userRepo.update(id, { twoFactorEnabled: enable });
+        } catch (error) {
+            this.logger.error(`Error updating 2FA status for user ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async getUserIdAndHashedPasswordByEmail(
+        email: string
+    ): Promise<Pick<User, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
         try {
             const userRepo = this.dataSource.getRepository(User);
             const user = await userRepo.findOne({
                 where: { email },
-                select: ['id', 'hashedPassword'],
+                select: ['id', 'hashedPassword', 'twoFactorEnabled', 'email'],
             });
             if (!user) {
                 this.logger.warn(`User not found with email: ${email}`);

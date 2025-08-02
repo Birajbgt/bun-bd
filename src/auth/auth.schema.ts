@@ -1,5 +1,5 @@
 import { Field, InputType, ObjectType } from '@nestjs/graphql';
-import { IsEmail, IsEnum, IsNotEmpty, MaxLength, MinLength } from 'class-validator';
+import { IsEmail, IsEnum, IsNotEmpty, MaxLength, MinLength, IsString } from 'class-validator';
 import { UserRole } from '@/common/enum/user.enum';
 import { CommonResponse } from '@/common/schemas/common.schema';
 
@@ -20,6 +20,48 @@ export class LoginInput {
     @IsNotEmpty()
     @IsEnum(UserRole, { message: 'Invalid User Role' })
     role: UserRole;
+}
+
+@InputType()
+export class RefreshTokenInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    refreshToken: string;
+}
+
+@InputType()
+export class TwoFactorAuthInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsEmail()
+    email: string;
+
+    @Field(() => UserRole)
+    @IsNotEmpty()
+    @IsEnum(UserRole, { message: 'Invalid User Role' })
+    role: UserRole;
+
+    @Field(() => Boolean)
+    @IsNotEmpty()
+    enable: boolean;
+}
+
+@InputType()
+export class VerifyTwoFactorAuthInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsEmail()
+    email: string;
+
+    @Field(() => UserRole)
+    @IsNotEmpty()
+    @IsEnum(UserRole, { message: 'Invalid User Role' })
+    role: UserRole;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    code: string;
 }
 
 @ObjectType()

@@ -54,7 +54,9 @@ export class AdminService {
         }
     }
 
-    async getAdminIdAndHashedPasswordByEmail(email: string): Promise<Pick<AdminEntity, 'id' | 'hashedPassword'> | null> {
+    async getAdminIdAndHashedPasswordByEmail(
+        email: string
+    ): Promise<Pick<AdminEntity, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
         try {
             const admin = await this.repo.getAdminIdAndHashedPasswordByEmail(email);
             if (!admin) {
@@ -65,6 +67,15 @@ export class AdminService {
         } catch (error) {
             this.logger.error('Error fetching admin by email:', error);
             throw new InternalServerErrorException('Failed to retrieve admin');
+        }
+    }
+
+    async updateTwoFactorStatus(id: string, enable: boolean): Promise<void> {
+        try {
+            await this.repo.updateTwoFactorStatus(id, enable);
+        } catch (error) {
+            this.logger.error(`Error updating 2FA status for admin ${id}:`, error);
+            throw new InternalServerErrorException('Failed to update 2FA status');
         }
     }
 }

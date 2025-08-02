@@ -51,11 +51,22 @@ export class UserService {
         }
     }
 
-    async getUserIdAndHashedPasswordByEmail(id: string): Promise<Pick<User, 'id' | 'hashedPassword'> | null> {
+    async getUserIdAndHashedPasswordByEmail(
+        email: string
+    ): Promise<Pick<User, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
         try {
-            return await this.userRepo.getUserIdAndHashedPasswordByEmail(id);
+            return await this.userRepo.getUserIdAndHashedPasswordByEmail(email);
         } catch (error) {
             this.logger.error('Error retrieving user by ID:', error);
+            throw error;
+        }
+    }
+
+    async updateTwoFactorStatus(id: string, enable: boolean): Promise<void> {
+        try {
+            await this.userRepo.updateTwoFactorStatus(id, enable);
+        } catch (error) {
+            this.logger.error(`Error updating 2FA status for user ${id}:`, error);
             throw error;
         }
     }
