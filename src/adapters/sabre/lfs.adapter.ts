@@ -6,6 +6,7 @@ import { groupedItineraryResponseDto, SabreBfmRawResponseDto } from '@/bfm/dtos/
 import { RevalidateDto } from '@/lfs/lfs.schema';
 import { NormalizeLfsResponse } from '@/common/utils/normalize-lfs-response.util';
 import { RevalidateRequestDto } from '@/lfs/dtos/lfs-request.dto';
+import { GroupedItineraryResponseDto } from '@/bfm/dtos/bfm.dto';
 
 @Injectable()
 export class SabreLfsAdapterService {
@@ -24,7 +25,7 @@ export class SabreLfsAdapterService {
         }
         this.restURL = sabreRestApiUrl;
     }
-    async sabreLfs(input: RevalidateDto): Promise<any> {
+    async sabreLfs(input: RevalidateDto): Promise<GroupedItineraryResponseDto | null> {
         const token = await this.tokenService.getRestToken();
         if (!token) throw new Error('Sabre token missing');
         const dto = new RevalidateRequestDto(input);

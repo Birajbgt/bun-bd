@@ -8,7 +8,7 @@ export class TicketService {
     private readonly logger = new Logger(TicketService.name);
     constructor(private readonly sabreAirTicketAdapter: SabreTicketAdapterService) {}
 
-    async Ticket(input: Ticket): Promise<any> {
+    async ticket(input: Ticket): Promise<any> {
         try {
             return await this.sabreAirTicketAdapter.sabreAirTicket(input);
         } catch (error) {

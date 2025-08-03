@@ -2,9 +2,13 @@ import { Module } from '@nestjs/common';
 import { PnrResolver } from '@/pnr/pnr.resolver';
 import { PnrService } from '@/pnr/pnr.service';
 import { AdapterModule } from '@/adapters/adapter.module';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { PnrEntity } from '@/pnr/pnr.entity';
+import { PnrRepository } from '@/pnr/pnr.repository';
+import { PnrPassengerEntity } from '@/pnr-passenger/pnr-passenger.entity';
 
 @Module({
-    imports: [AdapterModule],
-    providers: [PnrResolver, PnrService],
+    imports: [AdapterModule, TypeOrmModule.forFeature([PnrEntity, PnrPassengerEntity])],
+    providers: [PnrResolver, PnrService, PnrRepository],
 })
 export class PnrModule {}

@@ -6,6 +6,8 @@ import { CreatePnrInput } from '@/pnr/pnr.schema';
 import { PnrRequestDto } from '@/pnr/dtos/pnr-request.dto';
 import { Ticket } from '@/ticket/ticket.schema';
 import { XMLUtil } from '@/common/utils/xml.util';
+import { NormalizePnrResponse } from '@/common/utils/normalize-pnr-response.util';
+import { SabrePnrResponseDto } from '@/pnr/dtos/sabre-pnr-response.dto';
 
 @Injectable()
 export class SabrePnrAdapterService {
@@ -19,7 +21,8 @@ export class SabrePnrAdapterService {
 
     constructor(
         private readonly tokenService: SabreUtil,
-        private configService: ConfigService
+        private configService: ConfigService,
+        private normalizeResponse: NormalizePnrResponse
     ) {
         const sabreRestApiUrl = this.configService.get<'string'>('SABRE_REST_API_URL');
         if (!sabreRestApiUrl) {
@@ -48,8 +51,10 @@ export class SabrePnrAdapterService {
                 headers: this.headers,
                 params: this.params,
             });
-            const pnr = response.data;
-            return { requestBody: requestBody, response: pnr };
+
+            const pnr: SabrePnrResponseDto = response.data;
+            return this.normalizeResponse.normalizePnrResponse(pnr);
+
         } catch (error) {
             this.logger.error('Error during flight search:', error);
             throw new Error('Failed to search flights');

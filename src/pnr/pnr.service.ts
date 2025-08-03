@@ -3,16 +3,24 @@ import axios from 'axios';
 import { CreatePnrInput } from '@/pnr/pnr.schema';
 import { Ticket } from '@/ticket/ticket.schema';
 import { SabrePnrAdapterService } from '@/adapters/sabre/pnr.adapter';
+import { PnrRepository } from '@/pnr/pnr.repository';
 
 @Injectable()
 export class PnrService {
     private readonly logger = new Logger(PnrService.name);
 
-    constructor(private readonly sabrePnrAdapterService: SabrePnrAdapterService) {}
+    constructor(
+        private readonly sabrePnrAdapterService: SabrePnrAdapterService,
+        private readonly pnrRepository: PnrRepository
+    ) {}
 
     async Pnr(input: CreatePnrInput): Promise<any> {
         try {
-            return await this.sabrePnrAdapterService.sabreCreatePnr(input);
+            const PnrResponse = await this.sabrePnrAdapterService.sabreCreatePnr(input);
+
+            await this.pnrRepository.createPnrFromSabreResponse(PnrResponse, input);
+
+            return PnrResponse;
         } catch (error) {
             if (axios.isAxiosError(error)) {
                 this.logger.error('Axios error:', error.response?.data || error.message);

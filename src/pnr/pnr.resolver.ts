@@ -11,7 +11,7 @@ export class PnrResolver {
 
     constructor(private readonly pnrService: PnrService) {}
 
-    @Query(() => GraphQLJSON)
+    @Mutation(() => GraphQLJSON)
     getSabrePnrBody(@Args('input') input: CreatePnrInput): any {
         return this.pnrService.Pnr(input);
     }
