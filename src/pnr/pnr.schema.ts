@@ -91,7 +91,7 @@ export class ContactPerson {
     @Field({ nullable: true })
     @IsString()
     @IsOptional()
-    midddleName?: string;
+    middleName?: string;
 
     @Field()
     @IsString()

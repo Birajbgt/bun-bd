@@ -78,7 +78,7 @@ input ContactPerson {
   email: String!
   firstName: String!
   lastName: String!
-  midddleName: String
+  middleName: String
   phone: String!
 }
 
