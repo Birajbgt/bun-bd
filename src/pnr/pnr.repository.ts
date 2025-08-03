@@ -160,6 +160,13 @@ export class PnrRepository {
                     detail: { baggageData },
                 })
             );
+            const taxData = response?.price || [];
+
+            const taxEntities = taxData.map((t) => ({
+                pnrId: savedPnr.id,
+                taxDetails: taxData,
+            }));
+            await taxRepo.save(taxRepo.create(taxEntities));
             await queryRunner.commitTransaction();
 
             return savedPnr;
