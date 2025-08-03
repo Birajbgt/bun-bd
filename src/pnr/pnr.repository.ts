@@ -62,8 +62,11 @@ export class PnrRepository {
 
             if (data.baggage?.length) {
                 const baggageRepo = queryRunner.manager.getRepository(PnrBaggageDetailEntity);
-                const baggageEntities = data.baggage.map((detail) =>
-                    baggageRepo.create({ pnrId: savedPnr.id, detail })
+                const baggageEntities = data.baggage.map((item) =>
+                    baggageRepo.create({
+                        pnrId: savedPnr.id,
+                        detail: { baggageDetails: item },
+                    })
                 );
                 await baggageRepo.save(baggageEntities);
             }
@@ -100,6 +103,7 @@ export class PnrRepository {
             const contactRepo = queryRunner.manager.getRepository(PnrContactDetailEntity);
             const taxRepo = queryRunner.manager.getRepository(PnrTaxEntity);
             const flightRepo = queryRunner.manager.getRepository(PnrFlightDetailEntity);
+            const baggageRepo = queryRunner.manager.getRepository(PnrBaggageDetailEntity);
 
             const pnr = pnrRepo.create({
                 bookedByType: UserRole.USER,
@@ -133,7 +137,7 @@ export class PnrRepository {
                 email: input.contactPerson.email,
             });
             await contactRepo.save(contact);
-            const flightSegments = response?.segment || []; // Adjust based on actual response shape
+            const flightSegments = response?.segment || [];
 
             const flightData = flightSegments.map((seg: FlightDetailDto) => ({
                 pnrId: savedPnr.id,
@@ -148,7 +152,14 @@ export class PnrRepository {
             }));
 
             await flightRepo.save(flightRepo.create(flightData));
-
+            const baggageData = response?.baggageDetails || [];
+            console.log(baggageData);
+            await baggageRepo.save(
+                baggageRepo.create({
+                    pnrId: savedPnr.id,
+                    detail: { baggageData },
+                })
+            );
             await queryRunner.commitTransaction();
 
             return savedPnr;

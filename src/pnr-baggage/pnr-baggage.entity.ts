@@ -6,6 +6,6 @@ export class PnrBaggageDetailEntity extends CommonEntity {
     @Column('char', { name: 'pnr_id', length: 32 })
     pnrId: string;
 
-    @Column('text', { name: 'detail' })
-    detail: string;
+    @Column('jsonb', { name: 'detail' })
+    detail: Record<string, any>;
 }
