@@ -52,7 +52,9 @@ export class AgencyService {
         }
     }
 
-    async getAgencyIdAndHashedPasswordByEmail(email: string): Promise<Pick<AgencyEntity, 'id' | 'hashedPassword'> | null> {
+    async getAgencyIdAndHashedPasswordByEmail(
+        email: string
+    ): Promise<Pick<AgencyEntity, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
         try {
             const agency = await this.repo.getAgencyIdAndHashedPasswordByEmail(email);
             if (!agency) {
@@ -63,6 +65,15 @@ export class AgencyService {
         } catch (error) {
             this.logger.error('Error fetching agency by email:', error);
             throw error;
+        }
+    }
+
+    async updateTwoFactorStatus(id: string, enable: boolean): Promise<void> {
+        try {
+            await this.repo.updateTwoFactorStatus(id, enable);
+        } catch (error) {
+            this.logger.error(`Error updating 2FA status for agency ${id}:`, error);
+            throw new InternalServerErrorException('Failed to update 2FA status');
         }
     }
 }

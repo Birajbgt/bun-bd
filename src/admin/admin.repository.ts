@@ -62,12 +62,12 @@ export class AdminRepository {
 
     async getAdminIdAndHashedPasswordByEmail(
         email: string
-    ): Promise<Pick<AdminEntity, 'id' | 'hashedPassword'> | null> {
+    ): Promise<Pick<AdminEntity, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
         try {
             const adminRepo = this.dataSource.getRepository(AdminEntity);
             const admin = await adminRepo.findOne({
                 where: { email },
-                select: ['id', 'hashedPassword'],
+                select: ['id', 'hashedPassword', 'twoFactorEnabled', 'email'],
             });
             if (!admin) {
                 this.logger.error('Admin not found with email: ' + email + '');
@@ -76,6 +76,16 @@ export class AdminRepository {
             return admin;
         } catch (error) {
             this.logger.error('Error fetching admin by email:', error);
+            throw error;
+        }
+    }
+
+    async updateTwoFactorStatus(id: string, enable: boolean): Promise<void> {
+        try {
+            const adminRepo = this.dataSource.getRepository(AdminEntity);
+            await adminRepo.update(id, { twoFactorEnabled: enable });
+        } catch (error) {
+            this.logger.error(`Error updating 2FA status for admin ${id}:`, error);
             throw error;
         }
     }

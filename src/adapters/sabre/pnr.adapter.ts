@@ -24,11 +24,11 @@ export class SabrePnrAdapterService {
         private configService: ConfigService,
         private normalizeResponse: NormalizePnrResponse
     ) {
-        const sabrerestapiurl = this.configService.get<'string'>('SABRE_REST_API_URL');
-        if (!sabrerestapiurl) {
+        const sabreRestApiUrl = this.configService.get<'string'>('SABRE_REST_API_URL');
+        if (!sabreRestApiUrl) {
             throw new Error('Failed to get SABRE_REST_API_URL from env');
         }
-        this.restURL = sabrerestapiurl;
+        this.restURL = sabreRestApiUrl;
         const soapAPIURL = this.configService.get<'string'>('SABRE_SOAP_API_URL');
         if (!soapAPIURL) {
             throw new Error('Failed to get SABRE_SOAP_API_URL from env');
@@ -51,9 +51,10 @@ export class SabrePnrAdapterService {
                 headers: this.headers,
                 params: this.params,
             });
+
             const pnr: SabrePnrResponseDto = response.data;
             return this.normalizeResponse.normalizePnrResponse(pnr);
-            // return { normalizeResponse };
+
         } catch (error) {
             this.logger.error('Error during flight search:', error);
             throw new Error('Failed to search flights');

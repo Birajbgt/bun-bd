@@ -7,6 +7,14 @@ import { AgencyService } from '@/agency/agency.service';
 import { TokenUtil } from '@/common/utils/token.util';
 import { UserRole } from '@/common/enum/user.enum';
 import { compareSync } from 'bcryptjs';
+import { TokenService } from '@/tokens/token.service';
+
+interface AuthDetails {
+    id: string;
+    hashedPassword: string;
+    twoFactorEnabled: boolean;
+    email: string;
+}
 
 type TokenResponse = {
     accessToken: string;
@@ -22,15 +30,27 @@ export class AuthService {
         private readonly userService: UserService,
         private readonly agencyService: AgencyService,
         private readonly agentService: AgentService,
-        private readonly adminService: AdminService
-    ) {}
+        private readonly adminService: AdminService,
+        private readonly tokenService: TokenService
+    ) { }
 
     async login(input: LoginInput): Promise<TokenResponse> {
-        const { id, hashedPassword } = await this.getUserIdAndPasswordBasedOnRole(input.email, input.role);
+        const userDetails = await this.getUserIdAndPasswordBasedOnRole(input.email, input.role);
+        if (!userDetails) {
+            this.logger.error('Invalid login credentials: User not found.');
+            throw new UnauthorizedException('Invalid credentials');
+        }
+
+        const { id, hashedPassword, twoFactorEnabled, email } = userDetails;
         const isPasswordValid = compareSync(input.password, hashedPassword);
         if (!isPasswordValid) {
-            this.logger.error('Invalid login credentials');
+            this.logger.error('Invalid login credentials: Password mismatch.');
             throw new UnauthorizedException('Invalid credentials');
+        }
+
+        if (twoFactorEnabled) {
+            await this.tokenService.generateAndSendTwoFactorCode(id, email);
+            throw new UnauthorizedException('Two-factor authentication required. A code has been sent to your email.');
         }
 
         const accessToken = this.tokenUtil.generateAccessToken({ id, email: input.email, role: input.role });
@@ -39,42 +59,99 @@ export class AuthService {
         return { accessToken, refreshToken };
     }
 
-    private async getUserIdAndPasswordBasedOnRole(
-        email: string,
-        role: UserRole
-    ): Promise<{ id: string; hashedPassword: string }> {
-        switch (role) {
-            case UserRole.ADMIN: {
-                const admin = await this.adminService.getAdminIdAndHashedPasswordByEmail(email);
-                if (!admin) {
-                    throw new UnauthorizedException('Invalid email');
-                }
-                return { id: admin.id, hashedPassword: admin.hashedPassword };
-            }
-            case UserRole.AGENT: {
-                const agent = await this.agentService.getAgentIdAndPasswordHashByEmail(email);
-                if (!agent) {
-                    throw new UnauthorizedException('Invalid agent');
-                }
-                return { id: agent.id, hashedPassword: agent.hashedPassword };
-            }
-            case UserRole.AGENCY: {
-                const agency = await this.agencyService.getAgencyIdAndHashedPasswordByEmail(email);
-                if (!agency) {
-                    throw new UnauthorizedException('Invalid agency');
-                }
-                return { id: agency.id, hashedPassword: agency.hashedPassword };
-            }
-            case UserRole.USER: {
-                const user = await this.userService.getUserIdAndHashedPasswordByEmail(email);
-                if (!user) {
-                    throw new UnauthorizedException('Invalid user');
-                }
-                return { id: user.id, hashedPassword: user.hashedPassword };
-            }
-            default:
-                this.logger.error('Invalid login credentials');
-                throw new UnauthorizedException('Invalid role');
+    async refreshToken(refreshToken: string): Promise<TokenResponse> {
+        try {
+            const decoded = this.tokenUtil.verifyToken(refreshToken, true);
+            const { id, email, role } = decoded;
+
+            const accessToken = this.tokenUtil.generateAccessToken({ id, email, role });
+            const newRefreshToken = this.tokenUtil.generateRefreshToken({ id, email, role });
+
+            return { accessToken, refreshToken: newRefreshToken };
+        } catch (error) {
+            this.logger.error('Invalid refresh token:', error);
+            throw new UnauthorizedException('Invalid refresh token');
         }
+    }
+
+    async setTwoFactorAuthStatus(email: string, role: UserRole, enable: boolean): Promise<void> {
+        const user = await this.getUserIdAndPasswordBasedOnRole(email, role);
+
+        if (!user) {
+            throw new UnauthorizedException('User not found');
+        }
+
+        switch (role) {
+            case UserRole.ADMIN:
+                await this.adminService.updateTwoFactorStatus(user.id, enable);
+                break;
+            case UserRole.AGENT:
+                await this.agentService.updateTwoFactorStatus(user.id, enable);
+                break;
+            case UserRole.AGENCY:
+                await this.agencyService.updateTwoFactorStatus(user.id, enable);
+                break;
+            case UserRole.USER:
+                await this.userService.updateTwoFactorStatus(user.id, enable);
+                break;
+        }
+        this.logger.log(`2FA status for user ${user.id} (${role}) set to ${enable}`);
+    }
+
+    async verifyTwoFactorAuth(email: string, role: UserRole, code: string): Promise<TokenResponse> {
+        const userDetails = await this.getUserIdAndPasswordBasedOnRole(email, role);
+
+        if (!userDetails) {
+            throw new UnauthorizedException('User not found.');
+        }
+
+        const { id, twoFactorEnabled } = userDetails;
+
+        if (!twoFactorEnabled) {
+            throw new UnauthorizedException('Two-factor authentication is not enabled for this account.');
+        }
+
+        const isCodeValid = await this.tokenService.verifyTwoFactorCode(id, code);
+        if (!isCodeValid) {
+            throw new UnauthorizedException('Invalid or expired 2FA code.');
+        }
+
+        const accessToken = this.tokenUtil.generateAccessToken({ id, email, role });
+        const refreshToken = this.tokenUtil.generateRefreshToken({ id, email, role });
+
+        return { accessToken, refreshToken };
+    }
+
+    private async getUserIdAndPasswordBasedOnRole(email: string, role: UserRole): Promise<AuthDetails | null> {
+        let user: Pick<any, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null;
+
+        switch (role) {
+            case UserRole.ADMIN:
+                user = await this.adminService.getAdminIdAndHashedPasswordByEmail(email);
+                break;
+            case UserRole.AGENT:
+                user = await this.agentService.getAgentIdAndPasswordHashByEmail(email);
+                break;
+            case UserRole.AGENCY:
+                user = await this.agencyService.getAgencyIdAndHashedPasswordByEmail(email);
+                break;
+            case UserRole.USER:
+                user = await this.userService.getUserIdAndHashedPasswordByEmail(email);
+                break;
+            default:
+                this.logger.error('Invalid login role provided.');
+                return null;
+        }
+
+        if (!user) {
+            return null;
+        }
+
+        return {
+            id: user.id,
+            hashedPassword: user.hashedPassword,
+            twoFactorEnabled: user.twoFactorEnabled || false,
+            email: user.email,
+        };
     }
 }

@@ -1,10 +1,19 @@
 import { Mutation, Resolver, Args } from '@nestjs/graphql';
-import { LoginInput, LoginResponse } from '@/auth/auth.schema';
+import {
+    LoginInput,
+    LoginResponse,
+    RefreshTokenInput,
+    TwoFactorAuthInput,
+    VerifyTwoFactorAuthInput,
+} from '@/auth/auth.schema';
 import { AuthService } from '@/auth/auth.service';
-import { UnauthorizedException, InternalServerErrorException } from '@nestjs/common';
+import { UnauthorizedException, InternalServerErrorException, Logger } from '@nestjs/common';
+import { CommonResponse } from '@/common/schemas/common.schema';
 
 @Resolver()
 export class AuthResolver {
+    private readonly logger = new Logger(AuthResolver.name);
+
     constructor(private readonly authService: AuthService) {}
 
     @Mutation(() => LoginResponse)
@@ -21,8 +30,60 @@ export class AuthResolver {
             if (error instanceof UnauthorizedException) {
                 throw error;
             }
-            console.error('Unexpected error during login:', error);
+            this.logger.error('Unexpected error during login:', error);
             throw new InternalServerErrorException('Failed to login');
+        }
+    }
+
+    @Mutation(() => LoginResponse)
+    async refreshToken(@Args('input') input: RefreshTokenInput): Promise<LoginResponse> {
+        try {
+            const token = await this.authService.refreshToken(input.refreshToken);
+            return {
+                success: true,
+                message: 'Token Refreshed Successfully',
+                accessToken: token.accessToken,
+                refreshToken: token.refreshToken,
+            };
+        } catch (error) {
+            if (error instanceof UnauthorizedException) {
+                throw error;
+            }
+            this.logger.error('Unexpected error during token refresh:', error);
+            throw new InternalServerErrorException('Failed to refresh token');
+        }
+    }
+
+    @Mutation(() => CommonResponse)
+    async enableTwoFactorAuth(@Args('input') input: TwoFactorAuthInput): Promise<CommonResponse> {
+        try {
+            await this.authService.setTwoFactorAuthStatus(input.email, input.role, input.enable);
+            return {
+                success: true,
+                message: `Two-factor authentication ${input.enable ? 'enabled' : 'disabled'} successfully.`,
+            };
+        } catch (error) {
+            this.logger.error('Error enabling/disabling 2FA:', error);
+            throw new InternalServerErrorException('Failed to update 2FA status');
+        }
+    }
+
+    @Mutation(() => LoginResponse)
+    async verifyTwoFactorAuth(@Args('input') input: VerifyTwoFactorAuthInput): Promise<LoginResponse> {
+        try {
+            const token = await this.authService.verifyTwoFactorAuth(input.email, input.role, input.code);
+            return {
+                success: true,
+                message: 'Two-factor authentication verified successfully.',
+                accessToken: token.accessToken,
+                refreshToken: token.refreshToken,
+            };
+        } catch (error) {
+            if (error instanceof UnauthorizedException) {
+                throw error;
+            }
+            this.logger.error('Error verifying 2FA code:', error);
+            throw new InternalServerErrorException('Failed to verify 2FA code');
         }
     }
 }

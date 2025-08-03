@@ -56,12 +56,14 @@ export class AgentRepository {
         }
     }
 
-    async getAgentIdAndPasswordHashByEmail(email: string): Promise<Pick<Agent, 'id' | 'hashedPassword'> | null> {
+    async getAgentIdAndPasswordHashByEmail(
+        email: string
+    ): Promise<Pick<Agent, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
         try {
             const agentRepo = this.dataSource.getRepository(Agent);
             const agent = await agentRepo.findOne({
                 where: { email },
-                select: ['id', 'hashedPassword'],
+                select: ['id', 'hashedPassword', 'twoFactorEnabled', 'email'],
             });
             if (!agent) {
                 this.logger.error('Agent not found with email: ' + email);
@@ -70,6 +72,16 @@ export class AgentRepository {
             return agent;
         } catch (error) {
             this.logger.error('Error fetching agent by email:', error);
+            throw error;
+        }
+    }
+
+    async updateTwoFactorStatus(id: string, enable: boolean): Promise<void> {
+        try {
+            const agentRepo = this.dataSource.getRepository(Agent);
+            await agentRepo.update(id, { twoFactorEnabled: enable });
+        } catch (error) {
+            this.logger.error(`Error updating 2FA status for agent ${id}:`, error);
             throw error;
         }
     }

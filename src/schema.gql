@@ -15,6 +15,7 @@ type AdminEntity {
   role: AdminRole!
   secondaryEmail: String
   secondaryPhone: String
+  twoFactorEnabled: Boolean!
 }
 
 enum AdminRole {
@@ -37,6 +38,7 @@ type AgencyEntity {
   phone: String
   secondaryEmail: String
   secondaryPhone: String
+  twoFactorEnabled: Boolean!
 }
 
 type Agent {
@@ -51,6 +53,7 @@ type Agent {
   phone: String
   secondaryEmail: String
   secondaryPhone: String
+  twoFactorEnabled: Boolean!
 }
 
 type BFMResponse {
@@ -72,6 +75,12 @@ input BfmRequestInput {
   countryCode: String!
   infant: Float!
   segments: [SegmentInput!]!
+}
+
+type CommonResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
 }
 
 input ContactPerson {
@@ -224,9 +233,12 @@ type Mutation {
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
   deletePnr(input: Ticket!): String!
+  enableTwoFactorAuth(input: TwoFactorAuthInput!): CommonResponse!
   getAirTicket(input: Ticket!): JSON!
   getSabrePnrBody(input: CreatePnrInput!): JSON!
   login(input: LoginInput!): LoginResponse!
+  refreshToken(input: RefreshTokenInput!): LoginResponse!
+  verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
 }
 
 type PassengerInfoDto {
@@ -280,11 +292,17 @@ type Query {
   getAllSubAdmins(limit: Float!, offset: Float!): [AdminEntity!]!
   getAllUsers(limit: Float!, offset: Float!): [User!]!
   getPnrRetrievalBody(input: Ticket!): JSON!
+
   getRevalidateBody(input: RevalidateFlightId!): GroupedItineraryResponseDto!
   getSabreRevalidateBody(input: RevalidateDto!): GroupedItineraryResponseDto!
+
   getSubAdminById(id: String!): AdminEntity!
   getUserById(id: String!): User!
   searchFlights(input: BfmRequestInput!): BFMResponse!
+}
+
+input RefreshTokenInput {
+  refreshToken: String!
 }
 
 input RevalidateDto {
@@ -363,6 +381,12 @@ enum TravelClass {
   Y
 }
 
+input TwoFactorAuthInput {
+  email: String!
+  enable: Boolean!
+  role: UserRole!
+}
+
 type User {
   accountType: UserAccountType!
   address: String
@@ -378,6 +402,7 @@ type User {
   phone: String
   secondaryEmail: String
   secondaryPhone: String
+  twoFactorEnabled: Boolean!
 }
 
 enum UserAccountType {
@@ -397,6 +422,12 @@ enum UserRole {
   AGENT
   GUEST
   USER
+}
+
+input VerifyTwoFactorAuthInput {
+  code: String!
+  email: String!
+  role: UserRole!
 }
 
 type segmentDetailsDTO {
