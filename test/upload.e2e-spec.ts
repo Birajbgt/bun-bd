@@ -1,6 +1,5 @@
 import { INestApplication } from '@nestjs/common';
 import * as request from 'supertest';
-import { readFileSync } from 'fs';
 import { join } from 'path';
 
 describe('UploadController (e2e)', () => {
