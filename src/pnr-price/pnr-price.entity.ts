@@ -6,14 +6,14 @@ export class PnrPriceEntity extends CommonEntity {
     @Column('char', { name: 'pnr_id', length: 32 })
     pnrId: string;
 
-    @Column('varchar', { name: 'pnr_price', length: 50 })
-    pnrPrice: string;
+    @Column('decimal', { name: 'pnr_price' })
+    pnrPrice: number;
 
-    @Column('varchar', { name: 'admin_markup_price', length: 50 })
-    adminMarkupPrice?: string;
+    @Column('decimal', { name: 'admin_markup_price' })
+    adminMarkupPrice?: number;
 
-    @Column('varchar', { name: 'agency_markup_price', length: 50 })
-    agencyMarkupPrice: string;
+    @Column('decimal', { name: 'agency_markup_price' })
+    agencyMarkupPrice: number;
 
     @Column('decimal', { name: 'discount' })
     discount: number;
@@ -21,6 +21,6 @@ export class PnrPriceEntity extends CommonEntity {
     @Column('decimal', { name: 'booking_price' })
     bookingPrice: number;
 
-    @Column('decimal', { name: 'currency' })
-    currency: number;
+    @Column('varchar', { name: 'currency' })
+    currency: string;
 }

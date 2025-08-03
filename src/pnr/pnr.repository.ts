@@ -10,6 +10,7 @@ import { CreatePnrInput } from '@/pnr/pnr.schema';
 import { UserRole } from '@/common/enum/user.enum';
 import { PnrStatus } from '@/common/enum/pnr.enum';
 import { FlightDetailDto } from '@/pnr/dtos/pnr-response.dto';
+import { PnrPriceEntity } from '@/pnr-price/pnr-price.entity';
 
 @Injectable()
 export class PnrRepository {
@@ -23,6 +24,7 @@ export class PnrRepository {
         flights?: Partial<PnrFlightDetailEntity>[];
         contact?: Partial<PnrContactDetailEntity>;
         baggage?: string[];
+        price?: Partial<PnrPriceEntity>;
     }) {
         console.log(data);
         const queryRunner = this.dataSource.createQueryRunner();
@@ -104,6 +106,7 @@ export class PnrRepository {
             const taxRepo = queryRunner.manager.getRepository(PnrTaxEntity);
             const flightRepo = queryRunner.manager.getRepository(PnrFlightDetailEntity);
             const baggageRepo = queryRunner.manager.getRepository(PnrBaggageDetailEntity);
+            const priceRepo = queryRunner.manager.getRepository(PnrPriceEntity);
 
             const pnr = pnrRepo.create({
                 bookedByType: UserRole.USER,
@@ -153,7 +156,6 @@ export class PnrRepository {
 
             await flightRepo.save(flightRepo.create(flightData));
             const baggageData = response?.baggageDetails || [];
-            console.log(baggageData);
             await baggageRepo.save(
                 baggageRepo.create({
                     pnrId: savedPnr.id,
@@ -167,6 +169,18 @@ export class PnrRepository {
                 taxDetails: taxData,
             }));
             await taxRepo.save(taxRepo.create(taxEntities));
+            const totalPrice = response?.totalPrice;
+            const priceData = {
+                pnrId: savedPnr.id,
+                pnrPrice: totalPrice.totalFare,
+                adminMarkupPrice: 0,
+                agencyMarkupPrice: 0,
+                discount: 0,
+                bookingPrice: input.price.amount,
+                currency: input.price.currency,
+            };
+            await priceRepo.save(priceRepo.create(priceData));
+
             await queryRunner.commitTransaction();
 
             return savedPnr;
