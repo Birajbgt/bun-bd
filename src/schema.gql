@@ -292,10 +292,8 @@ type Query {
   getAllSubAdmins(limit: Float!, offset: Float!): [AdminEntity!]!
   getAllUsers(limit: Float!, offset: Float!): [User!]!
   getPnrRetrievalBody(input: Ticket!): JSON!
-
   getRevalidateBody(input: RevalidateFlightId!): GroupedItineraryResponseDto!
   getSabreRevalidateBody(input: RevalidateDto!): GroupedItineraryResponseDto!
-
   getSubAdminById(id: String!): AdminEntity!
   getUserById(id: String!): User!
   searchFlights(input: BfmRequestInput!): BFMResponse!
