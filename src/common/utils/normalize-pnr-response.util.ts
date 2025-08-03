@@ -84,12 +84,24 @@ export class NormalizePnrResponse {
                     }
                 });
             });
+            const totalpriceDetails =
+                sabreResponse?.CreatePassengerNameRecordRS?.TravelItineraryRead?.TravelItinerary?.ItineraryInfo
+                    ?.ItineraryPricing?.PriceQuoteTotals;
+
+            const TotalFare = {
+                baseFare: totalpriceDetails?.BaseFare?.Amount,
+                equivFare: totalpriceDetails?.EquivFare?.Amount,
+                taxes: totalpriceDetails?.Taxes?.Tax?.Amount,
+                totalFare: totalpriceDetails?.TotalFare?.Amount,
+            };
+
             const response: PnrSuccessResponseDto = {
                 data: sabreResponse.CreatePassengerNameRecordRS,
                 pnrId: itineraryId,
                 segment: flightDetails,
                 baggageDetails: baggageProvisions,
                 price: totalsArray,
+                totalPrice: TotalFare,
             };
             return response;
         }

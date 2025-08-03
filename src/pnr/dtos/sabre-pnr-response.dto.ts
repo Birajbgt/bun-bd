@@ -911,7 +911,7 @@ export class ReservationItemsDto {
 @ObjectType()
 export class AmountDto {
     @Field()
-    Amount: string;
+    Amount: number;
 }
 
 @ObjectType()
