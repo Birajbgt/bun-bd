@@ -138,14 +138,17 @@ export class PnrRequestDto {
             const nameNumber = `${index + 1}.1`;
 
             let nameReference = '';
+            let infantFlag = {};
             if (passenger.passengerType === 'INF') {
                 nameReference = `I${DateUtil.calculateMonths(passenger.dob)}`;
+                infantFlag = { Infant: true };
             } else if (passenger.passengerType === 'CNN') {
                 nameReference = `C${DateUtil.calculateAge(passenger.dob)}`;
             }
             return {
                 NameNumber: nameNumber,
                 ...(nameReference ? { NameReference: nameReference } : {}),
+                ...infantFlag,
                 PassengerType: passenger.passengerType,
                 GivenName: passenger.firstName,
                 Surname: passenger.lastName,
@@ -210,6 +213,7 @@ export class PnrRequestDto {
                     HaltOnStatus: [
                         { Code: 'UC' },
                         { Code: 'UN' },
+                        { Code: 'HL' },
                         { Code: 'HL' },
                         { Code: 'KK' },
                         { Code: 'LL' },
