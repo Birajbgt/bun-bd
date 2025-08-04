@@ -8,6 +8,7 @@ import { Ticket } from '@/ticket/ticket.schema';
 import { XMLUtil } from '@/common/utils/xml.util';
 import { NormalizePnrResponse } from '@/common/utils/normalize-pnr-response.util';
 import { SabrePnrResponseDto } from '@/pnr/dtos/sabre-pnr-response.dto';
+import { PnrErrorResponseDto } from '@/pnr/dtos/pnr-response.dto';
 
 @Injectable()
 export class SabrePnrAdapterService {
@@ -53,8 +54,19 @@ export class SabrePnrAdapterService {
             });
 
             const pnr: SabrePnrResponseDto = response.data;
-            return this.normalizeResponse.normalizePnrResponse(pnr);
+            const status = pnr.CreatePassengerNameRecordRS.ApplicationResults.status;
+            if (status !== 'Complete') {
+                const errorResponse: PnrErrorResponseDto = {
+                    status: status,
+                    message: pnr.CreatePassengerNameRecordRS.ApplicationResults.Warning,
+                };
+                this.logger.error('PNR creation failed:', errorResponse);
+                throw new Error(
+                    `PNR creation failed with status ${errorResponse.status}: ${JSON.stringify(errorResponse.message)}`
+                );
+            }
 
+            return this.normalizeResponse.normalizePnrResponse(pnr);
         } catch (error) {
             this.logger.error('Error during flight search:', error);
             throw new Error('Failed to search flights');
