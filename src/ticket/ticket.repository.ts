@@ -2,6 +2,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { Ticket } from '@/ticket/ticket.entity';
 import { SummaryDto } from '@/ticket/dtos/sabre-ticket-response.dto';
+import { PnrEntity } from '@/pnr/pnr.entity';
+import { PnrUtil } from '@/common/utils/pnr.util';
 
 @Injectable()
 export class TicketRepository {
@@ -13,10 +15,16 @@ export class TicketRepository {
         this.logger.debug('Creating tickets from response:', response);
         try {
             const summaries = response?.Response?.AirTicketRS?.Summary || [];
-            const pnrId = response?.Request?.AirTicketRQ?.Itinerary?.ID || '';
+            const pnrNumber = response?.Request?.AirTicketRQ?.Itinerary?.ID || '';
 
             if (!summaries.length) {
                 throw new Error('No ticket summaries found in response');
+            }
+            const pnrRepo = this.dataSource.getRepository(PnrEntity);
+            const pnrId = await PnrUtil(pnrNumber, pnrRepo);
+
+            if (!pnrId) {
+                throw new Error(`PNR with number ${pnrNumber} not found`);
             }
 
             const ticketRepo = this.dataSource.getRepository(Ticket);
@@ -30,9 +38,8 @@ export class TicketRepository {
                     lastName: summary.LastName,
                     currencyCode: summary.TotalAmount.currencyCode,
                     totalAmount: parseInt(summary.TotalAmount.content),
-                }),
+                })
             );
-
             return await ticketRepo.save(ticketEntities);
         } catch (error) {
             this.logger.error('Error creating tickets from response:', error);
