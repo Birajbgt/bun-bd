@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
 import { Ticket } from '@/ticket/ticket.schema';
 import { TicketRequestDto } from '@/ticket/dtos/ticket-request.dto';
+import { PnrRepository } from '@/pnr/pnr.repository';
 
 @Injectable()
 export class SabreTicketAdapterService {
@@ -14,7 +15,8 @@ export class SabreTicketAdapterService {
 
     constructor(
         private readonly tokenService: SabreUtil,
-        private configService: ConfigService
+        private configService: ConfigService,
+        private readonly pnrRepository: PnrRepository
     ) {
         const sabreRestApiUrl = this.configService.get<string>('SABRE_REST_API_URL');
         if (!sabreRestApiUrl) {
@@ -25,7 +27,8 @@ export class SabreTicketAdapterService {
     async sabreAirTicket(input: Ticket): Promise<any> {
         const token = await this.tokenService.getRestToken();
         if (!token) throw new Error('Sabre token missing');
-        const dto = new TicketRequestDto(input);
+        const passengerCount = await this.pnrRepository.checkPassenger(input.PNR_Id);
+        const dto = new TicketRequestDto(input, passengerCount);
         const requestBody = dto.requestBody;
         this.headers = {
             Authorization: `Bearer ${token.access_token}`,
@@ -34,8 +37,12 @@ export class SabreTicketAdapterService {
             const response = await axios.post(`${this.restURL}/v1.3.0/air/ticket`, requestBody, {
                 headers: this.headers,
             });
+            const reqnres = {
+                Request: requestBody,
+                Response: response.data,
+            };
 
-            return response.data;
+            return reqnres;
         } catch (error) {
             this.logger.error('Error during flight search:', error);
             throw new Error('Failed to search flights');
