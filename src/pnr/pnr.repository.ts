@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { PnrEntity } from '@/pnr/pnr.entity';
 import { PnrPassengerEntity } from '@/pnr-passenger/pnr-passenger.entity';
@@ -17,82 +17,6 @@ export class PnrRepository {
     private readonly logger = new Logger(PnrRepository.name);
     constructor(private readonly dataSource: DataSource) {}
 
-    async createFullPnr(data: {
-        pnr: Partial<PnrEntity>;
-        passengers?: Partial<PnrPassengerEntity>[];
-        taxes?: Partial<PnrTaxEntity>[];
-        flights?: Partial<PnrFlightDetailEntity>[];
-        contact?: Partial<PnrContactDetailEntity>;
-        baggage?: string[];
-        price?: Partial<PnrPriceEntity>;
-    }) {
-        console.log(data);
-        const queryRunner = this.dataSource.createQueryRunner();
-        await queryRunner.connect();
-        await queryRunner.startTransaction();
-
-        try {
-            const pnrRepo = queryRunner.manager.getRepository(PnrEntity);
-            const pnr = pnrRepo.create(data.pnr);
-            const savedPnr = await pnrRepo.save(pnr);
-
-            if (data.contact) {
-                const contactRepo = queryRunner.manager.getRepository(PnrContactDetailEntity);
-                const contact = contactRepo.create({ ...data.contact, pnrId: savedPnr.id });
-                await contactRepo.save(contact);
-            }
-
-            if (data.passengers?.length) {
-                const passengerRepo = queryRunner.manager.getRepository(PnrPassengerEntity);
-                const passengers = data.passengers.map((passenger) =>
-                    passengerRepo.create({ ...passenger, pnrId: savedPnr.id })
-                );
-                await passengerRepo.save(passengers);
-            }
-
-            if (data.taxes?.length) {
-                const taxRepo = queryRunner.manager.getRepository(PnrTaxEntity);
-                const taxes = data.taxes.map((tax) => taxRepo.create({ ...tax, pnrId: savedPnr.id }));
-                await taxRepo.save(taxes);
-            }
-
-            if (data.flights?.length) {
-                const flightRepo = queryRunner.manager.getRepository(PnrFlightDetailEntity);
-                const flights = data.flights.map((flight) => flightRepo.create({ ...flight, pnrId: savedPnr.id }));
-                await flightRepo.save(flights);
-            }
-
-            if (data.baggage?.length) {
-                const baggageRepo = queryRunner.manager.getRepository(PnrBaggageDetailEntity);
-                const baggageEntities = data.baggage.map((item) =>
-                    baggageRepo.create({
-                        pnrId: savedPnr.id,
-                        detail: { baggageDetails: item },
-                    })
-                );
-                await baggageRepo.save(baggageEntities);
-            }
-
-            await queryRunner.commitTransaction();
-            return savedPnr;
-        } catch (error) {
-            this.logger.error('PNR creation failed:', error);
-            await queryRunner.rollbackTransaction();
-            throw error;
-        } finally {
-            await queryRunner.release();
-        }
-    }
-    async createPnr(data: Partial<PnrEntity>): Promise<PnrEntity> {
-        try {
-            const pnrRepo = this.dataSource.getRepository(PnrEntity);
-            const pnr = pnrRepo.create(data);
-            return await pnrRepo.save(pnr);
-        } catch (error) {
-            this.logger.error('Error creating PNR:', error);
-            throw error;
-        }
-    }
     async createPnrFromSabreResponse(response: any, input: CreatePnrInput): Promise<PnrEntity> {
         const queryRunner = this.dataSource.createQueryRunner();
 
@@ -191,5 +115,33 @@ export class PnrRepository {
         } finally {
             await queryRunner.release();
         }
+    }
+
+    async checkPassenger(pnrNumber: string): Promise<string> {
+        const pnrRepo = this.dataSource.getRepository(PnrEntity);
+        const passengerRepo = this.dataSource.getRepository(PnrPassengerEntity);
+
+        const pnr = await pnrRepo.findOne({ where: { pnrNumber } });
+        if (!pnr) {
+            throw new NotFoundException(`PNR with number "${pnrNumber}" not found.`);
+        }
+
+        const passengers = await passengerRepo.find({ where: { pnrId: pnr.id } });
+
+        const counts: Record<'ADT' | 'CNN' | 'INF', number> = {
+            ADT: 0,
+            CNN: 0,
+            INF: 0,
+        };
+
+        for (const p of passengers) {
+            if (p.passengerType in counts) {
+                counts[p.passengerType]++;
+            }
+        }
+
+        const total = counts.ADT + counts.CNN + counts.INF;
+
+        return `Total Passengers: ${total} (Adults: ${counts.ADT}, Children: ${counts.CNN}, Infants: ${counts.INF})`;
     }
 }

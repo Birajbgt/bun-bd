@@ -43,6 +43,7 @@ interface PassengerInfo {
     NameNumber: string;
     PassengerType: string;
     GivenName: string;
+    MiddleName?: string;
     Surname: string;
     NameReference?: string;
     Infant?: boolean;
@@ -83,6 +84,7 @@ interface AirPrice {
 
 interface SecureFlightPersonName {
     GivenName: string;
+    MiddleName?: string;
     Surname: string;
     DateOfBirth: string;
     Gender: string;
@@ -149,23 +151,6 @@ export class PnrRequestDto {
                 Surname: passenger.lastName,
             };
         });
-
-        // const passengerInfo = input.passengers.map((passenger, index) => {
-        //     const nameNumber = `${index + 1}.1`;
-        //     return {
-        //         NameNumber: nameNumber,
-        //         ...(passenger.passengerType === 'INF'
-        //             ? { NameReference: `I${DateUtil.calculateMonths(passenger.dob)}`, Infant: true }
-        //             : {}),
-        //         ...(passenger.passengerType === 'CNN'
-        //             ? { NameReference: `C${DateUtil.calculateAge(passenger.dob)}` }
-        //             : {}),
-        //         PassengerType: passenger.passengerType,
-        //         GivenName: passenger.firstName,
-        //         Surname: passenger.lastName,
-        //     };
-        // });
-
         const flightSegments = input.segments.map((segment) => ({
             DepartureDateTime: DateUtil.stripTimezone(segment.departureDateTime),
             FlightNumber: segment.flightNumber,
