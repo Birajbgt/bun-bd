@@ -37,3 +37,36 @@ export function parseSectorBaggage(
     }
     return baggageMap;
 }
+
+export function parseSectorBaggages(details: string[]) {
+    const baggageMap: Record<
+        string,
+        {
+            checkInBaggage?: string;
+            cabinBaggage?: string;
+        }
+    > = {};
+
+    for (const line of details) {
+        const checkInMatch = line.match(/BAG ALLOWANCE-(\w{6})-(\d+KG)/);
+        if (checkInMatch) {
+            const [, sector, weight] = checkInMatch;
+            baggageMap[sector] = baggageMap[sector] || {};
+            baggageMap[sector].checkInBaggage = weight;
+        }
+
+        const cabinMatch = line.match(/((?:\w{6}\s+)*\w{6})-(\d+P\/\d+KG)/);
+        if (cabinMatch) {
+            const sectorsRaw = cabinMatch[1];
+            const allowance = cabinMatch[2];
+            const sectors = sectorsRaw.trim().split(/\s+/);
+
+            for (const sector of sectors) {
+                baggageMap[sector] = baggageMap[sector] || {};
+                baggageMap[sector].cabinBaggage = allowance;
+            }
+        }
+    }
+
+    return baggageMap;
+}
