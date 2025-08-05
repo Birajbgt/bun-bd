@@ -4,6 +4,7 @@ import { Ticket } from '@/ticket/ticket.entity';
 import { SummaryDto } from '@/ticket/dtos/sabre-ticket-response.dto';
 import { PnrEntity } from '@/pnr/pnr.entity';
 import { PNRBookingsUtil, PnrUtil } from '@/common/utils/pnr.util';
+import { PnrStatus } from '@/common/enum/pnr.enum';
 
 @Injectable()
 export class TicketRepository {
@@ -41,7 +42,7 @@ export class TicketRepository {
                 })
             );
             const ticket = await ticketRepo.save(ticketEntities);
-            await PNRBookingsUtil(pnrNumber, pnrRepo);
+            await PNRBookingsUtil(pnrNumber, pnrRepo, PnrStatus.BOOKED);
             return ticket;
         } catch (error) {
             this.logger.error('Error creating tickets from response:', error);
