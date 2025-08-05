@@ -89,6 +89,16 @@ interface SecureFlightPersonName {
     DateOfBirth: string;
     Gender: string;
 }
+interface VendorPrefs {
+    Airline: {
+        Hosted: boolean;
+    };
+}
+interface SecureFlight {
+    SegmentNumber: string;
+    PersonName: SecureFlightPersonName;
+    VendorPrefs: VendorPrefs;
+}
 
 interface SpecialReqDetails {
     AddRemark: { RemarkInfo: { FOP_Remark: { Type: string }[] } };
@@ -104,21 +114,9 @@ interface SpecialReqDetails {
                     IssueCountry: string;
                     NationalityCountry: string;
                 };
-                VendorPrefs: {
-                    Airline: {
-                        Hosted: boolean;
-                    };
-                };
+                VendorPrefs: VendorPrefs;
             }[];
-            SecureFlight: {
-                SegmentNumber: string;
-                PersonName: SecureFlightPersonName;
-                VendorPrefs: {
-                    Airline: {
-                        Hosted: boolean;
-                    };
-                };
-            }[];
+            SecureFlight: SecureFlight[];
             Service: {
                 SegmentNumber: string;
                 SSR_Code: string;

@@ -3,7 +3,7 @@ import { DataSource } from 'typeorm';
 import { Ticket } from '@/ticket/ticket.entity';
 import { SummaryDto } from '@/ticket/dtos/sabre-ticket-response.dto';
 import { PnrEntity } from '@/pnr/pnr.entity';
-import { PnrUtil } from '@/common/utils/pnr.util';
+import { PNRBookingsUtil, PnrUtil } from '@/common/utils/pnr.util';
 
 @Injectable()
 export class TicketRepository {
@@ -40,7 +40,9 @@ export class TicketRepository {
                     totalAmount: parseInt(summary.TotalAmount.content),
                 })
             );
-            return await ticketRepo.save(ticketEntities);
+            const ticket = await ticketRepo.save(ticketEntities);
+            await PNRBookingsUtil(pnrNumber, pnrRepo);
+            return ticket;
         } catch (error) {
             this.logger.error('Error creating tickets from response:', error);
             throw error;

@@ -5,6 +5,7 @@ export enum PnrStatus {
     CANCELLED = 'cancelled',
     COMPLETED = 'completed',
     PENDING = 'pending',
+    BOOKED = 'booked',
 }
 
 registerEnumType(PnrStatus, { name: 'PnrStatus' });
