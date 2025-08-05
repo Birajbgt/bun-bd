@@ -1,5 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
-import axios from 'axios';
+import { HttpException, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { CreatePnrInput } from '@/pnr/pnr.schema';
 import { Ticket } from '@/ticket/ticket.schema';
 import { SabrePnrAdapterService } from '@/adapters/sabre/pnr.adapter';
@@ -22,12 +21,13 @@ export class PnrService {
 
             return PnrResponse;
         } catch (error) {
-            if (axios.isAxiosError(error)) {
-                this.logger.error('Axios error:', error.response?.data || error.message);
-            } else {
-                this.logger.error('Unexpected error:', error);
+            this.logger.error('Error in getSabrePnrBody:', error);
+
+            if (error instanceof HttpException) {
+                throw error;
             }
-            throw error;
+
+            throw new InternalServerErrorException('Unexpected error occurred');
         }
     }
 

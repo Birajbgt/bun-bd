@@ -94,7 +94,37 @@ interface SpecialReqDetails {
     AddRemark: { RemarkInfo: { FOP_Remark: { Type: string }[] } };
     SpecialService: {
         SpecialServiceInfo: {
-            SecureFlight: { PersonName: SecureFlightPersonName }[];
+            AdvancePassenger: {
+                SegmentNumber: string;
+                PersonName: SecureFlightPersonName;
+                Document: {
+                    Type: string;
+                    Number: string;
+                    ExpirationDate: string;
+                    IssueCountry: string;
+                    NationalityCountry: string;
+                };
+                VendorPrefs: {
+                    Airline: {
+                        Hosted: boolean;
+                    };
+                };
+            }[];
+            SecureFlight: {
+                SegmentNumber: string;
+                PersonName: SecureFlightPersonName;
+                VendorPrefs: {
+                    Airline: {
+                        Hosted: boolean;
+                    };
+                };
+            }[];
+            Service: {
+                SegmentNumber: string;
+                SSR_Code: string;
+                PersonName: { NameNumber: string };
+                Text?: string;
+            }[];
         };
     };
 }
@@ -178,6 +208,135 @@ export class PnrRequestDto {
             Code: type,
             Quantity: passengerTypeCounts[type].toString(),
         }));
+        const adults = input.passengers.filter((p) => p.passengerType === 'ADT');
+        const infants = input.passengers.filter((p) => p.passengerType === 'INF');
+
+        if (infants.length > adults.length) {
+            throw new Error('The number of infants cannot exceed the number of adults.');
+        }
+        const infantToAdultMap = new Map();
+        adults.forEach((adult, index) => {
+            if (infants[index]) infantToAdultMap.set(infants[index], `${index + 1}.1`);
+        });
+
+        const secureFlightInfo = input.passengers.map((passenger, index) => {
+            const nameNumber = passenger.passengerType === 'INF' ? infantToAdultMap.get(passenger) : `${index + 1}.1`;
+
+            const formattedGender = passenger.passengerType === 'INF' ? `${passenger.gender}I` : passenger.gender;
+
+            return {
+                SegmentNumber: 'A',
+                PersonName: {
+                    NameNumber: nameNumber,
+                    GivenName: passenger.firstName,
+                    Surname: passenger.lastName,
+                    Gender: formattedGender,
+                    DateOfBirth: passenger.dob,
+                },
+                VendorPrefs: {
+                    Airline: {
+                        Hosted: false,
+                    },
+                },
+            };
+        });
+        const advancePassenger = input.passengers
+            .filter((passenger) => passenger.passengerType !== 'INF')
+            .map((passenger, index) => {
+                const nameNumber =
+                    passenger.passengerType === 'INF' ? infantToAdultMap.get(passenger) : `${index + 1}.1`;
+
+                return {
+                    SegmentNumber: 'A',
+                    PersonName: {
+                        NameNumber: nameNumber,
+                        GivenName: passenger.firstName,
+                        Surname: passenger.lastName,
+                        Gender: passenger.gender,
+                        DateOfBirth: passenger.dob,
+                        ...(passenger.passengerType === 'INF' && { LapChild: true }),
+                    },
+                    Document: {
+                        Type: 'P',
+                        Number: passenger.passportNumber,
+                        ExpirationDate: passenger.passportExpiry,
+                        IssueCountry: passenger.nationality,
+                        NationalityCountry: passenger.nationality,
+                    },
+                    VendorPrefs: {
+                        Airline: { Hosted: false },
+                    },
+                };
+            });
+
+        const serviceInfo: any = [];
+        const email = input.contactPerson?.email?.replace('@', '//');
+
+        if (input.contactPerson?.phone && input.contactPerson?.email) {
+            serviceInfo.push(
+                {
+                    SegmentNumber: 'A',
+                    SSR_Code: 'CTCM',
+                    PersonName: { NameNumber: '1.1' },
+                    Text: `977${input.contactPerson.phone}`,
+                },
+                {
+                    SegmentNumber: 'A',
+                    SSR_Code: 'CTCE',
+                    PersonName: { NameNumber: '1.1' },
+                    Text: email,
+                }
+            );
+        }
+
+        const extraServiceInfo = input.passengers
+            .filter((passenger) => passenger.passengerType === 'CNN' || passenger.passengerType === 'INF')
+            .map((passenger, index) => {
+                let nameNumber: string | null = null;
+
+                if (passenger.passengerType === 'INF') {
+                    nameNumber = infantToAdultMap.get(passenger);
+                    if (!nameNumber) {
+                        console.error(`Failed to map Infant to Adult for passenger at index ${index}`);
+                    }
+                } else if (passenger.passengerType === 'CNN') {
+                    const childPassengerInfo = passengerInfo.find(
+                        (info) => info.NameReference === `C${DateUtil.calculateAge(passenger.dob)}`
+                    );
+                    nameNumber = childPassengerInfo ? childPassengerInfo.NameNumber : null;
+                    if (!childPassengerInfo) {
+                        console.error(`No matching childPassengerInfo for passenger at index ${index}`);
+                    }
+                }
+
+                if (!nameNumber) {
+                    throw new Error(`NameNumber is missing for passenger at index ${index}`);
+                }
+
+                const entry: any = {
+                    PersonName: { NameNumber: nameNumber },
+                    VendorPrefs: { Airline: { Hosted: false } },
+                    SSR_Code: passenger.passengerType === 'CNN' ? 'CHLD' : 'INFT',
+                };
+
+                if (passenger.passengerType === 'INF') {
+                    const dobFormatted = new Date(passenger.dob)
+                        .toLocaleDateString('en-GB', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: '2-digit',
+                        })
+                        .toUpperCase()
+                        .replace(/ /g, '')
+                        .replace(',', '')
+                        .replace('SEPT', 'SEP');
+                    entry.Text = `${passenger.lastName}/${passenger.firstName}/${dobFormatted}`;
+                }
+
+                return entry;
+            });
+
+        serviceInfo.push(...extraServiceInfo);
 
         this.requestBody = {
             CreatePassengerNameRecordRQ: {
@@ -249,14 +408,9 @@ export class PnrRequestDto {
                     AddRemark: { RemarkInfo: { FOP_Remark: [{ Type: 'CASH' }] } },
                     SpecialService: {
                         SpecialServiceInfo: {
-                            SecureFlight: input.passengers.map((passenger) => ({
-                                PersonName: {
-                                    GivenName: passenger.firstName,
-                                    Surname: passenger.lastName,
-                                    DateOfBirth: passenger.dob,
-                                    Gender: passenger.gender,
-                                },
-                            })),
+                            AdvancePassenger: advancePassenger,
+                            SecureFlight: secureFlightInfo,
+                            Service: serviceInfo,
                         },
                     },
                 },
