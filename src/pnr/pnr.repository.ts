@@ -11,6 +11,7 @@ import { UserRole } from '@/common/enum/user.enum';
 import { PnrStatus } from '@/common/enum/pnr.enum';
 import { FlightDetailDto } from '@/pnr/dtos/pnr-response.dto';
 import { PnrPriceEntity } from '@/pnr-price/pnr-price.entity';
+import { parseSectorBaggage } from '@/common/utils/baggage.util';
 
 @Injectable()
 export class PnrRepository {
@@ -143,5 +144,35 @@ export class PnrRepository {
         const total = counts.ADT + counts.CNN + counts.INF;
 
         return `Total Passengers: ${total} (Adults: ${counts.ADT}, Children: ${counts.CNN}, Infants: ${counts.INF})`;
+    }
+
+    async getPnrByNumber(pnrNumber: string): Promise<any> {
+        const pnrRepo = this.dataSource.getRepository(PnrEntity);
+
+        const result = (await pnrRepo
+            .createQueryBuilder('pnr')
+            .where('pnr.pnrNumber = :pnrNumber', { pnrNumber })
+            .leftJoinAndMapMany('pnr.passengers', 'pnr_passengers', 'passengers', 'passengers.pnr_id = pnr.id')
+            .leftJoinAndMapMany('pnr.flights', 'pnr_flight_details', 'flights', 'flights.pnr_id = pnr.id')
+            .leftJoinAndMapOne('pnr.contactDetails', 'pnr_contact_details', 'contact', 'contact.pnr_id = pnr.id')
+            .leftJoinAndMapOne('pnr.price', 'pnr_price', 'price', 'price.pnr_id = pnr.id')
+            .leftJoinAndMapMany('pnr.baggageDetails', 'pnr_baggage_details', 'baggage', 'baggage.pnr_id = pnr.id')
+            .getOne()) as any;
+
+        if (result && result.baggageDetails) {
+            const allDetailLines = result.baggageDetails
+                .map((b) => b.detail?.baggageData)
+                .filter(Boolean)
+                .flatMap((details: string[]) => details);
+            const baggageMaps = parseSectorBaggage(allDetailLines);
+            delete result.baggageDetails;
+            result.baggage = baggageMaps;
+        }
+        return result;
+    }
+
+    async getAllPnr(): Promise<PnrEntity[]> {
+        const pnrRepo = this.dataSource.getRepository(PnrEntity);
+        return await pnrRepo.find();
     }
 }

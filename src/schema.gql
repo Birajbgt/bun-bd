@@ -291,6 +291,8 @@ type Query {
   getAllAgents(limit: Float!, offset: Float!): [Agent!]!
   getAllSubAdmins(limit: Float!, offset: Float!): [AdminEntity!]!
   getAllUsers(limit: Float!, offset: Float!): [User!]!
+  getPNRDetails: JSON!
+  getPNRDetailsByPnrId(input: Ticket!): JSON!
   getPnrRetrievalBody(input: Ticket!): JSON!
   getRevalidateBody(input: RevalidateFlightId!): GroupedItineraryResponseDto!
   getSabreRevalidateBody(input: RevalidateDto!): GroupedItineraryResponseDto!

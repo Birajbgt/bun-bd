@@ -47,4 +47,11 @@ export class PnrService {
             throw error;
         }
     }
+
+    async PnrDetails(input: Ticket) {
+        return await this.pnrRepository.getPnrByNumber(input.PNR_Id);
+    }
+    async AllPnr() {
+        return await this.pnrRepository.getAllPnr();
+    }
 }

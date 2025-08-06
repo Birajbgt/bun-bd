@@ -28,4 +28,12 @@ export class PnrResolver {
     deletePnr(@Args('input') input: Ticket): any {
         return this.pnrService.deletePnr(input);
     }
+    @Query(() => GraphQLJSON)
+    getPNRDetailsByPnrId(@Args('input') input: Ticket): any {
+        return this.pnrService.PnrDetails(input);
+    }
+    @Query(() => GraphQLJSON)
+    getPNRDetails(): any {
+        return this.pnrService.AllPnr();
+    }
 }
