@@ -39,6 +39,7 @@ export class PnrRepository {
                 isPaid: false,
                 status: PnrStatus.ACTIVE,
                 pnrNumber: response?.pnrId || 'ABCPDF',
+                tripType: input.tripType,
             });
             const savedPnr = await pnrRepo.save(pnr);
 
@@ -168,6 +169,22 @@ export class PnrRepository {
             delete result.baggageDetails;
             result.baggage = baggageMaps;
         }
+        if (result?.flights?.length) {
+            result.flights = result.flights.map(({ id, createdAt, updatedAt, pnrId, ...rest }) => rest);
+        }
+        if (result?.contactDetails) {
+            const { id, createdAt, updatedAt, pnrId, ...cleanContact } = result.contactDetails;
+            result.contactDetails = cleanContact;
+        }
+
+        if (result?.price) {
+            const { id, createdAt, updatedAt, pnrId, ...cleanPrice } = result.price;
+            result.price = cleanPrice;
+        }
+        if (result?.passengers?.length) {
+            result.passengers = result.passengers.map(({ id, createdAt, updatedAt, pnrId, ...rest }) => rest);
+        }
+
         return result;
     }
 
