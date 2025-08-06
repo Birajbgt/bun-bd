@@ -128,7 +128,7 @@ input CreatePnrInput {
   passengers: [PassengerInput!]!
   price: Price!
   segments: [PnrSegmentInput!]!
-  tripType: String!
+  tripType: TripType!
 }
 
 input CreateSubAdminRequest {
@@ -379,6 +379,12 @@ input Ticket {
 enum TravelClass {
   C
   Y
+}
+
+enum TripType {
+  MULTI_CITY
+  ONE_WAY
+  ROUND_TRIP
 }
 
 input TwoFactorAuthInput {

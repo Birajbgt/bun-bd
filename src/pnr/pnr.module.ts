@@ -6,9 +6,10 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { PnrEntity } from '@/pnr/pnr.entity';
 import { PnrRepository } from '@/pnr/pnr.repository';
 import { PnrPassengerEntity } from '@/pnr-passenger/pnr-passenger.entity';
+import { CommonModule } from '@/common/common.module';
 
 @Module({
-    imports: [AdapterModule, TypeOrmModule.forFeature([PnrEntity, PnrPassengerEntity])],
+    imports: [AdapterModule, TypeOrmModule.forFeature([PnrEntity, PnrPassengerEntity]), CommonModule],
     providers: [PnrResolver, PnrService, PnrRepository],
 })
 export class PnrModule {}

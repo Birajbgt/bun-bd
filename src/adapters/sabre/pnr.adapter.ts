@@ -18,12 +18,12 @@ export class SabrePnrAdapterService {
     private readonly soapURL: string;
     private headers: { Authorization: string };
     private params: { mode: string };
-    private xmlFileReader: XMLUtil;
 
     constructor(
         private readonly tokenService: SabreUtil,
         private configService: ConfigService,
-        private normalizeResponse: NormalizePnrResponse
+        private normalizeResponse: NormalizePnrResponse,
+        private readonly xmlFileReader: XMLUtil
     ) {
         const sabreRestApiUrl = this.configService.get<'string'>('SABRE_REST_API_URL');
         if (!sabreRestApiUrl) {
@@ -71,7 +71,6 @@ export class SabrePnrAdapterService {
             }
 
             return this.normalizeResponse.normalizePnrResponse(pnr);
-
         } catch (error) {
             this.logger.error('Error during PNR creation:', error);
             if (error instanceof BadRequestException) throw error;
@@ -81,23 +80,30 @@ export class SabrePnrAdapterService {
 
     async sabreRetrievalPnr(input: Ticket): Promise<any> {
         const token = await this.tokenService.getSoapToken();
+        this.logger.log('Sabre token:', token);
         if (!token) {
             this.logger.error('Sabre token missing');
             throw new Error('Sabre token missing');
         }
+        if (!this.xmlFileReader) {
+            this.logger.error('xmlFileReader is not initialized');
+            throw new Error('Internal server error');
+        }
         try {
-            let xmlPayload = await this.xmlFileReader.readXmlFile('/sabre/pnr-retrival.xml');
+            let xmlPayload = await this.xmlFileReader.readXmlFile('sabre/pnr-retrival.xml');
             xmlPayload = xmlPayload
                 .replace(/{{token}}/g, token?.access_token)
                 .replace(/{{confirmationId}}/g, input.PNR_Id);
+            this.logger.log('Retrieval payload:', xmlPayload);
 
-            return await axios.post(this.soapURL, xmlPayload, {
+            const response = await axios.post(this.soapURL, xmlPayload, {
                 headers: {
                     'Content-Type': 'text/xml',
                     Accept: 'text/xml',
                     Action: 'GetReservationRQ',
                 },
             });
+            return response.data;
         } catch (e) {
             this.logger.error('Error during flight search:', e);
             throw new Error('Failed to search flights');
