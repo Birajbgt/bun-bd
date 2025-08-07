@@ -162,6 +162,18 @@ export class PnrRequestDto {
     constructor(input: CreatePnrInput) {
         this.input = input;
 
+        const adults = input.passengers.filter((p) => p.passengerType === 'ADT');
+        const infants = input.passengers.filter((p) => p.passengerType === 'INF');
+
+        if (infants.length > adults.length) {
+            throw new Error('The number of infants cannot exceed the number of adults.');
+        }
+
+        const infantToAdultMap = new Map();
+        adults.forEach((adult, index) => {
+            if (infants[index]) infantToAdultMap.set(infants[index], `${index + 1}.1`);
+        });
+
         const passengerInfo = input.passengers.map((passenger, index) => {
             const nameNumber = `${index + 1}.1`;
 
@@ -185,7 +197,7 @@ export class PnrRequestDto {
         const flightSegments = input.segments.map((segment) => ({
             DepartureDateTime: DateUtil.stripTimezone(segment.departureDateTime),
             FlightNumber: segment.flightNumber,
-            NumberInParty: input.passengers.length.toString(),
+            NumberInParty: `${adults.length + input.passengers.filter((p) => p.passengerType === 'CNN').length}`,
             ResBookDesigCode: segment.bookingCode,
             Status: 'NN',
             DestinationLocation: { LocationCode: segment.destination },
@@ -206,19 +218,10 @@ export class PnrRequestDto {
             Code: type,
             Quantity: passengerTypeCounts[type].toString(),
         }));
-        const adults = input.passengers.filter((p) => p.passengerType === 'ADT');
-        const infants = input.passengers.filter((p) => p.passengerType === 'INF');
-
-        if (infants.length > adults.length) {
-            throw new Error('The number of infants cannot exceed the number of adults.');
-        }
-        const infantToAdultMap = new Map();
-        adults.forEach((adult, index) => {
-            if (infants[index]) infantToAdultMap.set(infants[index], `${index + 1}.1`);
-        });
 
         const secureFlightInfo = input.passengers.map((passenger, index) => {
-            const nameNumber = passenger.passengerType === 'INF' ? infantToAdultMap.get(passenger) : `${index + 1}.1`;
+            const nameNumber =
+                passenger.passengerType === 'INF' ? infantToAdultMap.get(passenger) || '' : `${index + 1}.1`;
 
             const formattedGender = passenger.passengerType === 'INF' ? `${passenger.gender}I` : passenger.gender;
 
@@ -276,7 +279,7 @@ export class PnrRequestDto {
                     SegmentNumber: 'A',
                     SSR_Code: 'CTCM',
                     PersonName: { NameNumber: '1.1' },
-                    Text: `977${input.contactPerson.phone}`,
+                    Text: `${input.contactPerson.phone}`,
                 },
                 {
                     SegmentNumber: 'A',
