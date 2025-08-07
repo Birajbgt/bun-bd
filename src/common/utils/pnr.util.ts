@@ -26,3 +26,8 @@ export async function PNRBookingsUtil(
     await pnrRepository.save(pnr);
     return pnr;
 }
+export function cleanArray<T extends { id?: any; createdAt?: any; updatedAt?: any; pnrId?: any }>(
+    arr: T[]
+): Omit<T, 'id' | 'createdAt' | 'updatedAt' | 'pnrId'>[] {
+    return arr.map(({ id, createdAt, updatedAt, pnrId, ...rest }) => rest);
+}
