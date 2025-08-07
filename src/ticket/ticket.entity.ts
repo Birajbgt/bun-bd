@@ -2,7 +2,7 @@ import { CommonEntity } from '@/common/entities/common.entity';
 import { Column, Entity } from 'typeorm';
 
 @Entity('ticket')
-export class Ticket extends CommonEntity {
+export class TicketEntity extends CommonEntity {
     @Column('varchar', { name: 'pnr_id', length: 32 })
     pnrId: string;
 

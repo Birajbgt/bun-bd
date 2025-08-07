@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { Ticket } from '@/ticket/ticket.entity';
+import { TicketEntity } from '@/ticket/ticket.entity';
 import { SummaryDto } from '@/ticket/dtos/sabre-ticket-response.dto';
 import { PnrEntity } from '@/pnr/pnr.entity';
 import { PNRBookingsUtil, PnrUtil } from '@/common/utils/pnr.util';
@@ -12,7 +12,7 @@ export class TicketRepository {
 
     constructor(private readonly dataSource: DataSource) {}
 
-    async createTicketsFromResponse(response: any): Promise<Ticket[]> {
+    async createTicketsFromResponse(response: any): Promise<TicketEntity[]> {
         this.logger.debug('Creating tickets from response:', response);
         try {
             const summaries = response?.Response?.AirTicketRS?.Summary || [];
@@ -28,7 +28,7 @@ export class TicketRepository {
                 throw new Error(`PNR with number ${pnrNumber} not found`);
             }
 
-            const ticketRepo = this.dataSource.getRepository(Ticket);
+            const ticketRepo = this.dataSource.getRepository(TicketEntity);
 
             const ticketEntities = summaries.map((summary: SummaryDto) =>
                 ticketRepo.create({
@@ -46,6 +46,33 @@ export class TicketRepository {
             return ticket;
         } catch (error) {
             this.logger.error('Error creating tickets from response:', error);
+            throw error;
+        }
+    }
+
+    async getTicketDetails(input: any): Promise<TicketEntity[] | null> {
+        try {
+            const pnrNumber = input?.PNR_Id || '';
+            if (!pnrNumber) return null;
+
+            const pnrRepo = this.dataSource.getRepository(PnrEntity);
+            const ticketRepo = this.dataSource.getRepository(TicketEntity);
+
+            const pnr = await pnrRepo.findOne({
+                where: { pnrNumber: pnrNumber },
+                select: ['id'],
+            });
+
+            if (!pnr) {
+                this.logger.warn(`No PNR found for number: ${pnrNumber}`);
+                return null;
+            }
+            const tickets = await ticketRepo.find({
+                where: { pnrId: pnr.id },
+            });
+            return tickets.length ? tickets : null;
+        } catch (error) {
+            this.logger.error('Error getting ticket details from response:', error);
             throw error;
         }
     }

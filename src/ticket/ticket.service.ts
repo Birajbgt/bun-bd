@@ -26,4 +26,18 @@ export class TicketService {
             throw error;
         }
     }
+
+    async ticketDetails(input: Ticket) {
+        try {
+            const response = await this.ticketRepository.getTicketDetails(input);
+            return response;
+        } catch (error) {
+            if (axios.isAxiosError(error)) {
+                this.logger.error('Axios error:', error.response?.data || error.message);
+            } else {
+                this.logger.error('Unexpected error:', error);
+            }
+            throw error;
+        }
+    }
 }

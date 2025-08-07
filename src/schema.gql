@@ -297,6 +297,7 @@ type Query {
   getRevalidateBody(input: RevalidateFlightId!): GroupedItineraryResponseDto!
   getSabreRevalidateBody(input: RevalidateDto!): GroupedItineraryResponseDto!
   getSubAdminById(id: String!): AdminEntity!
+  getTicketDetails(input: Ticket!): JSON!
   getUserById(id: String!): User!
   searchFlights(input: BfmRequestInput!): BFMResponse!
 }

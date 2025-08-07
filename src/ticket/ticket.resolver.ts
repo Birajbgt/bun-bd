@@ -1,4 +1,4 @@
-import { Args, Mutation, Resolver } from '@nestjs/graphql';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import GraphQLJSON from 'graphql-type-json';
 import { TicketService } from '@/ticket/ticket.service';
 import { Ticket } from '@/ticket/ticket.schema';
@@ -10,5 +10,9 @@ export class TicketResolver {
     @Mutation(() => GraphQLJSON)
     getAirTicket(@Args('input') input: Ticket): any {
         return this.ticketService.ticket(input);
+    }
+    @Query(() => GraphQLJSON)
+    getTicketDetails(@Args('input') input: Ticket): any {
+        return this.ticketService.ticketDetails(input);
     }
 }
