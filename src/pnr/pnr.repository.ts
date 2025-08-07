@@ -9,7 +9,7 @@ import { PnrContactDetailEntity } from '@/pnr-contact-person/pnr-contact-person.
 import { CreatePnrInput } from '@/pnr/pnr.schema';
 import { UserRole } from '@/common/enum/user.enum';
 import { PnrStatus } from '@/common/enum/pnr.enum';
-import { FlightDetailDto } from '@/pnr/dtos/pnr-response.dto';
+import { FlightDetailDto, PnrSuccessResponseDto } from '@/pnr/dtos/pnr-response.dto';
 import { PnrPriceEntity } from '@/pnr-price/pnr-price.entity';
 import { parseSectorBaggage } from '@/common/utils/baggage.util';
 
@@ -18,7 +18,7 @@ export class PnrRepository {
     private readonly logger = new Logger(PnrRepository.name);
     constructor(private readonly dataSource: DataSource) {}
 
-    async createPnrFromSabreResponse(response: any, input: CreatePnrInput): Promise<PnrEntity> {
+    async createPnrFromSabreResponse(response: PnrSuccessResponseDto, input: CreatePnrInput): Promise<PnrEntity> {
         const queryRunner = this.dataSource.createQueryRunner();
 
         await queryRunner.connect();
@@ -66,18 +66,24 @@ export class PnrRepository {
                 email: input.contactPerson.email,
             });
             await contactRepo.save(contact);
-            const flightSegments = response?.segment || [];
+            const flightSegments: FlightDetailDto[] = response?.segment || [];
 
             const flightData = flightSegments.map((seg: FlightDetailDto) => ({
                 pnrId: savedPnr.id,
                 airline: seg.airline || seg.airline || '',
                 flightNumber: seg.flightNumber || '',
                 departureAirport: seg.departureAirport || '',
+                departureTerminal: seg.departureTerminal || '',
                 arrivalAirport: seg.arrivalAirport || '',
+                arrivalTerminal: seg.arrivalTerminal || '',
                 departureTime: new Date(seg.departureDateTime).getTime(),
                 arrivalTime: new Date(seg.arrivalDateTime).getTime(),
                 aircraftType: seg.aircraft || undefined,
-                bookingClass: seg.cabinClass || undefined,
+                cabinClass: seg.cabinClass || undefined,
+                mealCode: seg.mealCode || undefined,
+                distance: seg.distance || undefined,
+                bookingClass: seg.cabinClass,
+                duration: seg.duration || undefined,
             }));
 
             await flightRepo.save(flightRepo.create(flightData));

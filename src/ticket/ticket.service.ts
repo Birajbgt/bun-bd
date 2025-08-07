@@ -26,7 +26,6 @@ export class TicketService {
             throw error;
         }
     }
-
     async ticketDetails(input: Ticket) {
         try {
             const response = await this.ticketRepository.getTicketDetails(input);

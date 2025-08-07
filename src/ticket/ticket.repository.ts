@@ -62,7 +62,6 @@ export class TicketRepository {
     async getTicketDetails(input: any): Promise<{
         tickets: CleanedTicket[] | null;
         flightDetails: CleanedFlightDetail[] | null;
-        passengers: CleanedPassenger[] | null;
         baggage: Record<string, any> | null;
         contactDetails: CleanedContactDetail[] | null;
     } | null> {
@@ -73,7 +72,6 @@ export class TicketRepository {
             const pnrRepo = this.dataSource.getRepository(PnrEntity);
             const ticketRepo = this.dataSource.getRepository(TicketEntity);
             const flightDetailRepo = this.dataSource.getRepository(PnrFlightDetailEntity);
-            const passengerRepo = this.dataSource.getRepository(PnrPassengerEntity);
             const baggageRepo = this.dataSource.getRepository(PnrBaggageDetailEntity);
             const contactRepo = this.dataSource.getRepository(PnrContactDetailEntity);
 
@@ -87,10 +85,9 @@ export class TicketRepository {
                 return null;
             }
 
-            const [tickets, flightDetails, passengers, baggageDetails, contactDetails] = await Promise.all([
+            const [tickets, flightDetails, baggageDetails, contactDetails] = await Promise.all([
                 ticketRepo.find({ where: { pnrId: pnr.id } }),
                 flightDetailRepo.find({ where: { pnrId: pnr.id } }),
-                passengerRepo.find({ where: { pnrId: pnr.id } }),
                 baggageRepo.find({ where: { pnrId: pnr.id } }),
                 contactRepo.find({ where: { pnrId: pnr.id } }),
             ]);
@@ -98,7 +95,7 @@ export class TicketRepository {
             let baggage: Record<string, any> | null = null;
             if (baggageDetails.length) {
                 const allDetailLines = baggageDetails
-                    .map(b => b.detail?.baggageData)
+                    .map((b) => b.detail?.baggageData)
                     .filter(Boolean)
                     .flatMap((details: string[]) => details);
                 baggage = parseSectorBaggage(allDetailLines);
@@ -107,7 +104,6 @@ export class TicketRepository {
             return {
                 tickets: tickets.length ? cleanArray(tickets) : null,
                 flightDetails: flightDetails.length ? cleanArray(flightDetails) : null,
-                passengers: passengers.length ? cleanArray(passengers) : null,
                 baggage,
                 contactDetails: contactDetails.length ? cleanArray(contactDetails) : null,
             };
