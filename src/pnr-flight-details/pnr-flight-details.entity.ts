@@ -15,13 +15,13 @@ export class PnrFlightDetailEntity extends CommonEntity {
     @Column('varchar', { name: 'departure_airport', length: 3 })
     departureAirport: string;
 
-    @Column('varchar', { name: 'departure_terminal', length: 3, nullable: true })
+    @Column('varchar', { name: 'departure_terminal', nullable: true })
     departureTerminal: string;
 
     @Column('varchar', { name: 'arrival_airport', length: 3 })
     arrivalAirport: string;
 
-    @Column('varchar', { name: 'arrival_terminal', length: 3, nullable: true })
+    @Column('varchar', { name: 'arrival_terminal', nullable: true })
     arrivalTerminal: string;
 
     @Column('bigint', { name: 'departure_time' })
