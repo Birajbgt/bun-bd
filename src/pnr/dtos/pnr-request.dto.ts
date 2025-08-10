@@ -1,5 +1,6 @@
 import { CreatePnrInput } from '@/pnr/pnr.schema';
 import { DateUtil } from '@/common/utils/date-format.util';
+import { BadRequestException } from '@nestjs/common';
 
 interface PriceComparison {
     AmountSpecified: number;
@@ -166,7 +167,7 @@ export class PnrRequestDto {
         const infants = input.passengers.filter((p) => p.passengerType === 'INF');
 
         if (infants.length > adults.length) {
-            throw new Error('The number of infants cannot exceed the number of adults.');
+            throw new BadRequestException('The number of infants cannot exceed the number of adults.');
         }
 
         const infantToAdultMap = new Map();

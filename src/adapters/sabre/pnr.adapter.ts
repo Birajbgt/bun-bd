@@ -1,7 +1,7 @@
-import {  Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { SabreUtil } from '@/common/utils/sabre.util';
 import { ConfigService } from '@nestjs/config';
-import axios from 'axios';
+import axios, { isAxiosError } from 'axios';
 import { CreatePnrInput } from '@/pnr/pnr.schema';
 import { PnrRequestDto } from '@/pnr/dtos/pnr-request.dto';
 import { Ticket } from '@/ticket/ticket.schema';
@@ -23,7 +23,7 @@ export class SabrePnrAdapterService {
         private readonly tokenService: SabreUtil,
         private configService: ConfigService,
         private normalizeResponse: NormalizePnrResponse,
-        private readonly xmlFileReader: XMLUtil,
+        private readonly xmlFileReader: XMLUtil
     ) {
         const sabreRestApiUrl = this.configService.get<'string'>('SABRE_REST_API_URL');
         if (!sabreRestApiUrl) {
@@ -48,13 +48,18 @@ export class SabrePnrAdapterService {
         this.params = {
             mode: 'create',
         };
-
+        const response = await axios.post(`${this.restURL}/v2.5.0/passenger/records`, requestBody, {
+            headers: this.headers,
+            params: this.params,
+        });
+        if (response.status === 400) {
+            this.logger.error('PNR creation failed:', response.data);
+            if (isAxiosError(response)) {
+                throw new BadRequestException(response?.data?.message as unknown as string);
+            }
+            throw new BadRequestException('Error occurred while creating PNR');
+        }
         try {
-            const response = await axios.post(`${this.restURL}/v2.5.0/passenger/records`, requestBody, {
-                headers: this.headers,
-                params: this.params,
-            });
-
             const pnr: SabrePnrResponseDto = response.data;
             const status = pnr.CreatePassengerNameRecordRS.ApplicationResults.status;
 

@@ -1,4 +1,4 @@
-import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { CreatePnrInput, CreatePnrOutput } from '@/pnr/pnr.schema';
 import { Ticket } from '@/ticket/ticket.schema';
 import { SabrePnrAdapterService } from '@/adapters/sabre/pnr.adapter';
@@ -10,9 +10,8 @@ export class PnrService {
 
     constructor(
         private readonly sabrePnrAdapterService: SabrePnrAdapterService,
-        private readonly pnrRepository: PnrRepository,
-    ) {
-    }
+        private readonly pnrRepository: PnrRepository
+    ) {}
 
     async Pnr(input: CreatePnrInput): Promise<CreatePnrOutput> {
         try {
@@ -29,7 +28,7 @@ export class PnrService {
             };
         } catch (error) {
             this.logger.error('Error in getSabrePnrBody:', error);
-            throw new InternalServerErrorException('Unexpected error occurred');
+            throw error;
         }
     }
 
