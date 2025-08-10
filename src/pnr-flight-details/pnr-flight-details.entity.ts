@@ -15,8 +15,14 @@ export class PnrFlightDetailEntity extends CommonEntity {
     @Column('varchar', { name: 'departure_airport', length: 3 })
     departureAirport: string;
 
+    @Column('varchar', { name: 'departure_terminal', nullable: true })
+    departureTerminal: string;
+
     @Column('varchar', { name: 'arrival_airport', length: 3 })
     arrivalAirport: string;
+
+    @Column('varchar', { name: 'arrival_terminal', nullable: true })
+    arrivalTerminal: string;
 
     @Column('bigint', { name: 'departure_time' })
     departureTime: number;
@@ -29,4 +35,16 @@ export class PnrFlightDetailEntity extends CommonEntity {
 
     @Column('varchar', { name: 'booking_class', length: 5, nullable: true })
     bookingClass?: string;
+
+    @Column('varchar', { name: 'cabin_class', length: 10, nullable: true })
+    cabinClass?: string;
+
+    @Column('varchar', { name: 'meal_code', length: 10, nullable: true })
+    mealCode?: string;
+
+    @Column('varchar', { name: 'distance', length: 10, nullable: true })
+    distance?: number;
+
+    @Column('varchar', { name: 'duration', length: 10, nullable: true })
+    duration?: string;
 }

@@ -12,8 +12,13 @@ export class PnrResolver {
     constructor(private readonly pnrService: PnrService) {}
 
     @Mutation(() => GraphQLJSON)
-    getSabrePnrBody(@Args('input') input: CreatePnrInput): any {
-        return this.pnrService.Pnr(input);
+    async getSabrePnrBody(@Args('input') input: CreatePnrInput): Promise<any> {
+        try {
+            return await this.pnrService.Pnr(input);
+        } catch (error) {
+            this.logger.error('Error in getSabrePnrBody:', error);
+            throw error;
+        }
     }
     @Query(() => GraphQLJSON)
     getPnrRetrievalBody(@Args('input') input: Ticket): any {
@@ -22,5 +27,13 @@ export class PnrResolver {
     @Mutation(() => String)
     deletePnr(@Args('input') input: Ticket): any {
         return this.pnrService.deletePnr(input);
+    }
+    @Query(() => GraphQLJSON)
+    getPNRDetailsByPnrId(@Args('input') input: Ticket): any {
+        return this.pnrService.PnrDetails(input);
+    }
+    @Query(() => GraphQLJSON)
+    getPNRDetails(): any {
+        return this.pnrService.AllPnr();
     }
 }

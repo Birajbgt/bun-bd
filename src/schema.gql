@@ -128,7 +128,7 @@ input CreatePnrInput {
   passengers: [PassengerInput!]!
   price: Price!
   segments: [PnrSegmentInput!]!
-  tripType: String!
+  tripType: TripType!
 }
 
 input CreateSubAdminRequest {
@@ -291,12 +291,13 @@ type Query {
   getAllAgents(limit: Float!, offset: Float!): [Agent!]!
   getAllSubAdmins(limit: Float!, offset: Float!): [AdminEntity!]!
   getAllUsers(limit: Float!, offset: Float!): [User!]!
+  getPNRDetails: JSON!
+  getPNRDetailsByPnrId(input: Ticket!): JSON!
   getPnrRetrievalBody(input: Ticket!): JSON!
-
   getRevalidateBody(input: RevalidateFlightId!): GroupedItineraryResponseDto!
   getSabreRevalidateBody(input: RevalidateDto!): GroupedItineraryResponseDto!
-
   getSubAdminById(id: String!): AdminEntity!
+  getTicketDetails(input: Ticket!): JSON!
   getUserById(id: String!): User!
   searchFlights(input: BfmRequestInput!): BFMResponse!
 }
@@ -379,6 +380,12 @@ input Ticket {
 enum TravelClass {
   C
   Y
+}
+
+enum TripType {
+  MULTI_CITY
+  ONE_WAY
+  ROUND_TRIP
 }
 
 input TwoFactorAuthInput {

@@ -1,6 +1,7 @@
 import { InputType, Field } from '@nestjs/graphql';
-import { IsOptional, IsString, IsEmail, IsDateString, IsIn, IsNumber, IsNotEmpty } from 'class-validator';
+import { IsOptional, IsString, IsEmail, IsDateString, IsIn, IsNumber, IsNotEmpty, IsEnum } from 'class-validator';
 import { Transform } from 'class-transformer';
+import { TripType } from '@/common/enum/pnr.enum';
 
 @InputType()
 export class PassengerInput {
@@ -135,7 +136,7 @@ export class CreatePnrInput {
     @IsNotEmpty()
     price: Price;
 
-    @Field()
-    @IsString()
-    tripType: string;
+    @Field(() => TripType)
+    @IsEnum(TripType)
+    tripType: TripType;
 }

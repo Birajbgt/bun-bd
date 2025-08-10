@@ -68,6 +68,18 @@ export class FareTotalDto {
     @IsString()
     passengerQuantity: string;
 }
+
+export class TotalPriceDto {
+    @IsNumber()
+    baseFare: number;
+    @IsNumber()
+    equivFare: number;
+    @IsNumber()
+    taxes: number;
+    @IsNumber()
+    totalFare: number;
+}
+
 @ObjectType()
 export class PnrSuccessResponseDto {
     @Field()
@@ -94,5 +106,7 @@ export class PnrSuccessResponseDto {
     @Field(() => CreatePassengerNameRecordRSDto, { nullable: true })
     @IsOptional()
     data?: CreatePassengerNameRecordRSDto;
-}
 
+    @Field(() => TotalPriceDto)
+    totalPrice: TotalPriceDto;
+}
