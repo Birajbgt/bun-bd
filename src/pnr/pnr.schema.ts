@@ -157,5 +157,10 @@ export class CreatePnrOutput {
     @IsBoolean()
     success: boolean;
 
-    message?: WarningDto[];
+    warning?: WarningDto[];
+
+    @IsString()
+    pnrId?: string;
+
+    message?: string;
 }

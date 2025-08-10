@@ -19,12 +19,15 @@ export class PnrService {
             if (!pnrResponse.success) {
                 return {
                     success: false,
-                    message: pnrResponse.message,
+                    message: pnrResponse.status,
+                    warning: pnrResponse.message,
                 };
             }
             await this.pnrRepository.createPnrFromSabreResponse(pnrResponse, input);
             return {
                 success: true,
+                message: 'PNR created successfully',
+                pnrId: pnrResponse.pnrId,
             };
         } catch (error) {
             this.logger.error('Error in getSabrePnrBody:', error);
