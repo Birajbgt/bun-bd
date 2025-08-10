@@ -7,6 +7,10 @@ import { Type } from 'class-transformer';
 export class PnrErrorResponseDto {
     @Field()
     @IsString()
+    success: false;
+
+    @Field()
+    @IsString()
     status: string;
 
     @Field(() => [WarningDto], { nullable: true })
@@ -82,6 +86,10 @@ export class TotalPriceDto {
 
 @ObjectType()
 export class PnrSuccessResponseDto {
+    @Field()
+    @IsString()
+    success: true;
+
     @Field()
     @IsString()
     pnrId: string;

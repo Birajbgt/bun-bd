@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
+import {  Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { SabreUtil } from '@/common/utils/sabre.util';
 import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
@@ -8,13 +8,13 @@ import { Ticket } from '@/ticket/ticket.schema';
 import { XMLUtil } from '@/common/utils/xml.util';
 import { NormalizePnrResponse } from '@/common/utils/normalize-pnr-response.util';
 import { SabrePnrResponseDto } from '@/pnr/dtos/sabre-pnr-response.dto';
-import { PnrErrorResponseDto } from '@/pnr/dtos/pnr-response.dto';
+import { PnrErrorResponseDto, PnrSuccessResponseDto } from '@/pnr/dtos/pnr-response.dto';
 
 @Injectable()
 export class SabrePnrAdapterService {
     private readonly logger = new Logger(SabrePnrAdapterService.name);
 
-    private readonly restURL;
+    private readonly restURL: string;
     private readonly soapURL: string;
     private headers: { Authorization: string };
     private params: { mode: string };
@@ -23,7 +23,7 @@ export class SabrePnrAdapterService {
         private readonly tokenService: SabreUtil,
         private configService: ConfigService,
         private normalizeResponse: NormalizePnrResponse,
-        private readonly xmlFileReader: XMLUtil
+        private readonly xmlFileReader: XMLUtil,
     ) {
         const sabreRestApiUrl = this.configService.get<'string'>('SABRE_REST_API_URL');
         if (!sabreRestApiUrl) {
@@ -36,7 +36,8 @@ export class SabrePnrAdapterService {
         }
         this.soapURL = soapAPIURL;
     }
-    async sabreCreatePnr(input: CreatePnrInput): Promise<any> {
+
+    async createPnr(input: CreatePnrInput): Promise<PnrSuccessResponseDto | PnrErrorResponseDto> {
         const token = await this.tokenService.getRestToken();
         if (!token) throw new Error('Sabre token missing');
         const dto = new PnrRequestDto(input);
@@ -59,26 +60,23 @@ export class SabrePnrAdapterService {
 
             if (status !== 'Complete') {
                 const errorResponse: PnrErrorResponseDto = {
+                    success: false,
                     status,
                     message: pnr.CreatePassengerNameRecordRS.ApplicationResults.Warning,
                 };
 
                 this.logger.error('PNR creation failed:', errorResponse);
-
-                throw new BadRequestException(
-                    `PNR creation failed with status ${status}: ${JSON.stringify(errorResponse.message)}`
-                );
+                return errorResponse;
             }
 
             return this.normalizeResponse.normalizePnrResponse(pnr);
         } catch (error) {
             this.logger.error('Error during PNR creation:', error);
-            if (error instanceof BadRequestException) throw error;
             throw new InternalServerErrorException('Unexpected error occurred while creating PNR');
         }
     }
 
-    async sabreRetrievalPnr(input: Ticket): Promise<any> {
+    async retrievalPnr(input: Ticket): Promise<any> {
         const token = await this.tokenService.getSoapToken();
         this.logger.log('Sabre token:', token);
         if (!token) {
@@ -110,13 +108,13 @@ export class SabrePnrAdapterService {
         }
     }
 
-    async sabreDeletePnr(input: Ticket) {
+    async deletePnr(input: Ticket) {
         const token = await this.tokenService.getSoapToken();
         if (!token) {
             this.logger.error('Sabre token missing');
             throw new Error('Sabre token missing');
         }
-        const pnrResponse = await this.sabreRetrievalPnr(input);
+        const pnrResponse = await this.retrievalPnr(input);
         if (!pnrResponse) {
             throw new Error('PNR retrieval failed, cannot delete.');
         }

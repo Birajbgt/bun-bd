@@ -18,8 +18,8 @@ describe('AdminResolver (e2e)', () => {
         app = (global as any).__APP__;
 
         const loginInput: LoginInput = {
-            email: 'superadmin@example.com', 
-            password: 'password', 
+            email: 'superadmin@example.com',
+            password: 'password',
             role: UserRole.ADMIN,
         };
 
@@ -111,7 +111,7 @@ describe('AdminResolver (e2e)', () => {
             password: 'password',
             phone: '+1987654321',
             gender: UserGender.FEMALE,
-            dateOfBirth: 946684800000, // Jan 1, 2000 
+            dateOfBirth: 946684800000, // Jan 1, 2000
             nationality: 'CA',
             address: '456 Other Rd',
         };

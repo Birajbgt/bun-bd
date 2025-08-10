@@ -14,6 +14,5 @@ export enum TripType {
     MULTI_CITY = 'multi-city',
 }
 
-
 registerEnumType(PnrStatus, { name: 'PnrStatus' });
 registerEnumType(TripType, { name: 'TripType' });

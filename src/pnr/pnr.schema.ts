@@ -1,7 +1,18 @@
-import { InputType, Field } from '@nestjs/graphql';
-import { IsOptional, IsString, IsEmail, IsDateString, IsIn, IsNumber, IsNotEmpty, IsEnum } from 'class-validator';
+import { InputType, Field, ObjectType } from '@nestjs/graphql';
+import {
+    IsOptional,
+    IsString,
+    IsEmail,
+    IsDateString,
+    IsIn,
+    IsNumber,
+    IsNotEmpty,
+    IsEnum,
+    IsBoolean,
+} from 'class-validator';
 import { Transform } from 'class-transformer';
 import { TripType } from '@/common/enum/pnr.enum';
+import { WarningDto } from '@/pnr/dtos/sabre-pnr-response.dto';
 
 @InputType()
 export class PassengerInput {
@@ -139,4 +150,12 @@ export class CreatePnrInput {
     @Field(() => TripType)
     @IsEnum(TripType)
     tripType: TripType;
+}
+
+@ObjectType()
+export class CreatePnrOutput {
+    @IsBoolean()
+    success: boolean;
+
+    message?: WarningDto[];
 }
