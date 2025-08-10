@@ -118,14 +118,16 @@ interface SpecialReqDetails {
                 VendorPrefs: VendorPrefs;
             }[];
             SecureFlight: SecureFlight[];
-            Service: {
-                SegmentNumber: string;
-                SSR_Code: string;
-                PersonName: { NameNumber: string };
-                Text?: string;
-            }[];
+            Service: Service[];
         };
     };
+}
+
+interface Service {
+    SegmentNumber: string;
+    SSR_Code: string;
+    PersonName: { NameNumber: string };
+    Text?: string;
 }
 
 interface Source {
@@ -271,7 +273,7 @@ export class PnrRequestDto {
                 };
             });
 
-        const serviceInfo: any = [];
+        const serviceInfo: Service[] = [];
         const email = input.contactPerson?.email?.replace('@', '//');
 
         if (input.contactPerson?.phone && input.contactPerson?.email) {
