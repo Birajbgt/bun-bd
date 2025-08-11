@@ -32,7 +32,7 @@ export class JwtAuthGuard implements CanActivate {
         }
 
         try {
-            req.user = this.jwtService.verify<UserTokenPayload>(token);
+            req.user = this.jwtService.verify<UserTokenPayload>(token, { secret: process.env.ACCESS_TOKEN_SECRET });
             return true;
         } catch (error) {
             this.logger.error(`JWT verification failed: ${error}`);

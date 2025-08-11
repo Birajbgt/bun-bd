@@ -181,6 +181,13 @@ input FlightDetailsDto {
   originLocation: String!
 }
 
+type GetUserByIdResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
+  user: User
+}
+
 type GroupedItineraryResponseDto {
   LegDescription: LegDescriptionDto!
   messages: [MessageDto!]!
@@ -298,6 +305,7 @@ type Query {
   getSabreRevalidateBody(input: RevalidateDto!): GroupedItineraryResponseDto!
   getSubAdminById(id: String!): AdminEntity!
   getTicketDetails(input: Ticket!): JSON!
+  getUser: GetUserByIdResponse!
   getUserById(id: String!): User!
   searchFlights(input: BfmRequestInput!): BFMResponse!
 }

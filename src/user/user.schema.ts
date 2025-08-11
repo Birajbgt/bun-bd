@@ -50,6 +50,6 @@ export class GetAllUsersResponse extends PaginationResponse {
 
 @ObjectType()
 export class GetUserByIdResponse extends CommonResponse {
-    @Field(() => User)
-    user: User;
+    @Field(() => User, { nullable: true })
+    user?: User | null;
 }
