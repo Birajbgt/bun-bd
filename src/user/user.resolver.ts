@@ -75,7 +75,7 @@ export class UserResolver {
         const { req } = context;
 
         try {
-            const userId = req.user.id; // or req.user.sub depending on your payload
+            const userId = req.user.id;
             const res = await this.service.getUserById(userId);
 
             if (!res) {

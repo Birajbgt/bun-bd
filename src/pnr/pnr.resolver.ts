@@ -7,7 +7,7 @@ import { Logger } from '@nestjs/common';
 
 @Resolver()
 export class PnrResolver {
-    private readonly logger = new Logger(PnrService.name);
+    private readonly logger = new Logger(PnrResolver.name);
 
     constructor(private readonly pnrService: PnrService) {}
 
