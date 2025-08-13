@@ -12,7 +12,6 @@ export enum ErrorEnum {
     DUPLICATE = 'DUPLICATE',
     UNAUTHORIZED = 'UNAUTHORIZED',
     TOKEN_EXPIRED = 'TOKEN_EXPIRED',
-    CLUSTER_NOT_CONFIGURED = 'CLUSTER_NOT_CONFIGURED',
 }
 
 registerEnumType(ErrorEnum, { name: 'ErrorEnum' });
