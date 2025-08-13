@@ -14,6 +14,15 @@ export enum TripType {
     MULTI_CITY = 'multi-city',
 }
 
+export enum MarkupType {
+    // PERCENTAGE = 'percentage',
+    FIXED = 'fixed',
+}
+
+export enum AssignedType {
+    B2B = 'B2B',
+    B2C = 'B2C',
+}
 
 export enum PassengerType {
     ADT = 'ADT',
@@ -25,4 +34,6 @@ export enum PassengerType {
 
 registerEnumType(PnrStatus, { name: 'PnrStatus' });
 registerEnumType(TripType, { name: 'TripType' });
+registerEnumType(MarkupType, { name: 'MarkupType' });
+registerEnumType(AssignedType, { name: 'AssignedType' });
 registerEnumType(PassengerType, { name: 'PassengerType' });

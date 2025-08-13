@@ -56,6 +56,11 @@ type Agent {
   twoFactorEnabled: Boolean!
 }
 
+enum AssignedType {
+  B2B
+  B2C
+}
+
 type BFMResponse {
   data: GroupedItineraryResponseDto!
   hashKey: String!
@@ -89,6 +94,12 @@ input ContactPerson {
   lastName: String!
   middleName: String
   phone: String!
+}
+
+input CreateAdminMarkupInput {
+  assignedTo: AssignedType!
+  markupType: MarkupType!
+  markupValue: Float!
 }
 
 input CreateAgencyRequest {
@@ -227,6 +238,10 @@ type LoginResponse {
   success: Boolean!
 }
 
+enum MarkupType {
+  FIXED
+}
+
 type MessageDto {
   code: String!
   severity: String!
@@ -237,6 +252,7 @@ type MessageDto {
 type Mutation {
   createAgency(input: CreateAgencyRequest!): CreateAgencyResponse!
   createAgent(input: CreateAgentRequest!): CreateAgentResponse!
+  createMarkup(input: CreateAdminMarkupInput!): User!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
   deletePnr(input: Ticket!): String!
@@ -279,6 +295,7 @@ input PassengerInput {
 input PnrSegmentInput {
   arrivalDateTime: String!
   bookingCode: String!
+  cabinCode: String!
   departureDateTime: String!
   destination: String!
   flightNumber: String!
