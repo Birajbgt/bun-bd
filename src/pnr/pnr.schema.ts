@@ -11,7 +11,7 @@ import {
     IsBoolean,
 } from 'class-validator';
 import { Transform } from 'class-transformer';
-import { TripType } from '@/common/enum/pnr.enum';
+import { PassengerType, TripType } from '@/common/enum/pnr.enum';
 import { WarningDto } from '@/pnr/dtos/sabre-pnr-response.dto';
 
 @InputType()
@@ -54,9 +54,9 @@ export class PassengerInput {
     @IsDateString()
     passportExpiry: string;
 
-    @Field()
-    @IsIn(['ADT', 'CNN', 'INF'])
-    passengerType: 'ADT' | 'CNN' | 'INF';
+    @Field(() => PassengerType)
+    @IsEnum(PassengerType)
+    passengerType: PassengerType;
 }
 
 @InputType()
@@ -87,6 +87,11 @@ export class PnrSegmentInput {
     @IsString()
     @Transform(({ value }: { value: string }) => value?.toUpperCase())
     bookingCode: string;
+
+    @Field()
+    @IsString()
+    @Transform(({ value }: { value: string }) => value?.toUpperCase())
+    cabinCode: string;
 
     @Field()
     @IsString()
