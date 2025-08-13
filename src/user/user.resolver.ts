@@ -68,31 +68,22 @@ export class UserResolver {
         }
     }
 
-
     @Query(() => GetUserByIdResponse)
     @UseGuards(JwtAuthGuard)
     async getUser(@Context() context: { req: any }): Promise<GetUserByIdResponse> {
         const { req } = context;
+        const userId = req.user.id;
 
-        try {
-            const userId = req.user.id;
-            const res = await this.service.getUserById(userId);
-
-            if (!res) {
-                return {
-                    success: false,
-                    message: 'User not found',
-                    user: null,
-                };
-            }
-            return {
-                success: true,
-                message: 'User fetched successfully',
-                user: res,
-            };
-        } catch (error) {
-            this.logger.error('Error fetching user by token:', error);
-            throw new InternalServerErrorException('Failed to fetch user');
+        const res = await this.service.getUserById(userId);
+        if (!res) {
+            this.logger.error(`User not found with id from token: ${userId}`);
+            throw new UnauthorizedException('User not found');
         }
+
+        return {
+            success: true,
+            message: 'User fetched successfully',
+            user: res,
+        };
     }
 }
