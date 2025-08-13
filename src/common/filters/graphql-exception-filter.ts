@@ -41,13 +41,18 @@ export class GraphQLExceptionFilter implements GqlExceptionFilter {
         };
     }
 
+    private readonly exceptionErrorCodeMap = new Map<Function, ErrorEnum>([
+        [BadRequestException, ErrorEnum.BAD_REQUEST],
+        [UnauthorizedException, ErrorEnum.UNAUTHORIZED],
+        [ForbiddenException, ErrorEnum.FORBIDDEN],
+        [NotFoundException, ErrorEnum.NOT_FOUND],
+        [ConflictException, ErrorEnum.CONFLICT],
+        [UnprocessableEntityException, ErrorEnum.UNPROCESSABLE_ENTITY],
+    ]);
     private mapExceptionToErrorCode(exception: HttpException): string {
-        if (exception instanceof BadRequestException) return ErrorEnum.BAD_REQUEST;
-        if (exception instanceof UnauthorizedException) return ErrorEnum.UNAUTHORIZED;
-        if (exception instanceof ForbiddenException) return ErrorEnum.FORBIDDEN;
-        if (exception instanceof NotFoundException) return ErrorEnum.NOT_FOUND;
-        if (exception instanceof ConflictException) return ErrorEnum.CONFLICT;
-        if (exception instanceof UnprocessableEntityException) return ErrorEnum.UNPROCESSABLE_ENTITY;
+        for (const [ExceptionClass, errorCode] of this.exceptionErrorCodeMap.entries()) {
+            if (exception instanceof ExceptionClass) return errorCode;
+        }
         return ErrorEnum.INTERNAL_SERVER_ERROR;
     }
 }
