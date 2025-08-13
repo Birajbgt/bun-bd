@@ -28,10 +28,10 @@ describe('UploadService', () => {
             filename: 'test.txt',
             path: '/tmp/test.txt',
             buffer: Buffer.from('test content'),
-            stream: new Readable(), 
+            stream: new Readable(),
         };
 
         const result = service.uploadFile(mockFile);
-        expect(result).toBe('fileURL'); 
+        expect(result).toBe('fileURL');
     });
 });

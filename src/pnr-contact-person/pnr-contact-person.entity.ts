@@ -1,7 +1,6 @@
 import { Column, Entity } from 'typeorm';
 import { CommonEntity } from '@/common/entities/common.entity';
 
-
 @Entity('pnr_contact_details')
 export class PnrContactDetailEntity extends CommonEntity {
     @Column('char', { name: 'pnr_id', length: 32 })

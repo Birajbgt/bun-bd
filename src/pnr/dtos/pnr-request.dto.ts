@@ -1,5 +1,7 @@
 import { CreatePnrInput } from '@/pnr/pnr.schema';
 import { DateUtil } from '@/common/utils/date-format.util';
+import { BadRequestException } from '@nestjs/common';
+import { PassengerType } from '@/common/enum/pnr.enum';
 
 interface PriceComparison {
     AmountSpecified: number;
@@ -117,14 +119,16 @@ interface SpecialReqDetails {
                 VendorPrefs: VendorPrefs;
             }[];
             SecureFlight: SecureFlight[];
-            Service: {
-                SegmentNumber: string;
-                SSR_Code: string;
-                PersonName: { NameNumber: string };
-                Text?: string;
-            }[];
+            Service: Service[];
         };
     };
+}
+
+interface Service {
+    SegmentNumber: string;
+    SSR_Code: string;
+    PersonName: { NameNumber: string };
+    Text?: string;
 }
 
 interface Source {
@@ -162,16 +166,24 @@ export class PnrRequestDto {
     constructor(input: CreatePnrInput) {
         this.input = input;
 
-        const adults = input.passengers.filter((p) => p.passengerType === 'ADT');
-        const infants = input.passengers.filter((p) => p.passengerType === 'INF');
+        const adults = input.passengers.filter((p) => p.passengerType === PassengerType.ADT);
+        const children = input.passengers.filter((p) => p.passengerType === PassengerType.CNN);
+        const infants = input.passengers.filter((p) => p.passengerType === PassengerType.INF);
+        const labour = input.passengers.filter((p) => p.passengerType === PassengerType.LBR);
+        const student = input.passengers.filter((p) => p.passengerType === PassengerType.STU);
 
-        if (infants.length > adults.length) {
-            throw new Error('The number of infants cannot exceed the number of adults.');
+        const adultEquivalents = [...adults, ...labour, ...student];
+
+        if (infants.length > adultEquivalents.length) {
+            throw new BadRequestException('The number of infants cannot exceed the number of adults.');
         }
 
         const infantToAdultMap = new Map();
-        adults.forEach((adult, index) => {
-            if (infants[index]) infantToAdultMap.set(infants[index], `${index + 1}.1`);
+        infants.forEach((infant, index) => {
+            if (adultEquivalents[index]) {
+                const adultIndex = input.passengers.findIndex((p) => p === adultEquivalents[index]);
+                infantToAdultMap.set(infant, `${adultIndex + 1}.1`);
+            }
         });
 
         const passengerInfo = input.passengers.map((passenger, index) => {
@@ -179,10 +191,10 @@ export class PnrRequestDto {
 
             let nameReference = '';
             let infantFlag = {};
-            if (passenger.passengerType === 'INF') {
+            if (passenger.passengerType === PassengerType.INF) {
                 nameReference = `I${DateUtil.calculateMonths(passenger.dob)}`;
                 infantFlag = { Infant: true };
-            } else if (passenger.passengerType === 'CNN') {
+            } else if (passenger.passengerType === PassengerType.CNN) {
                 nameReference = `C${DateUtil.calculateAge(passenger.dob)}`;
             }
             return {
@@ -197,7 +209,7 @@ export class PnrRequestDto {
         const flightSegments = input.segments.map((segment) => ({
             DepartureDateTime: DateUtil.stripTimezone(segment.departureDateTime),
             FlightNumber: segment.flightNumber,
-            NumberInParty: `${adults.length + input.passengers.filter((p) => p.passengerType === 'CNN').length}`,
+            NumberInParty: `${adultEquivalents.length + children.length}`,
             ResBookDesigCode: segment.bookingCode,
             Status: 'NN',
             DestinationLocation: { LocationCode: segment.destination },
@@ -221,9 +233,12 @@ export class PnrRequestDto {
 
         const secureFlightInfo = input.passengers.map((passenger, index) => {
             const nameNumber =
-                passenger.passengerType === 'INF' ? infantToAdultMap.get(passenger) || '' : `${index + 1}.1`;
+                passenger.passengerType === PassengerType.INF
+                    ? infantToAdultMap.get(passenger) || ''
+                    : `${index + 1}.1`;
 
-            const formattedGender = passenger.passengerType === 'INF' ? `${passenger.gender}I` : passenger.gender;
+            const formattedGender =
+                passenger.passengerType === PassengerType.INF ? `${passenger.gender}I` : passenger.gender;
 
             return {
                 SegmentNumber: 'A',
@@ -242,10 +257,10 @@ export class PnrRequestDto {
             };
         });
         const advancePassenger = input.passengers
-            .filter((passenger) => passenger.passengerType !== 'INF')
+            .filter((passenger) => passenger.passengerType !== PassengerType.INF)
             .map((passenger, index) => {
                 const nameNumber =
-                    passenger.passengerType === 'INF' ? infantToAdultMap.get(passenger) : `${index + 1}.1`;
+                    passenger.passengerType === PassengerType.INF ? infantToAdultMap.get(passenger) : `${index + 1}.1`;
 
                 return {
                     SegmentNumber: 'A',
@@ -255,7 +270,7 @@ export class PnrRequestDto {
                         Surname: passenger.lastName,
                         Gender: passenger.gender,
                         DateOfBirth: passenger.dob,
-                        ...(passenger.passengerType === 'INF' && { LapChild: true }),
+                        ...(passenger.passengerType === PassengerType.INF && { LapChild: true }),
                     },
                     Document: {
                         Type: 'P',
@@ -270,7 +285,7 @@ export class PnrRequestDto {
                 };
             });
 
-        const serviceInfo: any = [];
+        const serviceInfo: Service[] = [];
         const email = input.contactPerson?.email?.replace('@', '//');
 
         if (input.contactPerson?.phone && input.contactPerson?.email) {
@@ -291,16 +306,19 @@ export class PnrRequestDto {
         }
 
         const extraServiceInfo = input.passengers
-            .filter((passenger) => passenger.passengerType === 'CNN' || passenger.passengerType === 'INF')
+            .filter(
+                (passenger) =>
+                    passenger.passengerType === PassengerType.CNN || passenger.passengerType === PassengerType.INF
+            )
             .map((passenger, index) => {
                 let nameNumber: string | null = null;
 
-                if (passenger.passengerType === 'INF') {
+                if (passenger.passengerType === PassengerType.INF) {
                     nameNumber = infantToAdultMap.get(passenger);
                     if (!nameNumber) {
                         console.error(`Failed to map Infant to Adult for passenger at index ${index}`);
                     }
-                } else if (passenger.passengerType === 'CNN') {
+                } else if (passenger.passengerType === PassengerType.CNN) {
                     const childPassengerInfo = passengerInfo.find(
                         (info) => info.NameReference === `C${DateUtil.calculateAge(passenger.dob)}`
                     );
@@ -317,10 +335,10 @@ export class PnrRequestDto {
                 const entry: any = {
                     PersonName: { NameNumber: nameNumber },
                     VendorPrefs: { Airline: { Hosted: false } },
-                    SSR_Code: passenger.passengerType === 'CNN' ? 'CHLD' : 'INFT',
+                    SSR_Code: passenger.passengerType === PassengerType.CNN ? 'CHLD' : 'INFT',
                 };
 
-                if (passenger.passengerType === 'INF') {
+                if (passenger.passengerType === PassengerType.INF) {
                     const dobFormatted = new Date(passenger.dob)
                         .toLocaleDateString('en-GB', {
                             day: '2-digit',

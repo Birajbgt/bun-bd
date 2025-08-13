@@ -13,97 +13,86 @@ import { DateUtil } from '@/common/utils/date-format.util';
 @Injectable()
 export class NormalizePnrResponse {
     normalizePnrResponse(sabreResponse: SabrePnrResponseDto): PnrSuccessResponseDto | PnrErrorResponseDto {
-        const status = sabreResponse?.CreatePassengerNameRecordRS?.ApplicationResults?.status;
-        if (status !== 'Complete') {
-            const errorResponse: PnrErrorResponseDto = {
-                status: status,
-                message: sabreResponse.CreatePassengerNameRecordRS.ApplicationResults.Warning,
-            };
-            return errorResponse;
-        } else {
-            const itinerary = sabreResponse.CreatePassengerNameRecordRS.TravelItineraryRead.TravelItinerary;
-            const itineraryInfo = itinerary.ItineraryInfo;
-            const itineraryId = itinerary.ItineraryRef.ID;
-            const reservationItems: itemDto[] = itineraryInfo.ReservationItems.Item || [];
-            const flightDetails: FlightDetailDto[] = reservationItems.flatMap((item: itemDto) => {
-                const air = item?.Product?.ProductDetails?.Air;
+        const itinerary = sabreResponse.CreatePassengerNameRecordRS.TravelItineraryRead.TravelItinerary;
+        const itineraryInfo = itinerary.ItineraryInfo;
+        const itineraryId = itinerary.ItineraryRef.ID;
+        const reservationItems: itemDto[] = itineraryInfo.ReservationItems.Item || [];
 
-                return (item?.FlightSegment || []).map((seg: FlightSegmentDto) => ({
-                    airline: seg?.MarketingAirline?.Code || air?.MarketingAirlineCode || 'Unknown',
-                    flightNumber: seg?.FlightNumber || air?.FlightNumber || 'Unknown',
-                    departureAirport: seg?.OriginLocation?.LocationCode || air?.DepartureAirport || 'Unknown',
-                    departureTerminal:
-                        seg?.OriginLocation?.Terminal ||
-                        air?.DepartureTerminalName ||
-                        air?.DepartureTerminalCode ||
-                        'Unknown',
-                    departureDateTime: seg?.DepartureDateTime || air?.DepartureDateTime || 'Unknown',
-                    arrivalAirport: seg?.DestinationLocation?.LocationCode || air?.ArrivalAirport || 'Unknown',
-                    arrivalTerminal:
-                        seg?.DestinationLocation?.Terminal ||
-                        air?.ArrivalTerminalName ||
-                        air?.ArrivalTerminalCode ||
-                        'Unknown',
-                    arrivalDateTime:
-                        DateUtil.fixPartialDate(seg?.ArrivalDateTime) ||
-                        DateUtil.fixPartialDate(air?.ArrivalDateTime) ||
-                        'Unknown',
-                    cabinClass: seg?.Cabin?.Code || air?.Cabin?.code || 'Unknown',
-                    aircraft: seg?.Equipment?.AirEquipType || air?.EquipmentType || 'Unknown',
-                    distance: seg?.AirMilesFlown || air?.AirMilesFlown || 0,
-                    duration:
-                        typeof air?.ElapsedTime === 'number'
-                            ? `${air.ElapsedTime} mins`
-                            : air?.ElapsedTime || 'Unknown',
-                    mealCode: seg?.Meal?.[0]?.Code || air?.MealCode?.[0] || 'Unknown',
-                }));
+        const flightDetails: FlightDetailDto[] = reservationItems.flatMap((item: itemDto) => {
+            const air = item?.Product?.ProductDetails?.Air;
+
+            return (item?.FlightSegment || []).map((seg: FlightSegmentDto) => ({
+                airline: seg?.MarketingAirline?.Code || air?.MarketingAirlineCode || 'Unknown',
+                flightNumber: seg?.FlightNumber || air?.FlightNumber || 'Unknown',
+                departureAirport: seg?.OriginLocation?.LocationCode || air?.DepartureAirport || 'Unknown',
+                departureTerminal:
+                    seg?.OriginLocation?.Terminal ||
+                    air?.DepartureTerminalName ||
+                    air?.DepartureTerminalCode ||
+                    'Unknown',
+                departureDateTime: seg?.DepartureDateTime || air?.DepartureDateTime || 'Unknown',
+                arrivalAirport: seg?.DestinationLocation?.LocationCode || air?.ArrivalAirport || 'Unknown',
+                arrivalTerminal:
+                    seg?.DestinationLocation?.Terminal ||
+                    air?.ArrivalTerminalName ||
+                    air?.ArrivalTerminalCode ||
+                    'Unknown',
+                arrivalDateTime:
+                    DateUtil.fixPartialDate(seg?.ArrivalDateTime) ||
+                    DateUtil.fixPartialDate(air?.ArrivalDateTime) ||
+                    'Unknown',
+                cabinClass: seg?.Cabin?.Code || air?.Cabin?.code || 'Unknown',
+                aircraft: seg?.Equipment?.AirEquipType || air?.EquipmentType || 'Unknown',
+                distance: seg?.AirMilesFlown || air?.AirMilesFlown || 0,
+                duration:
+                    typeof air?.ElapsedTime === 'number'
+                        ? `${air.ElapsedTime} mins`
+                        : air?.ElapsedTime || 'Unknown',
+                mealCode: seg?.Meal?.[0]?.Code || air?.MealCode?.[0] || 'Unknown',
+            }));
+        });
+        const baggageProvisions =
+            sabreResponse?.CreatePassengerNameRecordRS?.AirPrice?.[0]?.PriceQuote?.MiscInformation
+                ?.HeaderInformation?.[0]?.Text || [];
+        const totalsArray: any[] = [];
+        const priceItinerary: ItineraryPriceDto = itineraryInfo?.ItineraryPricing;
+        priceItinerary?.PriceQuote.forEach((quote: PriceQuote) => {
+            quote.PricedItinerary.forEach((itinerary: PricedItinerary) => {
+                const PassengerType = itinerary.AirItineraryPricingInfo?.PassengerTypeQuantity[0]?.Code;
+                const passengerQuantity = itinerary.AirItineraryPricingInfo?.PassengerTypeQuantity[0]?.Quantity;
+                const totals = itinerary.AirItineraryPricingInfo?.ItinTotalFare;
+                const totalFareArray = totals[0]?.Totals;
+                const taxes = totals[0]?.Taxes || {};
+
+                if (totals || PassengerType) {
+                    totalsArray.push({
+                        TotalFare: totalFareArray,
+                        Taxes: taxes,
+                        PassengerType: PassengerType || 'No passenger type data available',
+                        passengerQuantity: passengerQuantity || 'No Passenger quantity data available',
+                    });
+                }
             });
-            const baggageProvisions =
-                sabreResponse?.CreatePassengerNameRecordRS?.AirPrice?.[0]?.PriceQuote?.MiscInformation
-                    ?.HeaderInformation?.[0]?.Text || [];
-            const totalsArray: any[] = [];
-            const priceq: ItineraryPriceDto = itineraryInfo?.ItineraryPricing;
-            priceq?.PriceQuote.forEach((quote: PriceQuote) => {
-                quote.PricedItinerary.forEach((itinerary: PricedItinerary) => {
-                    const PassengerType = itinerary.AirItineraryPricingInfo?.PassengerTypeQuantity[0]?.Code;
-                    const passengerQuantity = itinerary.AirItineraryPricingInfo?.PassengerTypeQuantity[0]?.Quantity;
+        });
+        const totalPriceDetails =
+            sabreResponse?.CreatePassengerNameRecordRS?.TravelItineraryRead?.TravelItinerary?.ItineraryInfo
+                ?.ItineraryPricing?.PriceQuoteTotals;
 
-                    const totals = itinerary.AirItineraryPricingInfo?.ItinTotalFare;
+        const TotalFare = {
+            baseFare: totalPriceDetails?.BaseFare?.Amount,
+            equivFare: totalPriceDetails?.EquivFare?.Amount,
+            taxes: totalPriceDetails?.Taxes?.Tax?.Amount,
+            totalFare: totalPriceDetails?.TotalFare?.Amount,
+        };
 
-                    const totalFareArray = totals[0]?.Totals;
-
-                    const taxes = totals[0]?.Taxes || {};
-
-                    if (totals || PassengerType) {
-                        totalsArray.push({
-                            TotalFare: totalFareArray,
-                            Taxes: taxes,
-                            PassengerType: PassengerType || 'No passenger type data available',
-                            passengerQuantity: passengerQuantity || 'No Passenger quantity data available',
-                        });
-                    }
-                });
-            });
-            const totalpriceDetails =
-                sabreResponse?.CreatePassengerNameRecordRS?.TravelItineraryRead?.TravelItinerary?.ItineraryInfo
-                    ?.ItineraryPricing?.PriceQuoteTotals;
-
-            const TotalFare = {
-                baseFare: totalpriceDetails?.BaseFare?.Amount,
-                equivFare: totalpriceDetails?.EquivFare?.Amount,
-                taxes: totalpriceDetails?.Taxes?.Tax?.Amount,
-                totalFare: totalpriceDetails?.TotalFare?.Amount,
-            };
-
-            const response: PnrSuccessResponseDto = {
-                data: sabreResponse.CreatePassengerNameRecordRS,
-                pnrId: itineraryId,
-                segment: flightDetails,
-                baggageDetails: baggageProvisions,
-                price: totalsArray,
-                totalPrice: TotalFare,
-            };
-            return response;
-        }
+        return {
+            success: true,
+            data: sabreResponse.CreatePassengerNameRecordRS,
+            pnrId: itineraryId,
+            segment: flightDetails,
+            baggageDetails: baggageProvisions,
+            price: totalsArray,
+            totalPrice: TotalFare,
+        };
     }
 }

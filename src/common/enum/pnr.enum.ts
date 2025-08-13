@@ -15,5 +15,14 @@ export enum TripType {
 }
 
 
+export enum PassengerType {
+    ADT = 'ADT',
+    CNN = 'CNN',
+    INF = 'INF',
+    LBR = 'LBR',
+    STU = 'STU',
+}
+
 registerEnumType(PnrStatus, { name: 'PnrStatus' });
 registerEnumType(TripType, { name: 'TripType' });
+registerEnumType(PassengerType, { name: 'PassengerType' });

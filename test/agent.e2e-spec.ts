@@ -38,7 +38,7 @@ describe('AgentResolver (e2e)', () => {
             email: 'testagent@example.com',
             password: 'password',
             phone: '+1123456789',
-            dateOfBirth: 946684800000, // Jan 1, 2000 
+            dateOfBirth: 946684800000, // Jan 1, 2000
             nationality: 'US',
             address: '123 Agent St',
         };
@@ -100,7 +100,7 @@ describe('AgentResolver (e2e)', () => {
             email: 'anotheragent@example.com',
             password: 'password',
             phone: '+1987654321',
-            dateOfBirth: 946684800000, // Jan 1, 2000 
+            dateOfBirth: 946684800000, // Jan 1, 2000
             nationality: 'CA',
             address: '456 Other Rd',
         };
@@ -145,7 +145,7 @@ describe('AgentResolver (e2e)', () => {
         const data: GetAgentByIdResponse = response.body.data.getAgentById;
         expect(data.success).toBe(true);
         expect(data.message).toBe('Agent fetched successfully');
-        expect(data.agent).toBeDefined(); 
+        expect(data.agent).toBeDefined();
         expect(data.agent.id).toBe(agentId);
     });
 });

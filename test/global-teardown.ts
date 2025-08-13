@@ -1,4 +1,4 @@
-import { INestApplication } from "@nestjs/common";
+import { INestApplication } from '@nestjs/common';
 
 export default async function globalTeardown() {
     const app: INestApplication = (global as any).__APP__;

@@ -96,7 +96,6 @@ export class ItineraryDto {
     fare_details: FareDetailsDto;
 }
 
-
 export class LegDescriptionDto {
     @IsString()
     origin: string;
@@ -106,9 +105,7 @@ export class LegDescriptionDto {
 
     @IsString()
     departureDate: string;
-
 }
-
 
 export class RevalidateResponseDto {
     @IsNumber()
