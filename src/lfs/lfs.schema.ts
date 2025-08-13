@@ -42,8 +42,8 @@ export class RevalidateDto {
     query: FlightDetailsDto[];
     @Field()
     @IsInt()
-    @Min(1)
-    adults: number;
+    @Min(0)
+    adults?: number;
     @Field()
     @IsInt()
     @Min(0)
@@ -52,6 +52,14 @@ export class RevalidateDto {
     @IsInt()
     @Min(0)
     infants?: number;
+    @Field()
+    @IsInt()
+    @Min(0)
+    labour?: number;
+    @Field()
+    @IsInt()
+    @Min(0)
+    student?: number;
     @Field()
     @IsString()
     @IsNotEmpty()
