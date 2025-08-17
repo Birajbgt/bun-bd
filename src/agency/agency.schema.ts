@@ -7,6 +7,12 @@ import { AgencyEntity } from '@/agency/agency.entity';
 export class CreateAgencyRequest {
     @Field(() => String)
     @IsNotEmpty()
+    @MinLength(2)
+    @MaxLength(50)
+    name: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
     @IsEmail()
     @MaxLength(255)
     email: string;
@@ -73,7 +79,6 @@ export class UpdateAgencyMarkupLimitInput {
     @Field(() => Float)
     @IsNumber()
     MarkupValue: number;
-
     @Field(() => String)
     agencyId: string;
 }

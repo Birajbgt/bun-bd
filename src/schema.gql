@@ -102,6 +102,7 @@ input CreateAgencyRequest {
   contactPersonNumber: String!
   email: String!
   licenseNumber: String!
+  name: String!
   password: String!
   phone: String!
 }
