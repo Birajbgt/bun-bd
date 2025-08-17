@@ -49,7 +49,7 @@ async function bootstrap() {
                 forbidNonWhitelisted: true,
             })
         );
-        app.useGlobalFilters(new GraphQLExceptionFilter());
+        // app.useGlobalFilters(new GraphQLExceptionFilter());
         logger.log('Starting microservices...');
         await app.startAllMicroservices();
         logger.log('All microservices started successfully');

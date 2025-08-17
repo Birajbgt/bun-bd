@@ -30,6 +30,13 @@ export type GraphqlContext = {
                     plugins: [ApolloServerPluginLandingPageLocalDefault()],
                     persistedQueries: false,
                     fieldResolverEnhancers: ['interceptors', 'guards'],
+                    formatError: (error) => {
+                        return {
+                            message: error.message,
+                            code: error.extensions?.code || 'INTERNAL_SERVER_ERROR',
+                            details: error.extensions?.details || null,
+                        };
+                    },
                 };
             },
         }),
