@@ -17,4 +17,12 @@ export class AdminEntity extends CommonUserEntity {
     @Column({ name: 'role', type: 'enum', enum: AdminRole, default: AdminRole.SUBADMIN })
     @IsEnum(AdminRole)
     role: AdminRole;
+
+    @Field(() => Number)
+    @Column({ name: 'user_markup_value', type: 'float', nullable: true })
+    userMarkupValue?: number;
+
+    @Field(() => Number)
+    @Column({ name: 'agency_markup_value', type: 'float', nullable: true })
+    agencyMarkupValue?: number;
 }
