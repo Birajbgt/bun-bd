@@ -60,11 +60,6 @@ type Agent {
   twoFactorEnabled: Boolean!
 }
 
-enum AssignedType {
-  B2B
-  B2C
-}
-
 type BFMResponse {
   data: GroupedItineraryResponseDto
   hashKey: String
@@ -100,12 +95,6 @@ input ContactPerson {
   lastName: String!
   middleName: String
   phone: String!
-}
-
-input CreateAdminMarkupInput {
-  assignedTo: AssignedType!
-  markupType: MarkupType!
-  markupValue: Float!
 }
 
 input CreateAgencyRequest {
@@ -244,10 +233,6 @@ type LoginResponse {
   success: Boolean!
 }
 
-enum MarkupType {
-  FIXED
-}
-
 type MessageDto {
   code: String!
   severity: String!
@@ -258,7 +243,6 @@ type MessageDto {
 type Mutation {
   createAgency(input: CreateAgencyRequest!): CreateAgencyResponse!
   createAgent(input: CreateAgentRequest!): CreateAgentResponse!
-  createMarkup(input: CreateAdminMarkupInput!): User!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
   deletePnr(input: Ticket!): String!
@@ -267,7 +251,8 @@ type Mutation {
   getSabrePnrBody(input: CreatePnrInput!): JSON!
   login(input: LoginInput!): LoginResponse!
   refreshToken(input: RefreshTokenInput!): LoginResponse!
-  updateAdminMarkup(input: UpdateAdminMarkupInput!): AdminEntity!
+  updateAdminMarkup(input: UpdateAgencyMarkupLimitInput!): AgencyEntity!
+  updateAgencyMarkup(input: UpdateAgencyMarkupInput!): AgencyEntity!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
 }
 
@@ -436,9 +421,13 @@ input TwoFactorAuthInput {
   role: UserRole!
 }
 
-input UpdateAdminMarkupInput {
-  agencyMarkupValue: Float
-  userMarkupValue: Float
+input UpdateAgencyMarkupInput {
+  MarkupValue: Float
+}
+
+input UpdateAgencyMarkupLimitInput {
+  MarkupValue: Float!
+  agencyId: String!
 }
 
 type User {
