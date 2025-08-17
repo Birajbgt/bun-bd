@@ -4,6 +4,7 @@
 
 type AdminEntity {
   address: String
+  agencyMarkupValue: Float!
   dateOfBirth: Float
   email: String!
   gender: UserGender
@@ -16,6 +17,7 @@ type AdminEntity {
   secondaryEmail: String
   secondaryPhone: String
   twoFactorEnabled: Boolean!
+  userMarkupValue: Float!
 }
 
 enum AdminRole {
@@ -24,6 +26,8 @@ enum AdminRole {
 }
 
 type AgencyEntity {
+  MarkupLimit: Float!
+  MarkupValue: Float!
   address: String
   contactPersonName: String!
   contactPersonNumber: String!
@@ -62,8 +66,8 @@ enum AssignedType {
 }
 
 type BFMResponse {
-  data: GroupedItineraryResponseDto!
-  hashKey: String!
+  data: GroupedItineraryResponseDto
+  hashKey: String
 }
 
 type BaggageInfoDto {
@@ -79,7 +83,9 @@ input BfmRequestInput {
   children: Float!
   countryCode: String!
   infant: Float!
+  labour: Float!
   segments: [SegmentInput!]!
+  student: Float!
 }
 
 type CommonResponse {
@@ -196,7 +202,7 @@ type GetUserByIdResponse {
   errorCode: String
   message: String!
   success: Boolean!
-  user: User
+  user: User!
 }
 
 type GroupedItineraryResponseDto {
@@ -261,6 +267,7 @@ type Mutation {
   getSabrePnrBody(input: CreatePnrInput!): JSON!
   login(input: LoginInput!): LoginResponse!
   refreshToken(input: RefreshTokenInput!): LoginResponse!
+  updateAdminMarkup(input: UpdateAdminMarkupInput!): AdminEntity!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
 }
 
@@ -286,10 +293,18 @@ input PassengerInput {
   lastName: String!
   middleName: String
   nationality: String!
-  passengerType: String!
+  passengerType: PassengerType!
   passportExpiry: String!
   passportIssueCountry: String!
   passportNumber: String!
+}
+
+enum PassengerType {
+  ADT
+  CNN
+  INF
+  LBR
+  STU
 }
 
 input PnrSegmentInput {
@@ -338,7 +353,9 @@ input RevalidateDto {
   children: Float!
   countryCode: String!
   infants: Float!
+  labour: Float!
   query: [FlightDetailsDto!]!
+  student: Float!
 }
 
 input RevalidateFlightId {
@@ -417,6 +434,11 @@ input TwoFactorAuthInput {
   email: String!
   enable: Boolean!
   role: UserRole!
+}
+
+input UpdateAdminMarkupInput {
+  agencyMarkupValue: Float
+  userMarkupValue: Float
 }
 
 type User {

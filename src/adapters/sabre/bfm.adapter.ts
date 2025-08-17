@@ -46,7 +46,7 @@ export class SabreAdapterService {
             return this.normalizeResponse.normalizeResponse(res, input);
         } catch (error) {
             this.logger.error('Error during flight search:', error);
-            throw new Error('Failed to search flights');
+            throw error;
         }
     }
 }
