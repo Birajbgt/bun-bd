@@ -1,9 +1,10 @@
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { AgencyEntity } from '@/agency/agency.entity';
-import { CreateAgencyRequest } from '@/agency/agency.schema';
+import { CreateAgencyRequest, UpdateAgencyMarkupInput } from '@/agency/agency.schema';
 import { AgencyRepository } from '@/agency/agency.repository';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
 import { plainToInstance } from 'class-transformer';
+import { AdminRepository } from '@/admin/admin.repository';
 
 @Injectable()
 export class AgencyService {
@@ -11,7 +12,8 @@ export class AgencyService {
 
     constructor(
         private readonly repo: AgencyRepository,
-        private readonly bcryptUtil: BcryptUtil
+        private readonly bcryptUtil: BcryptUtil,
+        private readonly adminRepo: AdminRepository
     ) {}
 
     async createAgency(input: CreateAgencyRequest): Promise<string> {
@@ -75,5 +77,25 @@ export class AgencyService {
             this.logger.error(`Error updating 2FA status for agency ${id}:`, error);
             throw new InternalServerErrorException('Failed to update 2FA status');
         }
+    }
+
+    async updateAgencyMarkup(id: string, input: UpdateAgencyMarkupInput): Promise<AgencyEntity | null> {
+        const agency = await this.repo.getAgencyById(id);
+        console.log(agency);
+        if (!agency) {
+            throw new InternalServerErrorException('agency not found');
+        }
+
+        if (agency.MarkupLimit === undefined || agency.MarkupLimit === null) {
+            throw new InternalServerErrorException('Agency MarkupLimit not set');
+        }
+        // Check that the new markup does not exceed the limit
+        if (input.MarkupValue !== undefined && input.MarkupValue > agency.MarkupLimit) {
+            throw new InternalServerErrorException(
+                `Markup value (${input.MarkupValue}) exceeds agency limit (${agency.MarkupLimit})`,
+            );
+        }
+
+        return await this.repo.updateMarkup(id, input);
     }
 }

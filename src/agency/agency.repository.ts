@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { AgencyEntity } from '@/agency/agency.entity';
 import { DataSource } from 'typeorm';
+import { UpdateAgencyMarkupInput } from '@/agency/agency.schema';
 
 @Injectable()
 export class AgencyRepository {
@@ -82,6 +83,25 @@ export class AgencyRepository {
             await agencyRepo.update(id, { twoFactorEnabled: enable });
         } catch (error) {
             this.logger.error(`Error updating 2FA status for agency ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async updateMarkup(id: string, input: UpdateAgencyMarkupInput): Promise<AgencyEntity | null> {
+        try {
+            const agencyRepo = this.dataSource.getRepository(AgencyEntity);
+            const agency = await agencyRepo.findOne({ where: { id } });
+            if (!agency) {
+                this.logger.warn(`Agency with ID ${id} not found for markup update`);
+                return null;
+            }
+            if (input.MarkupValue !== undefined) {
+                agency.MarkupValue = input.MarkupValue;
+            }
+            await agencyRepo.save(agency);
+            return agency;
+        } catch (error) {
+            this.logger.error(`Error updating markup for agency ${id}:`, error);
             throw error;
         }
     }

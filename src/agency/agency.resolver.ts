@@ -1,14 +1,16 @@
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { AgencyService } from '@/agency/agency.service';
 import {
     CreateAgencyRequest,
     CreateAgencyResponse,
     GetAgencyByIdResponse,
-    GetAllAgenciesResponse,
+    GetAllAgenciesResponse, UpdateAgencyMarkupInput,
 } from '@/agency/agency.schema';
-import { Logger, UseGuards } from '@nestjs/common';
+import { InternalServerErrorException, Logger, UseGuards } from '@nestjs/common';
 import { AgencyEntity } from '@/agency/agency.entity';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
+import { AdminEntity } from '@/admin/admin.entity';
+import { UpdateAdminMarkupInput } from '@/admin/admin.schema';
 
 @Resolver()
 @UseGuards(JwtAuthGuard)
@@ -67,6 +69,25 @@ export class AgencyResolver {
         } catch (error) {
             this.logger.error('Error fetching agency by id:', error);
             throw error;
+        }
+    }
+    @Mutation(() => AgencyEntity)
+    async updateAgencyMarkup(
+        @Args('input') input: UpdateAgencyMarkupInput,
+        @Context() context: any
+    ): Promise<AgencyEntity | null> {
+        try {
+            const { req } = context;
+            const agencyId = req.user?.id;
+
+            if (!agencyId) {
+                throw new InternalServerErrorException('Admin ID not found in request');
+            }
+
+            return await this.service.updateAgencyMarkup(agencyId, input);
+        } catch (error) {
+            this.logger.error(`Error updating markups:`, error);
+            throw new InternalServerErrorException('Could not update admin markups');
         }
     }
 }
