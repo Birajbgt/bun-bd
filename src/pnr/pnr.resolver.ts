@@ -35,7 +35,7 @@ export class PnrResolver {
         }
 
         try {
-            return await this.pnrService.Pnr(input);
+            return await this.pnrService.Pnr(input, decoded);
         } catch (error) {
             this.logger.error('Error in getSabrePnrBody:', error);
             throw error;

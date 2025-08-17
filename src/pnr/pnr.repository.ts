@@ -7,18 +7,22 @@ import { PnrFlightDetailEntity } from '@/pnr-flight-details/pnr-flight-details.e
 import { PnrBaggageDetailEntity } from '@/pnr-baggage/pnr-baggage.entity';
 import { PnrContactDetailEntity } from '@/pnr-contact-person/pnr-contact-person.entity';
 import { CreatePnrInput } from '@/pnr/pnr.schema';
-import { UserRole } from '@/common/enum/user.enum';
 import { PnrStatus } from '@/common/enum/pnr.enum';
 import { FlightDetailDto, PnrSuccessResponseDto } from '@/pnr/dtos/pnr-response.dto';
 import { PnrPriceEntity } from '@/pnr-price/pnr-price.entity';
 import { parseSectorBaggage } from '@/common/utils/baggage.util';
+import { UserTokenPayload } from '@/common/utils/token.util';
 
 @Injectable()
 export class PnrRepository {
     private readonly logger = new Logger(PnrRepository.name);
     constructor(private readonly dataSource: DataSource) {}
 
-    async createPnrFromSabreResponse(response: PnrSuccessResponseDto, input: CreatePnrInput): Promise<PnrEntity> {
+    async createPnrFromSabreResponse(
+        response: PnrSuccessResponseDto,
+        input: CreatePnrInput,
+        user: UserTokenPayload
+    ): Promise<PnrEntity> {
         const queryRunner = this.dataSource.createQueryRunner();
 
         await queryRunner.connect();
@@ -32,10 +36,12 @@ export class PnrRepository {
             const flightRepo = queryRunner.manager.getRepository(PnrFlightDetailEntity);
             const baggageRepo = queryRunner.manager.getRepository(PnrBaggageDetailEntity);
             const priceRepo = queryRunner.manager.getRepository(PnrPriceEntity);
+            const bookedBy = user.role;
+            const bookedById = user.id;
 
             const pnr = pnrRepo.create({
-                bookedByType: UserRole.USER,
-                bookedById: 'tyuijh34546554832',
+                bookedByType: bookedBy,
+                bookedById: bookedById,
                 isPaid: false,
                 status: PnrStatus.ACTIVE,
                 pnrNumber: response?.pnrId || 'ABCPDF',

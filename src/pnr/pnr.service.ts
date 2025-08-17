@@ -3,6 +3,7 @@ import { CreatePnrInput, CreatePnrOutput } from '@/pnr/pnr.schema';
 import { Ticket } from '@/ticket/ticket.schema';
 import { SabrePnrAdapterService } from '@/adapters/sabre/pnr.adapter';
 import { PnrRepository } from '@/pnr/pnr.repository';
+import { UserTokenPayload } from '@/common/utils/token.util';
 
 @Injectable()
 export class PnrService {
@@ -13,7 +14,7 @@ export class PnrService {
         private readonly pnrRepository: PnrRepository
     ) {}
 
-    async Pnr(input: CreatePnrInput): Promise<CreatePnrOutput> {
+    async Pnr(input: CreatePnrInput, decodedToken: UserTokenPayload): Promise<CreatePnrOutput> {
         try {
             const pnrResponse = await this.sabrePnrAdapterService.createPnr(input);
             if (!pnrResponse.success) {
@@ -23,7 +24,7 @@ export class PnrService {
                     warning: pnrResponse.message,
                 };
             }
-            await this.pnrRepository.createPnrFromSabreResponse(pnrResponse, input);
+            await this.pnrRepository.createPnrFromSabreResponse(pnrResponse, input, decodedToken);
             return {
                 success: true,
                 message: 'PNR created successfully',
