@@ -1,0 +1,12 @@
+node_modules
+.pnpm-debug.log
+.git
+.gitignore
+README.md
+.env
+coverage
+.nyc_output
+test
+*.spec.ts
+*.test.ts
+.pnpm-store
