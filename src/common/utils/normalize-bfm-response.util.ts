@@ -35,7 +35,7 @@ export class NormalizeResponse {
             ArrivalLocation: firstSegment.destination,
         };
     }
-    getSortedItineraries(sabreData: groupedItineraryResponseDto, userMarkup: number = 0): SortedItineraryDto[] {
+    getSortedItineraries(sabreData: groupedItineraryResponseDto): SortedItineraryDto[] {
         const itineraries: SortedItineraryDto[] = [];
         const groups = sabreData?.itineraryGroups || [];
         const legDescs = sabreData?.legDescs || [];
@@ -217,7 +217,7 @@ export class NormalizeResponse {
                             currency: totalFare?.currency || 'USD',
                             baseFare: totalFare?.equivalentAmount || 0,
                             taxFare: totalFare?.totalTaxAmount || 0,
-                            totalFare: (totalFare?.totalPrice || 0) + (userMarkup || 0),
+                            totalFare: totalFare?.totalPrice || 0,
                         },
                         itineraryLegDescs: schedules.map((s) => ({
                             departureLocation: s.departureAirport,
@@ -232,10 +232,11 @@ export class NormalizeResponse {
 
         return itineraries;
     }
-    async normalizeResponse(
+    normalizeResponse(
         sabreResponse: groupedItineraryResponseDto,
-        input: BfmRequestInput
-    ): Promise<GroupedItineraryResponseDto> {
+        input: BfmRequestInput,
+        userToken: any
+    ): GroupedItineraryResponseDto {
         const data = sabreResponse || {};
         const sortedItineraries = this.getSortedItineraries(data) || [];
 

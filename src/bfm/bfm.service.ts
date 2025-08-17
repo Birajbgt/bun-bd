@@ -5,6 +5,7 @@ import { SabreAdapterService } from '@/adapters/sabre/bfm.adapter';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import type { Cache } from 'cache-manager';
 import * as crypto from 'crypto';
+import { TokenUtil } from '@/common/utils/token.util';
 
 @Injectable()
 export class BmfService {
@@ -12,18 +13,20 @@ export class BmfService {
     constructor(
         private readonly sabreAdapterService: SabreAdapterService,
         @Inject(CACHE_MANAGER)
-        private readonly cacheManager: Cache
+        private readonly cacheManager: Cache,
+        private readonly tokenUtil: TokenUtil
     ) {}
 
-    async searchFlights(input: BfmRequestInput): Promise<BFMResponse> {
+    async searchFlights(input: BfmRequestInput, token: any): Promise<BFMResponse> {
         try {
+            const decodedToken = this.tokenUtil.decodeToken(token);
             const hashKey = this.generateHash(input);
             const cachedData = await this.cacheManager.get<GroupedItineraryResponseDto>(hashKey);
             if (cachedData) {
                 return { hashKey, data: cachedData };
             }
 
-            const response = await this.sabreAdapterService.sabreBfm(input);
+            const response = await this.sabreAdapterService.sabreBfm(input, decodedToken);
             // TTL in milliseconds = minutes * 60 * 1000
             await this.cacheManager.set(hashKey, response, 30 * 60 * 1000);
 

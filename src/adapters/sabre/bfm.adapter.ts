@@ -26,7 +26,7 @@ export class SabreAdapterService {
         this.restURL = sabreRestAPIUrl;
     }
 
-    async sabreBfm(input: BfmRequestInput): Promise<any> {
+    async sabreBfm(input: BfmRequestInput, userToken: any): Promise<any> {
         const token = await this.tokenService.getRestToken();
         if (!token) throw new Error('Sabre token missing');
         const dto = new RequestDto(input);
@@ -43,7 +43,7 @@ export class SabreAdapterService {
             );
 
             const res: groupedItineraryResponseDto = response.data.groupedItineraryResponse;
-            return this.normalizeResponse.normalizeResponse(res, input);
+            return this.normalizeResponse.normalizeResponse(res, input, userToken);
         } catch (error) {
             this.logger.error('Error during flight search:', error);
             throw error;
