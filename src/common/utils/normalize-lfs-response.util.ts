@@ -230,7 +230,8 @@ export class NormalizeLfsResponse {
 
     static normalizeLfsResponse(
         sabreResponse: groupedItineraryResponseDto,
-        input: RevalidateDto
+        input: RevalidateDto,
+        token: any
     ): GroupedItineraryResponseDto {
         const data: groupedItineraryResponseDto = sabreResponse || {};
         return {
