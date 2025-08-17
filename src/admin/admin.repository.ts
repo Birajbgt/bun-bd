@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { DataSource, Not } from 'typeorm';
 import { AdminEntity } from '@/admin/admin.entity';
 import { AdminRole } from '@/common/enum/admin.enum';
+import { UpdateAdminMarkupInput } from '@/admin/admin.schema';
 
 @Injectable()
 export class AdminRepository {
@@ -60,6 +61,29 @@ export class AdminRepository {
         }
     }
 
+    async getAdminById(id: string): Promise<AdminEntity | null> {
+        try {
+            const adminRepo = this.dataSource.getRepository(AdminEntity);
+
+            const admin = await adminRepo.findOne({
+                where: {
+                    id,
+                    role: Not(AdminRole.SUBADMIN),
+                },
+                select: ['id', 'name', 'email', 'phone', 'nationality', 'address', 'dateOfBirth', 'gender'],
+            });
+
+            if (!admin) {
+                this.logger.warn(`Sub-admin not found or is a SUPERADMIN with ID: ${id}`);
+                return null;
+            }
+
+            return admin;
+        } catch (error) {
+            this.logger.error('Error fetching sub-admin by ID:', error);
+            throw error;
+        }
+    }
     async getAdminIdAndHashedPasswordByEmail(
         email: string
     ): Promise<Pick<AdminEntity, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
@@ -86,6 +110,31 @@ export class AdminRepository {
             await adminRepo.update(id, { twoFactorEnabled: enable });
         } catch (error) {
             this.logger.error(`Error updating 2FA status for admin ${id}:`, error);
+            throw error;
+        }
+    }
+    async updateMarkup(id: string, input?: UpdateAdminMarkupInput): Promise<AdminEntity | null> {
+        try {
+            const adminRepo = this.dataSource.getRepository(AdminEntity);
+
+            const admin = await adminRepo.findOne({ where: { id } });
+            if (!admin) {
+                this.logger.warn(`Admin with ID ${id} not found for markup update`);
+                return null;
+            }
+
+            if (input?.userMarkupValue !== undefined) {
+                admin.userMarkupValue = input.userMarkupValue;
+            }
+
+            if (input?.agencyMarkupValue !== undefined) {
+                admin.agencyMarkupValue =input.agencyMarkupValue;
+            }
+
+            await adminRepo.save(admin);
+            return admin;
+        } catch (error) {
+            this.logger.error(`Error updating markup for admin ${id}:`, error);
             throw error;
         }
     }

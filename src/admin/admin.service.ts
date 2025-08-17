@@ -1,7 +1,7 @@
 import { plainToInstance } from 'class-transformer';
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { AdminEntity } from '@/admin/admin.entity';
-import { CreateSubAdminRequest } from '@/admin/admin.schema';
+import { CreateSubAdminRequest, UpdateAdminMarkupInput } from '@/admin/admin.schema';
 import { AdminRole } from '@/common/enum/admin.enum';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
 import { AdminRepository } from '@/admin/admin.repository';
@@ -77,5 +77,23 @@ export class AdminService {
             this.logger.error(`Error updating 2FA status for admin ${id}:`, error);
             throw new InternalServerErrorException('Failed to update 2FA status');
         }
+    }
+
+    async updateMarkup(id: string, input: UpdateAdminMarkupInput): Promise<AdminEntity | null> {
+        const admin = await this.repo.getAdminById(id);
+        console.log(admin);
+        if (!admin) {
+            throw new InternalServerErrorException('admin not found');
+        }
+
+        if (input.userMarkupValue !== undefined) {
+            admin.userMarkupValue = input.userMarkupValue;
+        }
+
+        if (input.agencyMarkupValue !== undefined) {
+            admin.agencyMarkupValue = input.agencyMarkupValue;
+        }
+
+        return await this.repo.updateMarkup(id, input);
     }
 }
