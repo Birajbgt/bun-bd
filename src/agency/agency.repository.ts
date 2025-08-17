@@ -105,4 +105,22 @@ export class AgencyRepository {
             throw error;
         }
     }
+    async updateMarkupLimit(id: string, limit: number): Promise<AgencyEntity | null> {
+        try {
+            const agencyRepo = this.dataSource.getRepository(AgencyEntity);
+            const agency = await agencyRepo.findOne({ where: { id } });
+            if (!agency) {
+                this.logger.warn(`Agency with ID ${id} not found for markup update`);
+                return null;
+            }
+            if (limit !== undefined) {
+                agency.MarkupLimit = limit;
+            }
+            await agencyRepo.save(agency);
+            return agency;
+        } catch (error) {
+            this.logger.error(`Error updating markup for agency ${id}:`, error);
+            throw error;
+        }
+    }
 }

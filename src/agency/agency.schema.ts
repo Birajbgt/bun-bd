@@ -65,13 +65,15 @@ export class UpdateAgencyMarkupInput {
     @Field(() => Float, { nullable: true })
     @IsOptional()
     @IsNumber()
-    MarkupValue?: number;
+    MarkupValue: number;
 }
 
 @InputType()
 export class UpdateAgencyMarkupLimitInput {
-    @Field(() => Float, { nullable: true })
-    @IsOptional()
+    @Field(() => Float)
     @IsNumber()
-    MarkupValue?: number;
+    MarkupValue: number;
+
+    @Field(() => String)
+    agencyId: string;
 }

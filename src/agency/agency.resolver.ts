@@ -4,13 +4,13 @@ import {
     CreateAgencyRequest,
     CreateAgencyResponse,
     GetAgencyByIdResponse,
-    GetAllAgenciesResponse, UpdateAgencyMarkupInput,
+    GetAllAgenciesResponse,
+    UpdateAgencyMarkupInput,
+    UpdateAgencyMarkupLimitInput,
 } from '@/agency/agency.schema';
 import { InternalServerErrorException, Logger, UseGuards } from '@nestjs/common';
 import { AgencyEntity } from '@/agency/agency.entity';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
-import { AdminEntity } from '@/admin/admin.entity';
-import { UpdateAdminMarkupInput } from '@/admin/admin.schema';
 
 @Resolver()
 @UseGuards(JwtAuthGuard)
@@ -88,6 +88,24 @@ export class AgencyResolver {
         } catch (error) {
             this.logger.error(`Error updating markups:`, error);
             throw new InternalServerErrorException('Could not update admin markups');
+        }
+    }
+    @Mutation(() => AgencyEntity)
+    async updateAdminMarkup(
+        @Args('input') input: UpdateAgencyMarkupLimitInput,
+        @Context() context: any
+    ): Promise<AgencyEntity | null> {
+        const { req } = context;
+        const admin = req.user?.id;
+
+        if (!admin) {
+            throw new InternalServerErrorException('Admin ID not found in request');
+        }
+        try {
+            return await this.service.updateAgencyMarkupLimit(admin, input);
+        } catch (error) {
+            this.logger.error(`Error updating markups:`, error);
+            throw error;
         }
     }
 }

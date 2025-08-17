@@ -1,6 +1,6 @@
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { AgencyEntity } from '@/agency/agency.entity';
-import { CreateAgencyRequest, UpdateAgencyMarkupInput } from '@/agency/agency.schema';
+import { CreateAgencyRequest, UpdateAgencyMarkupInput, UpdateAgencyMarkupLimitInput } from '@/agency/agency.schema';
 import { AgencyRepository } from '@/agency/agency.repository';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
 import { plainToInstance } from 'class-transformer';
@@ -97,5 +97,18 @@ export class AgencyService {
         }
 
         return await this.repo.updateMarkup(id, input);
+    }
+
+    async updateAgencyMarkupLimit(adminId: string, input: UpdateAgencyMarkupLimitInput): Promise<AgencyEntity | null> {
+        const admin = await this.adminRepo.getAdminById(adminId);
+        if (!admin) {
+            throw new InternalServerErrorException('admin not found');
+        }
+        const agency = await this.repo.getAgencyById(input.agencyId);
+        if (!agency) {
+            throw new InternalServerErrorException('agency not found');
+        }
+
+        return await this.repo.updateMarkupLimit(input.agencyId, input.MarkupValue);
     }
 }
