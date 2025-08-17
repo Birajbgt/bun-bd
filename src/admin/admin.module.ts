@@ -9,6 +9,6 @@ import { CommonModule } from '@/common/common.module';
 @Module({
     imports: [TypeOrmModule.forFeature([AdminEntity]), CommonModule],
     providers: [AdminResolver, AdminService, AdminRepository],
-    exports: [AdminResolver, AdminService],
+    exports: [AdminResolver, AdminService, AdminRepository],
 })
 export class AdminModule {}

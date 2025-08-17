@@ -135,8 +135,8 @@ export class GroupedItineraryResponseDto {
 
 @ObjectType()
 export class BFMResponse {
-    @Field(() => GroupedItineraryResponseDto)
+    @Field(() => GroupedItineraryResponseDto, { nullable: true })
     data: GroupedItineraryResponseDto;
-    @Field()
+    @Field( { nullable: true })
     hashKey: string;
 }

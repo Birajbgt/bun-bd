@@ -1,5 +1,15 @@
-import { Field, InputType, ObjectType } from '@nestjs/graphql';
-import { IsEmail, IsEnum, IsNotEmpty, IsNumber, IsPhoneNumber, IsString, MaxLength, MinLength } from 'class-validator';
+import { Field, Float, InputType, ObjectType } from '@nestjs/graphql';
+import {
+    IsEmail,
+    IsEnum,
+    IsNotEmpty,
+    IsNumber,
+    IsOptional,
+    IsPhoneNumber,
+    IsString,
+    MaxLength,
+    MinLength,
+} from 'class-validator';
 import { UserGender } from '@/common/enum/user.enum';
 import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
 import { AdminEntity } from '@/admin/admin.entity';
@@ -70,4 +80,16 @@ export class GetAllSubAdminsResponse extends PaginationResponse {
 export class GetSubAdminByIdResponse extends CommonResponse {
     @Field(() => AdminEntity)
     admin: AdminEntity;
+}
+@InputType()
+export class UpdateAdminMarkupInput {
+    @Field(() => Float, { nullable: true })
+    @IsOptional()
+    @IsNumber()
+    userMarkupValue?: number;
+
+    @Field(() => Float, { nullable: true })
+    @IsOptional()
+    @IsNumber()
+    agencyMarkupValue?: number;
 }

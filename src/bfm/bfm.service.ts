@@ -30,7 +30,7 @@ export class BmfService {
             return { hashKey, data: response };
         } catch (error) {
             this.logger.error('Error during flight search:', error);
-            throw new Error('Failed to search flights');
+            throw error;
         }
     }
     private generateHash(input: BfmRequestInput): string {

@@ -18,7 +18,6 @@ import { AgentModule } from '@/agent/agent.module';
 import { AdapterModule } from '@/adapters/adapter.module';
 import { UploadModule } from '@/upload/upload.module';
 import { CacheModule } from '@nestjs/cache-manager';
-import { MarkupModule } from '@/markup/markup.module';
 
 @Module({
     imports: [
@@ -35,7 +34,6 @@ import { MarkupModule } from '@/markup/markup.module';
         TicketModule,
         AdapterModule,
         UploadModule,
-        MarkupModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 // Database config

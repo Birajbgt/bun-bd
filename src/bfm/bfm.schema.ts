@@ -30,7 +30,7 @@ export class BfmRequestInput {
     @IsNumber()
     @Min(0)
     @Max(9)
-    adult?: number;
+    adult: number;
 
     @Field()
     @IsNumber()

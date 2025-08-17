@@ -16,7 +16,7 @@ export class PnrPassengerEntity extends CommonEntity {
     lastName: string;
 
     @Column('varchar', { name: 'passenger_type', length: 3 })
-    passengerType: 'ADT' | 'CNN' | 'INF';
+    passengerType: 'ADT' | 'CNN' | 'INF' | 'LBR' | 'STU';
 
     @Column('varchar', { name: 'gender', length: 1 })
     gender: 'M' | 'F' | 'U';

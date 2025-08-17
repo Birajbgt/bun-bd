@@ -5,10 +5,11 @@ export class PassengerCountValidator implements ValidatorConstraintInterface {
     validate(_: any, args: ValidationArguments) {
         const input = args.object as BfmRequestInput;
 
-        const { adult, children, infant } = input;
+        const { adult, children, infant, labour, student } = input;
+        const adultEquivalency = adult + labour + student;
 
-        if (children > adult || infant > adult) return false;
-        return adult + children + infant <= 9;
+        if (children > adultEquivalency || infant > adultEquivalency) return false;
+        return adultEquivalency + children + infant <= 9;
     }
 
     defaultMessage(args: ValidationArguments) {
@@ -22,7 +23,7 @@ export class PassengerCountValidator implements ValidatorConstraintInterface {
             return 'Infants cannot exceed number of adults.';
         }
 
-        const total = input.adult + input.children + input.infant;
+        const total = input.adult + input.children + input.infant + input.labour + input.student;
         if (total > 9) {
             return `Total number of passengers (${total}) cannot exceed 9.`;
         }

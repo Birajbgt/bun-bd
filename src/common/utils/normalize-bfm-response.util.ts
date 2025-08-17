@@ -1,4 +1,4 @@
-﻿import { Injectable } from '@nestjs/common';
+﻿import { BadRequestException, Injectable } from '@nestjs/common';
 import { BfmRequestInput } from '@/bfm/bfm.schema';
 import { GroupedItineraryResponseDto, PassengerInfoDto, ScheduleDto, SortedItineraryDto } from '@/bfm/dtos/bfm.dto';
 import {
@@ -231,11 +231,16 @@ export class NormalizeResponse {
     }
     normalizeResponse(sabreResponse: groupedItineraryResponseDto, input: BfmRequestInput): GroupedItineraryResponseDto {
         const data = sabreResponse || {};
+        const sortedItineraries = this.getSortedItineraries(data) || [];
+
+        if (!sortedItineraries.length) {
+            throw new BadRequestException('No itineraries found in Sabre response');
+        }
         return {
             statistics: data?.statistics?.itineraryCount || 0,
             messages: data.messages,
             LegDescription: this.getLegDescriptionFromInput(input),
-            sortedItineraries: this.getSortedItineraries(data) || [],
+            sortedItineraries,
         };
     }
 }
