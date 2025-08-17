@@ -1,42 +1,63 @@
 import { Injectable, Logger } from '@nestjs/common';
-import axios from 'axios';
-import { CreatePnrInput } from '@/pnr/pnr.schema';
+import { CreatePnrInput, CreatePnrOutput } from '@/pnr/pnr.schema';
 import { Ticket } from '@/ticket/ticket.schema';
 import { SabrePnrAdapterService } from '@/adapters/sabre/pnr.adapter';
+import { PnrRepository } from '@/pnr/pnr.repository';
 
 @Injectable()
 export class PnrService {
     private readonly logger = new Logger(PnrService.name);
 
-    constructor(private readonly sabrePnrAdapterService: SabrePnrAdapterService) {}
+    constructor(
+        private readonly sabrePnrAdapterService: SabrePnrAdapterService,
+        private readonly pnrRepository: PnrRepository
+    ) {}
 
-    async Pnr(input: CreatePnrInput): Promise<any> {
+    async Pnr(input: CreatePnrInput): Promise<CreatePnrOutput> {
         try {
-            return await this.sabrePnrAdapterService.sabreCreatePnr(input);
-        } catch (error) {
-            if (axios.isAxiosError(error)) {
-                this.logger.error('Axios error:', error.response?.data || error.message);
-            } else {
-                this.logger.error('Unexpected error:', error);
+            const pnrResponse = await this.sabrePnrAdapterService.createPnr(input);
+            if (!pnrResponse.success) {
+                return {
+                    success: false,
+                    message: pnrResponse.status,
+                    warning: pnrResponse.message,
+                };
             }
+            await this.pnrRepository.createPnrFromSabreResponse(pnrResponse, input);
+            return {
+                success: true,
+                message: 'PNR created successfully',
+                pnrId: pnrResponse.pnrId,
+            };
+        } catch (error) {
+            this.logger.error('Error in getSabrePnrBody:', error);
             throw error;
         }
     }
 
     async PnrRetrieval(input: Ticket) {
         try {
-            return await this.sabrePnrAdapterService.sabreRetrievalPnr(input);
+            return await this.sabrePnrAdapterService.retrievalPnr(input);
         } catch (error) {
             this.logger.error('Error deleting PNR:', error);
             return null;
         }
     }
+
     async deletePnr(input: Ticket) {
         try {
-            return await this.sabrePnrAdapterService.sabreDeletePnr(input);
+            return await this.sabrePnrAdapterService.deletePnr(input);
         } catch (error) {
             this.logger.error('Error deleting PNR:', error);
             throw error;
         }
+    }
+
+    async PnrDetails(input: Ticket) {
+        return await this.pnrRepository.getPnrByNumber(input.PNR_Id);
+    }
+
+    async AllPnr() {
+        return await this.pnrRepository.getAllPnr();
     }
 }

@@ -32,7 +32,7 @@ export class AuthService {
         private readonly agentService: AgentService,
         private readonly adminService: AdminService,
         private readonly tokenService: TokenService
-    ) { }
+    ) {}
 
     async login(input: LoginInput): Promise<TokenResponse> {
         const userDetails = await this.getUserIdAndPasswordBasedOnRole(input.email, input.role);

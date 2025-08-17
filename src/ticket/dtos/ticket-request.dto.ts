@@ -62,10 +62,27 @@ export class TicketRequestDto {
     input: Ticket;
     requestBody: TicketRequest;
 
-    constructor(input: Ticket) {
+    constructor(input: Ticket, data: string) {
         this.input = input;
-        // static record and commission need to change
-        const dynamicRecords: DynamicRecord[] = [{ Number: 1 }];
+
+        const match = data.match(/\(([^)]+)\)/);
+        const counts: { [key: string]: number } = {};
+        const dynamicRecords: { Number: number }[] = [];
+
+        if (match) {
+            const parts = match[1].split(',');
+            parts.forEach((part) => {
+                const [label, value] = part.split(':').map((s) => s.trim());
+                const count = parseInt(value, 10);
+                if (count > 0) {
+                    counts[label] = count;
+                }
+            });
+        }
+
+        Object.keys(counts).forEach((_, index) => {
+            dynamicRecords.push({ Number: index + 1 });
+        });
         const commission = 0;
         this.requestBody = {
             AirTicketRQ: {

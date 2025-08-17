@@ -28,9 +28,9 @@ export class BfmRequestInput {
     segments: SegmentInput[];
     @Field()
     @IsNumber()
-    @Min(1)
+    @Min(0)
     @Max(9)
-    adult: number;
+    adult?: number;
 
     @Field()
     @IsNumber()
@@ -43,6 +43,18 @@ export class BfmRequestInput {
     @Min(0)
     @Max(9)
     infant: number;
+
+    @Field()
+    @IsNumber()
+    @Min(0)
+    @Max(9)
+    student: number;
+
+    @Field()
+    @IsNumber()
+    @Min(0)
+    @Max(9)
+    labour: number;
 
     @Field(() => TravelClass)
     @IsEnum(TravelClass)

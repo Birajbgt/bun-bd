@@ -87,7 +87,7 @@ input ContactPerson {
   email: String!
   firstName: String!
   lastName: String!
-  midddleName: String
+  middleName: String
   phone: String!
 }
 
@@ -128,7 +128,7 @@ input CreatePnrInput {
   passengers: [PassengerInput!]!
   price: Price!
   segments: [PnrSegmentInput!]!
-  tripType: String!
+  tripType: TripType!
 }
 
 input CreateSubAdminRequest {
@@ -179,6 +179,13 @@ input FlightDetailsDto {
   marketingAirline: String!
   operationAirline: String!
   originLocation: String!
+}
+
+type GetUserByIdResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
+  user: User
 }
 
 type GroupedItineraryResponseDto {
@@ -235,6 +242,7 @@ type Mutation {
   deletePnr(input: Ticket!): String!
   enableTwoFactorAuth(input: TwoFactorAuthInput!): CommonResponse!
   getAirTicket(input: Ticket!): JSON!
+  getSabrePnrBody(input: CreatePnrInput!): JSON!
   login(input: LoginInput!): LoginResponse!
   refreshToken(input: RefreshTokenInput!): LoginResponse!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
@@ -260,7 +268,7 @@ input PassengerInput {
   firstName: String!
   gender: String!
   lastName: String!
-  midddleName: String
+  middleName: String
   nationality: String!
   passengerType: String!
   passportExpiry: String!
@@ -290,11 +298,14 @@ type Query {
   getAllAgents(limit: Float!, offset: Float!): [Agent!]!
   getAllSubAdmins(limit: Float!, offset: Float!): [AdminEntity!]!
   getAllUsers(limit: Float!, offset: Float!): [User!]!
+  getPNRDetails: JSON!
+  getPNRDetailsByPnrId(input: Ticket!): JSON!
   getPnrRetrievalBody(input: Ticket!): JSON!
-  getRevalidateBody(input: RevalidateFlightId!): JSON!
-  getSabrePnrBody(input: CreatePnrInput!): JSON!
-  getSabreRevalidateBody(input: RevalidateDto!): JSON!
+  getRevalidateBody(input: RevalidateFlightId!): GroupedItineraryResponseDto!
+  getSabreRevalidateBody(input: RevalidateDto!): GroupedItineraryResponseDto!
   getSubAdminById(id: String!): AdminEntity!
+  getTicketDetails(input: Ticket!): JSON!
+  getUser: GetUserByIdResponse!
   getUserById(id: String!): User!
   searchFlights(input: BfmRequestInput!): BFMResponse!
 }
@@ -377,6 +388,12 @@ input Ticket {
 enum TravelClass {
   C
   Y
+}
+
+enum TripType {
+  MULTI_CITY
+  ONE_WAY
+  ROUND_TRIP
 }
 
 input TwoFactorAuthInput {

@@ -1,7 +1,7 @@
 import { Entity, Column } from 'typeorm';
 import { CommonEntity } from '@/common/entities/common.entity';
 import { UserRole } from '@/common/enum/user.enum';
-import { PnrStatus } from '@/common/enum/pnr.enum';
+import { PnrStatus, TripType } from '@/common/enum/pnr.enum';
 
 @Entity('pnrs')
 export class PnrEntity extends CommonEntity {
@@ -16,4 +16,10 @@ export class PnrEntity extends CommonEntity {
 
     @Column('enum', { enum: PnrStatus, name: 'status', default: PnrStatus.ACTIVE })
     status: PnrStatus;
+
+    @Column('varchar', { name: 'pnr_number', length: 10 })
+    pnrNumber: string;
+
+    @Column('enum', { enum: TripType, name: 'trip_type' })
+    tripType: TripType;
 }

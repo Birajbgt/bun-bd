@@ -38,7 +38,7 @@ export class TokenService {
             return false;
         }
 
-        await this.tokenRepo.deleteToken(token.id); 
+        await this.tokenRepo.deleteToken(token.id);
         this.logger.log(`2FA code verified for user ${userId}`);
         return true;
     }
@@ -69,7 +69,7 @@ export class TokenService {
             return false;
         }
 
-        await this.tokenRepo.deleteToken(token.id); 
+        await this.tokenRepo.deleteToken(token.id);
         this.logger.log(`Password reset code verified for user ${userId}`);
         return true;
     }

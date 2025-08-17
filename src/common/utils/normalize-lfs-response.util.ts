@@ -232,7 +232,7 @@ export class NormalizeLfsResponse {
         sabreResponse: groupedItineraryResponseDto,
         input: RevalidateDto
     ): GroupedItineraryResponseDto {
-        const data = sabreResponse || {};
+        const data: groupedItineraryResponseDto = sabreResponse || {};
         return {
             statistics: data?.statistics?.itineraryCount || 0,
             messages: data.messages,

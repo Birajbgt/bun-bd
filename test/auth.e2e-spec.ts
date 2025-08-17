@@ -1,11 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import * as request from 'supertest';
-import {
-    LoginInput,
-   RefreshTokenInput,
-    TwoFactorAuthInput,
-    VerifyTwoFactorAuthInput,
-} from '@/auth/auth.schema';
+import { LoginInput, RefreshTokenInput, TwoFactorAuthInput, VerifyTwoFactorAuthInput } from '@/auth/auth.schema';
 import { UserRole } from '@/common/enum/user.enum';
 
 describe('AuthResolver (e2e)', () => {
@@ -78,7 +73,7 @@ describe('AuthResolver (e2e)', () => {
 
     it('should enable two-factor authentication for a user', async () => {
         const twoFactorAuthInput: TwoFactorAuthInput = {
-            email: 'testuser@example.com', 
+            email: 'testuser@example.com',
             role: UserRole.USER,
             enable: true,
         };
@@ -104,7 +99,7 @@ describe('AuthResolver (e2e)', () => {
 
     it('should verify two-factor authentication code and return new tokens', async () => {
         const verifyTwoFactorAuthInput: VerifyTwoFactorAuthInput = {
-            email: 'testuser@example.com', 
+            email: 'testuser@example.com',
             role: UserRole.USER,
             code: '123456', // Needs to be replaced with a valid code we send for 2FA
         };

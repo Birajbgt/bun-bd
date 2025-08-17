@@ -1,4 +1,4 @@
-import { IsArray, IsNumber, IsString, ValidateNested } from 'class-validator';
+import { IsArray, IsNumber, IsOptional, IsString, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class SegmentDto {
@@ -96,7 +96,29 @@ export class ItineraryDto {
     fare_details: FareDetailsDto;
 }
 
+export class LegDescriptionDto {
+    @IsString()
+    origin: string;
+
+    @IsString()
+    destination: string;
+
+    @IsString()
+    departureDate: string;
+}
+
 export class RevalidateResponseDto {
+    @IsNumber()
+    statistics: number;
+
+    @IsOptional()
+    @IsArray()
+    messages?: string[];
+
+    @ValidateNested()
+    @Type(() => LegDescriptionDto)
+    LegDescription: LegDescriptionDto;
+
     @IsArray()
     @ValidateNested({ each: true })
     @Type(() => ItineraryDto)

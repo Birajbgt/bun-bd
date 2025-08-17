@@ -1,4 +1,4 @@
-import { Resolver, Mutation, Args, Query } from '@nestjs/graphql';
+import { Resolver, Mutation, Args, Query, Context } from '@nestjs/graphql';
 import { InternalServerErrorException, Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { CreateUserInput, CreateUserResponse, GetAllUsersResponse, GetUserByIdResponse } from '@/user/user.schema';
 import { UserService } from '@/user/user.service';
@@ -66,5 +66,24 @@ export class UserResolver {
             this.logger.error('Error fetching user by id:', error);
             throw new InternalServerErrorException('Failed to fetch user by id');
         }
+    }
+
+    @Query(() => GetUserByIdResponse)
+    @UseGuards(JwtAuthGuard)
+    async getUser(@Context() context: { req: any }): Promise<GetUserByIdResponse> {
+        const { req } = context;
+        const userId = req.user.id;
+
+        const res = await this.service.getUserById(userId);
+        if (!res) {
+            this.logger.error(`User not found with id from token: ${userId}`);
+            throw new UnauthorizedException('User not found');
+        }
+
+        return {
+            success: true,
+            message: 'User fetched successfully',
+            user: res,
+        };
     }
 }

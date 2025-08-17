@@ -1,6 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import * as request from 'supertest';
-import { CreateUserInput, GetAllUsersResponse, GetUserByIdResponse } from '@/user/user.schema'
+import { CreateUserInput, GetAllUsersResponse, GetUserByIdResponse } from '@/user/user.schema';
 import { LoginInput } from '@/auth/auth.schema';
 import { UserRole } from '@/common/enum/user.enum';
 
@@ -12,8 +12,8 @@ describe('UserResolver (e2e)', () => {
         app = (global as any).__APP__;
 
         const loginInput: LoginInput = {
-            email: 'superadmin@example.com', 
-            password: 'password', 
+            email: 'superadmin@example.com',
+            password: 'password',
             role: UserRole.ADMIN,
         };
 

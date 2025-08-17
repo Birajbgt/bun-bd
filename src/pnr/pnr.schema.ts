@@ -1,6 +1,18 @@
-import { InputType, Field } from '@nestjs/graphql';
-import { IsOptional, IsString, IsEmail, IsDateString, IsIn, IsNumber, IsNotEmpty } from 'class-validator';
+import { InputType, Field, ObjectType } from '@nestjs/graphql';
+import {
+    IsOptional,
+    IsString,
+    IsEmail,
+    IsDateString,
+    IsIn,
+    IsNumber,
+    IsNotEmpty,
+    IsEnum,
+    IsBoolean,
+} from 'class-validator';
 import { Transform } from 'class-transformer';
+import { PassengerType, TripType } from '@/common/enum/pnr.enum';
+import { WarningDto } from '@/pnr/dtos/sabre-pnr-response.dto';
 
 @InputType()
 export class PassengerInput {
@@ -11,7 +23,7 @@ export class PassengerInput {
     @Field({ nullable: true })
     @IsString()
     @IsOptional()
-    midddleName?: string;
+    middleName?: string;
 
     @Field()
     @IsString()
@@ -22,8 +34,8 @@ export class PassengerInput {
     dob: string;
 
     @Field()
-    @IsIn(['M', 'F'])
-    gender: string;
+    @IsIn(['M', 'F', 'U'])
+    gender: 'M' | 'F' | 'U';
 
     @Field()
     @IsString()
@@ -42,9 +54,9 @@ export class PassengerInput {
     @IsDateString()
     passportExpiry: string;
 
-    @Field()
-    @IsString()
-    passengerType: string;
+    @Field(() => PassengerType)
+    @IsEnum(PassengerType)
+    passengerType: PassengerType;
 }
 
 @InputType()
@@ -79,6 +91,11 @@ export class PnrSegmentInput {
     @Field()
     @IsString()
     @Transform(({ value }: { value: string }) => value?.toUpperCase())
+    cabinCode: string;
+
+    @Field()
+    @IsString()
+    @Transform(({ value }: { value: string }) => value?.toUpperCase())
     marketingAirline: string;
 }
 
@@ -91,7 +108,7 @@ export class ContactPerson {
     @Field({ nullable: true })
     @IsString()
     @IsOptional()
-    midddleName?: string;
+    middleName?: string;
 
     @Field()
     @IsString()
@@ -135,7 +152,20 @@ export class CreatePnrInput {
     @IsNotEmpty()
     price: Price;
 
-    @Field()
+    @Field(() => TripType)
+    @IsEnum(TripType)
+    tripType: TripType;
+}
+
+@ObjectType()
+export class CreatePnrOutput {
+    @IsBoolean()
+    success: boolean;
+
+    warning?: WarningDto[];
+
     @IsString()
-    tripType: string;
+    pnrId?: string;
+
+    message?: string;
 }

@@ -11,7 +11,6 @@ export class ApplicationSuccessDto {
 export class WarningMessageDto {
     @Field({ nullable: true })
     code?: string;
-
     @Field()
     content: string;
 }
