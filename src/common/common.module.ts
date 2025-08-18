@@ -14,9 +14,9 @@ import { CacheModule } from '@nestjs/cache-manager';
 import { EmailUtil } from '@/common/utils/email.util';
 import { NormalizePnrResponse } from '@/common/utils/normalize-pnr-response.util';
 import { PnrRepository } from '@/pnr/pnr.repository';
-import { MarkupUtil } from '@/common/utils/markup.utils';
 import { AdminRepository } from '@/admin/admin.repository';
 import { AgencyRepository } from '@/agency/agency.repository';
+import { MarkupUtil } from '@/common/utils/markup.util';
 
 @Module({
     imports: [

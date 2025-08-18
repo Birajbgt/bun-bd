@@ -13,12 +13,9 @@ export class BfmResolver {
     @Query(() => BFMResponse)
     async searchFlights(@Args('input') input: BfmRequestInput, @Context() context: { req: any }): Promise<BFMResponse> {
         try {
-            const authHeader = context.req.headers['authorization'];
-            if (!authHeader) {
-                throw new Error('No token provided');
-            }
-            const token = authHeader.split(' ')[1];
-            return await this.sabreService.searchFlights(input, token);
+            const { req } = context;
+            const user = req.user;
+            return await this.sabreService.searchFlights(input, user);
         } catch (error) {
             this.logger.error(`Error updating markups:`, error);
             throw error;

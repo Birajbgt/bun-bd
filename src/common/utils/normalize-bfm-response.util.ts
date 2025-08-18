@@ -10,7 +10,7 @@ import {
     segmentDTO,
 } from '@/bfm/dtos/sabre-bfm.dto';
 import { formatDescriptionToKgOnly, formatIfPieceCount } from '@/common/utils/baggage.util';
-import { MarkupUtil } from '@/common/utils/markup.utils';
+import { MarkupUtil } from '@/common/utils/markup.util';
 
 @Injectable()
 export class NormalizeResponse {
@@ -232,19 +232,19 @@ export class NormalizeResponse {
 
         return itineraries;
     }
-    normalizeResponse(
+    async normalizeResponse(
         sabreResponse: groupedItineraryResponseDto,
         input: BfmRequestInput,
         userToken: any
-    ): GroupedItineraryResponseDto {
+    ): Promise<GroupedItineraryResponseDto> {
         const data = sabreResponse || {};
         const sortedItineraries = this.getSortedItineraries(data) || [];
 
         if (!sortedItineraries.length) {
             throw new BadRequestException('No itineraries found in Sabre response');
         }
-        const markup = await this.markupUtil.getUserMarkup();
-        this.logger.log('markup', markup);
+        const markups = await this.markupUtil.checkUser(userToken);
+        this.logger.log('markups', markups);
         return {
             statistics: data?.statistics?.itineraryCount || 0,
             messages: data.messages,

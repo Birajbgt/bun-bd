@@ -17,16 +17,17 @@ export class BmfService {
         private readonly tokenUtil: TokenUtil
     ) {}
 
-    async searchFlights(input: BfmRequestInput, token: any): Promise<BFMResponse> {
+    async searchFlights(input: BfmRequestInput, user: any): Promise<BFMResponse> {
         try {
-            const decodedToken = this.tokenUtil.decodeToken(token);
+            const User = user;
+
             const hashKey = this.generateHash(input);
             const cachedData = await this.cacheManager.get<GroupedItineraryResponseDto>(hashKey);
             if (cachedData) {
                 return { hashKey, data: cachedData };
             }
 
-            const response = await this.sabreAdapterService.sabreBfm(input, decodedToken);
+            const response = await this.sabreAdapterService.sabreBfm(input, User);
             // TTL in milliseconds = minutes * 60 * 1000
             await this.cacheManager.set(hashKey, response, 30 * 60 * 1000);
 
