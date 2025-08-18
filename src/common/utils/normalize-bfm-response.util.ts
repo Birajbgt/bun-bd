@@ -1,4 +1,4 @@
-﻿import { BadRequestException, Injectable } from '@nestjs/common';
+﻿import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { BfmRequestInput } from '@/bfm/bfm.schema';
 import { GroupedItineraryResponseDto, PassengerInfoDto, ScheduleDto, SortedItineraryDto } from '@/bfm/dtos/bfm.dto';
 import {
@@ -10,9 +10,12 @@ import {
     segmentDTO,
 } from '@/bfm/dtos/sabre-bfm.dto';
 import { formatDescriptionToKgOnly, formatIfPieceCount } from '@/common/utils/baggage.util';
+import { MarkupUtil } from '@/common/utils/markup.utils';
 
 @Injectable()
 export class NormalizeResponse {
+    private readonly logger = new Logger(NormalizeResponse.name);
+    constructor(private readonly markupUtil: MarkupUtil) {}
     getLegDescriptionFromInput(input: BfmRequestInput): {
         DepartureDate: string;
         DepartureLocation: string;
@@ -32,7 +35,7 @@ export class NormalizeResponse {
             ArrivalLocation: firstSegment.destination,
         };
     }
-    getSortedItineraries(sabreData: groupedItineraryResponseDto): SortedItineraryDto[] {
+    getSortedItineraries(sabreData: groupedItineraryResponseDto, userMarkup: number = 0): SortedItineraryDto[] {
         const itineraries: SortedItineraryDto[] = [];
         const groups = sabreData?.itineraryGroups || [];
         const legDescs = sabreData?.legDescs || [];
@@ -214,7 +217,7 @@ export class NormalizeResponse {
                             currency: totalFare?.currency || 'USD',
                             baseFare: totalFare?.equivalentAmount || 0,
                             taxFare: totalFare?.totalTaxAmount || 0,
-                            totalFare: totalFare?.totalPrice || 0,
+                            totalFare: (totalFare?.totalPrice || 0) + (userMarkup || 0),
                         },
                         itineraryLegDescs: schedules.map((s) => ({
                             departureLocation: s.departureAirport,
@@ -229,13 +232,18 @@ export class NormalizeResponse {
 
         return itineraries;
     }
-    normalizeResponse(sabreResponse: groupedItineraryResponseDto, input: BfmRequestInput): GroupedItineraryResponseDto {
+    async normalizeResponse(
+        sabreResponse: groupedItineraryResponseDto,
+        input: BfmRequestInput
+    ): Promise<GroupedItineraryResponseDto> {
         const data = sabreResponse || {};
         const sortedItineraries = this.getSortedItineraries(data) || [];
 
         if (!sortedItineraries.length) {
             throw new BadRequestException('No itineraries found in Sabre response');
         }
+        const markup = await this.markupUtil.getUserMarkup();
+        this.logger.log('markup', markup);
         return {
             statistics: data?.statistics?.itineraryCount || 0,
             messages: data.messages,
