@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - staging
-    tags:
-      - 'v*'
 
 env:
   STACK_NAME: gotravel_staging
@@ -13,12 +11,12 @@ env:
   ENV_FILE: .env.staging
   RUNNER: gotravel_backend_runner_staging
   IMAGE_NAME: ghcr.io/gotravel-partner/gotravel-backend
-  BRANCH_NAME: staging
 
 jobs:
   build:
     name: Build and Push Docker Image
     runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/staging'
     outputs:
       tags: ${{ steps.meta.outputs.tags }}
     steps:
@@ -34,11 +32,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Generate Docker tags and labels
+      - name: Generate Docker tag
         id: meta
         run: |
-          # Combine branch name and tag/commit
-          IMAGE_TAG="${BRANCH_NAME}-${GITHUB_REF_NAME}"
+          IMAGE_TAG="staging-${GITHUB_SHA::7}"
           echo "tags=${IMAGE_NAME}:${IMAGE_TAG}" >> $GITHUB_OUTPUT
           echo "labels=org.opencontainers.image.source=${GITHUB_REPOSITORY}" >> $GITHUB_OUTPUT
 
