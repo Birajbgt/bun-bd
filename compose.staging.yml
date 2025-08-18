@@ -57,6 +57,7 @@ services:
     environment:
       POSTGRES_USER_FILE: /run/secrets/postgres_user
       POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      POSTGRES_DB: gotravel_staging
     secrets:
       - postgres_user
       - postgres_password
@@ -67,13 +68,17 @@ services:
     ports:
       - "5432:5432"
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U gotravel" ]
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U $(cat /run/secrets/postgres_user) -d gotravel_staging",
+        ]
       interval: 30s
       timeout: 10s
       retries: 3
 
   backend:
-    image: ghcr.io/gotravel-partner/gotravel-backend:staging
+    image: ${IMAGE_TAG:-ghcr.io/gotravel-partner/gotravel-backend:staging}
     deploy:
       mode: replicated
       replicas: 1
@@ -100,7 +105,8 @@ services:
         - traefik.http.services.staging-backend.loadbalancer.server.port=3000
     configs:
       - source: staging_env
-        target: /run/secrets/staging_env
+        target: /app/.env
+        mode: 0644
     networks:
       - backend-staging
       - traefik-staging
@@ -115,7 +121,7 @@ secrets:
 
 configs:
   staging_env:
-    file: .env
+    external: true
 
 volumes:
   traefik-staging-certificates:
