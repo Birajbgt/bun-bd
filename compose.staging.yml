@@ -115,7 +115,7 @@ secrets:
 
 configs:
   staging_env:
-    file: .env.staging
+    file: .env
 
 volumes:
   traefik-staging-certificates:
