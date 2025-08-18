@@ -58,8 +58,15 @@ jobs:
   deploy:
     name: Deploy to server
     needs: build
-    runs-on:  gotravel_backend_runner_staging
+    runs-on: gotravel_backend_runner_staging
     steps:
+      - name: Checkout (sparse)
+        uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            compose.staging.yml
+          sparse-checkout-cone-mode: false
+
       - name: Login to GitHub Container Registry
         uses: docker/login-action@v3
         with:
@@ -73,4 +80,4 @@ jobs:
         run: doppler secrets download --no-file --format env | sed 's/^"\(.*\)"$/\1/; s/^\(.*\)\"$/\1/g; s/\"//g' > .env
 
       - name: Update Docker stack
-        run: docker stack deploy -c compose.staging.yml  gotravel_staging
+        run: docker stack deploy -c compose.staging.yml gotravel_staging
