@@ -1,0 +1,78 @@
+name: Deploy Staging
+
+on:
+  push:
+    branches:
+      - staging
+    tags:
+      - 'v*'
+
+env:
+  STACK_NAME: gotravel_staging
+  COMPOSE_FILE: compose.staging.yml
+  ENV_FILE: .env.staging
+  RUNNER: gotravel_backend_runner_staging
+  IMAGE_NAME: ghcr.io/gotravel-partner/gotravel-backend
+  BRANCH_NAME: staging
+
+jobs:
+  build:
+    name: Build and Push Docker Image
+    runs-on: ubuntu-latest
+    outputs:
+      tags: ${{ steps.meta.outputs.tags }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js and pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+          node-version: 24
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Docker tags and labels
+        id: meta
+        run: |
+          # Combine branch name and tag/commit
+          IMAGE_TAG="${BRANCH_NAME}-${GITHUB_REF_NAME}"
+          echo "tags=${IMAGE_NAME}:${IMAGE_TAG}" >> $GITHUB_OUTPUT
+          echo "labels=org.opencontainers.image.source=${GITHUB_REPOSITORY}" >> $GITHUB_OUTPUT
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+  deploy:
+    name: Deploy to server
+    needs: build
+    runs-on: ${{ env.RUNNER }}
+    steps:
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download Doppler Secrets
+        env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+        run: doppler secrets download --no-file --format env | sed 's/^"\(.*\)"$/\1/; s/^\(.*\)\"$/\1/g; s/\"//g' > ${{ env.ENV_FILE }}
+
+      - name: Update Docker stack
+        run: docker stack deploy -c ${{ env.COMPOSE_FILE }} ${{ env.STACK_NAME }}
