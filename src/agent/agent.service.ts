@@ -17,21 +17,14 @@ export class AgentService {
     ) {}
 
     async createAgent(input: CreateAgentRequest, agency: any): Promise<string> {
-        const agencyEntity = await this.agencyRepo.getAgencyById(agency?.id);
-        console.log(agencyEntity);
-        if (!agencyEntity) {
-            throw new InternalServerErrorException('agency not found');
-        }
-        if (!agencyEntity.name) {
-            throw new InternalServerErrorException('agency name not found');
-        }
+        const agencyId = agency;
         try {
             const hashedPassword = await this.bcryptUtil.hashPassword(input.password);
             const agency = plainToInstance(Agent, {
                 ...input,
                 dateOfBirth: input.dateOfBirth ? new Date(input.dateOfBirth).getTime() : null,
                 hashedPassword,
-                name: agencyEntity.name,
+                agencyId: agencyId,
             });
             return await this.repo.createAgent(agency);
         } catch (error) {

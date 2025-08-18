@@ -47,6 +47,7 @@ type AgencyEntity {
 
 type Agent {
   address: String
+  agencyId: String!
   dateOfBirth: Float
   email: String!
   gender: UserGender

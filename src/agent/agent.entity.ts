@@ -7,8 +7,12 @@ import { CommonUserEntity } from '@/common/entities/common-user.entity';
 @ObjectType()
 export class Agent extends CommonUserEntity {
     @Field(() => String)
-    @Column({ name: 'name', type: 'varchar', nullable: false })
+    @Column({ name: 'name', type: 'varchar', nullable: true })
     @MinLength(2)
     @MaxLength(50)
     name: string;
+
+    @Field(() => String)
+    @Column({ name: 'agency_id', type: 'varchar', nullable: false })
+    agencyId: string;
 }
