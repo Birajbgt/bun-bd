@@ -5,6 +5,10 @@ on:
     branches:
       - staging
 
+permissions:
+  packages: write
+  contents: read
+
 jobs:
   build:
     name: Build and Push Docker Image
