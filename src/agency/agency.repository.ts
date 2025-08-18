@@ -42,7 +42,18 @@ export class AgencyRepository {
                 where: {
                     id,
                 },
-                select: ['id', 'name', 'email', 'phone', 'nationality', 'address', 'dateOfBirth', 'gender'],
+                select: [
+                    'id',
+                    'name',
+                    'email',
+                    'phone',
+                    'nationality',
+                    'address',
+                    'dateOfBirth',
+                    'gender',
+                    'MarkupValue',
+                    'MarkupLimit',
+                ],
             });
 
             if (!agency) {
@@ -90,6 +101,7 @@ export class AgencyRepository {
     async updateMarkup(id: string, input: UpdateAgencyMarkupInput): Promise<AgencyEntity | null> {
         try {
             const agencyRepo = this.dataSource.getRepository(AgencyEntity);
+            this.logger.log('id', id);
             const agency = await agencyRepo.findOne({ where: { id } });
             if (!agency) {
                 this.logger.warn(`Agency with ID ${id} not found for markup update`);
