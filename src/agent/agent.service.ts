@@ -4,7 +4,6 @@ import { plainToInstance } from 'class-transformer';
 import { AgentRepository } from '@/agent/agent.repository';
 import { Agent } from '@/agent/agent.entity';
 import { CreateAgentRequest } from '@/agent/agent.schema';
-import { AgencyRepository } from '@/agency/agency.repository';
 
 @Injectable()
 export class AgentService {
@@ -13,7 +12,6 @@ export class AgentService {
     constructor(
         private readonly repo: AgentRepository,
         private readonly bcryptUtil: BcryptUtil,
-        private readonly agencyRepo: AgencyRepository
     ) {}
 
     async createAgent(input: CreateAgentRequest, agency: any): Promise<string> {

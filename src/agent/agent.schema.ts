@@ -1,13 +1,5 @@
 import { Field, InputType, ObjectType } from '@nestjs/graphql';
-import {
-    IsDateString,
-    IsEmail,
-    IsNotEmpty,
-    IsPhoneNumber,
-    IsString,
-    MaxLength,
-    MinLength,
-} from 'class-validator';
+import { IsDateString, IsEmail, IsNotEmpty, IsPhoneNumber, IsString, MaxLength, MinLength } from 'class-validator';
 import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
 import { Agent } from '@/agent/agent.entity';
 
