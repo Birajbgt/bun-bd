@@ -111,7 +111,7 @@ services:
       - type: tmpfs
         target: /tmp
         tmpfs:
-          size: 100M
+          size: 104857600
     networks:
       - backend-staging
     ports:
