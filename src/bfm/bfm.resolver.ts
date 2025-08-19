@@ -1,4 +1,4 @@
-import { Resolver, Query, Args, Context } from '@nestjs/graphql';
+import { Resolver, Query, Args, Context, Mutation } from '@nestjs/graphql';
 import { BmfService } from '@/bfm/bfm.service';
 import { BfmRequestInput } from '@/bfm/bfm.schema';
 import { BFMResponse } from '@/bfm/dtos/bfm.dto';
@@ -11,11 +11,11 @@ export class BfmResolver {
     constructor(private readonly sabreService: BmfService) {}
 
     @Query(() => BFMResponse)
-    async searchFlights(@Args('input') input: BfmRequestInput, @Context() context: { req: any }): Promise<BFMResponse> {
+    async searchFlights(@Args('input') input: BfmRequestInput, @Context() context: any): Promise<BFMResponse> {
         try {
             const { req } = context;
-            const user = req.user;
-            return await this.sabreService.searchFlights(input, user);
+            const agencyId = req.user?.id;
+            return await this.sabreService.searchFlights(input, agencyId);
         } catch (error) {
             this.logger.error(`Error updating markups:`, error);
             throw error;
