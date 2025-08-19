@@ -23,6 +23,8 @@ COPY --from=builder --chown=nestjs:nestjs /app/.env .env
 COPY --from=deps --chown=nestjs:nestjs /app/node_modules ./node_modules
 COPY --from=builder --chown=nestjs:nestjs /app/dist ./dist
 COPY --from=builder --chown=nestjs:nestjs /app/package.json ./
+# Add this line to copy the templates directory
+COPY --from=builder --chown=nestjs:nestjs /app/src/templates ./src/templates
 
 USER nestjs
 
