@@ -19,17 +19,13 @@ WORKDIR /app
 RUN addgroup --system --gid 1001 nestjs && \
     adduser --system --uid 1001 nestjs
 
-COPY --from=builder --chown=nestjs:nestjs /app/.env .env
-COPY --from=deps --chown=nestjs:nestjs /app/node_modules ./node_modules
 COPY --from=builder --chown=nestjs:nestjs /app/dist ./dist
+COPY --from=deps --chown=nestjs:nestjs /app/node_modules ./node_modules
+COPY --from=builder --chown=nestjs:nestjs /app/.env .env
 COPY --from=builder --chown=nestjs:nestjs /app/package.json ./
-COPY --from=builder --chown=nestjs:nestjs /app/src/templates ./src/templates
 
 USER nestjs
 
 EXPOSE 3000
-
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD node --version || exit 1
 
 CMD ["node", "dist/main"]
