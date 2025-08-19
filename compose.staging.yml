@@ -4,24 +4,15 @@ services:
   traefik:
     image: traefik:v3.5.0
     command:
-      # API & Dashboard
       - --api.dashboard=true
-
-      # Swarm Provider (v3 syntax - replaces deprecated docker.swarmMode)
       - --providers.swarm.endpoint=unix:///var/run/docker.sock
       - --providers.swarm.watch=true
       - --providers.swarm.exposedbydefault=false
       - --providers.swarm.network=traefik-staging
-
-      # EntryPoints
       - --entrypoints.web.address=:80
       - --entrypoints.websecure.address=:443
-
-      # HTTP to HTTPS redirect
       - --entrypoints.web.http.redirections.entrypoint.to=websecure
       - --entrypoints.web.http.redirections.entrypoint.scheme=https
-
-      # Let's Encrypt
       - --certificatesresolvers.letsencrypt.acme.tlschallenge=true
       - --certificatesresolvers.letsencrypt.acme.email=admin@gotravelpartner.com.au
       - --certificatesresolvers.letsencrypt.acme.storage=/certificates/acme.json
@@ -30,7 +21,7 @@ services:
       replicas: 1
       placement:
         constraints:
-          - node.role == manager # Needs Docker socket access
+          - node.role == manager
       resources:
         limits:
           memory: 256M
@@ -44,18 +35,24 @@ services:
         max_attempts: 3
       labels:
         - traefik.enable=true
-
-        # SECURE Traefik Dashboard with Basic Auth
         - traefik.http.routers.staging-traefik.rule=Host(`dashboard.gotravelpartner.com.au`)
         - traefik.http.routers.staging-traefik.entrypoints=websecure
         - traefik.http.routers.staging-traefik.tls=true
         - traefik.http.routers.staging-traefik.tls.certresolver=letsencrypt
         - traefik.http.routers.staging-traefik.service=api@internal
-
-        # Add Basic Auth Middleware
+        - traefik.http.middlewares.dashboard-auth.basicauth.users=admin:$2y$05$PH8PlP9vyeG1SHhsK9o9VudeVrY7A1JCMzOf7u8acZTOAu/s5OX/e
         - traefik.http.routers.staging-traefik.middlewares=dashboard-auth
-        - traefik.http.middlewares.dashboard-auth.basicauth.users=admin:$apr1$WOlCbaWg$cIBZBypcB8s8Ey8CBdCtK1
-
+        - traefik.http.middlewares.secure-headers.headers.stsSeconds=31536000
+        - traefik.http.middlewares.secure-headers.headers.stsIncludeSubdomains=true
+        - traefik.http.middlewares.secure-headers.headers.stsPreload=true
+        - traefik.http.middlewares.secure-headers.headers.contentTypeNosniff=true
+        - traefik.http.middlewares.secure-headers.headers.browserXssFilter=true
+        - traefik.http.middlewares.secure-headers.headers.frameDeny=true
+        - traefik.http.middlewares.secure-headers.headers.referrerPolicy=no-referrer
+        - traefik.http.middlewares.gzip.compress=true
+        - traefik.http.serversTransports.staging-transport.forwardingTimeouts.dialTimeout=45s
+        - traefik.http.serversTransports.staging-transport.forwardingTimeouts.responseHeaderTimeout=60s
+        - traefik.http.serversTransports.staging-transport.forwardingTimeouts.readTimeout=300s
         - traefik.http.services.staging-traefik.loadbalancer.server.port=8080
     ports:
       - "80:80"
@@ -134,7 +131,10 @@ services:
         - traefik.http.routers.staging-backend.entrypoints=websecure
         - traefik.http.routers.staging-backend.tls=true
         - traefik.http.routers.staging-backend.tls.certresolver=letsencrypt
+        - traefik.http.routers.staging-backend.middlewares=gzip,secure-headers
         - traefik.http.services.staging-backend.loadbalancer.server.port=3000
+        - traefik.http.services.staging-backend.loadbalancer.passhostheader=true
+        - traefik.http.services.staging-backend.loadbalancer.serversTransport=staging-transport
     configs:
       - source: staging_env
         target: /app/.env
