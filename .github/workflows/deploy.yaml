@@ -56,6 +56,12 @@ jobs:
           sparse-checkout: compose.staging.yml
           sparse-checkout-cone-mode: false
 
+      - name: Install Doppler CLI
+        run: |
+          if ! command -v doppler &> /dev/null; then
+            curl -Ls https://cli.doppler.com/install.sh | sudo sh
+          fi
+
       - name: Login to GitHub Container Registry
         uses: docker/login-action@v3
         with:
@@ -73,10 +79,13 @@ jobs:
           echo "${{ secrets.POSTGRES_USER }}" | docker secret create postgres_user - 2>/dev/null || true
           echo "${{ secrets.POSTGRES_PASSWORD }}" | docker secret create postgres_password - 2>/dev/null || true
 
-      - name: Create Docker configs
+      - name: Update Docker configs
         run: |
           docker config rm staging_env 2>/dev/null || true
-          docker config create staging_env .env
+
+          if ! docker config create staging_env .env 2>/dev/null; then
+            echo "Config exists and is in use. Using existing config for deployment."
+          fi
 
       - name: Deploy Docker stack
         env:
