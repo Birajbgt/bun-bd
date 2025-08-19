@@ -44,11 +44,18 @@ services:
         max_attempts: 3
       labels:
         - traefik.enable=true
+
+        # SECURE Traefik Dashboard with Basic Auth
         - traefik.http.routers.staging-traefik.rule=Host(`dashboard.gotravelpartner.com.au`)
         - traefik.http.routers.staging-traefik.entrypoints=websecure
         - traefik.http.routers.staging-traefik.tls=true
         - traefik.http.routers.staging-traefik.tls.certresolver=letsencrypt
         - traefik.http.routers.staging-traefik.service=api@internal
+
+        # Add Basic Auth Middleware
+        - traefik.http.routers.staging-traefik.middlewares=dashboard-auth
+        - traefik.http.middlewares.dashboard-auth.basicauth.users=admin:$apr1$WOlCbaWg$cIBZBypcB8s8Ey8CBdCtK1
+
         - traefik.http.services.staging-traefik.loadbalancer.server.port=8080
     ports:
       - "80:80"
