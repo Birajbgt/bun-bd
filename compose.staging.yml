@@ -16,9 +16,6 @@ services:
       - --certificatesresolvers.letsencrypt.acme.tlschallenge=true
       - --certificatesresolvers.letsencrypt.acme.email=admin@gotravelpartner.com.au
       - --certificatesresolvers.letsencrypt.acme.storage=/certificates/acme.json
-      - --log.level=INFO
-      - --accesslog=true
-      - --metrics.prometheus=true
     deploy:
       mode: replicated
       replicas: 1
@@ -36,10 +33,6 @@ services:
         condition: on-failure
         delay: 5s
         max_attempts: 3
-      update_config:
-        parallelism: 1
-        delay: 10s
-        failure_action: rollback
       labels:
         - traefik.enable=true
         - traefik.http.routers.staging-traefik.rule=Host(`stagingapi.gotravel.com.au`)
@@ -48,28 +41,14 @@ services:
         - traefik.http.routers.staging-traefik.tls.certresolver=letsencrypt
         - traefik.http.routers.staging-traefik.service=api@internal
         - traefik.http.services.staging-traefik.loadbalancer.server.port=8080
-        # Security headers
-        - traefik.http.middlewares.staging-headers.headers.customrequestheaders.X-Forwarded-Proto=https
-        - traefik.http.middlewares.staging-headers.headers.sslredirect=true
-        - traefik.http.routers.staging-traefik.middlewares=staging-headers
     ports:
-      - target: 80
-        published: 80
-        mode: host
-      - target: 443
-        published: 443
-        mode: host
+      - "80:80"
+      - "443:443"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - traefik-staging-certificates:/certificates
     networks:
       - traefik-staging
-    healthcheck:
-      test: ["CMD", "traefik", "healthcheck"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
 
   postgres:
     image: postgres:17-alpine
@@ -79,70 +58,45 @@ services:
       placement:
         constraints:
           - node.role == manager
-        preferences:
-          - spread: node.labels.disk_type==ssd
       resources:
         limits:
-          memory: 1024M
-          cpus: "0.5"
-        reservations:
           memory: 512M
-          cpus: "0.2"
+          cpus: "0.3"
+        reservations:
+          memory: 256M
+          cpus: "0.1"
       restart_policy:
         condition: on-failure
         delay: 10s
-        max_attempts: 5
-      update_config:
-        parallelism: 1
-        delay: 30s
-        failure_action: rollback
-        order: stop-first
+        max_attempts: 3
     environment:
       POSTGRES_USER_FILE: /run/secrets/postgres_user
       POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
       POSTGRES_DB: gotravel
-      # Performance tuning
-      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --auth-local=scram-sha-256"
     secrets:
       - postgres_user
       - postgres_password
     volumes:
       - postgres_staging_data:/var/lib/postgresql/data
-      - type: tmpfs
-        target: /tmp
-        tmpfs:
-          size: 104857600
     networks:
       - backend-staging
     ports:
-      - target: 5432
-        published: 5432
-        mode: host
+      - "5432:5432"
     healthcheck:
       test:
         [
           "CMD-SHELL",
           "pg_isready -U $$(cat /run/secrets/postgres_user) -d gotravel",
         ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
   backend:
     image: ${IMAGE_TAG:-ghcr.io/gotravel-partner/gotravel-backend:staging}
     deploy:
       mode: replicated
       replicas: 2
-      placement:
-        max_replicas_per_node: 1
-        constraints:
-          - node.role == worker || node.role == manager
       resources:
         limits:
           cpus: "0.5"
@@ -154,18 +108,10 @@ services:
         condition: on-failure
         delay: 5s
         max_attempts: 3
-        window: 60s
       update_config:
         parallelism: 1
         delay: 10s
         failure_action: rollback
-        monitor: 30s
-        order: start-first
-      rollback_config:
-        parallelism: 1
-        delay: 5s
-        failure_action: pause
-        monitor: 30s
       labels:
         - traefik.enable=true
         - traefik.http.routers.staging-backend.rule=Host(`stagingapi.gotravelpartner.com.au`)
@@ -173,14 +119,6 @@ services:
         - traefik.http.routers.staging-backend.tls=true
         - traefik.http.routers.staging-backend.tls.certresolver=letsencrypt
         - traefik.http.services.staging-backend.loadbalancer.server.port=3000
-        # Health check and load balancing
-        - traefik.http.services.staging-backend.loadbalancer.healthcheck.interval=30s
-        - traefik.http.services.staging-backend.loadbalancer.healthcheck.timeout=5s
-        # Security and performance
-        - traefik.http.middlewares.staging-backend-ratelimit.ratelimit.burst=100
-        - traefik.http.middlewares.staging-backend-ratelimit.ratelimit.average=50
-        - traefik.http.middlewares.staging-backend-compress.compress=true
-        - traefik.http.routers.staging-backend.middlewares=staging-backend-ratelimit,staging-backend-compress
     configs:
       - source: staging_env
         target: /app/.env
@@ -188,17 +126,6 @@ services:
     networks:
       - backend-staging
       - traefik-staging
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 60s
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
     depends_on:
       - postgres
 
@@ -214,20 +141,12 @@ configs:
 
 volumes:
   traefik-staging-certificates:
-    driver: local
   postgres_staging_data:
-    driver: local
-  redis_staging_data:
-    driver: local
 
 networks:
   traefik-staging:
     driver: overlay
     attachable: true
-    driver_opts:
-      encrypted: "true"
   backend-staging:
     driver: overlay
     attachable: true
-    driver_opts:
-      encrypted: "true"
