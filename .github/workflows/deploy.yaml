@@ -93,8 +93,6 @@ jobs:
 
       - name: Deploy Docker stack
         run: |
-          sed -i "s|ghcr.io/gotravel-partner/gotravel-backend:staging-latest|${{ needs.build.outputs.tags }}|g" compose.staging.yml
-
+          export IMAGE_TAG="${{ needs.build.outputs.tags }}"
           docker pull ${{ needs.build.outputs.tags }}
-
           docker stack deploy --with-registry-auth -c compose.staging.yml gotravel_staging
