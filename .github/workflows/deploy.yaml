@@ -98,6 +98,5 @@ jobs:
           # Update compose file with new image tag
           sed -i "s|ghcr.io/gotravel-partner/gotravel-backend:staging-latest|${{ needs.build.outputs.tags }}|g" compose.staging.yml
 
-          # Deploy stack and force service update
-          docker stack deploy --with-registry-auth -c compose.staging.yml gotravel_staging
-          docker service update --force --image ${{ needs.build.outputs.tags }} gotravel_staging_backend
+          # Deploy stack - Docker Swarm will handle the update automatically
+          docker stack deploy -c compose.staging.yml gotravel_staging
