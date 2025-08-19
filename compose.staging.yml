@@ -4,15 +4,24 @@ services:
   traefik:
     image: traefik:v3.5.0
     command:
+      # API & Dashboard
       - --api.dashboard=true
-      - --providers.docker=true
-      - --providers.docker.swarmMode=true
-      - --providers.docker.exposedByDefault=false
-      - --providers.docker.network=traefik-staging
+
+      # Swarm Provider (v3 syntax - replaces deprecated docker.swarmMode)
+      - --providers.swarm.endpoint=unix:///var/run/docker.sock
+      - --providers.swarm.watch=true
+      - --providers.swarm.exposedbydefault=false
+      - --providers.swarm.network=traefik-staging
+
+      # EntryPoints
       - --entrypoints.web.address=:80
       - --entrypoints.websecure.address=:443
+
+      # HTTP to HTTPS redirect
       - --entrypoints.web.http.redirections.entrypoint.to=websecure
       - --entrypoints.web.http.redirections.entrypoint.scheme=https
+
+      # Let's Encrypt
       - --certificatesresolvers.letsencrypt.acme.tlschallenge=true
       - --certificatesresolvers.letsencrypt.acme.email=admin@gotravelpartner.com.au
       - --certificatesresolvers.letsencrypt.acme.storage=/certificates/acme.json
@@ -21,7 +30,7 @@ services:
       replicas: 1
       placement:
         constraints:
-          - node.role == manager
+          - node.role == manager # Needs Docker socket access
       resources:
         limits:
           memory: 256M
