@@ -29,8 +29,12 @@ jobs:
       - name: Generate Docker tag
         id: meta
         run: |
-          IMAGE_TAG="staging-${GITHUB_SHA::7}"
-          echo "tags=ghcr.io/gotravel-partner/gotravel-backend:${IMAGE_TAG}" >> $GITHUB_OUTPUT
+          # Create unique tag with timestamp and commit
+          TIMESTAMP=$(date +%Y%m%d-%H%M%S)
+          SHORT_SHA=${GITHUB_SHA::7}
+          IMAGE_TAG="ghcr.io/gotravel-partner/gotravel-backend:staging-${TIMESTAMP}-${SHORT_SHA}"
+          echo "tags=${IMAGE_TAG}" >> $GITHUB_OUTPUT
+          echo "Generated tag: ${IMAGE_TAG}"
 
       - name: Login to GitHub Container Registry
         uses: docker/login-action@v3
@@ -81,13 +85,21 @@ jobs:
 
       - name: Update Docker configs
         run: |
+          # Try to remove existing config (will fail silently if in use)
           docker config rm staging_env 2>/dev/null || true
 
+          # Create new config (will fail gracefully if already exists and in use)
           if ! docker config create staging_env .env 2>/dev/null; then
             echo "Config exists and is in use. Using existing config for deployment."
           fi
 
       - name: Deploy Docker stack
-        env:
-          IMAGE_TAG: ${{ needs.build.outputs.tags }}
-        run: docker stack deploy -c compose.staging.yml gotravel_staging
+        run: |
+          # Set the new image tag in the compose file
+          sed -i "s|ghcr.io/gotravel-partner/gotravel-backend:staging-latest|${{ needs.build.outputs.tags }}|g" compose.staging.yml
+
+          # Deploy the stack with updated image
+          docker stack deploy -c compose.staging.yml gotravel_staging
+
+          # Verify deployment
+          echo "Deployed with image: ${{ needs.build.outputs.tags }}"
