@@ -44,7 +44,7 @@ services:
         max_attempts: 3
       labels:
         - traefik.enable=true
-        - traefik.http.routers.staging-traefik.rule=Host(`stagingapi.gotravel.com.au`)
+        - traefik.http.routers.staging-traefik.rule=Host(`dashboard.gotravelpartner.com.au`)
         - traefik.http.routers.staging-traefik.entrypoints=websecure
         - traefik.http.routers.staging-traefik.tls=true
         - traefik.http.routers.staging-traefik.tls.certresolver=letsencrypt
@@ -105,7 +105,7 @@ services:
     image: ${IMAGE_TAG:-ghcr.io/gotravel-partner/gotravel-backend:staging}
     deploy:
       mode: replicated
-      replicas: 2
+      replicas: 1
       resources:
         limits:
           cpus: "0.5"
