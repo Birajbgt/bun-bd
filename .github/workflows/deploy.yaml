@@ -95,11 +95,9 @@ jobs:
 
       - name: Deploy Docker stack
         run: |
-          # Set the new image tag in the compose file
+          # Update compose file with new image tag
           sed -i "s|ghcr.io/gotravel-partner/gotravel-backend:staging-latest|${{ needs.build.outputs.tags }}|g" compose.staging.yml
 
-          # Deploy the stack with updated image
-          docker stack deploy -c compose.staging.yml gotravel_staging
-
-          # Verify deployment
-          echo "Deployed with image: ${{ needs.build.outputs.tags }}"
+          # Deploy stack and force service update
+          docker stack deploy --with-registry-auth -c compose.staging.yml gotravel_staging
+          docker service update --force --image ${{ needs.build.outputs.tags }} gotravel_staging_backend
