@@ -6,34 +6,70 @@ services:
     command:
       - --api.dashboard=true
       - --providers.docker=true
+      - --providers.docker.swarmMode=true
       - --providers.docker.exposedByDefault=false
       - --providers.docker.network=traefik-staging
       - --entrypoints.web.address=:80
       - --entrypoints.websecure.address=:443
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
       - --certificatesresolvers.letsencrypt.acme.tlschallenge=true
       - --certificatesresolvers.letsencrypt.acme.email=admin@gotravelpartner.com.au
       - --certificatesresolvers.letsencrypt.acme.storage=/certificates/acme.json
+      - --log.level=INFO
+      - --accesslog=true
+      - --metrics.prometheus=true
     deploy:
       mode: replicated
       replicas: 1
       placement:
         constraints:
           - node.role == manager
+      resources:
+        limits:
+          memory: 256M
+          cpus: "0.2"
+        reservations:
+          memory: 128M
+          cpus: "0.1"
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+      update_config:
+        parallelism: 1
+        delay: 10s
+        failure_action: rollback
       labels:
         - traefik.enable=true
         - traefik.http.routers.staging-traefik.rule=Host(`stagingapi.gotravel.com.au`)
+        - traefik.http.routers.staging-traefik.entrypoints=websecure
         - traefik.http.routers.staging-traefik.tls=true
         - traefik.http.routers.staging-traefik.tls.certresolver=letsencrypt
         - traefik.http.routers.staging-traefik.service=api@internal
         - traefik.http.services.staging-traefik.loadbalancer.server.port=8080
+        # Security headers
+        - traefik.http.middlewares.staging-headers.headers.customrequestheaders.X-Forwarded-Proto=https
+        - traefik.http.middlewares.staging-headers.headers.sslredirect=true
+        - traefik.http.routers.staging-traefik.middlewares=staging-headers
     ports:
-      - "80:80"
-      - "443:443"
+      - target: 80
+        published: 80
+        mode: host
+      - target: 443
+        published: 443
+        mode: host
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - traefik-staging-certificates:/certificates
     networks:
       - traefik-staging
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
   postgres:
     image: postgres:17-alpine
@@ -43,66 +79,108 @@ services:
       placement:
         constraints:
           - node.role == manager
+        preferences:
+          - spread: node.labels.disk_type==ssd
       resources:
         limits:
-          memory: 512M
-          cpus: "0.3"
+          memory: 1024M
+          cpus: "0.5"
         reservations:
-          memory: 256M
-          cpus: "0.1"
+          memory: 512M
+          cpus: "0.2"
       restart_policy:
         condition: on-failure
         delay: 10s
-        max_attempts: 3
+        max_attempts: 5
+      update_config:
+        parallelism: 1
+        delay: 30s
+        failure_action: rollback
+        order: stop-first
     environment:
       POSTGRES_USER_FILE: /run/secrets/postgres_user
       POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
-      POSTGRES_DB: gotravel_staging
+      POSTGRES_DB: gotravel
+      # Performance tuning
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --auth-local=scram-sha-256"
     secrets:
       - postgres_user
       - postgres_password
     volumes:
       - postgres_staging_data:/var/lib/postgresql/data
+      - type: tmpfs
+        target: /tmp
+        tmpfs:
+          size: 100M
     networks:
       - backend-staging
     ports:
-      - "5432:5432"
+      - target: 5432
+        published: 5432
+        mode: host
     healthcheck:
       test:
         [
           "CMD-SHELL",
-          "pg_isready -U $(cat /run/secrets/postgres_user) -d gotravel_staging",
+          "pg_isready -U $$(cat /run/secrets/postgres_user) -d gotravel",
         ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   backend:
     image: ${IMAGE_TAG:-ghcr.io/gotravel-partner/gotravel-backend:staging}
     deploy:
       mode: replicated
-      replicas: 1
+      replicas: 2
+      placement:
+        max_replicas_per_node: 1
+        constraints:
+          - node.role == worker || node.role == manager
       resources:
         limits:
-          cpus: "0.3"
+          cpus: "0.5"
           memory: 512M
         reservations:
-          cpus: "0.1"
-          memory: 128M
+          cpus: "0.2"
+          memory: 256M
       restart_policy:
         condition: on-failure
-        delay: 10s
+        delay: 5s
         max_attempts: 3
+        window: 60s
       update_config:
         parallelism: 1
-        delay: 5s
+        delay: 10s
         failure_action: rollback
+        monitor: 30s
+        order: start-first
+      rollback_config:
+        parallelism: 1
+        delay: 5s
+        failure_action: pause
+        monitor: 30s
       labels:
         - traefik.enable=true
         - traefik.http.routers.staging-backend.rule=Host(`stagingapi.gotravelpartner.com.au`)
         - traefik.http.routers.staging-backend.entrypoints=websecure
+        - traefik.http.routers.staging-backend.tls=true
         - traefik.http.routers.staging-backend.tls.certresolver=letsencrypt
         - traefik.http.services.staging-backend.loadbalancer.server.port=3000
+        # Health check and load balancing
+        - traefik.http.services.staging-backend.loadbalancer.healthcheck.interval=30s
+        - traefik.http.services.staging-backend.loadbalancer.healthcheck.timeout=5s
+        # Security and performance
+        - traefik.http.middlewares.staging-backend-ratelimit.ratelimit.burst=100
+        - traefik.http.middlewares.staging-backend-ratelimit.ratelimit.average=50
+        - traefik.http.middlewares.staging-backend-compress.compress=true
+        - traefik.http.routers.staging-backend.middlewares=staging-backend-ratelimit,staging-backend-compress
     configs:
       - source: staging_env
         target: /app/.env
@@ -110,6 +188,17 @@ services:
     networks:
       - backend-staging
       - traefik-staging
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     depends_on:
       - postgres
 
@@ -125,12 +214,20 @@ configs:
 
 volumes:
   traefik-staging-certificates:
+    driver: local
   postgres_staging_data:
+    driver: local
+  redis_staging_data:
+    driver: local
 
 networks:
   traefik-staging:
     driver: overlay
     attachable: true
+    driver_opts:
+      encrypted: "true"
   backend-staging:
     driver: overlay
     attachable: true
+    driver_opts:
+      encrypted: "true"
