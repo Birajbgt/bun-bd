@@ -39,7 +39,13 @@ export class EmailUtil implements OnModuleInit {
     }
 
     private async loadTemplates() {
-        const templatesDir = path.resolve(process.cwd(), 'src/templates/emails');
+        const templatesDir = this.configService.get<string>('EMAIL_TEMPLATES_PATH');
+
+        if (!templatesDir) {
+            this.logger.warn('EMAIL_TEMPLATES_PATH not set, skipping template loading');
+            throw new Error('EMAIL_TEMPLATES_PATH not set, skipping template loading');
+        }
+
         try {
             const templateFolders = await fs.readdir(templatesDir, { withFileTypes: true });
             for (const folder of templateFolders) {
