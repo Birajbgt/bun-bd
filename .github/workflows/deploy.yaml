@@ -85,18 +85,16 @@ jobs:
 
       - name: Update Docker configs
         run: |
-          # Try to remove existing config (will fail silently if in use)
           docker config rm staging_env 2>/dev/null || true
 
-          # Create new config (will fail gracefully if already exists and in use)
           if ! docker config create staging_env .env 2>/dev/null; then
             echo "Config exists and is in use. Using existing config for deployment."
           fi
 
       - name: Deploy Docker stack
         run: |
-          # Update compose file with new image tag
           sed -i "s|ghcr.io/gotravel-partner/gotravel-backend:staging-latest|${{ needs.build.outputs.tags }}|g" compose.staging.yml
 
-          # Deploy stack - Docker Swarm will handle the update automatically
-          docker stack deploy -c compose.staging.yml gotravel_staging
+          docker pull ${{ needs.build.outputs.tags }}
+
+          docker stack deploy --with-registry-auth -c compose.staging.yml gotravel_staging
