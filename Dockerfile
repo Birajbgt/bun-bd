@@ -19,8 +19,10 @@ WORKDIR /app
 RUN addgroup --system --gid 1001 nestjs && \
     adduser --system --uid 1001 nestjs
 
+RUN mkdir -p /app/src && chown -R nestjs:nestjs /app
+
 COPY --from=builder --chown=nestjs:nestjs /app/dist ./dist
-COPY --from=builder --chown=nestjs:nestjs /app/src/templates ./templates
+COPY --from=builder --chown=nestjs:nestjs /app/src/templates ./src/templates
 COPY --from=deps --chown=nestjs:nestjs /app/node_modules ./node_modules
 COPY --from=builder --chown=nestjs:nestjs /app/.env .env
 COPY --from=builder --chown=nestjs:nestjs /app/package.json ./
