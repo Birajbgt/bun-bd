@@ -166,9 +166,9 @@ services:
       start_period: 60s
 
 secrets:
-  develop_postgres_user_${CONFIG_VERSION}:
+  develop_postgres_user:
     external: true
-  develop_postgres_password_${CONFIG_VERSION}:
+  develop_postgres_password:
     external: true
 
 configs:

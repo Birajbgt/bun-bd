@@ -169,9 +169,9 @@ services:
       start_period: 60s
 
 secrets:
-  staging_postgres_user_${CONFIG_VERSION}:
+  staging_postgres_user:
     external: true
-  staging_postgres_password_${CONFIG_VERSION}:
+  staging_postgres_password:
     external: true
 
 configs:
