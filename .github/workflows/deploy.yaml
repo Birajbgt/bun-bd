@@ -61,17 +61,6 @@ jobs:
             Makefile
           sparse-checkout-cone-mode: false
 
-      - name: Download Build Artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: build-artifacts
-
-      - name: Install Doppler CLI
-        run: |
-          if ! command -v doppler &> /dev/null; then
-            curl -Ls https://cli.doppler.com/install.sh | sudo sh
-          fi
-
       - name: Deploy to Environment
         env:
           DOPPLER_TOKEN: ${{ secrets.doppler_token }}      # Doppler token for secrets
