@@ -11,5 +11,5 @@ jobs:
     uses: ./.github/workflows/template.yaml
     with:
       environment: develop
-      runner: gotravel_backend_runner_develop
+      runner: develop
     secrets: inherit
