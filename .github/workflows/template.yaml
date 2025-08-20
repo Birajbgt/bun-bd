@@ -3,6 +3,10 @@ name: Deploy Environment
 on:
   workflow_call:
     inputs:
+      doppler_token:
+        description: "Service token for doppler config"
+        type: string
+        required: true
       environment:
         description: "Environment to deploy to (develop, staging, production)"
         type: string
@@ -13,8 +17,8 @@ on:
         required: true
 
 permissions:
-  packages: write
-  contents: read
+  packages: write  # Allow writing to GitHub Packages
+  contents: read   # Allow reading repository contents
 
 jobs:
   build:
@@ -27,20 +31,13 @@ jobs:
       - name: Install Doppler CLI
         run: curl -Ls https://cli.doppler.com/install.sh | sudo sh
 
-      - name: Load Doppler Secrets
-        run: |
-          doppler setup --token ${{ secrets.DOPPLER_TOKEN }} --no-interactive
-          doppler secrets download \
-            --project gotravel \
-            --config ${{ inputs.environment }} \
-            --no-file --format env >> $GITHUB_ENV
-
       - name: Build Docker Image
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_ACTOR: ${{ github.actor }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          GITHUB_SHA: ${{ github.sha }}
+          DOPPLER_TOKEN: ${{ inputs.doppler_token }}  # Doppler token for secrets management
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}    # GitHub token for package registry
+          GITHUB_ACTOR: ${{ github.actor }}           # GitHub user triggering the workflow
+          GITHUB_REPOSITORY: ${{ github.repository }} # Repository name
+          GITHUB_SHA: ${{ github.sha }}               # Commit SHA
         run: make build ENV=${{ inputs.environment }}
 
       - name: Upload Build Artifacts
@@ -70,15 +67,19 @@ jobs:
         with:
           name: build-artifacts
 
-      - name: Load Doppler Secrets
+      - name: Install Doppler CLI
         run: |
-          doppler setup --token ${{ secrets.DOPPLER_TOKEN }} --no-interactive
-          doppler secrets download \
-            --project gotravel \
-            --config ${{ inputs.environment }} \
-            --no-file --format env >> $GITHUB_ENV
+          if ! command -v doppler &> /dev/null; then
+            curl -Ls https://cli.doppler.com/install.sh | sudo sh
+          fi
 
       - name: Deploy to Environment
+        env:
+          DOPPLER_TOKEN: ${{ inputs.doppler_token }}      # Doppler token for secrets
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}        # GitHub token for authentication
+          GITHUB_ACTOR: ${{ github.actor }}               # GitHub user triggering the workflow
+          POSTGRES_USER: ${{ secrets.POSTGRES_USER }}      # Postgres user credential
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}  # Postgres password credential
         run: make deploy ENV=${{ inputs.environment }}
 
       - name: Check Deployment Status

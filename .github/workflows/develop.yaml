@@ -14,6 +14,7 @@ jobs:
   deploy-develop:
     uses: ./.github/workflows/template.yaml
     with:
+      doppler_token: ${{secrets.DEVELOP_DOPPLER_TOKEN}}
       environment: develop
       runner: develop
     secrets: inherit
