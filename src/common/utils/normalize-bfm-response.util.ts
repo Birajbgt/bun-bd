@@ -73,9 +73,15 @@ export class NormalizeResponse {
                 const passengerInfos: PassengerInfoDto[] = [];
                 const ticketDate = itinerary?.pricingInformation?.[0]?.fare?.lastTicketDate || 'N/A';
                 const ticketTime = itinerary?.pricingInformation?.[0]?.fare?.lastTicketTime || 'N/A';
+                const passengerInfoListForTotal = itinerary?.pricingInformation?.[0]?.fare?.passengerInfoList || [];
+                const totalPassengersForFare = (passengerInfoListForTotal || []).reduce((sum: number, p: any) => {
+                    const num = p?.passengerInfo?.passengerNumber ?? 1;
+                    return sum + Number(num || 0);
+                }, 0);
                 const totalFare: totalFareDto | undefined = MarkupUtil.addMarkupToFare(
                     itinerary?.pricingInformation?.[0]?.fare?.totalFare,
-                    markups || null
+                    markups || null,
+                    totalPassengersForFare || 1
                 );
 
                 if (itinerary?.legs) {

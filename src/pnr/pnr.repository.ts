@@ -121,7 +121,10 @@ export class PnrRepository {
                 return sum + (isNaN(qty) ? 0 : qty);
             }, 0);
             const totalPassengers = totalPassengersFromTax > 0 ? totalPassengersFromTax : (input?.passengers?.length || 0);
-            const perPassengerMarkup = totalPassengers > 0 ? (adminMarkupValue + agencyMarkupValue) / totalPassengers : 0;
+
+            const perPassengerAdminMarkup = Number(adminMarkupValue || 0);
+            const perPassengerAgencyMarkup = Number(agencyMarkupValue || 0);
+            const perPassengerMarkup = perPassengerAdminMarkup + perPassengerAgencyMarkup;
 
             const structuredTaxDetails = (taxData || []).map((t: any) => {
                 const passengerQuantity = Number(t?.passengerQuantity ?? 0) || 0;
@@ -149,10 +152,17 @@ export class PnrRepository {
                 const perPassengerTotalWithMarkup = perPassengerTotal + perPassengerMarkup;
                 const totalMarkupForThisType = perPassengerMarkup * passengerQuantity;
 
+                const totalAdminMarkupForThisType = perPassengerAdminMarkup * passengerQuantity;
+                const totalAgencyMarkupForThisType = perPassengerAgencyMarkup * passengerQuantity;
+
                 return {
                     ...t,
                     individualMarkup: perPassengerMarkup,
                     totalMarkupForThisPaxType: totalMarkupForThisType,
+                    individualAdminMarkup: perPassengerAdminMarkup,
+                    individualAgencyMarkup: perPassengerAgencyMarkup,
+                    totalAdminMarkupForThisPaxType: totalAdminMarkupForThisType,
+                    totalAgencyMarkupForThisPaxType: totalAgencyMarkupForThisType,
                     calculations: {
                         perPassengerTotal,
                         perPassengerTotalWithMarkup,
@@ -171,8 +181,8 @@ export class PnrRepository {
             const priceData = {
                 pnrId: savedPnr.id,
                 pnrPrice: totalPrice.totalFare,
-                adminMarkupPrice: adminMarkupValue,
-                agencyMarkupPrice: agencyMarkupValue,
+                adminMarkupPrice: perPassengerAdminMarkup * Math.max(totalPassengers, 0),
+                agencyMarkupPrice: perPassengerAgencyMarkup * Math.max(totalPassengers, 0),
                 discount: 0,
                 bookingPrice: input.price.amount,
                 currency: input.price.currency,

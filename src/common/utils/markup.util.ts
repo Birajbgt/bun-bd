@@ -49,17 +49,20 @@ export class MarkupUtil {
 
     static addMarkupToFare(
         totalFare: totalFareDto | undefined,
-        markups: { adminMarkup?: number; agencyMarkup?: number } | null
+        markups: { adminMarkup?: number; agencyMarkup?: number } | null,
+        totalPassengers: number = 1
     ): totalFareDto | undefined {
         if (!totalFare) return totalFare;
         const adminMarkup = Number(markups?.adminMarkup || 0);
         const agencyMarkup = Number(markups?.agencyMarkup || 0);
         const totalMarkup = adminMarkup + agencyMarkup;
+        const multiplier = Math.max(Number(totalPassengers || 1), 1);
+        const add = totalMarkup * multiplier;
         return {
             ...totalFare,
-            totalPrice: Number(totalFare.totalPrice || 0) + totalMarkup,
-            equivalentAmount: Number(totalFare.equivalentAmount || 0) + totalMarkup,
-            baseFareAmount: Number(totalFare.baseFareAmount || 0) + totalMarkup,
+            totalPrice: Number(totalFare.totalPrice || 0) + add,
+            equivalentAmount: Number(totalFare.equivalentAmount || 0) + add,
+            baseFareAmount: Number(totalFare.baseFareAmount || 0) + add,
         } as totalFareDto;
     }
 

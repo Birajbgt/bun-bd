@@ -184,9 +184,15 @@ export class NormalizeLfsResponse {
                 const pricingInfo = itinerary.pricingInformation?.[0]?.fare;
                 const ticketDate = pricingInfo?.lastTicketDate || 'N/A';
                 const ticketTime = pricingInfo?.lastTicketTime || 'N/A';
+                const passengerInfoListForTotal = pricingInfo?.passengerInfoList || [];
+                const totalPassengersForFare = (passengerInfoListForTotal || []).reduce((sum: number, p: any) => {
+                    const num = p?.passengerInfo?.passengerNumber ?? 1;
+                    return sum + Number(num || 0);
+                }, 0);
                 const totalFare: totalFareDto | undefined = MarkupUtil.addMarkupToFare(
                     pricingInfo?.totalFare,
-                    markups || null
+                    markups || null,
+                    totalPassengersForFare || 1
                 );
 
                 const schedules = this.buildSchedules(itinerary, legMap, scheduleMap, group);
