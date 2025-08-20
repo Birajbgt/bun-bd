@@ -80,6 +80,13 @@ jobs:
       - name: Log in to GitHub Container Registry
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
+      - name: Create External Network
+        run: |
+          docker network create \
+            --driver=overlay \
+            --attachable \
+            traefik-${{ inputs.environment }} 2>/dev/null || true
+
       - name: Deploy to Docker Swarm
         env:
           IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
@@ -88,7 +95,7 @@ jobs:
           export IMAGE_TAG=$IMAGE_TAG
           docker stack deploy \
             --with-registry-auth \
-            -c docker/compose.${{ inputs.environment }}.yaml \
+            -c docker/compose.${{ inputs.environment }}.yml \
             gotravel-${{ inputs.environment }}
 
       - name: Show Deployment Status
@@ -96,15 +103,15 @@ jobs:
           echo "✅ Deployment completed for ${{ inputs.environment }}!"
           case "${{ inputs.environment }}" in
             "develop")
-              echo "API: https://devapi.gotravelpartner.com.au"
-              echo "Dashboard: https://dev-dashboard.gotravelpartner.com.au"
+              echo "🔗 API: https://devapi.gotravelpartner.com.au"
+              echo "📊 Dashboard: https://dev-dashboard.gotravelpartner.com.au"
               ;;
             "staging")
-              echo "API: https://stagingapi.gotravelpartner.com.au" 
-              echo "Dashboard: https://staging-dashboard.gotravelpartner.com.au"
+              echo "🔗 API: https://stagingapi.gotravelpartner.com.au" 
+              echo "📊 Dashboard: https://staging-dashboard.gotravelpartner.com.au"
               ;;
             "main")
-              echo "API: https://api.gotravelpartner.com.au"
-              echo "Dashboard: https://dashboard.gotravelpartner.com.au"
+              echo "🔗 API: https://api.gotravelpartner.com.au"
+              echo "📊 Dashboard: https://dashboard.gotravelpartner.com.au"
               ;;
           esac
