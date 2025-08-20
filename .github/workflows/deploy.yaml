@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       environment:
-        description: "Environment to deploy to (develop, staging, production)"
+        description: "Environment to deploy to (develop, staging)"
         type: string
         required: true
       runner:
@@ -25,15 +25,14 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       image_tag: ${{ steps.meta.outputs.tags }}
-      image_digest: ${{ steps.build.outputs.digest }}
     steps:
-      - name: Checkout Repository
+      - name: Checkout Code
         uses: actions/checkout@v5
 
       - name: Install Doppler CLI
         run: curl -Ls https://cli.doppler.com/install.sh | sudo sh
 
-      - name: Download Environment Variables
+      - name: Fetch Environment Variables
         env:
           DOPPLER_TOKEN: ${{ secrets.doppler_token }}
         run: doppler secrets download --no-file --format env --config ${{ inputs.environment }} > .env
@@ -45,7 +44,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Generate Image Metadata
+      - name: Set Up Image Metadata
         id: meta
         uses: docker/metadata-action@v5
         with:
@@ -57,7 +56,7 @@ jobs:
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.version=${{ inputs.environment }}
 
-      - name: Build and Push Docker Image
+      - name: Build and Push Image
         id: build
         uses: docker/build-push-action@v5
         with:
@@ -71,47 +70,63 @@ jobs:
     needs: build
     runs-on: ${{ inputs.runner }}
     steps:
-      - name: Checkout Repository
+      - name: Checkout Docker Compose Files
         uses: actions/checkout@v5
         with:
           sparse-checkout: docker/
           sparse-checkout-cone-mode: false
 
+      - name: Install Doppler CLI
+        run: |
+          if ! command -v doppler &> /dev/null; then
+            curl -Ls https://cli.doppler.com/install.sh | sudo sh
+          fi
+
+      - name: Fetch Environment Variables
+        env:
+          DOPPLER_TOKEN: ${{ secrets.doppler_token }}
+        run: doppler secrets download --no-file --format env --config ${{ inputs.environment }} > .env
+
       - name: Log in to GitHub Container Registry
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-      - name: Create External Network
-        run: |
-          docker network create \
-            --driver=overlay \
-            --attachable \
-            traefik-${{ inputs.environment }} 2>/dev/null || true
+      - name: Create Traefik Network
+        run: docker network create --driver=overlay --attachable traefik-${{ inputs.environment }} 2>/dev/null || true
 
-      - name: Deploy to Docker Swarm
+      - name: Update Docker Config
+        run: |
+          docker config rm ${{ inputs.environment }}_env 2>/dev/null || true
+          docker config create ${{ inputs.environment }}_env .env
+
+      - name: Update Docker Secrets
+        env:
+          DOPPLER_TOKEN: ${{ secrets.doppler_token }}
+        run: |
+          docker secret rm ${{ inputs.environment }}_postgres_user 2>/dev/null || true
+          docker secret rm ${{ inputs.environment }}_postgres_password 2>/dev/null || true
+          echo "$(doppler secrets get ${{ inputs.environment }}_postgres_user --no-file --plain)" | docker secret create ${{ inputs.environment }}_postgres_user -
+          echo "$(doppler secrets get ${{ inputs.environment }}_postgres_password --no-file --plain)" | docker secret create ${{ inputs.environment }}_postgres_password -
+
+      - name: Deploy Docker Stack
         env:
           IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
         run: |
           docker pull $IMAGE_TAG
           export IMAGE_TAG=$IMAGE_TAG
-          docker stack deploy \
-            --with-registry-auth \
-            -c docker/compose.${{ inputs.environment }}.yaml \
-            gotravel-${{ inputs.environment }}
+          docker stack deploy --with-registry-auth --compose-file docker/compose.${{ inputs.environment }}.yaml gotravel-${{ inputs.environment }}
+
+      - name: Verify Deployment
+        run: |
+          echo "Checking stack status for ${{ inputs.environment }}..."
+          docker stack ps gotravel-${{ inputs.environment }} --no-trunc
 
       - name: Show Deployment Status
         run: |
           echo "✅ Deployment completed for ${{ inputs.environment }}!"
-          case "${{ inputs.environment }}" in
-            "develop")
-              echo "🔗 API: https://devapi.gotravelpartner.com.au"
-              echo "📊 Dashboard: https://dev-dashboard.gotravelpartner.com.au"
-              ;;
-            "staging")
-              echo "🔗 API: https://stagingapi.gotravelpartner.com.au" 
-              echo "📊 Dashboard: https://staging-dashboard.gotravelpartner.com.au"
-              ;;
-            "main")
-              echo "🔗 API: https://api.gotravelpartner.com.au"
-              echo "📊 Dashboard: https://dashboard.gotravelpartner.com.au"
-              ;;
-          esac
+          if [ "${{ inputs.environment }}" = "develop" ]; then
+            echo "🔗 API: https://devapi.gotravelpartner.com.au"
+            echo "📊 Dashboard: https://dev-dashboard.gotravelpartner.com.au"
+          elif [ "${{ inputs.environment }}" = "staging" ]; then
+            echo "🔗 API: https://stagingapi.gotravelpartner.com.au"
+            echo "📊 Dashboard: https://staging-dashboard.gotravelpartner.com.au"
+          fi
