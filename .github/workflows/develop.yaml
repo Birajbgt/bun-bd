@@ -18,5 +18,3 @@ jobs:
       runner: develop
     secrets:
       doppler_token: ${{ secrets.DEVELOP_DOPPLER_TOKEN }}
-      postgres_user: ${{ secrets.POSTGRES_USER }}
-      postgres_password: ${{ secrets.POSTGRES_PASSWORD  }}

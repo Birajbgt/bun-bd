@@ -18,5 +18,3 @@ jobs:
       runner: staging
     secrets:
       doppler_token: ${{ secrets.STAGING_DOPPLER_TOKEN }}
-      postgres_user: ${{ secrets.POSTGRES_USER }}
-      postgres_password: ${{ secrets.POSTGRES_PASSWORD  }}

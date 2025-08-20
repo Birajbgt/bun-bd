@@ -14,10 +14,6 @@ on:
     secrets:
       doppler_token:
         required: true
-      postgres_user:
-        required: true
-      postgres_password:
-        required: true
 
 
 permissions:
@@ -98,21 +94,10 @@ jobs:
       -   name: Set Unique Version ID
           run: echo "CONFIG_VERSION=$(date +%Y%m%d%H%M%S)" >> $GITHUB_ENV
 
-      -   name: Create New Docker Configs and Secrets
-          env:
-            POSTGRES_USER: ${{ secrets.postgres_user }}
-            POSTGRES_PASSWORD: ${{ secrets.postgres_password }}
+      -   name: Create New Docker Configs
           run: |
-            
-            if [ -z "$POSTGRES_USER" ] || [ -z "$POSTGRES_PASSWORD" ]; then
-              echo "Error: POSTGRES_USER or POSTGRES_PASSWORD is empty"
-              exit 1
-            fi
-            
-            echo "Creating new config and secrets for version ${{ env.CONFIG_VERSION }}"
+            echo "Creating new config for version ${{ env.CONFIG_VERSION }}"
             docker config create ${{ inputs.environment }}_env_config_${{ env.CONFIG_VERSION }} .env
-            echo -n "$POSTGRES_USER" | docker secret create ${{ inputs.environment }}_postgres_user_${{ env.CONFIG_VERSION }} -
-            echo -n "$POSTGRES_PASSWORD" | docker secret create ${{ inputs.environment }}_postgres_password_${{ env.CONFIG_VERSION }} -
 
       -   name: Deploy Docker Stack
           env:
@@ -135,9 +120,3 @@ jobs:
             echo "Cleaning up old configs and secrets..."
             # Configs: List all, exclude the current one (-v), then remove the rest.
             docker config ls --format '{{.Name}}' | grep "^${{ inputs.environment }}_env_config_" | grep -v "${{ env.CONFIG_VERSION }}" | xargs -r docker config rm
-            
-            # User Secret: List all, exclude the current one, then remove the rest.
-            docker secret ls --format '{{.Name}}' | grep "^${{ inputs.environment }}_postgres_user_" | grep -v "${{ env.CONFIG_VERSION }}" | xargs -r docker secret rm
-            
-            # Password Secret: List all, exclude the current one, then remove the rest.
-            docker secret ls --format '{{.Name}}' | grep "^${{ inputs.environment }}_postgres_password_" | grep -v "${{ env.CONFIG_VERSION }}" | xargs -r docker secret rm
