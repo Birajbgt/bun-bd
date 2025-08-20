@@ -16,7 +16,7 @@ export class PnrService {
 
     async Pnr(input: CreatePnrInput, decodedToken: UserTokenPayload): Promise<CreatePnrOutput> {
         try {
-            const pnrResponse = await this.sabrePnrAdapterService.createPnr(input);
+            const pnrResponse = await this.sabrePnrAdapterService.createPnr(input, decodedToken);
             if (!pnrResponse.success) {
                 return {
                     success: false,

@@ -21,7 +21,6 @@ export class MarkupUtil {
         }
         if (input.role === 'AGENT') {
             this.logger.log('Agent');
-            const agency = await this.agencyRepo.getAgencyById(input.agencyId);
             return await this.getAgentMarkup(input);
         }
     }
@@ -84,7 +83,9 @@ export class MarkupUtil {
     ): { baseFare: number; taxFare: number; totalFare: number } {
         const base = Number(passengerFare?.equivalentAmount || 0) + Number(perPaxMarkup || 0);
         const tax = Number(passengerFare?.totalTaxAmount || 0);
-        const total = (passengerFare?.totalFare ?? Number(passengerFare?.equivalentAmount || 0) + tax) + Number(perPaxMarkup || 0);
+        const total =
+            (passengerFare?.totalFare ?? Number(passengerFare?.equivalentAmount || 0) + tax) +
+            Number(perPaxMarkup || 0);
         return { baseFare: base, taxFare: tax, totalFare: total };
     }
 }
