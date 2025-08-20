@@ -27,13 +27,10 @@ jobs:
       image_tag: ${{ steps.meta.outputs.tags }}
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v5
+        uses: actions.checkout@v5
 
-      - name: Install Doppler CLI if Not Present
-        run: |
-          if ! command -v doppler &> /dev/null; then
-            curl -Ls https://cli.doppler.com/install.sh | sudo sh
-          fi
+      - name: Install Doppler CLI
+        run: curl -Ls https://cli.doppler.com/install.sh | sudo sh
 
       - name: Fetch Environment Variables
         env:

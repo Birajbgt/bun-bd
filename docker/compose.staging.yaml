@@ -168,16 +168,6 @@ services:
       retries: 3
       start_period: 60s
 
-secrets:
-  staging_postgres_user:
-    external: true
-  staging_postgres_password:
-    external: true
-
-configs:
-  staging_env_${CONFIG_VERSION}:
-    external: true
-
 volumes:
   traefik-certificates:
     driver: local
