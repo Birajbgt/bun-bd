@@ -8,6 +8,7 @@ import {
     LegDescsDto,
     ScheduleDescsDto,
     segmentDTO,
+    totalFareDto,
 } from '@/bfm/dtos/sabre-bfm.dto';
 import { formatDescriptionToKgOnly, formatIfPieceCount } from '@/common/utils/baggage.util';
 import { MarkupUtil } from '@/common/utils/markup.util';
@@ -16,6 +17,23 @@ import { MarkupUtil } from '@/common/utils/markup.util';
 export class NormalizeResponse {
     private readonly logger = new Logger(NormalizeResponse.name);
     constructor(private readonly markupUtil: MarkupUtil) {}
+
+    private addMarkupToFare(
+        totalFare: totalFareDto | undefined,
+        markups: { adminMarkup?: number; agencyMarkup?: number } | null
+    ): totalFareDto | undefined {
+        if (!totalFare) return totalFare;
+        const adminMarkup = Number(markups?.adminMarkup || 0);
+        const agencyMarkup = Number(markups?.agencyMarkup || 0);
+        const totalMarkup = adminMarkup + agencyMarkup;
+        return {
+            ...totalFare,
+            totalPrice: Number(totalFare.totalPrice || 0) + totalMarkup,
+            equivalentAmount: Number(totalFare.equivalentAmount || 0) + totalMarkup,
+            baseFareAmount: Number(totalFare.baseFareAmount || 0) + totalMarkup,
+        } as totalFareDto;
+    }
+
     getLegDescriptionFromInput(input: BfmRequestInput): {
         DepartureDate: string;
         DepartureLocation: string;
@@ -35,7 +53,10 @@ export class NormalizeResponse {
             ArrivalLocation: firstSegment.destination,
         };
     }
-    getSortedItineraries(sabreData: groupedItineraryResponseDto): SortedItineraryDto[] {
+    getSortedItineraries(
+        sabreData: groupedItineraryResponseDto,
+        markups?: { adminMarkup?: number; agencyMarkup?: number } | null
+    ): SortedItineraryDto[] {
         const itineraries: SortedItineraryDto[] = [];
         const groups = sabreData?.itineraryGroups || [];
         const legDescs = sabreData?.legDescs || [];
@@ -69,7 +90,10 @@ export class NormalizeResponse {
                 const passengerInfos: PassengerInfoDto[] = [];
                 const ticketDate = itinerary?.pricingInformation?.[0]?.fare?.lastTicketDate || 'N/A';
                 const ticketTime = itinerary?.pricingInformation?.[0]?.fare?.lastTicketTime || 'N/A';
-                const totalFare = itinerary?.pricingInformation?.[0]?.fare?.totalFare;
+                const totalFare: totalFareDto | undefined = this.addMarkupToFare(
+                    itinerary?.pricingInformation?.[0]?.fare?.totalFare,
+                    markups || null
+                );
 
                 if (itinerary?.legs) {
                     for (let legIndex = 0; legIndex < itinerary.legs.length; legIndex++) {
@@ -137,6 +161,14 @@ export class NormalizeResponse {
                         Object.fromEntries(
                             baggageAllowanceDescs.map((desc: BaggageAllowanceDescDto) => [desc.id, desc])
                         );
+                    const adminMarkupPax = Number(markups?.adminMarkup || 0);
+                    const agencyMarkupPax = Number(markups?.agencyMarkup || 0);
+                    const totalMarkupPax = adminMarkupPax + agencyMarkupPax;
+                    const totalPassengers = passengerInfoList.reduce((sum: number, p: any) => {
+                        const num = p?.passengerInfo?.passengerNumber ?? 1;
+                        return sum + Number(num || 0);
+                    }, 0);
+                    const perPaxMarkup = totalPassengers > 0 ? totalMarkupPax / totalPassengers : 0;
 
                     for (const info of passengerInfoList) {
                         const pax = info.passengerInfo;
@@ -150,12 +182,12 @@ export class NormalizeResponse {
                             mealCode: pax?.fareComponents?.[0]?.segments?.[0]?.segment.mealCode || '',
                             nonRefundable: refundable || true,
                             currency: passengerFare?.currency || 'USD',
-                            baseFare: passengerFare.equivalentAmount || 0,
-                            taxFare: passengerFare.totalTaxAmount || 0,
+                            baseFare: Number(passengerFare?.equivalentAmount || 0) + perPaxMarkup,
+                            taxFare: passengerFare?.totalTaxAmount || 0,
                             totalFare:
-                                passengerFare.totalFare ||
-                                passengerFare.equivalentAmount + totalFare.totalTaxAmount ||
-                                0,
+                                (passengerFare?.totalFare ??
+                                    Number(passengerFare?.equivalentAmount || 0) +
+                                        (passengerFare?.totalTaxAmount || 0)) + perPaxMarkup,
                             baggageInfo: (pax.baggageInformation || []).map((baggage: baggageInformationDto) => {
                                 const allowance = baggageAllowanceDescsMap[baggage.allowance.ref] || {};
                                 const defaultDescription = formatDescriptionToKgOnly(allowance?.description1 || '');
@@ -238,13 +270,13 @@ export class NormalizeResponse {
         userToken: any
     ): Promise<GroupedItineraryResponseDto> {
         const data = sabreResponse || {};
-        const sortedItineraries = this.getSortedItineraries(data) || [];
+        const markups = await this.markupUtil.checkUser(userToken);
+        this.logger.log('markups', markups);
+        const sortedItineraries = this.getSortedItineraries(data, markups) || [];
 
         if (!sortedItineraries.length) {
             throw new BadRequestException('No itineraries found in Sabre response');
         }
-        const markups = await this.markupUtil.checkUser(userToken);
-        this.logger.log('markups', markups);
         return {
             statistics: data?.statistics?.itineraryCount || 0,
             messages: data.messages,
