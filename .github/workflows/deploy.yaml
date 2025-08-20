@@ -82,7 +82,7 @@ jobs:
             curl -Ls https://cli.doppler.com/install.sh | sudo sh
           fi
 
-      - name: Fetch Environment Variables
+      - name: Fetch Environment Variables for Configs
         env:
           DOPPLER_TOKEN: ${{ secrets.doppler_token }}
         run: doppler secrets download --no-file --format env --config ${{ inputs.environment }} > .env
@@ -90,42 +90,41 @@ jobs:
       - name: Log in to GitHub Container Registry
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-      - name: Set Config Version  # Set timestamp for versioned configs/secrets
-        run: echo "CONFIG_VERSION=$(date +%Y%m%d%H%M)" >> $GITHUB_ENV
-
-      - name: Create Traefik Network
-        run: docker network create --driver=overlay --attachable traefik-${{ inputs.environment }} 2>/dev/null || true
-
-      - name: Update Docker Config  # Create new versioned config
-        run: docker config create ${{ inputs.environment }}_env_${{ env.CONFIG_VERSION }} .env
-
-      - name: Update Docker Secrets  # Create new versioned secrets
+      - name: Update Docker Configs and Secrets
         env:
           DOPPLER_TOKEN: ${{ secrets.doppler_token }}
         run: |
-          echo "$(doppler secrets get POSTGRES_USER --plain --config ${{ inputs.environment }} | tr -d '\n')" | docker secret create ${{ inputs.environment }}_postgres_user_${{ env.CONFIG_VERSION }} -
-          echo "$(doppler secrets get POSTGRES_PASSWORD --plain --config ${{ inputs.environment }} | tr -d '\n')" | docker secret create ${{ inputs.environment }}_postgres_password_${{ env.CONFIG_VERSION }} -
+          ENV_CONFIG_NAME="${{ inputs.environment }}_env_config"
+          POSTGRES_USER_SECRET_NAME="${{ inputs.environment }}_postgres_user"
+          POSTGRES_PASSWORD_SECRET_NAME="${{ inputs.environment }}_postgres_password"
+          
+          # Remove the old config and secrets, ignoring errors if they don't exist
+          echo "Removing old config and secrets..."
+          docker config rm $ENV_CONFIG_NAME || true
+          docker secret rm $POSTGRES_USER_SECRET_NAME || true
+          docker secret rm $POSTGRES_PASSWORD_SECRET_NAME || true
+          
+          # Create new config and secrets with fixed names
+          echo "Creating new config and secrets..."
+          docker config create $ENV_CONFIG_NAME .env
+          echo "$(doppler secrets get POSTGRES_USER --plain --config ${{ inputs.environment }} | tr -d '\n')" | docker secret create $POSTGRES_USER_SECRET_NAME -
+          echo "$(doppler secrets get POSTGRES_PASSWORD --plain --config ${{ inputs.environment }} | tr -d '\n')" | docker secret create $POSTGRES_PASSWORD_SECRET_NAME -
 
-      - name: Deploy Docker Stack  # Update stack with new configs/secrets
+      - name: Deploy Docker Stack
         env:
           IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
-          CONFIG_VERSION: ${{ env.CONFIG_VERSION }}
         run: |
           docker pull $IMAGE_TAG
+          # Export is needed so the compose file can read the variable
           export IMAGE_TAG=$IMAGE_TAG
-          export CONFIG_VERSION=$CONFIG_VERSION
           docker stack deploy --with-registry-auth --compose-file docker/compose.${{ inputs.environment }}.yaml gotravel-${{ inputs.environment }}
 
-      - name: Verify Deployment  # Check stack status
+      - name: Verify Deployment
         run: |
           echo "Checking stack status for ${{ inputs.environment }}..."
+          # Give the stack 15 seconds to stabilize before checking
+          sleep 15
           docker stack ps gotravel-${{ inputs.environment }} --no-trunc
-
-      - name: Clean Up Old Configs and Secrets  # Remove old configs/secrets
-        run: |
-          docker config ls --format '{{.Name}}' | grep "^${{ inputs.environment }}_env_" | grep -v "${{ env.CONFIG_VERSION }}" | xargs -r docker config rm
-          docker secret ls --format '{{.Name}}' | grep "^${{ inputs.environment }}_postgres_user_" | grep -v "${{ env.CONFIG_VERSION }}" | xargs -r docker secret rm
-          docker secret ls --format '{{.Name}}' | grep "^${{ inputs.environment }}_postgres_password_" | grep -v "${{ env.CONFIG_VERSION }}" | xargs -r docker secret rm
 
       - name: Show Deployment Status
         run: |
@@ -136,4 +135,4 @@ jobs:
           elif [ "${{ inputs.environment }}" = "staging" ]; then
             echo "API: https://stagingapi.gotravelpartner.com.au"
             echo "Dashboard: https://staging-dashboard.gotravelpartner.com.au"
-          fi
+          fii
