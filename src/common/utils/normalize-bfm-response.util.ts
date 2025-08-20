@@ -17,23 +17,6 @@ import { MarkupUtil } from '@/common/utils/markup.util';
 export class NormalizeResponse {
     private readonly logger = new Logger(NormalizeResponse.name);
     constructor(private readonly markupUtil: MarkupUtil) {}
-
-    private addMarkupToFare(
-        totalFare: totalFareDto | undefined,
-        markups: { adminMarkup?: number; agencyMarkup?: number } | null
-    ): totalFareDto | undefined {
-        if (!totalFare) return totalFare;
-        const adminMarkup = Number(markups?.adminMarkup || 0);
-        const agencyMarkup = Number(markups?.agencyMarkup || 0);
-        const totalMarkup = adminMarkup + agencyMarkup;
-        return {
-            ...totalFare,
-            totalPrice: Number(totalFare.totalPrice || 0) + totalMarkup,
-            equivalentAmount: Number(totalFare.equivalentAmount || 0) + totalMarkup,
-            baseFareAmount: Number(totalFare.baseFareAmount || 0) + totalMarkup,
-        } as totalFareDto;
-    }
-
     getLegDescriptionFromInput(input: BfmRequestInput): {
         DepartureDate: string;
         DepartureLocation: string;
@@ -90,7 +73,7 @@ export class NormalizeResponse {
                 const passengerInfos: PassengerInfoDto[] = [];
                 const ticketDate = itinerary?.pricingInformation?.[0]?.fare?.lastTicketDate || 'N/A';
                 const ticketTime = itinerary?.pricingInformation?.[0]?.fare?.lastTicketTime || 'N/A';
-                const totalFare: totalFareDto | undefined = this.addMarkupToFare(
+                const totalFare: totalFareDto | undefined = MarkupUtil.addMarkupToFare(
                     itinerary?.pricingInformation?.[0]?.fare?.totalFare,
                     markups || null
                 );
@@ -161,14 +144,7 @@ export class NormalizeResponse {
                         Object.fromEntries(
                             baggageAllowanceDescs.map((desc: BaggageAllowanceDescDto) => [desc.id, desc])
                         );
-                    const adminMarkupPax = Number(markups?.adminMarkup || 0);
-                    const agencyMarkupPax = Number(markups?.agencyMarkup || 0);
-                    const totalMarkupPax = adminMarkupPax + agencyMarkupPax;
-                    const totalPassengers = passengerInfoList.reduce((sum: number, p: any) => {
-                        const num = p?.passengerInfo?.passengerNumber ?? 1;
-                        return sum + Number(num || 0);
-                    }, 0);
-                    const perPaxMarkup = totalPassengers > 0 ? totalMarkupPax / totalPassengers : 0;
+                    const perPaxMarkup = MarkupUtil.calculatePerPassengerMarkup(passengerInfoList, markups || null);
 
                     for (const info of passengerInfoList) {
                         const pax = info.passengerInfo;
@@ -182,12 +158,10 @@ export class NormalizeResponse {
                             mealCode: pax?.fareComponents?.[0]?.segments?.[0]?.segment.mealCode || '',
                             nonRefundable: refundable || true,
                             currency: passengerFare?.currency || 'USD',
-                            baseFare: Number(passengerFare?.equivalentAmount || 0) + perPaxMarkup,
-                            taxFare: passengerFare?.totalTaxAmount || 0,
-                            totalFare:
-                                (passengerFare?.totalFare ??
-                                    Number(passengerFare?.equivalentAmount || 0) +
-                                        (passengerFare?.totalTaxAmount || 0)) + perPaxMarkup,
+                            ...(() => {
+                                const adj = MarkupUtil.applyMarkupToPassengerFare(passengerFare, perPaxMarkup);
+                                return { baseFare: adj.baseFare, taxFare: adj.taxFare, totalFare: adj.totalFare };
+                            })(),
                             baggageInfo: (pax.baggageInformation || []).map((baggage: baggageInformationDto) => {
                                 const allowance = baggageAllowanceDescsMap[baggage.allowance.ref] || {};
                                 const defaultDescription = formatDescriptionToKgOnly(allowance?.description1 || '');

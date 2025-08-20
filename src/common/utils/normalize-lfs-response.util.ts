@@ -13,24 +13,10 @@ import {
 } from '@/bfm/dtos/sabre-bfm.dto';
 import { formatDescriptionToKgOnly, formatIfPieceCount } from '@/common/utils/baggage.util';
 import { RevalidateDto } from '@/lfs/lfs.schema';
+import { MarkupUtil } from '@/common/utils/markup.util';
 
 @Injectable()
 export class NormalizeLfsResponse {
-    private static addMarkupToFare(
-        totalFare: totalFareDto | undefined,
-        markups: { adminMarkup?: number; agencyMarkup?: number } | null
-    ): totalFareDto | undefined {
-        if (!totalFare) return totalFare;
-        const adminMarkup = Number(markups?.adminMarkup || 0);
-        const agencyMarkup = Number(markups?.agencyMarkup || 0);
-        const totalMarkup = adminMarkup + agencyMarkup;
-        return {
-            ...totalFare,
-            totalPrice: Number(totalFare.totalPrice || 0) + totalMarkup,
-            equivalentAmount: Number(totalFare.equivalentAmount || 0) + totalMarkup,
-            baseFareAmount: Number(totalFare.baseFareAmount || 0) + totalMarkup,
-        };
-    }
     static getLegDescriptionFromInput(input: RevalidateDto): {
         DepartureDate: string;
         DepartureLocation: string;
@@ -126,25 +112,14 @@ export class NormalizeLfsResponse {
             baggageAllowanceDescs.map((desc) => [desc.id, desc])
         );
 
-        const adminMarkupPax = Number(markups?.adminMarkup || 0);
-        const agencyMarkupPax = Number(markups?.agencyMarkup || 0);
-        const totalMarkupPax = adminMarkupPax + agencyMarkupPax;
-        const totalPassengers = passengerInfoList.reduce((sum: number, p: any) => {
-            const num = p?.passengerInfo?.passengerNumber ?? 1;
-            return sum + Number(num || 0);
-        }, 0);
-        const perPaxMarkup = totalPassengers > 0 ? totalMarkupPax / totalPassengers : 0;
+        const perPaxMarkup = MarkupUtil.calculatePerPassengerMarkup(passengerInfoList, markups || null);
 
         for (const info of passengerInfoList) {
             const pax = info.passengerInfo;
             if (!pax) continue;
 
             const passengerFare = pax.passengerTotalFare;
-            const baseFare = Number(passengerFare?.equivalentAmount || 0) + perPaxMarkup;
-            const taxFare = passengerFare?.totalTaxAmount || 0;
-            const totalFare =
-                (passengerFare?.totalFare ??
-                    Number(passengerFare?.equivalentAmount || 0) + (passengerFare?.totalTaxAmount || 0)) + perPaxMarkup;
+            const adj = MarkupUtil.applyMarkupToPassengerFare(passengerFare, perPaxMarkup);
             const passengerNumber = pax.passengerNumber || 1;
 
             passengerInfos.push({
@@ -155,9 +130,9 @@ export class NormalizeLfsResponse {
                 mealCode: pax?.fareComponents?.[0]?.segments?.[0]?.segment.mealCode || '',
                 nonRefundable: !isRefundable,
                 currency: passengerFare?.currency || 'USD',
-                baseFare,
-                taxFare,
-                totalFare,
+                baseFare: adj.baseFare,
+                taxFare: adj.taxFare,
+                totalFare: adj.totalFare,
                 baggageInfo: (pax.baggageInformation || []).map((baggage: baggageInformationDto) => {
                     const allowance = baggageMap[baggage.allowance.ref] || {};
                     const defaultDescription = formatDescriptionToKgOnly(allowance?.description1 || '');
@@ -209,7 +184,7 @@ export class NormalizeLfsResponse {
                 const pricingInfo = itinerary.pricingInformation?.[0]?.fare;
                 const ticketDate = pricingInfo?.lastTicketDate || 'N/A';
                 const ticketTime = pricingInfo?.lastTicketTime || 'N/A';
-                const totalFare: totalFareDto | undefined = this.addMarkupToFare(
+                const totalFare: totalFareDto | undefined = MarkupUtil.addMarkupToFare(
                     pricingInfo?.totalFare,
                     markups || null
                 );
