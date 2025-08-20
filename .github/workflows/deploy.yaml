@@ -82,7 +82,7 @@ jobs:
             curl -Ls https://cli.doppler.com/install.sh | sudo sh
           fi
 
-      - name: Fetch Environment Variables for Configs
+      - name: Fetch Environment Variables for Configs from Doppler
         env:
           DOPPLER_TOKEN: ${{ secrets.doppler_token }}
         run: doppler secrets download --no-file --format env --config ${{ inputs.environment }} > .env
@@ -92,47 +92,39 @@ jobs:
 
       - name: Update Docker Configs and Secrets
         env:
-          DOPPLER_TOKEN: ${{ secrets.doppler_token }}
+          POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
         run: |
           ENV_CONFIG_NAME="${{ inputs.environment }}_env_config"
           POSTGRES_USER_SECRET_NAME="${{ inputs.environment }}_postgres_user"
           POSTGRES_PASSWORD_SECRET_NAME="${{ inputs.environment }}_postgres_password"
           
-          # Remove the old config and secrets, ignoring errors if they don't exist
+          # Step 1: Remove the old config and secrets. 
+          # The '|| true' ensures the workflow doesn't fail on the first run when they don't exist yet.
           echo "Removing old config and secrets..."
           docker config rm $ENV_CONFIG_NAME || true
           docker secret rm $POSTGRES_USER_SECRET_NAME || true
           docker secret rm $POSTGRES_PASSWORD_SECRET_NAME || true
           
-          # Create new config and secrets with fixed names
+          # Step 2: Create the new config and secrets with fixed names.
           echo "Creating new config and secrets..."
+          # Create the config from the .env file (from Doppler)
           docker config create $ENV_CONFIG_NAME .env
-          echo "$(doppler secrets get POSTGRES_USER --plain --config ${{ inputs.environment }} | tr -d '\n')" | docker secret create $POSTGRES_USER_SECRET_NAME -
-          echo "$(doppler secrets get POSTGRES_PASSWORD --plain --config ${{ inputs.environment }} | tr -d '\n')" | docker secret create $POSTGRES_PASSWORD_SECRET_NAME -
+          
+          # Create the secrets from the GitHub Secrets (passed as environment variables)
+          echo -n "$POSTGRES_USER" | docker secret create $POSTGRES_USER_SECRET_NAME -
+          echo -n "$POSTGRES_PASSWORD" | docker secret create $POSTGRES_PASSWORD_SECRET_NAME -
 
       - name: Deploy Docker Stack
         env:
           IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
         run: |
           docker pull $IMAGE_TAG
-          # Export is needed so the compose file can read the variable
           export IMAGE_TAG=$IMAGE_TAG
           docker stack deploy --with-registry-auth --compose-file docker/compose.${{ inputs.environment }}.yaml gotravel-${{ inputs.environment }}
 
       - name: Verify Deployment
         run: |
           echo "Checking stack status for ${{ inputs.environment }}..."
-          # Give the stack 15 seconds to stabilize before checking
           sleep 15
           docker stack ps gotravel-${{ inputs.environment }} --no-trunc
-
-      - name: Show Deployment Status
-        run: |
-          echo "Deployment completed for ${{ inputs.environment }}!"
-          if [ "${{ inputs.environment }}" = "develop" ]; then
-            echo "API: https://devapi.gotravelpartner.com.au"
-            echo "Dashboard: https://dev-dashboard.gotravelpartner.com.au"
-          elif [ "${{ inputs.environment }}" = "staging" ]; then
-            echo "API: https://stagingapi.gotravelpartner.com.au"
-            echo "Dashboard: https://staging-dashboard.gotravelpartner.com.au"
-          fii
