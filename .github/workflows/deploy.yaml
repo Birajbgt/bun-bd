@@ -98,6 +98,12 @@ jobs:
             POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
             POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
           run: |
+            
+            if [ -z "$POSTGRES_USER" ] || [ -z "$POSTGRES_PASSWORD" ]; then
+              echo "Error: POSTGRES_USER or POSTGRES_PASSWORD is empty"
+              exit 1
+            fi
+            
             echo "Creating new config and secrets for version ${{ env.CONFIG_VERSION }}"
             docker config create ${{ inputs.environment }}_env_config_${{ env.CONFIG_VERSION }} .env
             echo -n "$POSTGRES_USER" | docker secret create ${{ inputs.environment }}_postgres_user_${{ env.CONFIG_VERSION }} -
