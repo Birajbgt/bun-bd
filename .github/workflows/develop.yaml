@@ -1,4 +1,4 @@
-name: Deploy develop
+name: Deploy Develop
 
 on:
   push:
@@ -11,8 +11,8 @@ permissions:
   contents: read
 
 jobs:
-  deploy-staging:
-    uses: ./.github/workflows/template.yaml
+  deploy-develop:
+    uses: ./.github/workflows/deploy.yaml
     with:
       environment: develop
       runner: develop

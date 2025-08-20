@@ -11,6 +11,9 @@ on:
         description: "Runner to use for deployment"
         type: string
         required: true
+    secrets:
+      doppler_token:
+        required: true
 
 permissions:
   packages: write  # Allow writing to GitHub Packages
