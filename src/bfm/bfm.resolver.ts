@@ -11,11 +11,12 @@ export class BfmResolver {
     constructor(private readonly sabreService: BmfService) {}
 
     @Query(() => BFMResponse)
-    async searchFlights(@Args('input') input: BfmRequestInput, @Context() context: any): Promise<BFMResponse> {
+    async searchFlights(@Args('input') input: BfmRequestInput, @Context() context: { req: any }): Promise<BFMResponse> {
         try {
-            const { req } = context;
-            const agencyId = req.user?.id;
-            return await this.sabreService.searchFlights(input, agencyId);
+            const authHeader = context.req.headers['authorization'];
+
+            const token = authHeader ? authHeader.split(' ')[1] : null;
+            return await this.sabreService.searchFlights(input, token);
         } catch (error) {
             this.logger.error(`Error updating markups:`, error);
             throw error;
