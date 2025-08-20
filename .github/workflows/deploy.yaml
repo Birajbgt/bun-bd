@@ -70,61 +70,63 @@ jobs:
     needs: build
     runs-on: ${{ inputs.runner }}
     steps:
-      - name: Checkout Docker Compose Files
-        uses: actions/checkout@v5
-        with:
-          sparse-checkout: docker/
-          sparse-checkout-cone-mode: false
+      -   name: Checkout Docker Compose Files
+          uses: actions/checkout@v5
+          with:
+            sparse-checkout: docker/
+            sparse-checkout-cone-mode: false
 
-      - name: Install Doppler CLI if Not Present
-        run: |
-          if ! command -v doppler &> /dev/null; then
-            curl -Ls https://cli.doppler.com/install.sh | sudo sh
-          fi
+      -   name: Install Doppler CLI
+          run: |
+            if ! command -v doppler &> /dev/null; then
+              curl -Ls https://cli.doppler.com/install.sh | sudo sh
+            fi
 
-      - name: Fetch Environment Variables for Configs from Doppler
-        env:
-          DOPPLER_TOKEN: ${{ secrets.doppler_token }}
-        run: doppler secrets download --no-file --format env --config ${{ inputs.environment }} > .env
+      -   name: Fetch Environment Variables from Doppler
+          env:
+            DOPPLER_TOKEN: ${{ secrets.doppler_token }}
+          run: doppler secrets download --no-file --format env --config ${{ inputs.environment }} > .env
 
-      - name: Log in to GitHub Container Registry
-        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      -   name: Log in to GitHub Container Registry
+          run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-      - name: Update Docker Configs and Secrets
-        env:
-          POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
-          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
-        run: |
-          ENV_CONFIG_NAME="${{ inputs.environment }}_env_config"
-          POSTGRES_USER_SECRET_NAME="${{ inputs.environment }}_postgres_user"
-          POSTGRES_PASSWORD_SECRET_NAME="${{ inputs.environment }}_postgres_password"
-          
-          # Step 1: Remove the old config and secrets. 
-          # The '|| true' ensures the workflow doesn't fail on the first run when they don't exist yet.
-          echo "Removing old config and secrets..."
-          docker config rm $ENV_CONFIG_NAME || true
-          docker secret rm $POSTGRES_USER_SECRET_NAME || true
-          docker secret rm $POSTGRES_PASSWORD_SECRET_NAME || true
-          
-          # Step 2: Create the new config and secrets with fixed names.
-          echo "Creating new config and secrets..."
-          # Create the config from the .env file (from Doppler)
-          docker config create $ENV_CONFIG_NAME .env
-          
-          # Create the secrets from the GitHub Secrets (passed as environment variables)
-          echo -n "$POSTGRES_USER" | docker secret create $POSTGRES_USER_SECRET_NAME -
-          echo -n "$POSTGRES_PASSWORD" | docker secret create $POSTGRES_PASSWORD_SECRET_NAME -
+      -   name: Set Unique Version ID
+          run: echo "CONFIG_VERSION=$(date +%Y%m%d%H%M%S)" >> $GITHUB_ENV
 
-      - name: Deploy Docker Stack
-        env:
-          IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
-        run: |
-          docker pull $IMAGE_TAG
-          export IMAGE_TAG=$IMAGE_TAG
-          docker stack deploy --with-registry-auth --compose-file docker/compose.${{ inputs.environment }}.yaml gotravel-${{ inputs.environment }}
+      -   name: Create New Docker Configs and Secrets
+          env:
+            POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
+            POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          run: |
+            echo "Creating new config and secrets for version ${{ env.CONFIG_VERSION }}"
+            docker config create ${{ inputs.environment }}_env_config_${{ env.CONFIG_VERSION }} .env
+            echo -n "$POSTGRES_USER" | docker secret create ${{ inputs.environment }}_postgres_user_${{ env.CONFIG_VERSION }} -
+            echo -n "$POSTGRES_PASSWORD" | docker secret create ${{ inputs.environment }}_postgres_password_${{ env.CONFIG_VERSION }} -
 
-      - name: Verify Deployment
-        run: |
-          echo "Checking stack status for ${{ inputs.environment }}..."
-          sleep 15
-          docker stack ps gotravel-${{ inputs.environment }} --no-trunc
+      -   name: Deploy Docker Stack
+          env:
+            IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
+            CONFIG_VERSION: ${{ env.CONFIG_VERSION }}
+          run: |
+            docker pull $IMAGE_TAG
+            export IMAGE_TAG=$IMAGE_TAG
+            export CONFIG_VERSION=$CONFIG_VERSION
+            docker stack deploy --with-registry-auth --compose-file docker/compose.${{ inputs.environment }}.yaml gotravel-${{ inputs.environment }}
+
+      -   name: Verify Deployment
+          run: |
+            echo "Waiting for stack to stabilize..."
+            sleep 30 # Give Swarm time to complete the rolling update
+            docker stack ps gotravel-${{ inputs.environment }} --no-trunc
+
+      -   name: Clean Up Old Configs and Secrets
+          run: |
+            echo "Cleaning up old configs and secrets..."
+            # Configs: List all, exclude the current one (-v), then remove the rest.
+            docker config ls --format '{{.Name}}' | grep "^${{ inputs.environment }}_env_config_" | grep -v "${{ env.CONFIG_VERSION }}" | xargs -r docker config rm
+            
+            # User Secret: List all, exclude the current one, then remove the rest.
+            docker secret ls --format '{{.Name}}' | grep "^${{ inputs.environment }}_postgres_user_" | grep -v "${{ env.CONFIG_VERSION }}" | xargs -r docker secret rm
+            
+            # Password Secret: List all, exclude the current one, then remove the rest.
+            docker secret ls --format '{{.Name}}' | grep "^${{ inputs.environment }}_postgres_password_" | grep -v "${{ env.CONFIG_VERSION }}" | xargs -r docker secret rm
