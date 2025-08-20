@@ -57,30 +57,3 @@ staging: build deploy
 	@echo "Staging deployment completed!"
 	@echo "API: https://stagingapi.gotravelpartner.com.au"
 	@echo "Dashboard: https://staging-dashboard.gotravelpartner.com.au"
-
-# Full production pipeline
-production: ENV=production
-production: build deploy
-	@echo "Production deployment completed!"
-	@echo "API: https://api.gotravelpartner.com.au"
-	@echo "Dashboard: https://dashboard.gotravelpartner.com.au"
-
-# Show deployment status
-status:
-	@echo "Deployment Status for $(ENV):"
-	@echo "============================="
-	@docker stack services gotravel-$(ENV) || echo "Stack not deployed"
-
-# Show service logs
-logs:
-	@echo "Service Logs for $(ENV) (backend):"
-	@echo "=================================="
-	@docker service logs --tail 50 -f gotravel-$(ENV)_backend || echo "Service not found"
-
-# Clean deployment
-clean:
-	@echo "Cleaning up $(ENV) deployment..."
-	@docker stack rm gotravel-$(ENV) || true
-	@sleep 10
-	@docker config ls --format "{{.Name}}" | grep "^$(ENV)_env_" | xargs -r docker config rm || true
-	@echo "$(ENV) cleanup completed"
