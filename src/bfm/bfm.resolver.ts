@@ -1,4 +1,4 @@
-import { Resolver, Query, Args, Context, Mutation } from '@nestjs/graphql';
+import { Resolver, Query, Args, Context } from '@nestjs/graphql';
 import { BmfService } from '@/bfm/bfm.service';
 import { BfmRequestInput } from '@/bfm/bfm.schema';
 import { BFMResponse } from '@/bfm/dtos/bfm.dto';

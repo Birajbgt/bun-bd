@@ -5,7 +5,7 @@ import { SabreAdapterService } from '@/adapters/sabre/bfm.adapter';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import type { Cache } from 'cache-manager';
 import * as crypto from 'crypto';
-import { TokenUtil, UserTokenPayload } from '@/common/utils/token.util';
+import { TokenUtil } from '@/common/utils/token.util';
 
 @Injectable()
 export class BmfService {
@@ -26,7 +26,6 @@ export class BmfService {
             if (cachedData) {
                 return { hashKey, data: cachedData };
             }
-
 
             const response = await this.sabreAdapterService.sabreBfm(input, decodedToken);
             // TTL in milliseconds = minutes * 60 * 1000
