@@ -10,7 +10,7 @@ FROM base AS builder
 WORKDIR /app
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
-COPY . .
+COPY .. .
 RUN pnpm run build
 
 FROM node:24-alpine AS runner

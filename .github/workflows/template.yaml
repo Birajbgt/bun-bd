@@ -1,0 +1,82 @@
+name: Deploy Environment
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: "Environment to deploy to (develop, staging, production)"
+        type: string
+        required: true
+      runner:
+        description: "Runner to use for deployment"
+        type: string
+        required: true
+
+permissions:
+  packages: write  # Allow writing to GitHub Packages
+  contents: read   # Allow reading repository contents
+
+jobs:
+  build:
+    name: Build Docker Image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v5
+
+      - name: Install Doppler CLI
+        run: curl -Ls https://cli.doppler.com/install.sh | sudo sh
+
+      - name: Build Docker Image
+        env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}  # Doppler token for secrets management
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}    # GitHub token for package registry
+          GITHUB_ACTOR: ${{ github.actor }}           # GitHub user triggering the workflow
+          GITHUB_REPOSITORY: ${{ github.repository }} # Repository name
+          GITHUB_SHA: ${{ github.sha }}               # Commit SHA
+        run: make build ENV=${{ inputs.environment }}
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-artifacts
+          path: |
+            .image_tag
+            .env_name
+
+  deploy:
+    name: Deploy to ${{ inputs.environment }}
+    needs: build
+    runs-on: ${{ inputs.runner }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            docker/
+            scripts/
+            Makefile
+          sparse-checkout-cone-mode: false
+
+      - name: Download Build Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: build-artifacts
+
+      - name: Install Doppler CLI
+        run: |
+          if ! command -v doppler &> /dev/null; then
+            curl -Ls https://cli.doppler.com/install.sh | sudo sh
+          fi
+
+      - name: Deploy to Environment
+        env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}      # Doppler token for secrets
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}        # GitHub token for authentication
+          GITHUB_ACTOR: ${{ github.actor }}               # GitHub user triggering the workflow
+          POSTGRES_USER: ${{ secrets.POSTGRES_USER }}      # Postgres user credential
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}  # Postgres password credential
+        run: make deploy ENV=${{ inputs.environment }}
+
+      - name: Check Deployment Status
+        run: make status ENV=${{ inputs.environment }}

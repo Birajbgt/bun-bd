@@ -1,0 +1,15 @@
+name: Deploy Staging
+
+on:
+  push:
+    branches:
+      - staging
+  workflow_dispatch:
+
+jobs:
+  deploy-staging:
+    uses: ./.github/workflows/template.yaml
+    with:
+      environment: staging
+      runner: gotravel_backend_runner_staging
+    secrets: inherit

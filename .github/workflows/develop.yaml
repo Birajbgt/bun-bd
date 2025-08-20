@@ -1,0 +1,15 @@
+name: Deploy Develop
+
+on:
+  push:
+    branches:
+      - develop
+  workflow_dispatch:
+
+jobs:
+  deploy-develop:
+    uses: ./.github/workflows/template.yaml
+    with:
+      environment: develop
+      runner: gotravel_backend_runner_develop
+    secrets: inherit
