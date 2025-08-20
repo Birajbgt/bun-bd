@@ -1,4 +1,4 @@
-name: Deploy Staging
+name: Deploy staging
 
 on:
   push:
@@ -14,7 +14,7 @@ jobs:
   deploy-staging:
     uses: ./.github/workflows/template.yaml
     with:
-      doppler_token: ${{secrets.STAGING_DOPPLER_TOKEN}}
       environment: staging
       runner: staging
-    secrets: inherit
+    secrets:
+      doppler_token: ${{ secrets.STAGING_DOPPLER_TOKEN }}

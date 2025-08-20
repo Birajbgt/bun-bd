@@ -3,10 +3,6 @@ name: Deploy Environment
 on:
   workflow_call:
     inputs:
-      doppler_token:
-        description: "Service token for doppler config"
-        type: string
-        required: true
       environment:
         description: "Environment to deploy to (develop, staging, production)"
         type: string
@@ -33,7 +29,7 @@ jobs:
 
       - name: Build Docker Image
         env:
-          DOPPLER_TOKEN: ${{ inputs.doppler_token }}  # Doppler token for secrets management
+          DOPPLER_TOKEN: ${{ secrets.doppler_token }}  # Doppler token for secrets management
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}    # GitHub token for package registry
           GITHUB_ACTOR: ${{ github.actor }}           # GitHub user triggering the workflow
           GITHUB_REPOSITORY: ${{ github.repository }} # Repository name
@@ -75,7 +71,7 @@ jobs:
 
       - name: Deploy to Environment
         env:
-          DOPPLER_TOKEN: ${{ inputs.doppler_token }}      # Doppler token for secrets
+          DOPPLER_TOKEN: ${{ secrets.doppler_token }}      # Doppler token for secrets
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}        # GitHub token for authentication
           GITHUB_ACTOR: ${{ github.actor }}               # GitHub user triggering the workflow
           POSTGRES_USER: ${{ secrets.POSTGRES_USER }}      # Postgres user credential

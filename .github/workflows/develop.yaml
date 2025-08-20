@@ -1,4 +1,4 @@
-name: Deploy Develop
+name: Deploy develop
 
 on:
   push:
@@ -11,10 +11,10 @@ permissions:
   contents: read
 
 jobs:
-  deploy-develop:
+  deploy-staging:
     uses: ./.github/workflows/template.yaml
     with:
-      doppler_token: ${{secrets.DEVELOP_DOPPLER_TOKEN}}
       environment: develop
       runner: develop
-    secrets: inherit
+    secrets:
+      doppler_token: ${{ secrets.DEVELOP_DOPPLER_TOKEN }}
