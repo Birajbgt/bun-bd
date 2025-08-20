@@ -27,7 +27,7 @@ jobs:
       image_tag: ${{ steps.meta.outputs.tags }}
     steps:
       - name: Checkout Code
-        uses: actions.checkout@v5
+        uses: actions/checkout@v5
 
       - name: Install Doppler CLI
         run: curl -Ls https://cli.doppler.com/install.sh | sudo sh
