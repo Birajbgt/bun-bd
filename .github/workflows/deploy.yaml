@@ -104,8 +104,8 @@ jobs:
         run: |
           docker secret rm ${{ inputs.environment }}_postgres_user 2>/dev/null || true
           docker secret rm ${{ inputs.environment }}_postgres_password 2>/dev/null || true
-          echo "$(doppler secrets get ${{ inputs.environment }}_postgres_user --no-file --plain)" | docker secret create ${{ inputs.environment }}_postgres_user -
-          echo "$(doppler secrets get ${{ inputs.environment }}_postgres_password --no-file --plain)" | docker secret create ${{ inputs.environment }}_postgres_password -
+          echo "$(doppler secrets get ${{ inputs.environment }}_postgres_user --plain)" | docker secret create ${{ inputs.environment }}_postgres_user -
+          echo "$(doppler secrets get ${{ inputs.environment }}_postgres_password --plain)" | docker secret create ${{ inputs.environment }}_postgres_password - -
 
       - name: Deploy Docker Stack
         env:
