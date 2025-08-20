@@ -86,8 +86,10 @@ services:
     networks:
       - backend-network
     secrets:
-      - staging_postgres_user
-      - staging_postgres_password
+      - source: staging_postgres_user_${CONFIG_VERSION}
+        target: staging_postgres_user
+      - source: staging_postgres_password_${CONFIG_VERSION}
+        target: staging_postgres_password
     deploy:
       mode: replicated
       replicas: 1
@@ -115,7 +117,7 @@ services:
   backend:
     image: ${IMAGE_TAG:-ghcr.io/gotravel-partner/gotravel-backend:staging}
     configs:
-      - source: staging_env
+      - source: staging_env_${CONFIG_VERSION}
         target: /app/.env
         mode: 0644
     networks:
@@ -167,13 +169,13 @@ services:
       start_period: 60s
 
 secrets:
-  staging_postgres_user:
+  staging_postgres_user_${CONFIG_VERSION}:
     external: true
-  staging_postgres_password:
+  staging_postgres_password_${CONFIG_VERSION}:
     external: true
 
 configs:
-  staging_env:
+  staging_env_${CONFIG_VERSION}:
     external: true
 
 volumes:

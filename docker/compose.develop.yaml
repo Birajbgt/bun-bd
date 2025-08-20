@@ -1,5 +1,4 @@
 services:
-
   traefik:
     image: traefik:v3.2
     command:
@@ -59,15 +58,15 @@ services:
         - traefik.http.routers.dashboard.tls=true
         - traefik.http.routers.dashboard.tls.certresolver=letsencrypt
         - traefik.http.routers.dashboard.service=api@internal
-        - tra efik.http.routers.dashboard.middlewares=dashboard-auth,security-headers
+        - traefik.http.routers.dashboard.middlewares=dashboard-auth,security-headers
         # Dashboard authentication
-        - traefik.http.middlewares.dashboard-auth.basicauth.users=admin:$$2y$$05$$PH8PlP9vye @G1SHhsK9o9VudeVrY7A1JCMzOf7u8acZTOAu/s5OX/e
+        - traefik.http.middlewares.dashboard-auth.basicauth.users=admin:$$2y$$05$$PH8PlP9vye@G1SHhsK9o9VudeVrY7A1JCMzOf7u8acZTOAu/s5OX/e
         # Security headers
         - traefik.http.middlewares.security-headers.headers.stsSeconds=31536000
         - traefik.http.middlewares.security-headers.headers.stsIncludeSubdomains=true
         - traefik.http.middlewares.security-headers.headers.stsPreload=true
         - traefik.http.middlewares.security-headers.headers.contentTypeNosniff=true
-        - traefik.http middlewares.security-headers.headers.browserXssFilter=true
+        - traefik.http.middlewares.security-headers.headers.browserXssFilter=true
         - traefik.http.middlewares.security-headers.headers.frameDeny=true
         - traefik.http.middlewares.security-headers.headers.referrerPolicy=strict-origin-when-cross-origin
         # Compression
@@ -87,8 +86,10 @@ services:
     networks:
       - backend-network
     secrets:
-      - develop_postgres_user
-      - develop_postgres_password
+      - source: develop_postgres_user_${CONFIG_VERSION}
+        target: develop_postgres_user
+      - source: develop_postgres_password_${CONFIG_VERSION}
+        target: develop_postgres_password
     deploy:
       mode: replicated
       replicas: 1
@@ -116,7 +117,7 @@ services:
   backend:
     image: ${IMAGE_TAG:-ghcr.io/gotravel-partner/gotravel-backend:develop}
     configs:
-      - source: develop_env
+      - source: develop_env_${CONFIG_VERSION}
         target: /app/.env
         mode: 0644
     networks:
@@ -165,13 +166,13 @@ services:
       start_period: 60s
 
 secrets:
-  develop_postgres_user:
+  develop_postgres_user_${CONFIG_VERSION}:
     external: true
-  develop_postgres_password:
+  develop_postgres_password_${CONFIG_VERSION}:
     external: true
 
 configs:
-  develop_env:
+  develop_env_${CONFIG_VERSION}:
     external: true
 
 volumes:

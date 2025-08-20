@@ -76,7 +76,7 @@ jobs:
           sparse-checkout: docker/
           sparse-checkout-cone-mode: false
 
-      - name: Install Doppler CLI
+      - name: Install Doppler CLI if Not Present
         run: |
           if ! command -v doppler &> /dev/null; then
             curl -Ls https://cli.doppler.com/install.sh | sudo sh
@@ -90,35 +90,42 @@ jobs:
       - name: Log in to GitHub Container Registry
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
+      - name: Set Config Version  # Set timestamp for versioned configs/secrets
+        run: echo "CONFIG_VERSION=$(date +%Y%m%d%H%M)" >> $GITHUB_ENV
+
       - name: Create Traefik Network
         run: docker network create --driver=overlay --attachable traefik-${{ inputs.environment }} 2>/dev/null || true
 
-      - name: Update Docker Config
-        run: |
-          docker config rm ${{ inputs.environment }}_env 2>/dev/null || true
-          docker config create ${{ inputs.environment }}_env .env
+      - name: Update Docker Config  # Create new versioned config
+        run: docker config create ${{ inputs.environment }}_env_${{ env.CONFIG_VERSION }} .env
 
-      - name: Update Docker Secrets
+      - name: Update Docker Secrets  # Create new versioned secrets
         env:
           DOPPLER_TOKEN: ${{ secrets.doppler_token }}
         run: |
-          docker secret rm ${{ inputs.environment }}_postgres_user 2>/dev/null || true
-          docker secret rm ${{ inputs.environment }}_postgres_password 2>/dev/null || true
-          echo "$(doppler secrets get ${{ inputs.environment }}_postgres_user --plain)" | docker secret create ${{ inputs.environment }}_postgres_user -
-          echo "$(doppler secrets get ${{ inputs.environment }}_postgres_password --plain)" | docker secret create ${{ inputs.environment }}_postgres_password - -
+          echo "$(doppler secrets get ${{ inputs.environment }}_postgres_user --plain | tr -d '\n')" | docker secret create ${{ inputs.environment }}_postgres_user_${{ env.CONFIG_VERSION }} -
+          echo "$(doppler secrets get ${{ inputs.environment }}_postgres_password --plain | tr -d '\n')" | docker secret create ${{ inputs.environment }}_postgres_password_${{ env.CONFIG_VERSION }} -
 
-      - name: Deploy Docker Stack
+      - name: Deploy Docker Stack  # Update stack with new configs/secrets
         env:
           IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
+          CONFIG_VERSION: ${{ env.CONFIG_VERSION }}
         run: |
           docker pull $IMAGE_TAG
           export IMAGE_TAG=$IMAGE_TAG
+          export CONFIG_VERSION=$CONFIG_VERSION
           docker stack deploy --with-registry-auth --compose-file docker/compose.${{ inputs.environment }}.yaml gotravel-${{ inputs.environment }}
 
-      - name: Verify Deployment
+      - name: Verify Deployment  # Check stack status
         run: |
           echo "Checking stack status for ${{ inputs.environment }}..."
           docker stack ps gotravel-${{ inputs.environment }} --no-trunc
+
+      - name: Clean Up Old Configs and Secrets  # Remove old configs/secrets
+        run: |
+          docker config ls --format '{{.Name}}' | grep "^${{ inputs.environment }}_env_" | grep -v "${{ env.CONFIG_VERSION }}" | xargs -r docker config rm
+          docker secret ls --format '{{.Name}}' | grep "^${{ inputs.environment }}_postgres_user_" | grep -v "${{ env.CONFIG_VERSION }}" | xargs -r docker secret rm
+          docker secret ls --format '{{.Name}}' | grep "^${{ inputs.environment }}_postgres_password_" | grep -v "${{ env.CONFIG_VERSION }}" | xargs -r docker secret rm
 
       - name: Show Deployment Status
         run: |
