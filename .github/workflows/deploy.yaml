@@ -95,7 +95,7 @@ jobs:
           export IMAGE_TAG=$IMAGE_TAG
           docker stack deploy \
             --with-registry-auth \
-            -c docker/compose.${{ inputs.environment }}.yml \
+            -c docker/compose.${{ inputs.environment }}.yaml \
             gotravel-${{ inputs.environment }}
 
       - name: Show Deployment Status
