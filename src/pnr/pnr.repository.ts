@@ -12,11 +12,15 @@ import { FlightDetailDto, PnrSuccessResponseDto } from '@/pnr/dtos/pnr-response.
 import { PnrPriceEntity } from '@/pnr-price/pnr-price.entity';
 import { parseSectorBaggage } from '@/common/utils/baggage.util';
 import { UserTokenPayload } from '@/common/utils/token.util';
+import { MarkupUtil } from '@/common/utils/markup.util';
 
 @Injectable()
 export class PnrRepository {
     private readonly logger = new Logger(PnrRepository.name);
-    constructor(private readonly dataSource: DataSource) {}
+    constructor(
+        private readonly dataSource: DataSource,
+        private readonly markupUtil: MarkupUtil
+    ) {}
 
     async createPnrFromSabreResponse(
         response: PnrSuccessResponseDto,
@@ -108,15 +112,27 @@ export class PnrRepository {
             }));
             await taxRepo.save(taxRepo.create(taxEntities));
             const totalPrice = response?.totalPrice;
+
+            // Compute admin and agency markup for the current user
+            let adminMarkupValue = 0;
+            let agencyMarkupValue = 0;
+            try {
+                const markups: any = await this.markupUtil.checkUser(user);
+                adminMarkupValue = Number(markups?.adminMarkup || 0);
+                agencyMarkupValue = Number(markups?.agencyMarkup || 0);
+            } catch (e) {
+                this.logger.warn('Failed to compute user markups for PNR price save. Defaulting to 0.', e as any);
+            }
+
             const priceData = {
                 pnrId: savedPnr.id,
                 pnrPrice: totalPrice.totalFare,
-                adminMarkupPrice: 0,
-                agencyMarkupPrice: 0,
+                adminMarkupPrice: adminMarkupValue,
+                agencyMarkupPrice: agencyMarkupValue,
                 discount: 0,
                 bookingPrice: input.price.amount,
                 currency: input.price.currency,
-            };
+            } as PnrPriceEntity;
             await priceRepo.save(priceRepo.create(priceData));
 
             await queryRunner.commitTransaction();
