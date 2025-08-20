@@ -50,8 +50,15 @@ export class PnrResolver {
         return this.pnrService.deletePnr(input);
     }
     @Query(() => GraphQLJSON)
-    getPNRDetailsByPnrId(@Args('input') input: Ticket): any {
-        return this.pnrService.PnrDetails(input);
+    getPNRDetailsByPnrId(@Args('input') input: Ticket, @Context() context: { req: any }): any {
+        const authHeader = context.req.headers['authorization'];
+        if (!authHeader) throw new UnauthorizedException('No Authorization header');
+        const token = authHeader.split(' ')[1];
+        const decoded = this.tokenUtil.decodeToken(token);
+        if (!decoded || !decoded.role) {
+            throw new UnauthorizedException('Invalid token');
+        }
+        return this.pnrService.PnrDetails(input, decoded);
     }
     @Query(() => GraphQLJSON)
     getPNRDetails(): any {

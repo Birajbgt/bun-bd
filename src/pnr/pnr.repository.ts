@@ -229,7 +229,7 @@ export class PnrRepository {
         return `Total Passengers: ${total} (Adults: ${counts.ADT}, Children: ${counts.CNN}, Infants: ${counts.INF})`;
     }
 
-    async getPnrByNumber(pnrNumber: string): Promise<any> {
+    async getPnrByNumber(pnrNumber: string, user?: any): Promise<any> {
         const pnrRepo = this.dataSource.getRepository(PnrEntity);
 
         const result = (await pnrRepo
@@ -240,6 +240,7 @@ export class PnrRepository {
             .leftJoinAndMapOne('pnr.contactDetails', 'pnr_contact_details', 'contact', 'contact.pnr_id = pnr.id')
             .leftJoinAndMapOne('pnr.price', 'pnr_price', 'price', 'price.pnr_id = pnr.id')
             .leftJoinAndMapMany('pnr.baggageDetails', 'pnr_baggage_details', 'baggage', 'baggage.pnr_id = pnr.id')
+            .leftJoinAndMapMany('pnr.taxes', 'pnr_taxes', 'taxes', 'taxes.pnr_id = pnr.id')
             .getOne()) as any;
 
         if (result && result.baggageDetails) {
@@ -265,6 +266,34 @@ export class PnrRepository {
         }
         if (result?.passengers?.length) {
             result.passengers = result.passengers.map(({ id, createdAt, updatedAt, pnrId, ...rest }) => rest);
+        }
+
+        if (result?.taxes?.length) {
+            const rawTaxes = result.taxes as Array<any>;
+            const cleaned = rawTaxes.map((t) => ({ ...(t?.taxDetails || {}) }));
+
+            const role: string | undefined = user?.role;
+            const isAdmin = role === 'ADMIN' || role === 'SUBADMIN' || role === 'SUPER_ADMIN';
+            const isAgent = role === 'AGENT';
+
+            if (!role || role === 'USER') {
+                delete result.taxes;
+            } else if (isAgent) {
+                const filtered = cleaned.map((detail) => {
+                    if (!detail || typeof detail !== 'object') return detail;
+                    const copy: any = { ...detail };
+                    delete copy.individualAdminMarkup;
+                    delete copy.totalAdminMarkupForThisPaxType;
+                    delete copy.individualMarkup;
+                    delete copy.totalMarkupForThisPaxType;
+                    return copy;
+                });
+                result.taxes = filtered;
+            } else if (isAdmin) {
+                result.taxes = cleaned;
+            } else {
+                delete result.taxes;
+            }
         }
 
         return result;
