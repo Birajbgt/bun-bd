@@ -26,31 +26,31 @@ export class BfmRequestInput {
     @Type(() => SegmentInput)
     @ArrayMinSize(1)
     segments: SegmentInput[];
-    @Field()
+    @Field({ nullable: true, defaultValue: 0 })
     @IsNumber()
     @Min(0)
     @Max(9)
     adult: number;
 
-    @Field()
+    @Field({ nullable: true, defaultValue: 0 })
     @IsNumber()
     @Min(0)
     @Max(9)
     children: number;
 
-    @Field()
+    @Field({ nullable: true, defaultValue: 0 })
     @IsNumber()
     @Min(0)
     @Max(9)
     infant: number;
 
-    @Field()
+    @Field({ nullable: true, defaultValue: 0 })
     @IsNumber()
     @Min(0)
     @Max(9)
     student: number;
 
-    @Field()
+    @Field({ nullable: true, defaultValue: 0 })
     @IsNumber()
     @Min(0)
     @Max(9)
