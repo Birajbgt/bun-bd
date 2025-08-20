@@ -74,14 +74,14 @@ type BaggageInfoDto {
 }
 
 input BfmRequestInput {
-  adult: Float!
+  adult: Float = 0
   cabin: TravelClass!
-  children: Float!
+  children: Float = 0
   countryCode: String!
-  infant: Float!
-  labour: Float!
+  infant: Float = 0
+  labour: Float = 0
   segments: [SegmentInput!]!
-  student: Float!
+  student: Float = 0
 }
 
 type CommonResponse {

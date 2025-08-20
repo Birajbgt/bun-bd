@@ -106,14 +106,6 @@ export class PnrRepository {
             );
             const taxData = response?.price || [];
 
-            const taxEntities = taxData.map((t) => ({
-                pnrId: savedPnr.id,
-                taxDetails: taxData,
-            }));
-            await taxRepo.save(taxRepo.create(taxEntities));
-            const totalPrice = response?.totalPrice;
-
-            // Compute admin and agency markup for the current user
             let adminMarkupValue = 0;
             let agencyMarkupValue = 0;
             try {
@@ -123,6 +115,58 @@ export class PnrRepository {
             } catch (e) {
                 this.logger.warn('Failed to compute user markups for PNR price save. Defaulting to 0.', e as any);
             }
+
+            const totalPassengersFromTax = (taxData || []).reduce((sum: number, item: any) => {
+                const qty = Number(item?.passengerQuantity ?? 0);
+                return sum + (isNaN(qty) ? 0 : qty);
+            }, 0);
+            const totalPassengers = totalPassengersFromTax > 0 ? totalPassengersFromTax : (input?.passengers?.length || 0);
+            const perPassengerMarkup = totalPassengers > 0 ? (adminMarkupValue + agencyMarkupValue) / totalPassengers : 0;
+
+            const structuredTaxDetails = (taxData || []).map((t: any) => {
+                const passengerQuantity = Number(t?.passengerQuantity ?? 0) || 0;
+
+                const safeNumber = (val: any): number => {
+                    if (val === null || val === undefined) return 0;
+                    const n = typeof val === 'string' ? Number(val) : Number(val);
+                    return isNaN(n) ? 0 : n;
+                };
+
+                let perPassengerTotal = 0;
+                const nestedTotal = t?.TotalFare?.TotalFare?.Amount ?? t?.TotalFare?.TotalFare?.amount;
+                const nestedEquiv = t?.TotalFare?.EquivFare?.Amount ?? t?.TotalFare?.EquivFare?.amount;
+                const nestedBase = t?.TotalFare?.BaseFare?.Amount ?? t?.TotalFare?.BaseFare?.amount;
+                const nestedTaxes = t?.TotalFare?.Taxes?.Tax?.Amount ?? t?.TotalFare?.Taxes?.Tax?.amount;
+
+                if (nestedTotal !== undefined) {
+                    perPassengerTotal = safeNumber(nestedTotal);
+                } else if (nestedEquiv !== undefined && (nestedTaxes !== undefined || nestedBase !== undefined)) {
+                    perPassengerTotal = safeNumber(nestedEquiv) + safeNumber(nestedTaxes ?? 0);
+                } else if (nestedBase !== undefined && nestedTaxes !== undefined) {
+                    perPassengerTotal = safeNumber(nestedBase) + safeNumber(nestedTaxes);
+                }
+
+                const perPassengerTotalWithMarkup = perPassengerTotal + perPassengerMarkup;
+                const totalMarkupForThisType = perPassengerMarkup * passengerQuantity;
+
+                return {
+                    ...t,
+                    individualMarkup: perPassengerMarkup,
+                    totalMarkupForThisPaxType: totalMarkupForThisType,
+                    calculations: {
+                        perPassengerTotal,
+                        perPassengerTotalWithMarkup,
+                    },
+                };
+            });
+
+            const taxEntities = structuredTaxDetails.map((detail) => ({
+                pnrId: savedPnr.id,
+                taxDetails: detail,
+            }));
+            await taxRepo.save(taxRepo.create(taxEntities));
+
+            const totalPrice = response?.totalPrice;
 
             const priceData = {
                 pnrId: savedPnr.id,
