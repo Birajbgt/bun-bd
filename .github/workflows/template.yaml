@@ -13,8 +13,8 @@ on:
         required: true
 
 permissions:
-  packages: write  # Allow writing to GitHub Packages
-  contents: read   # Allow reading repository contents
+  packages: write
+  contents: read
 
 jobs:
   build:
@@ -27,13 +27,20 @@ jobs:
       - name: Install Doppler CLI
         run: curl -Ls https://cli.doppler.com/install.sh | sudo sh
 
+      - name: Load Doppler Secrets
+        run: |
+          doppler setup --token ${{ secrets.DOPPLER_TOKEN }} --no-interactive
+          doppler secrets download \
+            --project gotravel \
+            --config ${{ inputs.environment }} \
+            --no-file --format env >> $GITHUB_ENV
+
       - name: Build Docker Image
         env:
-          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}  # Doppler token for secrets management
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}    # GitHub token for package registry
-          GITHUB_ACTOR: ${{ github.actor }}           # GitHub user triggering the workflow
-          GITHUB_REPOSITORY: ${{ github.repository }} # Repository name
-          GITHUB_SHA: ${{ github.sha }}               # Commit SHA
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
         run: make build ENV=${{ inputs.environment }}
 
       - name: Upload Build Artifacts
@@ -63,19 +70,15 @@ jobs:
         with:
           name: build-artifacts
 
-      - name: Install Doppler CLI
+      - name: Load Doppler Secrets
         run: |
-          if ! command -v doppler &> /dev/null; then
-            curl -Ls https://cli.doppler.com/install.sh | sudo sh
-          fi
+          doppler setup --token ${{ secrets.DOPPLER_TOKEN }} --no-interactive
+          doppler secrets download \
+            --project gotravel \
+            --config ${{ inputs.environment }} \
+            --no-file --format env >> $GITHUB_ENV
 
       - name: Deploy to Environment
-        env:
-          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}      # Doppler token for secrets
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}        # GitHub token for authentication
-          GITHUB_ACTOR: ${{ github.actor }}               # GitHub user triggering the workflow
-          POSTGRES_USER: ${{ secrets.POSTGRES_USER }}      # Postgres user credential
-          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}  # Postgres password credential
         run: make deploy ENV=${{ inputs.environment }}
 
       - name: Check Deployment Status
