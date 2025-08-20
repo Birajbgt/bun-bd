@@ -16,13 +16,16 @@ on:
         required: true
 
 permissions:
-  packages: write  # Allow writing to GitHub Packages
-  contents: read   # Allow reading repository contents
+  packages: write
+  contents: read
 
 jobs:
   build:
-    name: Build Docker Image
+    name: Build and Push Docker Image
     runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ steps.meta.outputs.tags }}
+      image_digest: ${{ steps.build.outputs.digest }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v5
@@ -30,16 +33,38 @@ jobs:
       - name: Install Doppler CLI
         run: curl -Ls https://cli.doppler.com/install.sh | sudo sh
 
-      - name: Build Docker Image
+      - name: Download Environment Variables
         env:
           DOPPLER_TOKEN: ${{ secrets.doppler_token }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_ACTOR: ${{ github.actor }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          GITHUB_SHA: ${{ github.sha }}
-        run: |
-          chmod +x scripts/build.sh
-          ./scripts/build.sh ${{ inputs.environment }}
+        run: doppler secrets download --no-file --format env --config ${{ inputs.environment }} > .env
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate Image Metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=raw,value=${{ inputs.environment }}-{{date 'YYYYMMDDHHMM'}}-{{sha}}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ inputs.environment }}
+
+      - name: Build and Push Docker Image
+        id: build
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
 
   deploy:
     name: Deploy to ${{ inputs.environment }}
@@ -49,34 +74,37 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v5
         with:
-          sparse-checkout: |
-            docker/
-            scripts/
-            Makefile
+          sparse-checkout: docker/
           sparse-checkout-cone-mode: false
 
-      - name: Install Doppler CLI
-        run: |
-          if ! command -v doppler &> /dev/null; then
-            curl -Ls https://cli.doppler.com/install.sh | sudo sh
-          fi
+      - name: Log in to GitHub Container Registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-      - name: Deploy to Environment
+      - name: Deploy to Docker Swarm
         env:
-          DOPPLER_TOKEN: ${{ secrets.doppler_token }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_ACTOR: ${{ github.actor }}
-          POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
-          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
         run: |
-          chmod +x scripts/deploy.sh
-          ./scripts/deploy.sh ${{ inputs.environment }}
+          docker pull $IMAGE_TAG
+          export IMAGE_TAG=$IMAGE_TAG
+          docker stack deploy \
+            --with-registry-auth \
+            -c docker/compose.${{ inputs.environment }}.yml \
+            gotravel-${{ inputs.environment }}
 
-      - name: Check Deployment Status
+      - name: Show Deployment Status
         run: |
-          if [ -f scripts/status.sh ]; then
-            chmod +x scripts/status.sh
-            ./scripts/status.sh ${{ inputs.environment }}
-          else
-            echo "Deployment completed for ${{ inputs.environment }}"
-          fi
+          echo "✅ Deployment completed for ${{ inputs.environment }}!"
+          case "${{ inputs.environment }}" in
+            "develop")
+              echo "API: https://devapi.gotravelpartner.com.au"
+              echo "Dashboard: https://dev-dashboard.gotravelpartner.com.au"
+              ;;
+            "staging")
+              echo "API: https://stagingapi.gotravelpartner.com.au" 
+              echo "Dashboard: https://staging-dashboard.gotravelpartner.com.au"
+              ;;
+            "main")
+              echo "API: https://api.gotravelpartner.com.au"
+              echo "Dashboard: https://dashboard.gotravelpartner.com.au"
+              ;;
+          esac
