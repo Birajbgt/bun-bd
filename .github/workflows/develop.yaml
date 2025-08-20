@@ -6,6 +6,10 @@ on:
       - develop
   workflow_dispatch:
 
+permissions:
+  packages: write
+  contents: read
+
 jobs:
   deploy-develop:
     uses: ./.github/workflows/template.yaml

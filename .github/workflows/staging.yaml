@@ -6,6 +6,10 @@ on:
       - staging
   workflow_dispatch:
 
+permissions:
+  packages: write
+  contents: read
+
 jobs:
   deploy-staging:
     uses: ./.github/workflows/template.yaml
