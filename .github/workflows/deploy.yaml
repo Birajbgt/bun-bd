@@ -64,6 +64,7 @@ jobs:
     needs: build
     runs-on: ${{ inputs.runner }}
     steps:
+
       - name: Checkout Repository (Docker configs only)
         uses: actions/checkout@v5
         with:
@@ -84,15 +85,27 @@ jobs:
       - name: Authenticate with GitHub Container Registry
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-      - name: Refresh Docker Config
+      - name: Rotate Docker Config
         run: |
-          CONFIG_NAME="${{ inputs.environment }}_env_config"
+          TIMESTAMP=$(date +%s)
+          NEW_CONFIG="${{ inputs.environment }}_env_config_${TIMESTAMP}"
+          docker config create $NEW_CONFIG .env
           
-          # Remove old config if exists
-          docker config rm $CONFIG_NAME || true
+          SERVICES=$(docker stack services gotravel_${{ inputs.environment }} --format '{{.Name}}')
           
-          # Create fresh config from latest Doppler .env
-          docker config create $CONFIG_NAME .env
+          for SERVICE in $SERVICES; do
+              OLD_CONFIG=$(docker service inspect $SERVICE --format '{{range .Spec.TaskTemplate.ContainerSpec.Configs}}{{.ConfigName}}{{end}}' | grep "^${{ inputs.environment }}_env_config" || true)
+              docker service update \
+                  --config-rm $OLD_CONFIG \
+                  --config-add source=$NEW_CONFIG,target=/app/.env \
+                  $SERVICE
+          done
+          
+          docker config ls --format '{{.Name}}' | \
+              grep "^${{ inputs.environment }}_env_config" | \
+              sort | \
+              head -n -1 | \
+              xargs -r docker config rm || true
 
       - name: Deploy Docker Stack
         env:
@@ -103,11 +116,3 @@ jobs:
               --with-registry-auth \
               --compose-file docker/compose.${{ inputs.environment }}.yaml \
               gotravel_${{ inputs.environment }}
-
-      - name: Cleanup Old Docker Configs
-        run: |
-          docker config ls --format '{{.Name}}' | \
-              grep "^${{ inputs.environment }}_env_config" | \
-              sort -r | \
-              tail -n +2 | \
-              xargs -r docker config rm || true
