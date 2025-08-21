@@ -89,6 +89,9 @@ jobs:
         run: |
           TIMESTAMP=$(date +%s)
           NEW_CONFIG="${{ inputs.environment }}_env_config_${TIMESTAMP}"
+          echo "New config name will be: $NEW_CONFIG"
+
+          echo "config_name=$NEW_CONFIG" >> $GITHUB_OUTPUT
 
           docker config create $NEW_CONFIG .env
           docker service update --config-add $NEW_CONFIG --config-rm develop_env_config gotravel_${{ inputs.environment }}_backend
@@ -99,6 +102,10 @@ jobs:
       - name: Deploy Docker Stack
         env:
           IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
+          CONFIG_NAME: ${{ steps.rotate_config.outputs.config_name }}
         run: |
+          echo "Deploying with image: $IMAGE_TAG"
+          echo "Using config: $CONFIG_NAME"
+
           docker pull "$IMAGE_TAG"
           docker stack deploy --with-registry-auth --compose-file docker/compose.${{ inputs.environment }}.yaml gotravel_${{ inputs.environment }}
