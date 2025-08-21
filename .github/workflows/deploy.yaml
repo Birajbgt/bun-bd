@@ -64,16 +64,21 @@ jobs:
     needs: build
     runs-on: ${{ inputs.runner }}
     steps:
-      - name: Checkout Repository (Docker configs only)
+      - name: Checkout Docker + Scripts
         uses: actions/checkout@v5
         with:
           sparse-checkout: |
             docker/
+            scripts/
           sparse-checkout-cone-mode: true
 
-      - name: Ensure Doppler Installed
+      - name: Make Scripts Executable
+        run: chmod +x scripts/*.sh
+
+      - name: Ensure Doppler CLI Installed
         run: |
           if ! command -v doppler &> /dev/null; then
+              echo "Installing Doppler CLI..."
               curl -Ls https://cli.doppler.com/install.sh | sudo sh
           fi
 
@@ -86,55 +91,11 @@ jobs:
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
       - name: Ensure Backend Service Exists
-        run: |
-          echo "Current working directory:"
-          pwd
+        run: scripts/ensure_backend_service.sh "gotravel_${{ inputs.environment }}_backend" "${{ needs.build.outputs.image_tag }}" "docker/compose.${{ inputs.environment }}.yaml"
 
-          echo "Contents of current directory:"
-          ls -la
-
-          echo "Contents of docker/ folder:"
-          ls -la docker/
-
-          SERVICE_NAME="gotravel_${{ inputs.environment }}_backend"
-          IMAGE="${{ needs.build.outputs.image_tag }}"
-          CONFIG="docker/compose.${{ inputs.environment }}.yaml"
-
-          if [[ ! -f "$CONFIG" ]]; then
-            echo "Error: Config file $CONFIG not found!"
-            exit 1
-          fi
-
-          if docker service ls --format '{{.Name}}' | grep -q "^$SERVICE_NAME$"; then
-            echo "Service $SERVICE_NAME already exists. Skipping creation."
-          else
-            echo "Service $SERVICE_NAME does not exist. Creating..."
-            docker service create --name "$SERVICE_NAME" --config source=$CONFIG,target=/app/.env --with-registry-auth "$IMAGE"
-          fi
-
-
-      - name: Rotate Docker Config for Backend Service
-        id: rotate_config  
-        run: |
-          TIMESTAMP=$(date +%s)
-          NEW_CONFIG="${{ inputs.environment }}_env_config_${TIMESTAMP}"
-          echo "New config name will be: $NEW_CONFIG"
-
-          echo "config_name=$NEW_CONFIG" >> $GITHUB_OUTPUT
-
-          docker config create $NEW_CONFIG .env
-          docker service update --config-add $NEW_CONFIG --config-rm develop_env_config gotravel_${{ inputs.environment }}_backend
-
-          # Delete previous docker config
-          docker config rm $(docker config ls --format '{{.Name}}' | grep "^${{ inputs.environment }}_env_config" | sort | head -n -1) 2>/dev/null || true
+      - name: Rotate Docker Config
+        id: rotate_config
+        run: echo "config_name=$(scripts/rotate_config.sh "${{ inputs.environment }}" "gotravel_${{ inputs.environment }}_backend" .env)" >> $GITHUB_OUTPUT
 
       - name: Deploy Docker Stack
-        env:
-          IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
-          CONFIG_NAME: ${{ steps.rotate_config.outputs.config_name }}
-        run: |
-          echo "Deploying with image: $IMAGE_TAG"
-          echo "Using config: $CONFIG_NAME"
-
-          docker pull "$IMAGE_TAG"
-          docker stack deploy --with-registry-auth --compose-file docker/compose.${{ inputs.environment }}.yaml gotravel_${{ inputs.environment }}
+        run: scripts/deploy_stack.sh "gotravel_${{ inputs.environment }}" "${{ needs.build.outputs.image_tag }}" "docker/compose.${{ inputs.environment }}.yaml" "${{ steps.rotate_config.outputs.config_name }}"
