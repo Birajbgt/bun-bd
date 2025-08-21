@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ENVIRONMENT="$1"
+ENVIRONMENT="$1"   # e.g. "develop" or "staging"
 IMAGE="$2"
 
 SERVICE_NAME="gotravel_${ENVIRONMENT}_backend"
