@@ -67,8 +67,9 @@ jobs:
       - name: Checkout Repository (Docker configs only)
         uses: actions/checkout@v5
         with:
-          sparse-checkout: docker/
-          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            docker/
+          sparse-checkout-cone-mode: true
 
       - name: Ensure Doppler Installed
         run: |
