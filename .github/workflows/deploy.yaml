@@ -102,7 +102,7 @@ jobs:
           docker stack deploy \
               --with-registry-auth \
               --compose-file docker/compose.${{ inputs.environment }}.yaml \
-              gotravel-${{ inputs.environment }}
+              gotravel_${{ inputs.environment }}
 
       - name: Cleanup Old Docker Configs
         run: |
