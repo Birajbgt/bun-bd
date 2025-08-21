@@ -44,23 +44,23 @@ services:
         delay: 5s
         max_attempts: 3
       labels:
-        - traefik.enable=true
-        - traefik.constraint-label=traefik-develop
-        # Dashboard
-        - traefik.http.routers.dashboard.rule=Host(`dev-dashboard.gotravelpartner.com.au`)
-        - traefik.http.routers.dashboard.entrypoints=websecure
-        - traefik.http.routers.dashboard.tls=true
-        - traefik.http.routers.dashboard.tls.certresolver=letsencrypt
-        - traefik.http.routers.dashboard.service=api@internal
-        - traefik.http.routers.dashboard.middlewares=dashboard-auth,security-headers
-        - traefik.http.middlewares.dashboard-auth.basicauth.users=admin:$$2y$$05$$PH8PlP9vyeG1SHhsK9o9VudeVrY7A1JCMzOf7u8acZTOAu/s5OX/e
-        # Security & compression
-        - traefik.http.middlewares.security-headers.headers.stsSeconds=31536000
-        - traefik.http.middlewares.security-headers.headers.stsIncludeSubdomains=true
-        - traefik.http.middlewares.security-headers.headers.contentTypeNosniff=true
-        - traefik.http.middlewares.security-headers.headers.frameDeny=true
-        - traefik.http.middlewares.gzip.compress=true
-        - traefik.http.services.dashboard.loadbalancer.server.port=8080
+      labels:
+      - traefik.enable=true
+      - traefik.constraint-label=traefik-develop
+      # Backend API route
+      - traefik.http.routers.backend.rule=Host(`devapi.gotravelpartner.com.au`)
+      - traefik.http.routers.backend.entrypoints=websecure
+      - traefik.http.routers.backend.tls=true
+      - traefik.http.routers.backend.tls.certresolver=letsencrypt
+      - traefik.http.routers.backend.middlewares=gzip,security-headers
+      # Load balancer settings
+      - traefik.http.services.backend.loadbalancer.server.port=3000
+      # Middlewares
+      - traefik.http.middlewares.gzip.compress=true
+      - traefik.http.middlewares.security-headers.headers.stsSeconds=31536000
+      - traefik.http.middlewares.security-headers.headers.stsIncludeSubdomains=true
+      - traefik.http.middlewares.security-headers.headers.contentTypeNosniff=true
+      - traefik.http.middlewares.security-headers.headers.frameDeny=true
 
   postgres:
     image: postgres:17-alpine
