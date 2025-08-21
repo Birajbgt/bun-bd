@@ -11,16 +11,23 @@ docker config create "$NEW_CONFIG" .env
 
 SERVICE_NAME="gotravel_${ENVIRONMENT}_backend"
 
-echo "[INFO] Updating service $SERVICE_NAME with new config"
+echo "[INFO] Looking for old config to remove..."
+OLD_CONFIG=$(docker config ls --format '{{.Name}}' \
+  | grep "^${ENVIRONMENT}_env_config_" \
+  | sort \
+  | tail -n 1)
+
+echo "[INFO] Updating service $SERVICE_NAME"
 docker service update \
   --config-add "$NEW_CONFIG" \
-  --config-rm "${ENVIRONMENT}_env_config" \
+  ${OLD_CONFIG:+--config-rm "$OLD_CONFIG"} \
   "$SERVICE_NAME"
 
-echo "[INFO] Cleaning up old configs..."
-OLD_CONFIG=$(docker config ls --format '{{.Name}}' | grep "^${ENVIRONMENT}_env_config" | sort | head -n -1)
-if [[ -n "$OLD_CONFIG" ]]; then
-  docker config rm "$OLD_CONFIG" || true
-fi
+echo "[INFO] Cleaning up older configs..."
+docker config ls --format '{{.Name}}' \
+  | grep "^${ENVIRONMENT}_env_config_" \
+  | sort \
+  | head -n -1 \
+  | xargs -r docker config rm || true
 
-echo "::set-output name=config_name::$NEW_CONFIG"
+echo "config_name=$NEW_CONFIG" >> "$GITHUB_OUTPUT"

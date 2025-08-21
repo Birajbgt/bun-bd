@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       environment:
-        description: "Target environment to deploy (e.g. staging, production)"
+        description: "Target environment to deploy (e.g. develop, staging, production)"
         type: string
         required: true
       runner:
@@ -78,8 +78,10 @@ jobs:
       - name: Ensure Doppler CLI Installed
         run: |
           if ! command -v doppler &> /dev/null; then
-              echo "Installing Doppler CLI..."
+              echo "[INFO] Installing Doppler CLI..."
               curl -Ls https://cli.doppler.com/install.sh | sudo sh
+          else
+              echo "[INFO] Doppler CLI already installed."
           fi
 
       - name: Fetch Environment Secrets
@@ -91,11 +93,11 @@ jobs:
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
       - name: Ensure Backend Service Exists
-        run: scripts/ensure_backend_service.sh "gotravel_${{ inputs.environment }}_backend" "${{ needs.build.outputs.image_tag }}" "docker/compose.${{ inputs.environment }}.yaml"
+        run: scripts/ensure_backend_service.sh "${{ inputs.environment }}" "${{ needs.build.outputs.image_tag }}"
 
       - name: Rotate Docker Config
         id: rotate_config
-        run: echo "config_name=$(scripts/rotate_config.sh "${{ inputs.environment }}" "gotravel_${{ inputs.environment }}_backend" .env)" >> $GITHUB_OUTPUT
+        run: scripts/rotate_config.sh "${{ inputs.environment }}"
 
       - name: Deploy Docker Stack
-        run: scripts/deploy_stack.sh "gotravel_${{ inputs.environment }}" "${{ needs.build.outputs.image_tag }}" "docker/compose.${{ inputs.environment }}.yaml" "${{ steps.rotate_config.outputs.config_name }}"
+        run: scripts/deploy_stack.sh "${{ inputs.environment }}" "${{ needs.build.outputs.image_tag }}" "${{ steps.rotate_config.outputs.config_name }}"
