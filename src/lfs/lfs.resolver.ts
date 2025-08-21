@@ -32,10 +32,7 @@ export class RevalidateResolver {
     ): Promise<GroupedItineraryResponseDto | null> {
         try {
             const authHeader = context.req.headers['authorization'];
-            if (!authHeader) {
-                throw new Error('No token provided');
-            }
-            const token = authHeader.split(' ')[1];
+            const token = authHeader ? authHeader.split(' ')[1] : null;
 
             return this.revalidateService.RevalidateFlightId(input, token);
         } catch (error) {
