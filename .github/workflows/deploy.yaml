@@ -84,6 +84,18 @@ jobs:
       - name: Authenticate with GitHub Container Registry
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
+      - name: Ensure Backend Service Exists
+        run: |
+          SERVICE_NAME="gotravel_${{ inputs.environment }}_backend"
+          IMAGE="${{ needs.build.outputs.image_tag }}"
+          CONFIG="${{ steps.rotate_config.outputs.config_name }}"
+
+          if docker service ls --format '{{.Name}}' | grep -q "^$SERVICE_NAME$"; then
+            echo "Service $SERVICE_NAME already exists. Skipping creation."
+          else
+            echo "Service $SERVICE_NAME does not exist. Creating..."
+            docker service create --name "$SERVICE_NAME" --config source=$CONFIG,target=/app/.env --with-registry-auth "$IMAGE"
+          fi
 
       - name: Rotate Docker Config for Backend Service
         id: rotate_config  
