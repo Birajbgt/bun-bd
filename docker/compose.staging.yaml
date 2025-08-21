@@ -1,3 +1,5 @@
+version: "3.9"
+
 services:
   traefik:
     image: traefik:v3.2
@@ -46,6 +48,7 @@ services:
       labels:
         - traefik.enable=true
         - traefik.constraint-label=traefik-staging
+        # Dashboard
         - traefik.http.routers.dashboard.rule=Host(`staging-dashboard.gotravelpartner.com.au`)
         - traefik.http.routers.dashboard.entrypoints=websecure
         - traefik.http.routers.dashboard.tls=true
@@ -53,6 +56,7 @@ services:
         - traefik.http.routers.dashboard.service=api@internal
         - traefik.http.routers.dashboard.middlewares=dashboard-auth,security-headers
         - traefik.http.middlewares.dashboard-auth.basicauth.users=admin:$$2y$$05$$PH8PlP9vyeG1SHhsK9o9VudeVrY7A1JCMzOf7u8acZTOAu/s5OX/e
+        # Security & performance middlewares
         - traefik.http.middlewares.security-headers.headers.stsSeconds=31536000
         - traefik.http.middlewares.security-headers.headers.stsIncludeSubdomains=true
         - traefik.http.middlewares.security-headers.headers.contentTypeNosniff=true
@@ -135,14 +139,13 @@ services:
       labels:
         - traefik.enable=true
         - traefik.constraint-label=traefik-staging
+        # Backend API route
         - traefik.http.routers.backend.rule=Host(`stagingapi.gotravelpartner.com.au`)
         - traefik.http.routers.backend.entrypoints=websecure
         - traefik.http.routers.backend.tls=true
         - traefik.http.routers.backend.tls.certresolver=letsencrypt
         - traefik.http.routers.backend.middlewares=gzip,security-headers,rate-limit
         - traefik.http.services.backend.loadbalancer.server.port=3000
-        - traefik.http.services.backend.loadbalancer.healthcheck.path=/health
-        - traefik.http.services.backend.loadbalancer.healthcheck.interval=30s
 
 volumes:
   traefik-certificates:

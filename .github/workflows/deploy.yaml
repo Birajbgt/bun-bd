@@ -1,19 +1,19 @@
-name: Deploy Image Stack
+name: Deploy Service to Environment
 
 on:
   workflow_call:
     inputs:
       environment:
-        description: Target deployment environment (e.g., staging, production)
+        description: "Target environment to deploy (e.g. staging, production)"
         type: string
         required: true
       runner:
-        description: GitHub Actions runner to use for deployment
+        description: "Runner label or name to deploy on"
         type: string
         required: true
     secrets:
       doppler_token:
-        description: Doppler token for accessing environment secrets
+        description: "Doppler service token for secrets management"
         required: true
 
 permissions:
@@ -21,11 +21,11 @@ permissions:
   contents: read
 
 jobs:
-  build-image:
-    name: Build and Push Docker Image
+  build:
+    name: Build & Push Docker Image
     runs-on: ubuntu-latest
     outputs:
-      image_tag: ${{ steps.set-image-metadata.outputs.tags }}
+      image_tag: ${{ steps.meta.outputs.tags }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v5
@@ -33,7 +33,7 @@ jobs:
       - name: Install Doppler CLI
         run: curl -Ls https://cli.doppler.com/install.sh | sudo sh
 
-      - name: Download Environment Variables
+      - name: Fetch Environment Secrets
         env:
           DOPPLER_TOKEN: ${{ secrets.doppler_token }}
         run: doppler secrets download --no-file --format env --config ${{ inputs.environment }} > .env
@@ -45,77 +45,70 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Set Image Metadata
-        id: set-image-metadata
+      - name: Extract Docker Metadata
+        id: meta
         uses: docker/metadata-action@v5
         with:
           images: ghcr.io/${{ github.repository }}
           tags: type=raw,value=${{ inputs.environment }}-{{date 'YYYYMMDDHHMM'}}-{{sha}}
 
-      - name: Build and Push Docker Image
+      - name: Build & Push Docker Image
         uses: docker/build-push-action@v5
         with:
           context: .
           push: true
-          tags: ${{ steps.set-image-metadata.outputs.tags }}
+          tags: ${{ steps.meta.outputs.tags }}
 
-  deploy-stack:
-    name: Deploy Docker Stack
-    needs: build-image
+  deploy:
+    name: Deploy Service Stack
+    needs: build
     runs-on: ${{ inputs.runner }}
     steps:
-      - name: Checkout Docker Compose Files
+      - name: Checkout Repository (Docker configs only)
         uses: actions/checkout@v5
         with:
           sparse-checkout: docker/
           sparse-checkout-cone-mode: false
 
-      - name: Install Doppler
+      - name: Ensure Doppler Installed
         run: |
           if ! command -v doppler &> /dev/null; then
             curl -Ls https://cli.doppler.com/install.sh | sudo sh
           fi
 
-      - name: Download Environment Variables
+      - name: Fetch Environment Secrets
         env:
           DOPPLER_TOKEN: ${{ secrets.doppler_token }}
         run: doppler secrets download --no-file --format env --config ${{ inputs.environment }} > .env
 
-      - name: Authenticate with Container Registry
+      - name: Authenticate with GitHub Container Registry
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-      - name: Generate Configuration Version
-        run: echo "CONFIG_VERSION=$(date +%Y%m%d%H%M%S)" >> $GITHUB_ENV
+      - name: Create New Docker Config
+        run: |
+          CONFIG_VERSION=$(date +%Y%m%d%H%M%S)
+          echo "CONFIG_VERSION=$CONFIG_VERSION" >> $GITHUB_ENV
+          docker config create ${{ inputs.environment }}_env_config_$CONFIG_VERSION .env
 
-      - name: Create Docker Configuration
-        run: docker config create ${{ inputs.environment }}_env_config_${{ env.CONFIG_VERSION }} .env
-
-      - name: Pull Latest Docker Image
+      - name: Deploy Docker Stack
         env:
-          IMAGE_TAG: ${{ needs.build-image.outputs.image_tag }}
-        run: docker pull "${IMAGE_TAG}"
-
-      - name: Deploy Application Stack
-        env:
-          IMAGE_TAG: ${{ needs.build-image.outputs.image_tag }}
+          IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
           CONFIG_VERSION: ${{ env.CONFIG_VERSION }}
         run: |
+          docker pull "$IMAGE_TAG"
           docker stack deploy \
             --with-registry-auth \
             --compose-file docker/compose.${{ inputs.environment }}.yaml \
             gotravel-${{ inputs.environment }}
 
-      - name: Wait for Stack Deployment
-        run: sleep 30
-
-      - name: Verify Stack Deployment
-        run: docker stack ps gotravel-${{ inputs.environment }} --no-trunc
-
-      - name: Clean Up Old Configurations
+      - name: Cleanup Old Docker Configs
+        env:
+          CONFIG_VERSION: ${{ env.CONFIG_VERSION }}
         run: |
+          sleep 30
           docker config ls --format '{{.Name}}' | \
             grep "^${{ inputs.environment }}_env_config_" | \
-            grep -v "${{ env.CONFIG_VERSION }}" | \
+            grep -v "$CONFIG_VERSION" | \
             sort -r | \
             tail -n +3 | \
-            xargs -I {} docker config rm {} || true
+            xargs -r docker config rm || true
