@@ -86,6 +86,7 @@ jobs:
 
 
       - name: Rotate Docker Config for Backend Service
+        id: rotate_config  
         run: |
           TIMESTAMP=$(date +%s)
           NEW_CONFIG="${{ inputs.environment }}_env_config_${TIMESTAMP}"
