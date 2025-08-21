@@ -31,12 +31,30 @@ export type GraphqlContext = {
                     persistedQueries: false,
                     fieldResolverEnhancers: ['interceptors', 'guards'],
                     formatError: (error) => {
+                        const originalError = error.extensions?.originalError as {
+                            message: string | string[];
+                            details?: any;
+                        };
+                        let message = error.message || 'Something went wrong';
+                        let details = null;
+                        if (originalError && typeof originalError === 'object') {
+                            if (Array.isArray(originalError.message)) {
+                                message = originalError.message.join(', ');
+                            } else if (typeof originalError.message === 'string') {
+                                message = originalError.message;
+                            }
+                            if (originalError.details) {
+                                details = originalError.details;
+                            }
+                        }
+
                         return {
-                            message: error.message,
+                            message,
                             code: error.extensions?.code || 'INTERNAL_SERVER_ERROR',
-                            details: error.extensions?.details || null,
+                            details,
                         };
                     },
+
                 };
             },
         }),
