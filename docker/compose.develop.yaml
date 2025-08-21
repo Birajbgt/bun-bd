@@ -94,7 +94,7 @@ services:
         delay: 10s
         max_attempts: 3
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $(cat /run/secrets/postgres_user)"]
+      test: ["CMD-SHELL", "pg_isready"]
       interval: 30s
       timeout: 10s
       retries: 3
