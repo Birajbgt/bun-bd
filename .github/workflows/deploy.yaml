@@ -95,12 +95,12 @@ jobs:
           # Target service
           SERVICE="gotravel_${{ inputs.environment }}_backend"
           
-          # Get old config if exists
-          OLD_CONFIG=$(docker service inspect $SERVICE --format '{{range .Spec.TaskTemplate.ContainerSpec.Configs}}{{.ConfigName}}{{end}}' | grep "^${{ inputs.environment }}_env_config" || true)
+          # Get old config(s) currently used by the service
+          OLD_CONFIGS=$(docker service inspect $SERVICE --format '{{range .Spec.TaskTemplate.ContainerSpec.Configs}}{{.ConfigName}}{{end}}' | grep "^${{ inputs.environment }}_env_config" || true)
           
           # Update service to use new config
-          if [ -n "$OLD_CONFIG" ]; then
-              docker service update --config-rm $OLD_CONFIG --config-add source=$NEW_CONFIG,target=/app/.env $SERVICE
+          if [ -n "$OLD_CONFIGS" ]; then
+              docker service update --config-rm $OLD_CONFIGS --config-add source=$NEW_CONFIG,target=/app/.env $SERVICE
           else
               docker service update --config-add source=$NEW_CONFIG,target=/app/.env $SERVICE
           fi
