@@ -44,7 +44,8 @@ services:
         delay: 5s
         max_attempts: 3
       labels:
-        - traefik.enable=true
+        # Disable traefik discovery
+        - traefik.enable=false
 
   postgres:
     image: postgres:17-alpine
