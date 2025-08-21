@@ -84,46 +84,21 @@ jobs:
       - name: Authenticate with GitHub Container Registry
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-      - name: Ensure Base Config Exists
-        run: |
-          if ! docker config inspect develop_env_config &> /dev/null; then
-              docker config create develop_env_config .env
-          fi
 
       - name: Rotate Docker Config for Backend Service
         run: |
           TIMESTAMP=$(date +%s)
           NEW_CONFIG="${{ inputs.environment }}_env_config_${TIMESTAMP}"
-          
-          # Create new versioned config
+
           docker config create $NEW_CONFIG .env
-          
-          # Target service
-          SERVICE="gotravel_${{ inputs.environment }}_backend"
-          
-          # Get old config(s) currently used by the service
-          OLD_CONFIGS=$(docker service inspect $SERVICE --format '{{range .Spec.TaskTemplate.ContainerSpec.Configs}}{{.ConfigName}}{{end}}' | grep "^${{ inputs.environment }}_env_config" || true)
-          
-          # Update service to use new config
-          if [ -n "$OLD_CONFIGS" ]; then
-              docker service update --config-rm $OLD_CONFIGS --config-add source=$NEW_CONFIG,target=/app/.env $SERVICE
-          else
-              docker service update --config-add source=$NEW_CONFIG,target=/app/.env $SERVICE
-          fi
-          
-          # Clean up old configs, keep only latest
-          docker config ls --format '{{.Name}}' | \
-              grep "^${{ inputs.environment }}_env_config" | \
-              sort | \
-              head -n -1 | \
-              xargs -r docker config rm || true
+          docker service update --config-add $NEW_CONFIG --config-rm develop_env_config gotravel_backend
+
+          # Delete previous docker config
+          docker config rm $(docker config ls --format '{{.Name}}' | grep "^${{ inputs.environment }}_env_config" | sort | head -n -1) 2>/dev/null || true
 
       - name: Deploy Docker Stack
         env:
           IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
         run: |
           docker pull "$IMAGE_TAG"
-          docker stack deploy \
-              --with-registry-auth \
-              --compose-file docker/compose.${{ inputs.environment }}.yaml \
-              gotravel_${{ inputs.environment }}
+          docker stack deploy --with-registry-auth --compose-file docker/compose.${{ inputs.environment }}.yaml gotravel_${{ inputs.environment }}
