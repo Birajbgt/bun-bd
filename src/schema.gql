@@ -73,11 +73,19 @@ type BaggageInfoDto {
   weight: Float
 }
 
+input BfmFilterInput {
+  airlines: [String!]
+  classes: TravelClass
+  maxPrice: Float
+  minPrice: Float
+}
+
 input BfmRequestInput {
   adult: Float = 0
   cabin: TravelClass!
   children: Float = 0
   countryCode: String!
+  filter: BfmFilterInput
   infant: Float = 0
   labour: Float = 0
   segments: [SegmentInput!]!

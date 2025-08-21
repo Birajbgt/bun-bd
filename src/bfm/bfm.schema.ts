@@ -1,4 +1,4 @@
-import { InputType, Field } from '@nestjs/graphql';
+import { InputType, Field, Float } from '@nestjs/graphql';
 import {
     IsString,
     IsNumber,
@@ -17,6 +17,30 @@ import {
 import { TravelClass } from '@/common/enum/sabre.enum';
 import { Transform, Type } from 'class-transformer';
 import { PassengerCountValidator } from '@/common/validator/custom.validator';
+
+@InputType()
+export class BfmFilterInput {
+    @Field(() => Float, { nullable: true })
+    @IsOptional()
+    @IsNumber()
+    @Min(0)
+    minPrice?: number | null;
+
+    @Field(() => Float, { nullable: true })
+    @IsOptional()
+    @IsNumber()
+    @Min(0)
+    maxPrice?: number | null;
+
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    airlines: string[] | null;
+
+    @Field(() => TravelClass, { nullable: true })
+    @IsEnum(TravelClass)
+    classes: TravelClass;
+}
 
 @InputType()
 export class BfmRequestInput {
@@ -67,6 +91,10 @@ export class BfmRequestInput {
     @Validate(PassengerCountValidator)
     @IsOptional()
     _validatePassengerCount?: any;
+
+    @Field(() => BfmFilterInput, { nullable: true })
+    @IsOptional()
+    filter?: BfmFilterInput | null;
 }
 
 @InputType()

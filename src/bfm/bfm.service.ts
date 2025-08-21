@@ -1,11 +1,12 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { BfmRequestInput } from '@/bfm/bfm.schema';
+import { BfmFilterInput, BfmRequestInput } from '@/bfm/bfm.schema';
 import { BFMResponse, GroupedItineraryResponseDto } from '@/bfm/dtos/bfm.dto';
 import { SabreAdapterService } from '@/adapters/sabre/bfm.adapter';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import type { Cache } from 'cache-manager';
 import * as crypto from 'crypto';
 import { TokenUtil } from '@/common/utils/token.util';
+import { TravelClass } from '@/common/enum/sabre.enum';
 
 @Injectable()
 export class BmfService {
@@ -23,22 +24,63 @@ export class BmfService {
 
             const hashKey = this.generateHash(input);
             const cachedData = await this.cacheManager.get<GroupedItineraryResponseDto>(hashKey);
+            let response: GroupedItineraryResponseDto;
+
             if (cachedData) {
-                return { hashKey, data: cachedData };
+                response = cachedData;
+            } else {
+                this.logger.debug(`Cache miss: ${hashKey}, calling Sabre...`);
+                response = await this.sabreAdapterService.sabreBfm(input, decodedToken);
+                await this.cacheManager.set(hashKey, response, 30 * 60 * 1000);
             }
 
-            const response = await this.sabreAdapterService.sabreBfm(input, decodedToken);
-            // TTL in milliseconds = minutes * 60 * 1000
-            await this.cacheManager.set(hashKey, response, 30 * 60 * 1000);
+            const filteredData = this.applyFilters(response, input.filter);
 
-            return { hashKey, data: response };
+            return { hashKey, data: filteredData };
         } catch (error) {
             this.logger.error('Error during flight search:', error);
             throw error;
         }
     }
+    private sanitizeInput(input: BfmRequestInput) {
+        const { segments, adult, children, infant, student, labour, countryCode } = input;
+        return { segments, adult, children, infant, student, labour, countryCode };
+    }
+
     private generateHash(input: BfmRequestInput): string {
-        const rawHash = crypto.createHash('sha256').update(JSON.stringify(input)).digest('base64url');
+        const sanitizedInput = this.sanitizeInput(input);
+        const rawHash = crypto.createHash('sha256').update(JSON.stringify(sanitizedInput)).digest('base64url');
         return `bfm_${rawHash}`;
+    }
+    private applyFilters(
+        response: GroupedItineraryResponseDto,
+        filter?: BfmFilterInput | null
+    ): GroupedItineraryResponseDto {
+        if (!response?.sortedItineraries || !filter) return response;
+
+        const filtered = { ...response };
+
+        if (filter.minPrice != null || filter.maxPrice != null) {
+            filtered.sortedItineraries = filtered.sortedItineraries.filter((itinerary) => {
+                const price = itinerary.fareDetails?.totalFare ?? 0;
+                if (filter.minPrice != null && price < filter.minPrice) return false;
+                if (filter.maxPrice != null && price > filter.maxPrice) return false;
+                return true;
+            });
+        }
+
+        if (filter.airlines && filter.airlines.length > 0) {
+            filtered.sortedItineraries = filtered.sortedItineraries.filter((itinerary) =>
+                filter.airlines!.includes(itinerary.airlineCode)
+            );
+        }
+        if (filter.classes) {
+            const classCode = (Object.entries(TravelClass).find(([key, value]) => value === filter.classes) ||
+                [])[0] as keyof typeof TravelClass | undefined;
+            filtered.sortedItineraries = filtered.sortedItineraries.filter((itinerary) =>
+                itinerary.passengerInfos.every((pax) => pax.segmentDetails.every((seg) => seg.cabinCode === classCode))
+            );
+        }
+        return filtered;
     }
 }
