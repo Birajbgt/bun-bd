@@ -73,7 +73,7 @@ jobs:
       - name: Ensure Doppler Installed
         run: |
           if ! command -v doppler &> /dev/null; then
-            curl -Ls https://cli.doppler.com/install.sh | sudo sh
+              curl -Ls https://cli.doppler.com/install.sh | sudo sh
           fi
 
       - name: Fetch Environment Secrets
@@ -84,31 +84,30 @@ jobs:
       - name: Authenticate with GitHub Container Registry
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-      - name: Create New Docker Config
+      - name: Refresh Docker Config
         run: |
-          CONFIG_VERSION=$(date +%Y%m%d%H%M%S)
-          echo "CONFIG_VERSION=$CONFIG_VERSION" >> $GITHUB_ENV
-          docker config create ${{ inputs.environment }}_env_config_$CONFIG_VERSION .env
+          CONFIG_NAME="${{ inputs.environment }}_env_config"
+          
+          # Remove old config if exists
+          docker config rm $CONFIG_NAME || true
+          
+          # Create fresh config from latest Doppler .env
+          docker config create $CONFIG_NAME .env
 
       - name: Deploy Docker Stack
         env:
           IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
-          CONFIG_VERSION: ${{ env.CONFIG_VERSION }}
         run: |
           docker pull "$IMAGE_TAG"
           docker stack deploy \
-            --with-registry-auth \
-            --compose-file docker/compose.${{ inputs.environment }}.yaml \
-            gotravel-${{ inputs.environment }}
+              --with-registry-auth \
+              --compose-file docker/compose.${{ inputs.environment }}.yaml \
+              gotravel-${{ inputs.environment }}
 
       - name: Cleanup Old Docker Configs
-        env:
-          CONFIG_VERSION: ${{ env.CONFIG_VERSION }}
         run: |
-          sleep 30
           docker config ls --format '{{.Name}}' | \
-            grep "^${{ inputs.environment }}_env_config_" | \
-            grep -v "$CONFIG_VERSION" | \
-            sort -r | \
-            tail -n +3 | \
-            xargs -r docker config rm || true
+              grep "^${{ inputs.environment }}_env_config" | \
+              sort -r | \
+              tail -n +2 | \
+              xargs -r docker config rm || true

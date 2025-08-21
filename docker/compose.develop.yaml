@@ -107,7 +107,7 @@ services:
   backend:
     image: ${IMAGE_TAG:-ghcr.io/gotravel-partner/gotravel-backend:develop}
     configs:
-      - source: develop_env_config_${CONFIG_VERSION}
+      - source: develop_env_config
         target: /app/.env
         mode: 0644
     networks:
@@ -164,7 +164,7 @@ networks:
     attachable: false
 
 configs:
-  develop_env_config_${CONFIG_VERSION}:
+  develop_env_config:
     external: true
 
 secrets:

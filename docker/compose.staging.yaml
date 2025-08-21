@@ -109,7 +109,7 @@ services:
   backend:
     image: ${IMAGE_TAG:-ghcr.io/gotravel-partner/gotravel-backend:staging}
     configs:
-      - source: staging_env_config_${CONFIG_VERSION}
+      - source: staging_env_config
         target: /app/.env
         mode: 0644
     networks:
@@ -164,7 +164,7 @@ networks:
     attachable: false
 
 configs:
-  staging_env_config_${CONFIG_VERSION}:
+  staging_env_config:
     external: true
 
 secrets:
