@@ -88,7 +88,7 @@ jobs:
         run: |
           SERVICE_NAME="gotravel_${{ inputs.environment }}_backend"
           IMAGE="${{ needs.build.outputs.image_tag }}"
-          CONFIG="compose.${{inputs.environment}}.yaml"
+          CONFIG="docker/compose.${{inputs.environment}}.yaml"
 
           if docker service ls --format '{{.Name}}' | grep -q "^$SERVICE_NAME$"; then
             echo "Service $SERVICE_NAME already exists. Skipping creation."
