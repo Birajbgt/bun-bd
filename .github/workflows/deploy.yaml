@@ -64,7 +64,6 @@ jobs:
     needs: build
     runs-on: ${{ inputs.runner }}
     steps:
-
       - name: Checkout Repository (Docker configs only)
         uses: actions/checkout@v5
         with:
@@ -85,22 +84,28 @@ jobs:
       - name: Authenticate with GitHub Container Registry
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-      - name: Rotate Docker Config
+      - name: Rotate Docker Config for Backend Service
         run: |
           TIMESTAMP=$(date +%s)
           NEW_CONFIG="${{ inputs.environment }}_env_config_${TIMESTAMP}"
+          
+          # Create new versioned config
           docker config create $NEW_CONFIG .env
           
-          SERVICES=$(docker stack services gotravel_${{ inputs.environment }} --format '{{.Name}}')
+          # Target service
+          SERVICE="gotravel_${{ inputs.environment }}_backend"
           
-          for SERVICE in $SERVICES; do
-              OLD_CONFIG=$(docker service inspect $SERVICE --format '{{range .Spec.TaskTemplate.ContainerSpec.Configs}}{{.ConfigName}}{{end}}' | grep "^${{ inputs.environment }}_env_config" || true)
-              docker service update \
-                  --config-rm $OLD_CONFIG \
-                  --config-add source=$NEW_CONFIG,target=/app/.env \
-                  $SERVICE
-          done
+          # Get old config if exists
+          OLD_CONFIG=$(docker service inspect $SERVICE --format '{{range .Spec.TaskTemplate.ContainerSpec.Configs}}{{.ConfigName}}{{end}}' | grep "^${{ inputs.environment }}_env_config" || true)
           
+          # Update service to use new config
+          if [ -n "$OLD_CONFIG" ]; then
+              docker service update --config-rm $OLD_CONFIG --config-add source=$NEW_CONFIG,target=/app/.env $SERVICE
+          else
+              docker service update --config-add source=$NEW_CONFIG,target=/app/.env $SERVICE
+          fi
+          
+          # Clean up old configs, keep only latest
           docker config ls --format '{{.Name}}' | \
               grep "^${{ inputs.environment }}_env_config" | \
               sort | \
