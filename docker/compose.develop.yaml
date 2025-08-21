@@ -2,34 +2,28 @@ services:
   traefik:
     image: traefik:v3.2
     command:
-      # Enable Traefik dashboard with secure access
       - --api.dashboard=true
       - --api.insecure=false
-      # Configure Docker Swarm provider
       - --providers.swarm.endpoint=unix:///var/run/docker.sock
       - --providers.swarm.watch=true
       - --providers.swarm.exposedbydefault=false
       - --providers.swarm.network=traefik-develop
-      # Define entrypoints
       - --entrypoints.web.address=:80
       - --entrypoints.websecure.address=:443
-      # Redirect HTTP to HTTPS permanently
       - --entrypoints.web.http.redirections.entrypoint.to=websecure
       - --entrypoints.web.http.redirections.entrypoint.scheme=https
       - --entrypoints.web.http.redirections.entrypoint.permanent=true
-      # Configure Let's Encrypt
       - --certificatesresolvers.letsencrypt.acme.tlschallenge=true
       - --certificatesresolvers.letsencrypt.acme.email=admin@gotravelpartner.com.au
       - --certificatesresolvers.letsencrypt.acme.storage=/certificates/acme.json
-      # Logging configuration
       - --log.level=INFO
       - --accesslog=true
     ports:
       - "80:80"
       - "443:443"
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro  # Docker socket for service discovery
-      - traefik-certificates:/certificates            # Persistent SSL certificates
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - traefik-certificates:/certificates
     networks:
       - traefik-develop
     deploy:
@@ -37,7 +31,7 @@ services:
       replicas: 1
       placement:
         constraints:
-          - node.role == manager  # Run on manager nodes for Docker API access
+          - node.role == manager
       resources:
         limits:
           cpus: "0.3"
@@ -52,35 +46,34 @@ services:
       labels:
         - traefik.enable=true
         - traefik.constraint-label=traefik-develop
-        # Dashboard router configuration
         - traefik.http.routers.dashboard.rule=Host(`dev-dashboard.gotravelpartner.com.au`)
         - traefik.http.routers.dashboard.entrypoints=websecure
         - traefik.http.routers.dashboard.tls=true
         - traefik.http.routers.dashboard.tls.certresolver=letsencrypt
         - traefik.http.routers.dashboard.service=api@internal
         - traefik.http.routers.dashboard.middlewares=dashboard-auth,security-headers
-        # Dashboard authentication
         - traefik.http.middlewares.dashboard-auth.basicauth.users=admin:$$2y$$05$$PH8PlP9vye@G1SHhsK9o9VudeVrY7A1JCMzOf7u8acZTOAu/s5OX/e
-        # Security headers
         - traefik.http.middlewares.security-headers.headers.stsSeconds=31536000
         - traefik.http.middlewares.security-headers.headers.stsIncludeSubdomains=true
-        - traefik.http.middlewares.security-headers.headers.stsPreload=true
         - traefik.http.middlewares.security-headers.headers.contentTypeNosniff=true
-        - traefik.http.middlewares.security-headers.headers.browserXssFilter=true
         - traefik.http.middlewares.security-headers.headers.frameDeny=true
-        - traefik.http.middlewares.security-headers.headers.referrerPolicy=strict-origin-when-cross-origin
-        # Compression
         - traefik.http.middlewares.gzip.compress=true
-        # Dashboard port
         - traefik.http.services.dashboard.loadbalancer.server.port=8080
 
   postgres:
     image: postgres:17-alpine
+    secrets:
+      - source: develop_postgres_user
+        target: postgres_user
+        mode: 0400
+      - source: develop_postgres_password
+        target: postgres_password
+        mode: 0400
     environment:
-      POSTGRES_USER: "gotravel"
-      POSTGRES_PASSWORD: "gotravel"
+      POSTGRES_USER_FILE: /run/secrets/postgres_user
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
     volumes:
-      - postgres-data:/var/lib/postgresql/data  # Persistent database storage
+      - postgres-data:/var/lib/postgresql/data
     networks:
       - backend-network
     deploy:
@@ -88,7 +81,7 @@ services:
       replicas: 1
       placement:
         constraints:
-          - node.role == manager  # Run on manager for resource management
+          - node.role == manager
       resources:
         limits:
           cpus: "0.5"
@@ -101,7 +94,7 @@ services:
         delay: 10s
         max_attempts: 3
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready"]
+      test: ["CMD-SHELL", "pg_isready -U $(cat /run/secrets/postgres_user)"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -117,7 +110,7 @@ services:
       - backend-network
       - traefik-develop
     depends_on:
-      - postgres  # Ensure database is available
+      - postgres
     deploy:
       mode: replicated
       replicas: 1
@@ -140,23 +133,14 @@ services:
       labels:
         - traefik.enable=true
         - traefik.constraint-label=traefik-develop
-        # API router configuration
         - traefik.http.routers.backend.rule=Host(`devapi.gotravelpartner.com.au`)
         - traefik.http.routers.backend.entrypoints=websecure
         - traefik.http.routers.backend.tls=true
         - traefik.http.routers.backend.tls.certresolver=letsencrypt
         - traefik.http.routers.backend.middlewares=gzip,security-headers
-        # Load balancer configuration
         - traefik.http.services.backend.loadbalancer.server.port=3000
-        - traefik.http.services.backend.loadbalancer.passhostheader=true
         - traefik.http.services.backend.loadbalancer.healthcheck.path=/health
         - traefik.http.services.backend.loadbalancer.healthcheck.interval=30s
-    healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 60s
 
 volumes:
   traefik-certificates:
@@ -173,3 +157,13 @@ networks:
     driver: overlay
     internal: true
     attachable: false
+
+configs:
+  develop_env_config_${CONFIG_VERSION}:
+    external: true
+
+secrets:
+  develop_postgres_user:
+    external: true
+  develop_postgres_password:
+    external: true
