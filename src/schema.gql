@@ -61,6 +61,18 @@ type Agent {
   twoFactorEnabled: Boolean!
 }
 
+type AirportDto {
+  airport: String!
+  code: String!
+  location: String!
+}
+
+input AirportInputDto {
+  page: Int! = 0
+  searchQuery: String
+  size: Int! = 10
+}
+
 type BFMResponse {
   data: GroupedItineraryResponseDto
   hashKey: String
@@ -266,6 +278,13 @@ type Mutation {
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
 }
 
+type PaginatedAirportsDto {
+  data: [AirportDto!]!
+  page: Int!
+  size: Int!
+  total: Int!
+}
+
 type PassengerInfoDto {
   baggageInfo: [BaggageInfoDto!]!
   baseFare: Float!
@@ -321,6 +340,7 @@ input Price {
 type Query {
   getAgencyById(id: String!): AgencyEntity!
   getAgentById(id: String!): Agent!
+  getAirports(input: AirportInputDto!): PaginatedAirportsDto!
   getAllAgencies(limit: Float!, offset: Float!): [AgencyEntity!]!
   getAllAgents(limit: Float!, offset: Float!): [Agent!]!
   getAllSubAdmins(limit: Float!, offset: Float!): [AdminEntity!]!
