@@ -84,6 +84,12 @@ jobs:
       - name: Authenticate with GitHub Container Registry
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
+      - name: Ensure Base Config Exists
+        run: |
+          if ! docker config inspect develop_env_config &> /dev/null; then
+              docker config create develop_env_config .env
+          fi
+
       - name: Rotate Docker Config for Backend Service
         run: |
           TIMESTAMP=$(date +%s)
