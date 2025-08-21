@@ -15,5 +15,9 @@ echo "[INFO] Using config: $CONFIG_NAME"
 # Pull the image
 docker pull "$IMAGE_TAG" || { echo "[ERROR] Failed to pull image $IMAGE_TAG"; exit 1; }
 
+# Remove standalone service if it exists to avoid conflicts
+echo "[INFO] Removing standalone service gotravel_${ENVIRONMENT}_backend if it exists"
+docker service rm "gotravel_${ENVIRONMENT}_backend" 2>/dev/null || true
+
 # Deploy stack, updating existing services if they exist
-docker stack deploy --with-registry-auth --compose-file "docker/compose.${ENVIRONMENT}.yaml" "gotravel_${ENVIRONMENT}" || { echo "[ERROR] Failed to deploy stack gotravel_${ENVIRONMENT}"; exit 1; }
+CONFIG_NAME="$CONFIG_NAME" IMAGE_TAG="$IMAGE_TAG" docker stack deploy --with-registry-auth --compose-file "docker/compose.${ENVIRONMENT}.yaml" "gotravel_${ENVIRONMENT}" || { echo "[ERROR] Failed to deploy stack gotravel_${ENVIRONMENT}"; exit 1; }
