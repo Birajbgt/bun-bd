@@ -91,7 +91,7 @@ jobs:
           NEW_CONFIG="${{ inputs.environment }}_env_config_${TIMESTAMP}"
 
           docker config create $NEW_CONFIG .env
-          docker service update --config-add $NEW_CONFIG --config-rm develop_env_config gotravel_backend
+          docker service update --config-add $NEW_CONFIG --config-rm develop_env_config gotravel_${{ inputs.environment }}_backend
 
           # Delete previous docker config
           docker config rm $(docker config ls --format '{{.Name}}' | grep "^${{ inputs.environment }}_env_config" | sort | head -n -1) 2>/dev/null || true
