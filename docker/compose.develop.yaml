@@ -19,8 +19,8 @@ services:
       - --log.level=INFO
       - --accesslog=true
     ports:
-      - "8080:80"
-      - "8443:443"
+      - "80:80"
+      - "443:443"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - traefik-certificates:/certificates
@@ -120,6 +120,8 @@ services:
       labels:
         # Enable traefik
         - traefik.enable=true
+        # Network specification
+        - traefik.swarm.network=traefik-develop
         # Router config
         - traefik.http.routers.api-backend.rule=Host(`devapi.gotravelpartner.com.au`)
         - traefik.http.routers.api-backend.entrypoints=websecure

@@ -121,10 +121,10 @@ services:
       resources:
         limits:
           cpus: "0.8"
-          memory: 1024M
+          memory: 512M
         reservations:
           cpus: "0.3"
-          memory: 512M
+          memory: 256M
       restart_policy:
         condition: on-failure
         delay: 5s
@@ -135,15 +135,24 @@ services:
         failure_action: rollback
         monitor: 60s
       labels:
+        # Enable traefik
         - traefik.enable=true
-        - traefik.constraint-label=traefik-staging
-        # Backend API route
-        - traefik.http.routers.backend.rule=Host(`stagingapi.gotravelpartner.com.au`)
-        - traefik.http.routers.backend.entrypoints=websecure
-        - traefik.http.routers.backend.tls=true
-        - traefik.http.routers.backend.tls.certresolver=letsencrypt
-        - traefik.http.routers.backend.middlewares=gzip,security-headers,rate-limit
-        - traefik.http.services.backend.loadbalancer.server.port=3000
+        # Network specification
+        - traefik.swarm.network=traefik-staging
+        # Router config
+        - traefik.http.routers.api-backend.rule=Host(`stagingapi.gotravelpartner.com.au`)
+        - traefik.http.routers.api-backend.entrypoints=websecure
+        - traefik.http.routers.api-backend.tls=true
+        - traefik.http.routers.api-backend.tls.certresolver=letsencrypt
+        - traefik.http.routers.api-backend.middlewares=gzip,security-headers
+        # Service config
+        - traefik.http.services.api-backend.loadbalancer.server.port=3000
+        # Middlewares
+        - traefik.http.middlewares.gzip.compress=true
+        - traefik.http.middlewares.security-headers.headers.stsSeconds=31536000
+        - traefik.http.middlewares.security-headers.headers.stsIncludeSubdomains=true
+        - traefik.http.middlewares.security-headers.headers.contentTypeNosniff=true
+        - traefik.http.middlewares.security-headers.headers.frameDeny=true
 
 volumes:
   traefik-certificates:
