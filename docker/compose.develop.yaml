@@ -116,6 +116,7 @@ networks:
 configs:
   develop_env_config:
     external: true
+    name: "${CONFIG_NAME}"
 secrets:
   develop_postgres_user:
     external: true

@@ -115,6 +115,7 @@ networks:
 configs:
   staging_env_config:
     external: true
+    name: "${CONFIG_NAME}"
 secrets:
   staging_postgres_user:
     external: true
