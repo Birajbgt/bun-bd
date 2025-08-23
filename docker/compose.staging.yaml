@@ -53,13 +53,15 @@ services:
         # Service definition - points to the same internal port 3000
         - "traefik.http.services.api-backend-staging.loadbalancer.server.port=3000"
 
+volumes:
+  postgres-data:
+
 networks:
   traefik-public:
     external: true
   backend-network:
     driver: overlay
     internal: true
-
 configs:
   staging_env_config:
     external: true
