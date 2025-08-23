@@ -20,6 +20,11 @@ services:
           - node.role == manager
     labels:
       - "traefik.enable=false"
+    ports:
+      - target: 5432
+        published: 5432
+        protocol: tcp
+        mode: host
     healthcheck:
       test: ["CMD-SHELL", "pg_isready"]
       interval: 30s

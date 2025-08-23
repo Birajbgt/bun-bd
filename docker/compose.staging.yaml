@@ -14,6 +14,11 @@ services:
       - postgres-data:/var/lib/postgresql/data
     networks:
       - backend-network
+    ports:
+      - target: 5432
+        published: 5433
+        protocol: tcp
+        mode: host
     deploy:
       replicas: 1
       placement:
