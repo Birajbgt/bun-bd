@@ -97,7 +97,6 @@ services:
         - traefik.http.routers.api-backend-develop.rule=Host(`devapi.gotravelpartner.com.au`)
         - traefik.http.routers.api-backend-develop.entrypoints=websecure
         - traefik.http.routers.api-backend-develop.tls=true
-        - traefik.http.routers.api-backend-develop.tls.certresolver=letsencrypt
         - traefik.http.routers.api-backend-develop.middlewares=gzip,security-headers
         - traefik.http.services.api-backend-develop.loadbalancer.server.port=3000
 
