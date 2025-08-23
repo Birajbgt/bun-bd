@@ -20,7 +20,7 @@ services:
         constraints:
           - node.role == manager
       labels:
-        - traefik.scope=staging
+        - "traefik.enable=false"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready"]
       interval: 30s
@@ -41,16 +41,13 @@ services:
     deploy:
       replicas: 1
       labels:
-        # --- Traefik Labels for the Shared Proxy ---
         - "traefik.enable=true"
-        - "traefik.docker.network=traefik-public"
+        - "traefik.swarm.network=traefik-public"
 
-        # Router for staging API - NOTICE THE DIFFERENT HOST
-        - "traefik.http.routers.api-backend-staging.rule=Host(`stagingapi.gotravelpartner.com.au`)"
+        - "traefik.http.routers.api-backend-staging.rule=Host(`stageapi.gotravelpartner.com.au`)"
         - "traefik.http.routers.api-backend-staging.entrypoints=websecure"
         - "traefik.http.routers.api-backend-staging.tls.certresolver=letsencrypt"
 
-        # Service definition - points to the same internal port 3000
         - "traefik.http.services.api-backend-staging.loadbalancer.server.port=3000"
 
 volumes:

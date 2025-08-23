@@ -8,9 +8,9 @@ services:
             # API and Dashboard
             - "--api.dashboard=true"
             # Docker Swarm Provider
-            - "--providers.docker=true"
-            - "--providers.docker.swarmMode=true"
-            - "--providers.docker.exposedByDefault=false" # Only expose services with the 'traefik.enable=true' label
+            - "--providers.swarm.watch=true"
+            - "--providers.swarm.endpoint=unix:///var/run/docker.sock"
+            - "--providers.docker.exposedByDefault=false"
             # Entrypoints
             - "--entrypoints.web.address=:80"
             - "--entrypoints.websecure.address=:443"
@@ -18,6 +18,7 @@ services:
             - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
             - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
             # Let's Encrypt for SSL
+            - "--certificatesresolvers.letsencrypt.acme.tlschallenge=true"
             - "--certificatesresolvers.letsencrypt.acme.email=admin@gotravelpartner.com.au"
             - "--certificatesresolvers.letsencrypt.acme.storage=/certificates/acme.json"
             - "--certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web"

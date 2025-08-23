@@ -18,6 +18,8 @@ services:
       placement:
         constraints:
           - node.role == manager
+    labels:
+      - "traefik.enable=false"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready"]
       interval: 30s
@@ -38,16 +40,13 @@ services:
     deploy:
       replicas: 1
       labels:
-        # --- Traefik Labels for the Shared Proxy ---
         - "traefik.enable=true"
-        - "traefik.docker.network=traefik-public"
+        - "traefik.swarm.network=traefik-public"
 
-        # Router for dev API
         - "traefik.http.routers.api-backend-develop.rule=Host(`devapi.gotravelpartner.com.au`)"
         - "traefik.http.routers.api-backend-develop.entrypoints=websecure"
         - "traefik.http.routers.api-backend-develop.tls.certresolver=letsencrypt"
 
-        # Service definition
         - "traefik.http.services.api-backend-develop.loadbalancer.server.port=3000"
 
 volumes:
