@@ -1,5 +1,6 @@
 import { Mutation, Resolver, Args } from '@nestjs/graphql';
 import {
+    InitiateForgotPasswordRequest,
     LoginInput,
     LoginResponse,
     RefreshTokenInput,
@@ -91,7 +92,9 @@ export class AuthResolver {
         return this.authService.validateGoogleToken(token);
     }
     @Mutation(() => String)
-    async initiateForgetPassword(@Args('email') email: string) {
-        return this.authService.initiateForgetPassword(email);
+    async initiateForgetPassword(@Args('input') input: InitiateForgotPasswordRequest) {
+        return this.authService.initiateForgetPassword(input);
     }
+    @Mutation(() => String)
+    async resetPassword(@Args('password') password: string) {}
 }

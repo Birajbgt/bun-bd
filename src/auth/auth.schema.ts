@@ -72,3 +72,29 @@ export class LoginResponse extends CommonResponse {
     @Field(() => String)
     refreshToken: string;
 }
+
+@InputType()
+export class ValidateForgotPasswordRequest {
+    @Field(() => String)
+    @IsNotEmpty()
+    token: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @MinLength(8)
+    @MaxLength(255)
+    password: string;
+}
+
+@InputType()
+export class InitiateForgotPasswordRequest {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsEmail()
+    email: string;
+
+    @Field(() => UserRole)
+    @IsNotEmpty()
+    @IsEnum(UserRole, { message: 'Invalid User Role' })
+    role: UserRole;
+}

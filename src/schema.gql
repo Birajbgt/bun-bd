@@ -223,6 +223,11 @@ type GroupedItineraryResponseDto {
   statistics: Float!
 }
 
+input InitiateForgotPasswordRequest {
+  email: String!
+  role: UserRole!
+}
+
 type ItineraryLegDescDto {
   arrivalDateTime: String!
   arrivalLocation: String!
@@ -271,10 +276,11 @@ type Mutation {
   enableTwoFactorAuth(input: TwoFactorAuthInput!): CommonResponse!
   getAirTicket(input: Ticket!): JSON!
   getSabrePnrBody(input: CreatePnrInput!): JSON!
-  initiateForgetPassword(email: String!): String!
+  initiateForgetPassword(input: InitiateForgotPasswordRequest!): String!
   login(input: LoginInput!): LoginResponse!
   loginWithGoogle(token: String!): String!
   refreshToken(input: RefreshTokenInput!): LoginResponse!
+  resetPassword(password: String!): String!
   updateAdminMarkup(input: UpdateAgencyMarkupLimitInput!): AgencyEntity!
   updateAgencyMarkup(input: UpdateAgencyMarkupInput!): AgencyEntity!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
