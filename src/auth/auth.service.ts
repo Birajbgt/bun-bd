@@ -212,4 +212,20 @@ export class AuthService {
             throw error;
         }
     }
+
+    async initiateForgetPassword(email: string) {
+        const user = await this.userService.findByEmail(email);
+        if (!user) {
+            throw new UnauthorizedException('User not found.');
+        }
+        try {
+            const sendEmail = await this.tokenService.generateOtp(user.id, user.email);
+            this.logger.log(`Sending email to ${sendEmail}`);
+            return { message: 'Email sent successfully' };
+        } catch (error) {
+            this.logger.warn(`Initiate for email ${email}`);
+            this.logger.error(error);
+            throw error;
+        }
+    }
 }

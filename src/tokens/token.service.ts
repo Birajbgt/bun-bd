@@ -73,4 +73,31 @@ export class TokenService {
         this.logger.log(`Password reset code verified for user ${userId}`);
         return true;
     }
+
+    async generateOtp(userId: string, email: string): Promise<string> {
+        const code = Math.floor(100000 + Math.random() * 900000).toString();
+        const expiresAt = Date.now() + 5 * 60 * 1000;
+
+        await this.tokenRepo.createToken(userId, code, TokenCodeType.FORGET_PASSWORD, expiresAt);
+
+        await this.emailUtil.sendEmail(email, 'forget-password', { code });
+
+        this.logger.log(`Generated and sent forget password code for user ${userId} to ${email}`);
+        return code;
+    }
+    async validateOtp(userId: string, code: string): Promise<boolean> {
+        const token = await this.tokenRepo.findToken(userId, code, TokenCodeType.FORGET_PASSWORD);
+        if (!token) {
+            this.logger.warn(`2FA code verified for user ${userId}`);
+            return false;
+        }
+        if (token.expiresAt < Date.now()) {
+            this.logger.warn(`2FA code expired for user ${userId}`);
+            await this.tokenRepo.deleteToken(token.id);
+            return false;
+        }
+        await this.tokenRepo.deleteToken(token.id);
+        this.logger.log(`2FA code verified for user ${userId}`);
+        return true;
+    }
 }

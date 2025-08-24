@@ -90,4 +90,8 @@ export class AuthResolver {
     async loginWithGoogle(@Args('token') token: string) {
         return this.authService.validateGoogleToken(token);
     }
+    @Mutation(() => String)
+    async initiateForgetPassword(@Args('email') email: string) {
+        return this.authService.initiateForgetPassword(email);
+    }
 }

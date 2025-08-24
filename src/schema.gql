@@ -271,6 +271,7 @@ type Mutation {
   enableTwoFactorAuth(input: TwoFactorAuthInput!): CommonResponse!
   getAirTicket(input: Ticket!): JSON!
   getSabrePnrBody(input: CreatePnrInput!): JSON!
+  initiateForgetPassword(email: String!): String!
   login(input: LoginInput!): LoginResponse!
   loginWithGoogle(token: String!): String!
   refreshToken(input: RefreshTokenInput!): LoginResponse!
