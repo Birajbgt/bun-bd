@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { TokenEntity } from '@/tokens/token.entity';
 import { TokenCodeType } from '@/common/enum/token.enum';
+import { UserRole } from '@/common/enum/user.enum';
 
 @Injectable()
 export class TokenRepository {
@@ -9,11 +10,18 @@ export class TokenRepository {
 
     constructor(private readonly dataSource: DataSource) {}
 
-    async createToken(userId: string, code: string, type: TokenCodeType, expiresAt: number): Promise<TokenEntity> {
+    async createToken(
+        userId: string,
+        code: string,
+        type: TokenCodeType,
+        expiresAt: number,
+        role: UserRole
+    ): Promise<TokenEntity> {
         try {
             const tokenRepo = this.dataSource.getRepository(TokenEntity);
             const token = tokenRepo.create({
                 userId,
+                user_role: role,
                 code,
                 type,
                 expiresAt,
