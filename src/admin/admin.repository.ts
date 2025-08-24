@@ -161,13 +161,33 @@ export class AdminRepository {
             }
 
             if (input?.agencyMarkupValue !== undefined) {
-                admin.agencyMarkupValue =input.agencyMarkupValue;
+                admin.agencyMarkupValue = input.agencyMarkupValue;
             }
 
             await adminRepo.save(admin);
             return admin;
         } catch (error) {
             this.logger.error(`Error updating markup for admin ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async updatePassword(id: string, newPassword: string): Promise<AdminEntity | null> {
+        try {
+            const adminRepo = this.dataSource.getRepository(AdminEntity);
+
+            const admin = await adminRepo.findOne({ where: { id } });
+            if (!admin) {
+                this.logger.warn(`Admin with ID ${id} not found`);
+                return null;
+            }
+            admin.hashedPassword = newPassword;
+
+            await adminRepo.save(admin);
+
+            return admin;
+        } catch (error) {
+            this.logger.error(`Error updating password for admin ${id}:`, error);
             throw error;
         }
     }

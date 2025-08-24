@@ -79,4 +79,7 @@ export class AgentService {
             throw new InternalServerErrorException('Failed to update 2FA status');
         }
     }
+    async updateAgentPassword(userId: string, hashedPassword: string): Promise<void> {
+        await this.repo.updatePassword(userId, hashedPassword);
+    }
 }

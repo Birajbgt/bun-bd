@@ -5,6 +5,7 @@ import {
     LoginResponse,
     RefreshTokenInput,
     TwoFactorAuthInput,
+    ValidateForgotPasswordRequest,
     VerifyTwoFactorAuthInput,
 } from '@/auth/auth.schema';
 import { AuthService } from '@/auth/auth.service';
@@ -96,5 +97,7 @@ export class AuthResolver {
         return this.authService.initiateForgetPassword(input);
     }
     @Mutation(() => String)
-    async resetPassword(@Args('password') password: string) {}
+    async resetPassword(@Args('input') input: ValidateForgotPasswordRequest) {
+        return this.authService.validateAndUpdatePassword(input);
+    }
 }

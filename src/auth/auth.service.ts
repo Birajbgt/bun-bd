@@ -1,5 +1,5 @@
 import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
-import { InitiateForgotPasswordRequest, LoginInput } from '@/auth/auth.schema';
+import { InitiateForgotPasswordRequest, LoginInput, ValidateForgotPasswordRequest } from '@/auth/auth.schema';
 import { UserService } from '@/user/user.service';
 import { AdminService } from '@/admin/admin.service';
 import { AgentService } from '@/agent/agent.service';
@@ -9,6 +9,7 @@ import { UserAccountType, UserRole } from '@/common/enum/user.enum';
 import { compareSync } from 'bcryptjs';
 import { TokenService } from '@/tokens/token.service';
 import { OAuth2Client } from 'google-auth-library';
+import { BcryptUtil } from '@/common/utils/bcrypt.util';
 
 interface AuthDetails {
     id: string;
@@ -33,7 +34,8 @@ export class AuthService {
         private readonly agencyService: AgencyService,
         private readonly agentService: AgentService,
         private readonly adminService: AdminService,
-        private readonly tokenService: TokenService
+        private readonly tokenService: TokenService,
+        private readonly bcryptUtil: BcryptUtil
     ) {
         this.googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
     }
@@ -53,7 +55,7 @@ export class AuthService {
         }
 
         if (twoFactorEnabled) {
-            await this.tokenService.generateAndSendTwoFactorCode(id, email,input.role);
+            await this.tokenService.generateAndSendTwoFactorCode(id, email, input.role);
             throw new UnauthorizedException('Two-factor authentication required. A code has been sent to your email.');
         }
 
@@ -172,7 +174,7 @@ export class AuthService {
             if (!email_verified) {
                 throw new Error('Email not verified');
             }
-            let user = await this.userService.findByEmail(email);
+            const user = await this.userService.findByEmail(email);
             if (user) {
                 if ('isBlocked' in user && user.isBlocked) {
                     throw new Error('User is blocked');
@@ -227,6 +229,59 @@ export class AuthService {
             this.logger.warn(`Initiate for email ${email}`);
             this.logger.error(error);
             throw error;
+        }
+    }
+    async validateAndUpdatePassword(input: ValidateForgotPasswordRequest) {
+        const { token, password } = input;
+
+        try {
+            const tokenData = await this.tokenService.validateOtp(token);
+            const { userId, user_role } = tokenData;
+
+            let user;
+            switch (user_role) {
+                case UserRole.ADMIN:
+                    user = await this.adminService.getSubAdminById(userId);
+                    break;
+                case UserRole.AGENT:
+                    user = await this.agentService.getAgentById(userId);
+                    break;
+                case UserRole.AGENCY:
+                    user = await this.agencyService.getAgencyById(userId);
+                    break;
+                case UserRole.USER:
+                    user = await this.userService.getUserById(userId);
+                    break;
+                default:
+                    throw new Error('Unknown role type');
+            }
+
+            if (!user) {
+                throw new UnauthorizedException('User not found');
+            }
+
+            const hashedPassword = await this.bcryptUtil.hashPassword(password);
+
+            switch (user_role) {
+                case UserRole.ADMIN:
+                    await this.adminService.updateAdminPassword(userId, hashedPassword);
+                    break;
+                case UserRole.AGENT:
+                    await this.agentService.updateAgentPassword(userId, hashedPassword);
+                    break;
+                case UserRole.AGENCY:
+                    await this.agencyService.updateAgencyPassword(userId, hashedPassword);
+                    break;
+                case UserRole.USER:
+                    await this.userService.updateUserPassword(userId, hashedPassword);
+                    break;
+                default:
+                    throw new Error('Unknown role type');
+            }
+            return 'Password updated successfully';
+        } catch (error) {
+            this.logger.error('Error updating password', error);
+            throw new UnauthorizedException('Error updating password');
         }
     }
 }

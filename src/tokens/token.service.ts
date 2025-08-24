@@ -1,8 +1,9 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { TokenRepository } from '@/tokens/token.repository';
 import { TokenCodeType } from '@/common/enum/token.enum';
 import { EmailUtil } from '@/common/utils/email.util';
 import { UserRole } from '@/common/enum/user.enum';
+import { TokenEntity } from '@/tokens/token.entity';
 
 @Injectable()
 export class TokenService {
@@ -13,11 +14,11 @@ export class TokenService {
         private readonly emailUtil: EmailUtil
     ) {}
 
-    async generateAndSendTwoFactorCode(userId: string, email: string , role:UserRole): Promise<string> {
+    async generateAndSendTwoFactorCode(userId: string, email: string, role: UserRole): Promise<string> {
         const code = Math.floor(100000 + Math.random() * 900000).toString(); // 6-digit code
         const expiresAt = Date.now() + 5 * 60 * 1000; // 5 minutes from now
 
-        await this.tokenRepo.createToken(userId, code, TokenCodeType.TWO_FACTOR_AUTHENTICATION, expiresAt,role);
+        await this.tokenRepo.createToken(userId, code, TokenCodeType.TWO_FACTOR_AUTHENTICATION, expiresAt, role);
 
         await this.emailUtil.sendEmail(email, 'two-factor-auth', { code });
 
@@ -44,11 +45,11 @@ export class TokenService {
         return true;
     }
 
-    async generateAndSendPasswordResetCode(userId: string, email: string ,role:UserRole): Promise<string> {
+    async generateAndSendPasswordResetCode(userId: string, email: string, role: UserRole): Promise<string> {
         const code = Math.floor(100000 + Math.random() * 900000).toString(); // 6-digit code
         const expiresAt = Date.now() + 15 * 60 * 1000; // 15 minutes from now
 
-        await this.tokenRepo.createToken(userId, code, TokenCodeType.PASSWORD_RESET, expiresAt,role);
+        await this.tokenRepo.createToken(userId, code, TokenCodeType.PASSWORD_RESET, expiresAt, role);
 
         await this.emailUtil.sendEmail(email, 'password-reset', { code });
 
@@ -75,31 +76,27 @@ export class TokenService {
         return true;
     }
 
-    async generateOtp(userId: string, email: string, role:UserRole): Promise<string> {
+    async generateOtp(userId: string, email: string, role: UserRole): Promise<string> {
         const code = Math.floor(100000 + Math.random() * 900000).toString();
         const expiresAt = Date.now() + 5 * 60 * 1000;
 
         await this.tokenRepo.createToken(userId, code, TokenCodeType.FORGET_PASSWORD, expiresAt, role);
 
-
-        // await this.emailUtil.sendEmail(email, 'forget-password', { code });
+        await this.emailUtil.sendEmail(email, 'forget-password', { code });
 
         this.logger.log(`Generated and sent forget password code for user ${userId} to ${email}`);
         return code;
     }
-    async validateOtp(userId: string, code: string): Promise<boolean> {
-        const token = await this.tokenRepo.findToken(userId, code, TokenCodeType.FORGET_PASSWORD);
+    async validateOtp(code: string): Promise<TokenEntity> {
+        const token = await this.tokenRepo.findTokenByCode(code, TokenCodeType.FORGET_PASSWORD);
         if (!token) {
-            this.logger.warn(`2FA code verified for user ${userId}`);
-            return false;
+            throw new UnauthorizedException('Token not found.');
         }
         if (token.expiresAt < Date.now()) {
-            this.logger.warn(`2FA code expired for user ${userId}`);
             await this.tokenRepo.deleteToken(token.id);
-            return false;
+            throw new UnauthorizedException();
         }
         await this.tokenRepo.deleteToken(token.id);
-        this.logger.log(`2FA code verified for user ${userId}`);
-        return true;
+        return token;
     }
 }

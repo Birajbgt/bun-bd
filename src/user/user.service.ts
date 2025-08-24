@@ -81,7 +81,6 @@ export class UserService {
 
     async create(data: Partial<User>) {
         try {
-
             return await this.userRepo.createUser({
                 email: data.email,
                 firstName: data.firstName,
@@ -95,5 +94,8 @@ export class UserService {
             this.logger.error('Error creating user:', error);
             throw error;
         }
+    }
+    async updateUserPassword(userId: string, hashedPassword: string): Promise<void> {
+        await this.userRepo.updatePassword(userId, hashedPassword);
     }
 }

@@ -280,7 +280,7 @@ type Mutation {
   login(input: LoginInput!): LoginResponse!
   loginWithGoogle(token: String!): String!
   refreshToken(input: RefreshTokenInput!): LoginResponse!
-  resetPassword(password: String!): String!
+  resetPassword(input: ValidateForgotPasswordRequest!): String!
   updateAdminMarkup(input: UpdateAgencyMarkupLimitInput!): AgencyEntity!
   updateAgencyMarkup(input: UpdateAgencyMarkupInput!): AgencyEntity!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
@@ -503,6 +503,11 @@ enum UserRole {
   AGENT
   GUEST
   USER
+}
+
+input ValidateForgotPasswordRequest {
+  password: String!
+  token: String!
 }
 
 input VerifyTwoFactorAuthInput {

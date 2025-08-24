@@ -58,4 +58,19 @@ export class TokenRepository {
             throw error;
         }
     }
+    async findTokenByCode(code: string, type: TokenCodeType): Promise<TokenEntity | null> {
+        try {
+            const tokenRepo = this.dataSource.getRepository(TokenEntity);
+            this.logger.debug('Found token:', tokenRepo);
+            return await tokenRepo.findOne({
+                where: {
+                    code,
+                    type,
+                },
+            });
+        } catch (error) {
+            this.logger.error('Error finding token:', error);
+            throw error;
+        }
+    }
 }
