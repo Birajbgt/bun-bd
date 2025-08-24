@@ -96,4 +96,16 @@ export class UserRepository {
             throw error;
         }
     }
+    async findByEmail(email: string): Promise<User | null> {
+        try {
+            const userRepo = this.dataSource.getRepository(User);
+            const user = await userRepo.findOne({
+                where: { email },
+            });
+            return user || null;
+        } catch (error) {
+            this.logger.error(`Error finding user by email ${email}:`, error);
+            throw error;
+        }
+    }
 }

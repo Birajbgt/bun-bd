@@ -86,4 +86,8 @@ export class AuthResolver {
             throw new InternalServerErrorException('Failed to verify 2FA code');
         }
     }
+    @Mutation(() => String)
+    async loginWithGoogle(@Args('token') token: string) {
+        return this.authService.validateGoogleToken(token);
+    }
 }
