@@ -190,6 +190,8 @@ export class RevalidateRequestDto {
         const adultCount = Number(this.input.adults || 0);
         const childrenCount = Number(this.input.children || 0);
         const infantCount = Number(this.input.infants || 0);
+        const laboutCount = Number(this.input.labour || 0);
+        const studentCount = Number(this.input.student || 0);
 
         this.seatRequested = adultCount + childrenCount + infantCount;
 
@@ -358,6 +360,12 @@ export class RevalidateRequestDto {
         }
         if (infantCount > 0) {
             ptm.push({ Quantity: infantCount, Code: 'INF' });
+        }
+        if (laboutCount > 0) {
+            ptm.push({ Quantity: laboutCount, Code: 'LBR' });
+        }
+        if (studentCount > 0) {
+            ptm.push({ Quantity: studentCount, Code: 'STU' });
         }
     }
 }

@@ -1,4 +1,4 @@
-import { InputType, Field } from '@nestjs/graphql';
+import { InputType, Field, Float } from '@nestjs/graphql';
 import {
     IsString,
     IsNumber,
@@ -19,6 +19,30 @@ import { Transform, Type } from 'class-transformer';
 import { PassengerCountValidator } from '@/common/validator/custom.validator';
 
 @InputType()
+export class BfmFilterInput {
+    @Field(() => Float, { nullable: true })
+    @IsOptional()
+    @IsNumber()
+    @Min(0)
+    minPrice?: number | null;
+
+    @Field(() => Float, { nullable: true })
+    @IsOptional()
+    @IsNumber()
+    @Min(0)
+    maxPrice?: number | null;
+
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    airlines: string[] | null;
+
+    @Field(() => TravelClass, { nullable: true })
+    @IsEnum(TravelClass)
+    classes: TravelClass;
+}
+
+@InputType()
 export class BfmRequestInput {
     @Field(() => [SegmentInput])
     @IsArray()
@@ -26,31 +50,31 @@ export class BfmRequestInput {
     @Type(() => SegmentInput)
     @ArrayMinSize(1)
     segments: SegmentInput[];
-    @Field()
+    @Field({ nullable: true, defaultValue: 0 })
     @IsNumber()
     @Min(0)
     @Max(9)
     adult: number;
 
-    @Field()
+    @Field({ nullable: true, defaultValue: 0 })
     @IsNumber()
     @Min(0)
     @Max(9)
     children: number;
 
-    @Field()
+    @Field({ nullable: true, defaultValue: 0 })
     @IsNumber()
     @Min(0)
     @Max(9)
     infant: number;
 
-    @Field()
+    @Field({ nullable: true, defaultValue: 0 })
     @IsNumber()
     @Min(0)
     @Max(9)
     student: number;
 
-    @Field()
+    @Field({ nullable: true, defaultValue: 0 })
     @IsNumber()
     @Min(0)
     @Max(9)
@@ -67,6 +91,10 @@ export class BfmRequestInput {
     @Validate(PassengerCountValidator)
     @IsOptional()
     _validatePassengerCount?: any;
+
+    @Field(() => BfmFilterInput, { nullable: true })
+    @IsOptional()
+    filter?: BfmFilterInput | null;
 }
 
 @InputType()

@@ -31,7 +31,7 @@ export class AgencyEntity extends CommonUserEntity {
     contactPersonNumber: string;
 
     @Field(() => Number)
-    @Column({ name: 'markup_value', type: 'float', nullable: true })
+    @Column({ name: 'markup_value', type: 'float', nullable: true, default: 0 })
     MarkupValue?: number;
 
     @Field(() => Number)

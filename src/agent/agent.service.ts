@@ -11,15 +11,18 @@ export class AgentService {
 
     constructor(
         private readonly repo: AgentRepository,
-        private readonly bcryptUtil: BcryptUtil
+        private readonly bcryptUtil: BcryptUtil,
     ) {}
 
-    async createAgent(input: CreateAgentRequest): Promise<string> {
+    async createAgent(input: CreateAgentRequest, agency: any): Promise<string> {
+        const agencyId = agency;
         try {
             const hashedPassword = await this.bcryptUtil.hashPassword(input.password);
             const agency = plainToInstance(Agent, {
                 ...input,
+                dateOfBirth: input.dateOfBirth ? new Date(input.dateOfBirth).getTime() : null,
                 hashedPassword,
+                agencyId: agencyId,
             });
             return await this.repo.createAgent(agency);
         } catch (error) {

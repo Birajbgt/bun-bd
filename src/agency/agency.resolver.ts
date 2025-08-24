@@ -86,8 +86,7 @@ export class AgencyResolver {
 
             return await this.service.updateAgencyMarkup(agencyId, input);
         } catch (error) {
-            this.logger.error(`Error updating markups:`, error);
-            throw new InternalServerErrorException('Could not update admin markups');
+            throw error;
         }
     }
     @Mutation(() => AgencyEntity)

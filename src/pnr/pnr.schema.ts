@@ -9,10 +9,12 @@ import {
     IsNotEmpty,
     IsEnum,
     IsBoolean,
+    ValidateNested,
 } from 'class-validator';
-import { Transform } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { PassengerType, TripType } from '@/common/enum/pnr.enum';
 import { WarningDto } from '@/pnr/dtos/sabre-pnr-response.dto';
+import { NoDuplicatePassengers } from '@/common/validator/passenger.validator';
 
 @InputType()
 export class PassengerInput {
@@ -138,6 +140,9 @@ export class Price {
 export class CreatePnrInput {
     @Field(() => [PassengerInput])
     @IsNotEmpty()
+    @ValidateNested({ each: true })
+    @Type(() => PassengerInput)
+    @NoDuplicatePassengers({ message: 'Duplicate passengers are not allowed' })
     passengers: PassengerInput[];
 
     @Field(() => [PnrSegmentInput])
