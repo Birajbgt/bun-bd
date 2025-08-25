@@ -49,9 +49,18 @@ export class AgentResolver {
     }
 
     @Query(() => [Agent])
-    async getAllAgents(@Args('limit') limit: number, @Args('offset') offset: number): Promise<GetAllAgentsResponse> {
+    async getAllAgents(
+        @Args('limit') limit: number,
+        @Args('offset') offset: number,
+        @Context() context: { req: any }
+    ): Promise<GetAllAgentsResponse> {
+        const { req } = context;
+        const role = req.user?.role;
+        if (!role) {
+            throw new InternalServerErrorException('User role not found in request');
+        }
         try {
-            const res = await this.service.getAllAgents(limit, offset);
+            const res = await this.service.getAllAgents(limit, offset,req.user);
             return {
                 success: true,
                 message: 'Agencies fetched successfully',
