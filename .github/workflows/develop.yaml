@@ -1,0 +1,20 @@
+name: Deploy Develop
+
+on:
+  push:
+    branches:
+      - develop
+  workflow_dispatch:
+
+permissions:
+  packages: write
+  contents: read
+
+jobs:
+  deploy-develop:
+    uses: ./.github/workflows/deploy.yaml
+    with:
+      environment: develop
+      runner: develop
+    secrets:
+      doppler_token: ${{ secrets.DEVELOP_DOPPLER_TOKEN }}

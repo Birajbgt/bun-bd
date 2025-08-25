@@ -77,6 +77,7 @@ import { AirportsModule } from '@/airport/airport.module';
                 EMAIL_SECURE: joiInstance.boolean().default(false),
                 EMAIL_USER: joiInstance.string().default('service@gotravel.com'),
                 EMAIL_PASS: joiInstance.string().default('to-be-implemented'),
+                EMAIL_TEMPLATES_PATH: joiInstance.string().default('templates'),
             }),
             validationOptions: { abortEarly: true },
             isGlobal: true,
