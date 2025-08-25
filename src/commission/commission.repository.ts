@@ -35,4 +35,19 @@ export class CommissionRepository {
         });
         return { commissions, total };
     }
+    async updateCommission(id: string, updateData: Partial<Commission>) {
+        console.log('Updating commission', id, updateData);
+        const repo = this.dataSource.getRepository(Commission);
+
+        const commission = await repo.findOneBy({ id });
+        if (!commission) return null;
+
+        if (updateData.commissionPercentage !== undefined) {
+            commission.commissionPercentage = updateData.commissionPercentage;
+        }
+        if (updateData.ktmOriginPercentage !== undefined) {
+            commission.ktmOriginPercentage = updateData.ktmOriginPercentage;
+        }
+        return await repo.save(commission);
+    }
 }

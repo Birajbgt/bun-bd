@@ -2,7 +2,6 @@ import { Field, InputType, ObjectType } from '@nestjs/graphql';
 import { IsNotEmpty, IsNumber, IsOptional, IsString, Max, Min } from 'class-validator';
 import { CommonResponse } from '@/common/schemas/common.schema';
 import { Commission } from '@/commission/commission.entity';
-import { Column } from 'typeorm';
 
 @InputType()
 export class CreateCommissionRequest {
@@ -27,19 +26,13 @@ export class CreateCommissionRequest {
     @IsOptional()
     @IsNumber()
     ktmOriginPercentage?: number;
-
-    // @Field(() => String, { nullable: true })
-    // @IsOptional()
-    // @IsString()
-    // discount?: string; // discount id
 }
 
 @ObjectType()
-export class CreateCommissionResponse extends CommonResponse{
+export class CreateCommissionResponse extends CommonResponse {
     @Field(() => String)
     id: string;
 }
-
 
 @ObjectType()
 export class GetCommissionByIdResponse extends CommonResponse {
@@ -47,10 +40,9 @@ export class GetCommissionByIdResponse extends CommonResponse {
     commission?: Commission;
 }
 
-
 @ObjectType()
 export class CommissionUpdate {
-    @Field(() =>String)
+    @Field(() => String)
     id: string;
     @Field(() => String)
     airline: string;
@@ -66,8 +58,32 @@ export class CommissionUpdate {
 
     @Field(() => String, { nullable: true })
     discount?: string;
-
 }
+@InputType()
+export class UpdateCommissionRequest {
+    @Field(() => String, { nullable: false })
+    @IsString()
+    id: string;
+
+    @Field(() => Number, { nullable: true })
+    @IsOptional()
+    @Min(0)
+    @Max(100)
+    commissionPercentage?: number;
+
+    @Field(() => Number, { nullable: true })
+    @IsOptional()
+    @Min(0)
+    @Max(100)
+    ktmOriginPercentage?: number;
+}
+
+@ObjectType()
+export class UpdateCommissionResponse extends CommonResponse {
+    @Field(() => String, { nullable: true })
+    id?: string;
+}
+
 @ObjectType()
 export class GetAllCommissionsResponse extends CommonResponse {
     @Field(() => [CommissionUpdate])

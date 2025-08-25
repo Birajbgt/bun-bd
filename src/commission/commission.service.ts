@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { CreateCommissionRequest } from '@/commission/commission.schema';
+import { CreateCommissionRequest, UpdateCommissionRequest } from '@/commission/commission.schema';
 import { Commission } from '@/commission/commission.entity';
 import { CommissionRepository } from '@/commission/commission.repository';
 
@@ -28,6 +28,16 @@ export class CommissionService {
     async getAll(limit: number, offset: number): Promise<{ commissions: Commission[]; total: number }> {
         try {
             return await this.repo.getAll(limit, offset);
+        } catch (error) {
+            this.logger.error(error);
+            throw error;
+        }
+    }
+
+    async updateCommission(id: string, updateData: Partial<Omit<UpdateCommissionRequest, 'id'>>) {
+        this.logger.debug('Updating commission', { id, ...updateData });
+        try {
+            return await this.repo.updateCommission(id, updateData);
         } catch (error) {
             this.logger.error(error);
             throw error;

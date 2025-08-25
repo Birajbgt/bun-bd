@@ -1,15 +1,18 @@
 import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
 import { CommissionService } from './commission.service';
-import { Commission } from './commission.entity';
 import {
     CreateCommissionRequest,
     CreateCommissionResponse,
     GetAllCommissionsResponse,
     GetCommissionByIdResponse,
+    UpdateCommissionRequest,
+    UpdateCommissionResponse,
 } from './commission.schema';
+import { Logger } from '@nestjs/common';
 
-@Resolver(() => Commission)
+@Resolver()
 export class CommissionResolver {
+    private readonly logger = new Logger(CommissionResolver.name);
     constructor(private readonly service: CommissionService) {}
 
     @Mutation(() => CreateCommissionResponse)
@@ -23,25 +26,19 @@ export class CommissionResolver {
     }
 
     @Query(() => GetCommissionByIdResponse)
-    async getCommissionById(
-        @Args('id') id: string,
-    ): Promise<GetCommissionByIdResponse> {
+    async getCommissionById(@Args('id') id: string): Promise<GetCommissionByIdResponse> {
         const commission = await this.service.getById(id);
         return {
             success: true,
             message: commission ? 'Commission fetched successfully' : 'Commission not found',
-            commission: commission ?? undefined, // convert null to undefined
+            commission: commission ?? undefined,
         };
     }
 
-
-    // ------------------------
-    // Get all commissions
-    // ------------------------
     @Query(() => GetAllCommissionsResponse)
     async getAllCommissions(
         @Args('limit', { type: () => Number, nullable: true }) limit = 10,
-        @Args('offset', { type: () => Number, nullable: true }) offset = 0,
+        @Args('offset', { type: () => Number, nullable: true }) offset = 0
     ): Promise<GetAllCommissionsResponse> {
         const { commissions, total } = await this.service.getAll(limit, offset);
         return {
@@ -51,4 +48,31 @@ export class CommissionResolver {
             total,
         };
     }
+
+    @Mutation(() => UpdateCommissionResponse)
+    async updateCommission(@Args('input') input: UpdateCommissionRequest) {
+        this.logger.log('Updating commission', input );
+
+        try {
+            const { id, ...updateData } = input;
+            const commission = await this.service.updateCommission(id, updateData);
+            if (!commission) {
+                return {
+                    success: false,
+                    message: 'Commission not found',
+                };
+            }
+            return {
+                success: true,
+                message: 'Commission updated successfully',
+            };
+        } catch (error) {
+            this.logger.error('Error in updateCommission', error);
+            return {
+                success: false,
+                message: error.message || 'Failed to update commission',
+            };
+        }
+    }
+
 }
