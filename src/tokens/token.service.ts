@@ -4,6 +4,7 @@ import { TokenCodeType } from '@/common/enum/token.enum';
 import { EmailUtil } from '@/common/utils/email.util';
 import { UserRole } from '@/common/enum/user.enum';
 import { TokenEntity } from '@/tokens/token.entity';
+import * as process from 'node:process';
 
 @Injectable()
 export class TokenService {
@@ -82,7 +83,8 @@ export class TokenService {
 
         await this.tokenRepo.createToken(userId, code, TokenCodeType.FORGET_PASSWORD, expiresAt, role);
 
-        await this.emailUtil.sendEmail(email, 'forget-password', { code });
+        const link = `${process.env.FRONTEND_URL}/reset-password?t=${code}`;
+        await this.emailUtil.sendEmail(email, 'forget-password', { link });
 
         this.logger.log(`Generated and sent forget password code for user ${userId} to ${email}`);
         return code;

@@ -1,1 +1,1 @@
-Your password code is: {{code}}
+Your password link is: {{ link }}
