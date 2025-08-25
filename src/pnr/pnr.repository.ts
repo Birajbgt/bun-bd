@@ -7,18 +7,26 @@ import { PnrFlightDetailEntity } from '@/pnr-flight-details/pnr-flight-details.e
 import { PnrBaggageDetailEntity } from '@/pnr-baggage/pnr-baggage.entity';
 import { PnrContactDetailEntity } from '@/pnr-contact-person/pnr-contact-person.entity';
 import { CreatePnrInput } from '@/pnr/pnr.schema';
-import { UserRole } from '@/common/enum/user.enum';
 import { PnrStatus } from '@/common/enum/pnr.enum';
 import { FlightDetailDto, PnrSuccessResponseDto } from '@/pnr/dtos/pnr-response.dto';
 import { PnrPriceEntity } from '@/pnr-price/pnr-price.entity';
 import { parseSectorBaggage } from '@/common/utils/baggage.util';
+import { UserTokenPayload } from '@/common/utils/token.util';
+import { MarkupUtil } from '@/common/utils/markup.util';
 
 @Injectable()
 export class PnrRepository {
     private readonly logger = new Logger(PnrRepository.name);
-    constructor(private readonly dataSource: DataSource) {}
+    constructor(
+        private readonly dataSource: DataSource,
+        private readonly markupUtil: MarkupUtil
+    ) {}
 
-    async createPnrFromSabreResponse(response: PnrSuccessResponseDto, input: CreatePnrInput): Promise<PnrEntity> {
+    async createPnrFromSabreResponse(
+        response: PnrSuccessResponseDto,
+        input: CreatePnrInput,
+        user: UserTokenPayload
+    ): Promise<PnrEntity> {
         const queryRunner = this.dataSource.createQueryRunner();
 
         await queryRunner.connect();
@@ -32,10 +40,12 @@ export class PnrRepository {
             const flightRepo = queryRunner.manager.getRepository(PnrFlightDetailEntity);
             const baggageRepo = queryRunner.manager.getRepository(PnrBaggageDetailEntity);
             const priceRepo = queryRunner.manager.getRepository(PnrPriceEntity);
+            const bookedBy = user.role;
+            const bookedById = user.id;
 
             const pnr = pnrRepo.create({
-                bookedByType: UserRole.USER,
-                bookedById: 'tyuijh34546554832',
+                bookedByType: bookedBy,
+                bookedById: bookedById,
                 isPaid: false,
                 status: PnrStatus.ACTIVE,
                 pnrNumber: response?.pnrId || 'ABCPDF',
@@ -96,21 +106,87 @@ export class PnrRepository {
             );
             const taxData = response?.price || [];
 
-            const taxEntities = taxData.map((t) => ({
+            let adminMarkupValue = 0;
+            let agencyMarkupValue = 0;
+            try {
+                const markups: any = await this.markupUtil.checkUser(user);
+                adminMarkupValue = Number(markups?.adminMarkup || 0);
+                agencyMarkupValue = Number(markups?.agencyMarkup || 0);
+            } catch (e) {
+                this.logger.warn('Failed to compute user markups for PNR price save. Defaulting to 0.', e as any);
+            }
+
+            const totalPassengersFromTax = (taxData || []).reduce((sum: number, item: any) => {
+                const qty = Number(item?.passengerQuantity ?? 0);
+                return sum + (isNaN(qty) ? 0 : qty);
+            }, 0);
+            const totalPassengers = totalPassengersFromTax > 0 ? totalPassengersFromTax : (input?.passengers?.length || 0);
+
+            const perPassengerAdminMarkup = Number(adminMarkupValue || 0);
+            const perPassengerAgencyMarkup = Number(agencyMarkupValue || 0);
+            const perPassengerMarkup = perPassengerAdminMarkup + perPassengerAgencyMarkup;
+
+            const structuredTaxDetails = (taxData || []).map((t: any) => {
+                const passengerQuantity = Number(t?.passengerQuantity ?? 0) || 0;
+
+                const safeNumber = (val: any): number => {
+                    if (val === null || val === undefined) return 0;
+                    const n = typeof val === 'string' ? Number(val) : Number(val);
+                    return isNaN(n) ? 0 : n;
+                };
+
+                let perPassengerTotal = 0;
+                const nestedTotal = t?.TotalFare?.TotalFare?.Amount ?? t?.TotalFare?.TotalFare?.amount;
+                const nestedEquiv = t?.TotalFare?.EquivFare?.Amount ?? t?.TotalFare?.EquivFare?.amount;
+                const nestedBase = t?.TotalFare?.BaseFare?.Amount ?? t?.TotalFare?.BaseFare?.amount;
+                const nestedTaxes = t?.TotalFare?.Taxes?.Tax?.Amount ?? t?.TotalFare?.Taxes?.Tax?.amount;
+
+                if (nestedTotal !== undefined) {
+                    perPassengerTotal = safeNumber(nestedTotal);
+                } else if (nestedEquiv !== undefined && (nestedTaxes !== undefined || nestedBase !== undefined)) {
+                    perPassengerTotal = safeNumber(nestedEquiv) + safeNumber(nestedTaxes ?? 0);
+                } else if (nestedBase !== undefined && nestedTaxes !== undefined) {
+                    perPassengerTotal = safeNumber(nestedBase) + safeNumber(nestedTaxes);
+                }
+
+                const perPassengerTotalWithMarkup = perPassengerTotal + perPassengerMarkup;
+                const totalMarkupForThisType = perPassengerMarkup * passengerQuantity;
+
+                const totalAdminMarkupForThisType = perPassengerAdminMarkup * passengerQuantity;
+                const totalAgencyMarkupForThisType = perPassengerAgencyMarkup * passengerQuantity;
+
+                return {
+                    ...t,
+                    individualMarkup: perPassengerMarkup,
+                    totalMarkupForThisPaxType: totalMarkupForThisType,
+                    individualAdminMarkup: perPassengerAdminMarkup,
+                    individualAgencyMarkup: perPassengerAgencyMarkup,
+                    totalAdminMarkupForThisPaxType: totalAdminMarkupForThisType,
+                    totalAgencyMarkupForThisPaxType: totalAgencyMarkupForThisType,
+                    calculations: {
+                        perPassengerTotal,
+                        perPassengerTotalWithMarkup,
+                    },
+                };
+            });
+
+            const taxEntities = structuredTaxDetails.map((detail) => ({
                 pnrId: savedPnr.id,
-                taxDetails: taxData,
+                taxDetails: detail,
             }));
             await taxRepo.save(taxRepo.create(taxEntities));
+
             const totalPrice = response?.totalPrice;
+
             const priceData = {
                 pnrId: savedPnr.id,
                 pnrPrice: totalPrice.totalFare,
-                adminMarkupPrice: 0,
-                agencyMarkupPrice: 0,
+                adminMarkupPrice: perPassengerAdminMarkup * Math.max(totalPassengers, 0),
+                agencyMarkupPrice: perPassengerAgencyMarkup * Math.max(totalPassengers, 0),
                 discount: 0,
                 bookingPrice: input.price.amount,
                 currency: input.price.currency,
-            };
+            } as PnrPriceEntity;
             await priceRepo.save(priceRepo.create(priceData));
 
             await queryRunner.commitTransaction();
@@ -153,7 +229,7 @@ export class PnrRepository {
         return `Total Passengers: ${total} (Adults: ${counts.ADT}, Children: ${counts.CNN}, Infants: ${counts.INF})`;
     }
 
-    async getPnrByNumber(pnrNumber: string): Promise<any> {
+    async getPnrByNumber(pnrNumber: string, user?: any): Promise<any> {
         const pnrRepo = this.dataSource.getRepository(PnrEntity);
 
         const result = (await pnrRepo
@@ -164,6 +240,7 @@ export class PnrRepository {
             .leftJoinAndMapOne('pnr.contactDetails', 'pnr_contact_details', 'contact', 'contact.pnr_id = pnr.id')
             .leftJoinAndMapOne('pnr.price', 'pnr_price', 'price', 'price.pnr_id = pnr.id')
             .leftJoinAndMapMany('pnr.baggageDetails', 'pnr_baggage_details', 'baggage', 'baggage.pnr_id = pnr.id')
+            .leftJoinAndMapMany('pnr.taxes', 'pnr_taxes', 'taxes', 'taxes.pnr_id = pnr.id')
             .getOne()) as any;
 
         if (result && result.baggageDetails) {
@@ -189,6 +266,34 @@ export class PnrRepository {
         }
         if (result?.passengers?.length) {
             result.passengers = result.passengers.map(({ id, createdAt, updatedAt, pnrId, ...rest }) => rest);
+        }
+
+        if (result?.taxes?.length) {
+            const rawTaxes = result.taxes as Array<any>;
+            const cleaned = rawTaxes.map((t) => ({ ...(t?.taxDetails || {}) }));
+
+            const role: string | undefined = user?.role;
+            const isAdmin = role === 'ADMIN' || role === 'SUBADMIN' || role === 'SUPER_ADMIN';
+            const isAgent = role === 'AGENT';
+
+            if (!role || role === 'USER') {
+                delete result.taxes;
+            } else if (isAgent) {
+                const filtered = cleaned.map((detail) => {
+                    if (!detail || typeof detail !== 'object') return detail;
+                    const copy: any = { ...detail };
+                    delete copy.individualAdminMarkup;
+                    delete copy.totalAdminMarkupForThisPaxType;
+                    delete copy.individualMarkup;
+                    delete copy.totalMarkupForThisPaxType;
+                    return copy;
+                });
+                result.taxes = filtered;
+            } else if (isAdmin) {
+                result.taxes = cleaned;
+            } else {
+                delete result.taxes;
+            }
         }
 
         return result;

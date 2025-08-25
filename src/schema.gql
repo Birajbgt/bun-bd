@@ -47,6 +47,7 @@ type AgencyEntity {
 
 type Agent {
   address: String
+  agencyId: String!
   dateOfBirth: Float
   email: String!
   gender: UserGender
@@ -58,6 +59,18 @@ type Agent {
   secondaryEmail: String
   secondaryPhone: String
   twoFactorEnabled: Boolean!
+}
+
+type AirportDto {
+  airport: String!
+  code: String!
+  location: String!
+}
+
+input AirportInputDto {
+  page: Int! = 0
+  searchQuery: String
+  size: Int! = 10
 }
 
 type BFMResponse {
@@ -72,15 +85,23 @@ type BaggageInfoDto {
   weight: Float
 }
 
+input BfmFilterInput {
+  airlines: [String!]
+  classes: TravelClass
+  maxPrice: Float
+  minPrice: Float
+}
+
 input BfmRequestInput {
-  adult: Float!
+  adult: Float = 0
   cabin: TravelClass!
-  children: Float!
+  children: Float = 0
   countryCode: String!
-  infant: Float!
-  labour: Float!
+  filter: BfmFilterInput
+  infant: Float = 0
+  labour: Float = 0
   segments: [SegmentInput!]!
-  student: Float!
+  student: Float = 0
 }
 
 type CommonResponse {
@@ -257,6 +278,13 @@ type Mutation {
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
 }
 
+type PaginatedAirportsDto {
+  data: [AirportDto!]!
+  page: Int!
+  size: Int!
+  total: Int!
+}
+
 type PassengerInfoDto {
   baggageInfo: [BaggageInfoDto!]!
   baseFare: Float!
@@ -312,6 +340,7 @@ input Price {
 type Query {
   getAgencyById(id: String!): AgencyEntity!
   getAgentById(id: String!): Agent!
+  getAirports(input: AirportInputDto!): PaginatedAirportsDto!
   getAllAgencies(limit: Float!, offset: Float!): [AgencyEntity!]!
   getAllAgents(limit: Float!, offset: Float!): [Agent!]!
   getAllSubAdmins(limit: Float!, offset: Float!): [AdminEntity!]!
@@ -428,7 +457,7 @@ input UpdateAgencyMarkupInput {
 
 input UpdateAgencyMarkupLimitInput {
   MarkupValue: Float!
-  agencyId: String!
+  agencyId: ID!
 }
 
 type User {

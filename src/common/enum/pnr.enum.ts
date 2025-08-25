@@ -1,5 +1,10 @@
 import { registerEnumType } from '@nestjs/graphql';
 
+export enum ValidPnrRole {
+    AGENT = 'AGENT',
+    USER = 'USER',
+}
+
 export enum PnrStatus {
     ACTIVE = 'active',
     CANCELLED = 'cancelled',
@@ -37,3 +42,4 @@ registerEnumType(TripType, { name: 'TripType' });
 registerEnumType(MarkupType, { name: 'MarkupType' });
 registerEnumType(AssignedType, { name: 'AssignedType' });
 registerEnumType(PassengerType, { name: 'PassengerType' });
+registerEnumType(ValidPnrRole, { name: 'ValidPnrRole' });

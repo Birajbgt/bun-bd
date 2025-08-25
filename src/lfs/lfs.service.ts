@@ -5,6 +5,7 @@ import { SabreLfsAdapterService } from '@/adapters/sabre/lfs.adapter';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import type { Cache } from 'cache-manager';
 import { GroupedItineraryResponseDto, PassengerInfoDto, ScheduleDto, SortedItineraryDto } from '@/bfm/dtos/bfm.dto';
+import { TokenUtil } from '@/common/utils/token.util';
 
 @Injectable()
 export class LfsService {
@@ -16,9 +17,9 @@ export class LfsService {
         private readonly cacheManager: Cache
     ) {}
 
-    async RevalidateFlights(input: RevalidateDto): Promise<GroupedItineraryResponseDto | null> {
+    async RevalidateFlights(input: RevalidateDto, token: any): Promise<GroupedItineraryResponseDto | null> {
         try {
-            return await this.sabreAdapterService.sabreLfs(input);
+            return await this.sabreAdapterService.sabreLfs(input, token);
         } catch (error) {
             if (axios.isAxiosError(error)) {
                 this.logger.error('Axios error:', error.response?.data || error.message);
@@ -28,7 +29,7 @@ export class LfsService {
             throw error;
         }
     }
-    async RevalidateFlightId(input: RevalidateFlightId): Promise<GroupedItineraryResponseDto | null> {
+    async RevalidateFlightId(input: RevalidateFlightId, token: any): Promise<GroupedItineraryResponseDto | null> {
         try {
             const { hashedKey, id, countryCode } = input;
             const cachedData = await this.cacheManager.get<any>(hashedKey);
@@ -43,7 +44,7 @@ export class LfsService {
                 this.logger.error(`No itinerary found with ID: ${id}`);
             }
             const revalidateDto = this.buildRevalidateDto(filteredItinerary, countryCode);
-            return await this.sabreAdapterService.sabreLfs(revalidateDto);
+            return await this.sabreAdapterService.sabreLfs(revalidateDto, token);
         } catch (error) {
             if (axios.isAxiosError(error)) {
                 this.logger.error('Axios error:', error.response?.data || error.message);

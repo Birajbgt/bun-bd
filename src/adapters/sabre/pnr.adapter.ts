@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { SabreUtil } from '@/common/utils/sabre.util';
 import { ConfigService } from '@nestjs/config';
-import axios, { isAxiosError } from 'axios';
+import axios from 'axios';
 import { CreatePnrInput } from '@/pnr/pnr.schema';
 import { PnrRequestDto } from '@/pnr/dtos/pnr-request.dto';
 import { Ticket } from '@/ticket/ticket.schema';
@@ -9,6 +9,7 @@ import { XMLUtil } from '@/common/utils/xml.util';
 import { NormalizePnrResponse } from '@/common/utils/normalize-pnr-response.util';
 import { SabrePnrResponseDto } from '@/pnr/dtos/sabre-pnr-response.dto';
 import { PnrErrorResponseDto, PnrSuccessResponseDto } from '@/pnr/dtos/pnr-response.dto';
+import { MarkupUtil } from '@/common/utils/markup.util';
 
 @Injectable()
 export class SabrePnrAdapterService {
@@ -23,7 +24,8 @@ export class SabrePnrAdapterService {
         private readonly tokenService: SabreUtil,
         private configService: ConfigService,
         private normalizeResponse: NormalizePnrResponse,
-        private readonly xmlFileReader: XMLUtil
+        private readonly xmlFileReader: XMLUtil,
+        private readonly markupUtil: MarkupUtil
     ) {
         const sabreRestApiUrl = this.configService.get<'string'>('SABRE_REST_API_URL');
         if (!sabreRestApiUrl) {
@@ -37,11 +39,36 @@ export class SabrePnrAdapterService {
         this.soapURL = soapAPIURL;
     }
 
-    async createPnr(input: CreatePnrInput): Promise<PnrSuccessResponseDto | PnrErrorResponseDto> {
+    async createPnr(input: CreatePnrInput, UserToken: any): Promise<PnrSuccessResponseDto | PnrErrorResponseDto> {
         const token = await this.tokenService.getRestToken();
         if (!token) throw new Error('Sabre token missing');
         const dto = new PnrRequestDto(input);
         const requestBody = dto.requestBody;
+        try {
+            const markups = (await this.markupUtil.checkUser(UserToken)) as {
+                adminMarkup?: number;
+                agencyMarkup?: number;
+            } | null;
+            const adminMarkup = Number(markups?.adminMarkup ?? 0);
+            const agencyMarkup = Number(markups?.agencyMarkup ?? 0);
+            const totalMarkup = adminMarkup + agencyMarkup;
+
+            const currentAmount = Number(
+                requestBody?.CreatePassengerNameRecordRQ?.AirPrice?.[0]?.PriceComparison?.AmountSpecified ??
+                    input?.price?.amount ??
+                    0
+            );
+            const netAmount = Math.max(currentAmount - totalMarkup, 0);
+            if (
+                requestBody?.CreatePassengerNameRecordRQ?.AirPrice?.[0]?.PriceComparison &&
+                typeof requestBody.CreatePassengerNameRecordRQ.AirPrice[0].PriceComparison === 'object'
+            ) {
+                requestBody.CreatePassengerNameRecordRQ.AirPrice[0].PriceComparison.AmountSpecified = netAmount;
+            }
+        } catch (e) {
+            this.logger.warn('Failed to compute markup for PNR request; proceeding without netting.', e);
+        }
+
         this.headers = {
             Authorization: `Bearer ${token.access_token}`,
         };
@@ -54,9 +81,6 @@ export class SabrePnrAdapterService {
         });
         if (response.status === 400) {
             this.logger.error('PNR creation failed:', response.data);
-            if (isAxiosError(response)) {
-                throw new BadRequestException(response?.data?.message as unknown as string);
-            }
             throw new BadRequestException('Error occurred while creating PNR');
         }
         try {

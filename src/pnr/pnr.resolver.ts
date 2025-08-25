@@ -1,20 +1,41 @@
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
 import GraphQLJSON from 'graphql-type-json';
 import { CreatePnrInput } from '@/pnr/pnr.schema';
 import { PnrService } from '@/pnr/pnr.service';
 import { Ticket } from '@/ticket/ticket.schema';
-import { Logger } from '@nestjs/common';
+import { ForbiddenException, Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
+import { TokenUtil } from '@/common/utils/token.util';
+import { ValidPnrRole } from '@/common/enum/pnr.enum';
 
 @Resolver()
+@UseGuards(JwtAuthGuard)
 export class PnrResolver {
     private readonly logger = new Logger(PnrResolver.name);
 
-    constructor(private readonly pnrService: PnrService) {}
+    constructor(
+        private readonly pnrService: PnrService,
+        private readonly tokenUtil: TokenUtil
+    ) {}
 
     @Mutation(() => GraphQLJSON)
-    async getSabrePnrBody(@Args('input') input: CreatePnrInput): Promise<any> {
+    async getSabrePnrBody(@Args('input') input: CreatePnrInput, @Context() context: { req: any }): Promise<any> {
+        const authHeader = context.req.headers['authorization'];
+        if (!authHeader) throw new UnauthorizedException('No Authorization header');
+
+        const token = authHeader.split(' ')[1]; // Bearer <token>
+        const decoded = this.tokenUtil.decodeToken(token);
+
+        if (!decoded || !decoded.role) {
+            throw new UnauthorizedException('Invalid token');
+        }
+
+        if (!Object.values(ValidPnrRole).includes(decoded.role as unknown as ValidPnrRole)) {
+            throw new ForbiddenException('You do not have permission to access this resource');
+        }
+
         try {
-            return await this.pnrService.Pnr(input);
+            return await this.pnrService.Pnr(input, decoded);
         } catch (error) {
             this.logger.error('Error in getSabrePnrBody:', error);
             throw error;
@@ -29,8 +50,15 @@ export class PnrResolver {
         return this.pnrService.deletePnr(input);
     }
     @Query(() => GraphQLJSON)
-    getPNRDetailsByPnrId(@Args('input') input: Ticket): any {
-        return this.pnrService.PnrDetails(input);
+    getPNRDetailsByPnrId(@Args('input') input: Ticket, @Context() context: { req: any }): any {
+        const authHeader = context.req.headers['authorization'];
+        if (!authHeader) throw new UnauthorizedException('No Authorization header');
+        const token = authHeader.split(' ')[1];
+        const decoded = this.tokenUtil.decodeToken(token);
+        if (!decoded || !decoded.role) {
+            throw new UnauthorizedException('Invalid token');
+        }
+        return this.pnrService.PnrDetails(input, decoded);
     }
     @Query(() => GraphQLJSON)
     getPNRDetails(): any {

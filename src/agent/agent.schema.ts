@@ -1,5 +1,5 @@
 import { Field, InputType, ObjectType } from '@nestjs/graphql';
-import { IsEmail, IsNotEmpty, IsNumber, IsPhoneNumber, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsDateString, IsEmail, IsNotEmpty, IsPhoneNumber, IsString, MaxLength, MinLength } from 'class-validator';
 import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
 import { Agent } from '@/agent/agent.entity';
 
@@ -26,8 +26,8 @@ export class CreateAgentRequest {
 
     @Field(() => String)
     @IsNotEmpty()
-    @IsNumber()
-    dateOfBirth: number;
+    @IsDateString()
+    dateOfBirth: string;
 
     @Field(() => String)
     @IsNotEmpty()
