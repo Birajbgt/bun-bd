@@ -19,4 +19,20 @@ export class CommissionRepository {
 
         return await repo.save(commission);
     }
+
+    async getById(id: string): Promise<Commission | null> {
+        const repo = this.dataSource.getRepository(Commission);
+
+        return await repo.findOneBy({ id });
+    }
+
+    async getAll(limit: number, offset: number): Promise<{ commissions: Commission[]; total: number }> {
+        const repo = this.dataSource.getRepository(Commission);
+        const [commissions, total] = await repo.findAndCount({
+            skip: offset,
+            take: limit,
+            order: { createdAt: 'DESC' },
+        });
+        return { commissions, total };
+    }
 }

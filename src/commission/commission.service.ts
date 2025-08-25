@@ -16,6 +16,21 @@ export class CommissionService {
         }
     }
 
+    async getById(id: string): Promise<Commission | null> {
+        try {
+            return await this.repo.getById(id);
+        } catch (error) {
+            this.logger.error(error);
+            throw error;
+        }
+    }
 
-
+    async getAll(limit: number, offset: number): Promise<{ commissions: Commission[]; total: number }> {
+        try {
+            return await this.repo.getAll(limit, offset);
+        } catch (error) {
+            this.logger.error(error);
+            throw error;
+        }
+    }
 }

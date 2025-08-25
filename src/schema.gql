@@ -104,6 +104,23 @@ input BfmRequestInput {
   student: Float = 0
 }
 
+type Commission {
+  airline: String!
+  code: String!
+  commissionPercentage: Float!
+  discount: String
+  ktmOriginPercentage: Float
+}
+
+type CommissionUpdate {
+  airline: String!
+  code: String!
+  commissionPercentage: Float!
+  discount: String
+  id: String!
+  ktmOriginPercentage: Float
+}
+
 type CommonResponse {
   errorCode: String
   message: String!
@@ -221,6 +238,21 @@ input FlightDetailsDto {
   marketingAirline: String!
   operationAirline: String!
   originLocation: String!
+}
+
+type GetAllCommissionsResponse {
+  commissions: [CommissionUpdate!]!
+  errorCode: String
+  message: String!
+  success: Boolean!
+  total: Float!
+}
+
+type GetCommissionByIdResponse {
+  commission: Commission
+  errorCode: String
+  message: String!
+  success: Boolean!
 }
 
 type GetUserByIdResponse {
@@ -375,8 +407,10 @@ type Query {
   getAirports(input: AirportInputDto!): PaginatedAirportsDto!
   getAllAgencies(limit: Float!, offset: Float!): [AgencyEntity!]!
   getAllAgents(limit: Float!, offset: Float!): [Agent!]!
+  getAllCommissions(limit: Float, offset: Float): GetAllCommissionsResponse!
   getAllSubAdmins(limit: Float!, offset: Float!): [AdminEntity!]!
   getAllUsers(limit: Float!, offset: Float!): [User!]!
+  getCommissionById(id: String!): GetCommissionByIdResponse!
   getPNRDetails: JSON!
   getPNRDetailsByPnrId(input: Ticket!): JSON!
   getPnrRetrievalBody(input: Ticket!): JSON!
