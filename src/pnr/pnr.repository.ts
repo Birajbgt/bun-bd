@@ -303,4 +303,83 @@ export class PnrRepository {
         const pnrRepo = this.dataSource.getRepository(PnrEntity);
         return await pnrRepo.find();
     }
+    async getAllPnrByUser(userId: string, limit: number, offset: number, user?: any): Promise<PnrEntity[]> {
+        const pnrRepo = this.dataSource.getRepository(PnrEntity);
+
+        const results = (await pnrRepo
+            .createQueryBuilder('pnr')
+            .where('pnr.user_id = :userId', { userId })
+            .leftJoinAndMapMany('pnr.passengers', 'pnr_passengers', 'passengers', 'passengers.pnr_id = pnr.id')
+            .leftJoinAndMapMany('pnr.flights', 'pnr_flight_details', 'flights', 'flights.pnr_id = pnr.id')
+            .leftJoinAndMapOne('pnr.contactDetails', 'pnr_contact_details', 'contact', 'contact.pnr_id = pnr.id')
+            .leftJoinAndMapOne('pnr.price', 'pnr_price', 'price', 'price.pnr_id = pnr.id')
+            .leftJoinAndMapMany('pnr.baggageDetails', 'pnr_baggage_details', 'baggage', 'baggage.pnr_id = pnr.id')
+            .leftJoinAndMapMany('pnr.taxes', 'pnr_taxes', 'taxes', 'taxes.pnr_id = pnr.id')
+            .take(limit)
+            .skip(offset)
+            .orderBy('pnr.createdAt', 'DESC')
+            .getMany()) as any[];
+
+        // Cleanup for each PNR
+        return results.map((result) => {
+            if (result?.baggageDetails) {
+                const allDetailLines = result.baggageDetails
+                    .map((b) => b.detail?.baggageData)
+                    .filter(Boolean)
+                    .flatMap((details: string[]) => details);
+                const baggageMaps = parseSectorBaggage(allDetailLines);
+                delete result.baggageDetails;
+                result.baggage = baggageMaps;
+            }
+
+            if (result?.flights?.length) {
+                result.flights = result.flights.map(({ id, createdAt, updatedAt, pnrId, ...rest }) => rest);
+            }
+
+            if (result?.contactDetails) {
+                const { id, createdAt, updatedAt, pnrId, ...cleanContact } = result.contactDetails;
+                result.contactDetails = cleanContact;
+            }
+
+            if (result?.price) {
+                const { id, createdAt, updatedAt, pnrId, ...cleanPrice } = result.price;
+                result.price = cleanPrice;
+            }
+
+            if (result?.passengers?.length) {
+                result.passengers = result.passengers.map(({ id, createdAt, updatedAt, pnrId, ...rest }) => rest);
+            }
+
+            if (result?.taxes?.length) {
+                const rawTaxes = result.taxes as Array<any>;
+                const cleaned = rawTaxes.map((t) => ({ ...(t?.taxDetails || {}) }));
+
+                const role: string | undefined = user?.role;
+                const isAdmin = role === 'ADMIN' || role === 'SUBADMIN' || role === 'SUPER_ADMIN';
+                const isAgent = role === 'AGENT';
+
+                if (!role || role === 'USER') {
+                    delete result.taxes;
+                } else if (isAgent) {
+                    const filtered = cleaned.map((detail) => {
+                        if (!detail || typeof detail !== 'object') return detail;
+                        const copy: any = { ...detail };
+                        delete copy.individualAdminMarkup;
+                        delete copy.totalAdminMarkupForThisPaxType;
+                        delete copy.individualMarkup;
+                        delete copy.totalMarkupForThisPaxType;
+                        return copy;
+                    });
+                    result.taxes = filtered;
+                } else if (isAdmin) {
+                    result.taxes = cleaned;
+                } else {
+                    delete result.taxes;
+                }
+            }
+
+            return result;
+        });
+    }
+
 }
