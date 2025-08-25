@@ -151,6 +151,20 @@ type CreateAgentResponse {
   success: Boolean!
 }
 
+input CreateCommissionRequest {
+  airline: String!
+  code: String!
+  commissionPercentage: Float
+  ktmOriginPercentage: Float
+}
+
+type CreateCommissionResponse {
+  errorCode: String
+  id: String!
+  message: String!
+  success: Boolean!
+}
+
 input CreatePnrInput {
   contactPerson: ContactPerson!
   passengers: [PassengerInput!]!
@@ -279,6 +293,7 @@ type MessageDto {
 type Mutation {
   createAgency(input: CreateAgencyRequest!): CreateAgencyResponse!
   createAgent(input: CreateAgentRequest!): CreateAgentResponse!
+  createCommission(input: CreateCommissionRequest!): CreateCommissionResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
   deletePnr(input: Ticket!): String!
