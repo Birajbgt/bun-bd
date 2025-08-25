@@ -1,5 +1,6 @@
 import { Mutation, Resolver, Args } from '@nestjs/graphql';
 import {
+    GoogleLoginResponse,
     InitiateForgotPasswordRequest,
     LoginInput,
     LoginResponse,
@@ -88,9 +89,24 @@ export class AuthResolver {
             throw new InternalServerErrorException('Failed to verify 2FA code');
         }
     }
-    @Mutation(() => String)
+    @Mutation(() => GoogleLoginResponse)
     async loginWithGoogle(@Args('token') token: string) {
-        return this.authService.validateGoogleToken(token);
+        try {
+            const login = await this.authService.validateGoogleToken(token);
+            return {
+                success: true,
+                message: 'Login Success',
+                accessToken: login.accessToken,
+                refreshToken: login.refreshToken,
+                user: login.user,
+            };
+        } catch (error) {
+            this.logger.error('Unexpected error during login with Google');
+            if (error instanceof UnauthorizedException) {
+                throw error;
+            }
+            throw new InternalServerErrorException('Failed to login with Google');
+        }
     }
     @Mutation(() => String)
     async initiateForgetPassword(@Args('input') input: InitiateForgotPasswordRequest) {

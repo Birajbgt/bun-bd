@@ -22,6 +22,11 @@ type TokenResponse = {
     accessToken: string;
     refreshToken: string;
 };
+type GoogleResponse = {
+    accessToken: string;
+    refreshToken: string;
+    user: UserTokenPayload;
+};
 
 @Injectable()
 export class AuthService {
@@ -160,7 +165,7 @@ export class AuthService {
             email: user.email,
         };
     }
-    async validateGoogleToken(idToken: string) {
+    async validateGoogleToken(idToken: string): Promise<GoogleResponse> {
         try {
             const ticket = await this.googleClient.verifyIdToken({
                 idToken,
