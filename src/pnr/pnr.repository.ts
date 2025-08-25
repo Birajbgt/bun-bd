@@ -13,6 +13,7 @@ import { PnrPriceEntity } from '@/pnr-price/pnr-price.entity';
 import { parseSectorBaggage } from '@/common/utils/baggage.util';
 import { UserTokenPayload } from '@/common/utils/token.util';
 import { MarkupUtil } from '@/common/utils/markup.util';
+import { Agent } from '@/agent/agent.entity';
 
 @Injectable()
 export class PnrRepository {
@@ -113,14 +114,15 @@ export class PnrRepository {
                 adminMarkupValue = Number(markups?.adminMarkup || 0);
                 agencyMarkupValue = Number(markups?.agencyMarkup || 0);
             } catch (e) {
-                this.logger.warn('Failed to compute user markups for PNR price save. Defaulting to 0.', e as any);
+                this.logger.warn('Failed to compute user markups for PNR price save. Defaulting to 0.', e);
             }
 
             const totalPassengersFromTax = (taxData || []).reduce((sum: number, item: any) => {
                 const qty = Number(item?.passengerQuantity ?? 0);
                 return sum + (isNaN(qty) ? 0 : qty);
             }, 0);
-            const totalPassengers = totalPassengersFromTax > 0 ? totalPassengersFromTax : (input?.passengers?.length || 0);
+            const totalPassengers =
+                totalPassengersFromTax > 0 ? totalPassengersFromTax : input?.passengers?.length || 0;
 
             const perPassengerAdminMarkup = Number(adminMarkupValue || 0);
             const perPassengerAgencyMarkup = Number(agencyMarkupValue || 0);
@@ -320,7 +322,6 @@ export class PnrRepository {
             .orderBy('pnr.createdAt', 'DESC')
             .getMany()) as any[];
 
-        // Cleanup for each PNR
         return results.map((result) => {
             if (result?.baggageDetails) {
                 const allDetailLines = result.baggageDetails
@@ -382,4 +383,86 @@ export class PnrRepository {
         });
     }
 
+    async getAllPnrByAgency(agencyId: string, limit: number, offset: number, user?: any): Promise<PnrEntity[]> {
+        const agentRepo = this.dataSource.getRepository(Agent);
+        const pnrRepo = this.dataSource.getRepository(PnrEntity);
+
+        const agents = await agentRepo.find({ where: { agencyId } });
+        const agentIds = agents.map((a) => a.id);
+        if (agentIds.length === 0) return [];
+
+        const results = (await pnrRepo
+            .createQueryBuilder('pnr')
+            .where('pnr.user_id IN (:...agentIds)', { agentIds })
+            .leftJoinAndMapMany('pnr.passengers', 'pnr_passengers', 'passengers', 'passengers.pnr_id = pnr.id')
+            .leftJoinAndMapMany('pnr.flights', 'pnr_flight_details', 'flights', 'flights.pnr_id = pnr.id')
+            .leftJoinAndMapOne('pnr.contactDetails', 'pnr_contact_details', 'contact', 'contact.pnr_id = pnr.id')
+            .leftJoinAndMapOne('pnr.price', 'pnr_price', 'price', 'price.pnr_id = pnr.id')
+            .leftJoinAndMapMany('pnr.baggageDetails', 'pnr_baggage_details', 'baggage', 'baggage.pnr_id = pnr.id')
+            .leftJoinAndMapMany('pnr.taxes', 'pnr_taxes', 'taxes', 'taxes.pnr_id = pnr.id')
+            .take(limit)
+            .skip(offset)
+            .orderBy('pnr.createdAt', 'DESC')
+            .getMany()) as any[];
+
+        return results.map((result) => {
+            if (result?.baggageDetails) {
+                const allDetailLines = result.baggageDetails
+                    .map((b) => b.detail?.baggageData)
+                    .filter(Boolean)
+                    .flatMap((details: string[]) => details);
+                const baggageMaps = parseSectorBaggage(allDetailLines);
+                delete result.baggageDetails;
+                result.baggage = baggageMaps;
+            }
+
+            if (result?.flights?.length) {
+                result.flights = result.flights.map(({ id, createdAt, updatedAt, pnrId, ...rest }) => rest);
+            }
+
+            if (result?.contactDetails) {
+                const { id, createdAt, updatedAt, pnrId, ...cleanContact } = result.contactDetails;
+                result.contactDetails = cleanContact;
+            }
+
+            if (result?.price) {
+                const { id, createdAt, updatedAt, pnrId, ...cleanPrice } = result.price;
+                result.price = cleanPrice;
+            }
+
+            if (result?.passengers?.length) {
+                result.passengers = result.passengers.map(({ id, createdAt, updatedAt, pnrId, ...rest }) => rest);
+            }
+
+            if (result?.taxes?.length) {
+                const rawTaxes = result.taxes as Array<any>;
+                const cleaned = rawTaxes.map((t) => ({ ...(t?.taxDetails || {}) }));
+
+                const role: string | undefined = user?.role;
+                const isAdmin = role === 'ADMIN' || role === 'SUBADMIN' || role === 'SUPER_ADMIN';
+                const isAgent = role === 'AGENT';
+
+                if (!role || role === 'USER') {
+                    delete result.taxes;
+                } else if (isAgent) {
+                    const filtered = cleaned.map((detail) => {
+                        if (!detail || typeof detail !== 'object') return detail;
+                        const copy: any = { ...detail };
+                        delete copy.individualAdminMarkup;
+                        delete copy.totalAdminMarkupForThisPaxType;
+                        delete copy.individualMarkup;
+                        delete copy.totalMarkupForThisPaxType;
+                        return copy;
+                    });
+                    result.taxes = filtered;
+                } else if (isAdmin) {
+                    result.taxes = cleaned;
+                } else {
+                    delete result.taxes;
+                }
+            }
+
+            return result;
+        });
+    }
 }
