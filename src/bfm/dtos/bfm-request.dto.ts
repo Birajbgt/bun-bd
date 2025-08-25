@@ -121,6 +121,8 @@ export class RequestDto {
         const adultCount = Number(this.input.adult || 0);
         const childrenCount = Number(this.input.children || 0);
         const infantCount = Number(this.input.infant || 0);
+        const labourCount = Number(this.input.labour || 0);
+        const studenCount = Number(this.input.labour || 0);
 
         this.seatRequested = adultCount + childrenCount + infantCount;
 
@@ -229,6 +231,12 @@ export class RequestDto {
         }
         if (infantCount > 0) {
             ptq.push({ Quantity: infantCount, Code: 'INF' });
+        }
+        if (labourCount > 0) {
+            ptq.push({ Quantity: labourCount, Code: 'LBR' });
+        }
+        if (studenCount > 0) {
+            ptq.push({ Quantity: studenCount, Code: 'STU' });
         }
     }
 }

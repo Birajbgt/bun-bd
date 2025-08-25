@@ -84,6 +84,39 @@ export class AdminRepository {
             throw error;
         }
     }
+    async getAdmin(): Promise<AdminEntity | null> {
+        try {
+            const adminRepo = this.dataSource.getRepository(AdminEntity);
+
+            const admin = await adminRepo.findOne({
+                where: {
+                    role: AdminRole.SUPERADMIN,
+                },
+                select: [
+                    'id',
+                    'name',
+                    'email',
+                    'phone',
+                    'nationality',
+                    'address',
+                    'dateOfBirth',
+                    'gender',
+                    'role',
+                    'userMarkupValue',
+                    'agencyMarkupValue',
+                ],
+            });
+
+            if (!admin) {
+                return null;
+            }
+
+            return admin;
+        } catch (error) {
+            this.logger.error('Error fetching sub-admin by ID:', error);
+            throw error;
+        }
+    }
     async getAdminIdAndHashedPasswordByEmail(
         email: string
     ): Promise<Pick<AdminEntity, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {

@@ -1,5 +1,5 @@
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { Logger, UseGuards } from '@nestjs/common';
+import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { ForbiddenException, InternalServerErrorException, Logger, UseGuards } from '@nestjs/common';
 import { AgentService } from '@/agent/agent.service';
 import {
     CreateAgentRequest,
@@ -18,9 +18,25 @@ export class AgentResolver {
     constructor(private readonly service: AgentService) {}
 
     @Mutation(() => CreateAgentResponse)
-    async createAgent(@Args('input') input: CreateAgentRequest): Promise<CreateAgentResponse> {
+    async createAgent(
+        @Args('input') input: CreateAgentRequest,
+        @Context() context: { req: any }
+    ): Promise<CreateAgentResponse> {
+        this.logger.log('Creating agent...');
+        const { req } = context;
+        const role = req.user?.role;
+
+        if (!role) {
+            throw new InternalServerErrorException('User role not found in request');
+        }
+
+        if (role !== 'AGENCY' && role !== 'SUPER_ADMIN') {
+            throw new ForbiddenException(`Role "${role}" is not allowed to create agents`);
+        }
+        const agencyId = req.user?.id;
+
         try {
-            const id = await this.service.createAgent(input);
+            const id = await this.service.createAgent(input, agencyId);
             return {
                 success: true,
                 message: 'Agent created successfully',

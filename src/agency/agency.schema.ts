@@ -1,5 +1,14 @@
-import { Field, Float, InputType, ObjectType } from '@nestjs/graphql';
-import { IsEmail, IsNotEmpty, IsNumber, IsOptional, IsPhoneNumber, MaxLength, MinLength } from 'class-validator';
+import { Field, Float, ID, InputType, ObjectType } from '@nestjs/graphql';
+import {
+    IsEmail,
+    IsNotEmpty,
+    IsNumber,
+    IsOptional,
+    IsPhoneNumber,
+    IsPositive,
+    MaxLength,
+    MinLength,
+} from 'class-validator';
 import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
 import { AgencyEntity } from '@/agency/agency.entity';
 
@@ -76,9 +85,11 @@ export class UpdateAgencyMarkupInput {
 
 @InputType()
 export class UpdateAgencyMarkupLimitInput {
-    @Field(() => Float)
+    @Field(() => Number)
+    @IsPositive()
     @IsNumber()
     MarkupValue: number;
-    @Field(() => String)
+    @Field(() => ID)
+    @IsNotEmpty()
     agencyId: string;
 }

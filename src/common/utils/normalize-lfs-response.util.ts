@@ -9,9 +9,11 @@ import {
     LegDescsDto,
     ScheduleDescsDto,
     segmentDTO,
+    totalFareDto,
 } from '@/bfm/dtos/sabre-bfm.dto';
 import { formatDescriptionToKgOnly, formatIfPieceCount } from '@/common/utils/baggage.util';
 import { RevalidateDto } from '@/lfs/lfs.schema';
+import { MarkupUtil } from '@/common/utils/markup.util';
 
 @Injectable()
 export class NormalizeLfsResponse {
@@ -97,7 +99,8 @@ export class NormalizeLfsResponse {
 
     private static buildPassengerInfos(
         itinerary: itinerariesDto,
-        baggageAllowanceDescs: BaggageAllowanceDescDto[]
+        baggageAllowanceDescs: BaggageAllowanceDescDto[],
+        markups?: { adminMarkup?: number; agencyMarkup?: number } | null
     ): PassengerInfoDto[] {
         const passengerInfos: PassengerInfoDto[] = [];
         if (!itinerary.pricingInformation?.[0]) return passengerInfos;
@@ -109,14 +112,14 @@ export class NormalizeLfsResponse {
             baggageAllowanceDescs.map((desc) => [desc.id, desc])
         );
 
+        const perPaxMarkup = MarkupUtil.calculatePerPassengerMarkup(passengerInfoList, markups || null);
+
         for (const info of passengerInfoList) {
             const pax = info.passengerInfo;
             if (!pax) continue;
 
             const passengerFare = pax.passengerTotalFare;
-            const baseFare = passengerFare?.equivalentAmount || 0;
-            const taxFare = passengerFare?.totalTaxAmount || 0;
-            const totalFare = passengerFare?.totalFare || baseFare + taxFare;
+            const adj = MarkupUtil.applyMarkupToPassengerFare(passengerFare, perPaxMarkup);
             const passengerNumber = pax.passengerNumber || 1;
 
             passengerInfos.push({
@@ -127,9 +130,9 @@ export class NormalizeLfsResponse {
                 mealCode: pax?.fareComponents?.[0]?.segments?.[0]?.segment.mealCode || '',
                 nonRefundable: !isRefundable,
                 currency: passengerFare?.currency || 'USD',
-                baseFare,
-                taxFare,
-                totalFare,
+                baseFare: adj.baseFare,
+                taxFare: adj.taxFare,
+                totalFare: adj.totalFare,
                 baggageInfo: (pax.baggageInformation || []).map((baggage: baggageInformationDto) => {
                     const allowance = baggageMap[baggage.allowance.ref] || {};
                     const defaultDescription = formatDescriptionToKgOnly(allowance?.description1 || '');
@@ -159,7 +162,10 @@ export class NormalizeLfsResponse {
         return passengerInfos;
     }
 
-    static getSortedItineraries(sabreData: groupedItineraryResponseDto): SortedItineraryDto[] {
+    static getSortedItineraries(
+        sabreData: groupedItineraryResponseDto,
+        markups?: { adminMarkup?: number; agencyMarkup?: number } | null
+    ): SortedItineraryDto[] {
         const itineraries: SortedItineraryDto[] = [];
         const groups = sabreData?.itineraryGroups || [];
 
@@ -178,10 +184,23 @@ export class NormalizeLfsResponse {
                 const pricingInfo = itinerary.pricingInformation?.[0]?.fare;
                 const ticketDate = pricingInfo?.lastTicketDate || 'N/A';
                 const ticketTime = pricingInfo?.lastTicketTime || 'N/A';
-                const totalFare = pricingInfo?.totalFare;
+                const passengerInfoListForTotal = pricingInfo?.passengerInfoList || [];
+                const totalPassengersForFare = (passengerInfoListForTotal || []).reduce((sum: number, p: any) => {
+                    const num = p?.passengerInfo?.passengerNumber ?? 1;
+                    return sum + Number(num || 0);
+                }, 0);
+                const totalFare: totalFareDto | undefined = MarkupUtil.addMarkupToFare(
+                    pricingInfo?.totalFare,
+                    markups || null,
+                    totalPassengersForFare || 1
+                );
 
                 const schedules = this.buildSchedules(itinerary, legMap, scheduleMap, group);
-                const passengerInfos = this.buildPassengerInfos(itinerary, sabreData.baggageAllowanceDescs || []);
+                const passengerInfos = this.buildPassengerInfos(
+                    itinerary,
+                    sabreData.baggageAllowanceDescs || [],
+                    markups || null
+                );
 
                 if (schedules.length > 0) {
                     const firstSchedule = schedules[0];
@@ -230,14 +249,15 @@ export class NormalizeLfsResponse {
 
     static normalizeLfsResponse(
         sabreResponse: groupedItineraryResponseDto,
-        input: RevalidateDto
+        input: RevalidateDto,
+        markups?: { adminMarkup?: number; agencyMarkup?: number } | null
     ): GroupedItineraryResponseDto {
         const data: groupedItineraryResponseDto = sabreResponse || {};
         return {
             statistics: data?.statistics?.itineraryCount || 0,
             messages: data.messages,
             LegDescription: this.getLegDescriptionFromInput(input),
-            sortedItineraries: this.getSortedItineraries(data) || [],
+            sortedItineraries: this.getSortedItineraries(data, markups || null) || [],
         };
     }
 }

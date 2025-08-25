@@ -81,7 +81,6 @@ export class AgencyService {
 
     async updateAgencyMarkup(id: string, input: UpdateAgencyMarkupInput): Promise<AgencyEntity | null> {
         const agency = await this.repo.getAgencyById(id);
-        console.log(agency);
         if (!agency) {
             throw new InternalServerErrorException('agency not found');
         }
