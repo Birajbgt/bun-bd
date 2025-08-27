@@ -31,13 +31,18 @@ export class BmfService {
             } else {
                 this.logger.debug(`Cache miss: ${hashKey}, calling Sabre...`);
                 response = await this.sabreAdapterService.sabreBfm(input, decodedToken);
+
+                const fares = response.sortedItineraries.map(i => i.fareDetails?.totalFare ?? 0);
+                response.minPrice = fares.length > 0 ? Math.min(...fares) : null;
+                response.maxPrice = fares.length > 0 ? Math.max(...fares) : null;
+
                 await this.cacheManager.set(hashKey, response, 30 * 60 * 1000);
             }
 
-            const filteredData = this.applyFilters(response, input.filter);
-            const fares = filteredData.sortedItineraries.map(i => i.fareDetails?.totalFare ?? 0);
-            filteredData.minPrice = fares.length > 0 ? Math.min(...fares) : null;
-            filteredData.maxPrice = fares.length > 0 ? Math.max(...fares) : null;
+            const filteredData: GroupedItineraryResponseDto = {
+                ...response,
+                sortedItineraries: this.applyFilters(response, input.filter).sortedItineraries
+            };
 
             return { hashKey, data: filteredData };
         } catch (error) {
