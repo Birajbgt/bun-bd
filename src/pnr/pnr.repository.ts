@@ -231,6 +231,20 @@ export class PnrRepository {
         return `Total Passengers: ${total} (Adults: ${counts.ADT}, Children: ${counts.CNN}, Infants: ${counts.INF})`;
     }
 
+    async checkFlight(pnrNumber: string): Promise<PnrFlightDetailEntity[]> {
+        const pnrRepo = this.dataSource.getRepository(PnrEntity);
+        const FlightRepo = this.dataSource.getRepository(PnrFlightDetailEntity);
+
+        const pnr = await pnrRepo.findOne({ where: { pnrNumber } });
+        if (!pnr) {
+            throw new NotFoundException(`PNR with number "${pnrNumber}" not found.`);
+        }
+
+        const passengers = await FlightRepo.find({ where: { pnrId: pnr.id } });
+
+        return passengers;
+    }
+
     async getPnrByNumber(pnrNumber: string, user?: any): Promise<any> {
         const pnrRepo = this.dataSource.getRepository(PnrEntity);
 
