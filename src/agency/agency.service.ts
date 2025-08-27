@@ -110,4 +110,7 @@ export class AgencyService {
 
         return await this.repo.updateMarkupLimit(input.agencyId, input.MarkupValue);
     }
+    async updateAgencyPassword(userId: string, hashedPassword: string): Promise<void> {
+        await this.repo.updatePassword(userId, hashedPassword);
+    }
 }

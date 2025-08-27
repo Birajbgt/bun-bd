@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { User } from '@/user/user.entity';
+import { AdminEntity } from '@/admin/admin.entity';
 
 @Injectable()
 export class UserRepository {
@@ -93,6 +94,37 @@ export class UserRepository {
             return user;
         } catch (error) {
             this.logger.error('Error fetching user by ID:', error);
+            throw error;
+        }
+    }
+    async findByEmail(email: string): Promise<User | null> {
+        try {
+            const userRepo = this.dataSource.getRepository(User);
+            const user = await userRepo.findOne({
+                where: { email },
+            });
+            return user || null;
+        } catch (error) {
+            this.logger.error(`Error finding user by email ${email}:`, error);
+            throw error;
+        }
+    }
+    async updatePassword(id: string, newPassword: string): Promise<User | null> {
+        try {
+            const userRepo = this.dataSource.getRepository(User);
+
+            const user = await userRepo.findOne({ where: { id } });
+            if (!user) {
+                this.logger.warn(`Admin with ID ${id} not found`);
+                return null;
+            }
+            user.hashedPassword = newPassword;
+
+            await userRepo.save(user);
+
+            return user;
+        } catch (error) {
+            this.logger.error(`Error updating password for admin ${id}:`, error);
             throw error;
         }
     }
