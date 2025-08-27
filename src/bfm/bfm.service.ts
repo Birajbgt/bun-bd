@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { BfmFilterInput, BfmRequestInput } from '@/bfm/bfm.schema';
-import { BFMResponse, GroupedItineraryResponseDto } from '@/bfm/dtos/bfm.dto';
+import { Airlines, BFMResponse, GroupedItineraryResponseDto } from '@/bfm/dtos/bfm.dto';
 import { SabreAdapterService } from '@/adapters/sabre/bfm.adapter';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import type { Cache } from 'cache-manager';
@@ -32,16 +32,28 @@ export class BmfService {
                 this.logger.debug(`Cache miss: ${hashKey}, calling Sabre...`);
                 response = await this.sabreAdapterService.sabreBfm(input, decodedToken);
 
-                const fares = response.sortedItineraries.map(i => i.fareDetails?.totalFare ?? 0);
+                const fares = response.sortedItineraries.map((i) => i.fareDetails?.totalFare ?? 0);
                 response.minPrice = fares.length > 0 ? Math.min(...fares) : null;
                 response.maxPrice = fares.length > 0 ? Math.max(...fares) : null;
+
+                const airlineMap = new Map<string, Airlines>();
+                for (const itin of response.sortedItineraries) {
+                    if (!airlineMap.has(itin.airlineCode)) {
+                        airlineMap.set(itin.airlineCode, {
+                            code: itin.airlineCode,
+                            name: itin.airlineName,
+                            logo: itin.airlineLogo,
+                        });
+                    }
+                }
+                response.airlines = Array.from(airlineMap.values());
 
                 await this.cacheManager.set(hashKey, response, 30 * 60 * 1000);
             }
 
             const filteredData: GroupedItineraryResponseDto = {
                 ...response,
-                sortedItineraries: this.applyFilters(response, input.filter).sortedItineraries
+                sortedItineraries: this.applyFilters(response, input.filter).sortedItineraries,
             };
 
             return { hashKey, data: filteredData };
@@ -90,7 +102,7 @@ export class BmfService {
             );
         }
         if (filtered.sortedItineraries.length > 0) {
-            const fares = filtered.sortedItineraries.map(i => i.fareDetails?.totalFare ?? 0);
+            const fares = filtered.sortedItineraries.map((i) => i.fareDetails?.totalFare ?? 0);
             filtered.minPrice = Math.min(...fares);
             filtered.maxPrice = Math.max(...fares);
         } else {

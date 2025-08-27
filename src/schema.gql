@@ -61,6 +61,12 @@ type Agent {
   twoFactorEnabled: Boolean!
 }
 
+type Airlines {
+  code: String!
+  logo: String!
+  name: String!
+}
+
 type AirportDto {
   airport: String!
   code: String!
@@ -227,6 +233,7 @@ type GoogleLoginResponse {
 
 type GroupedItineraryResponseDto {
   LegDescription: LegDescriptionDto!
+  airlines: [Airlines!]
   maxPrice: Float
   messages: [MessageDto!]!
   minPrice: Float

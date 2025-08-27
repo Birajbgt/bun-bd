@@ -120,6 +120,16 @@ export class LegDescriptionDto {
 }
 
 @ObjectType()
+export class Airlines {
+    @Field()
+    name: string;
+    @Field()
+    logo: string;
+    @Field()
+    code: string;
+}
+
+@ObjectType()
 export class GroupedItineraryResponseDto {
     @Field() statistics: number;
 
@@ -137,6 +147,10 @@ export class GroupedItineraryResponseDto {
 
     @Field(() => Number, { nullable: true })
     maxPrice?: number | null;
+
+
+    @Field(() => [Airlines], { nullable: true })
+    airlines?: Airlines[];
 }
 
 @ObjectType()
