@@ -1,0 +1,78 @@
+import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
+import { CommissionService } from './commission.service';
+import {
+    CreateCommissionRequest,
+    CreateCommissionResponse,
+    GetAllCommissionsResponse,
+    GetCommissionByIdResponse,
+    UpdateCommissionRequest,
+    UpdateCommissionResponse,
+} from './commission.schema';
+import { Logger } from '@nestjs/common';
+
+@Resolver()
+export class CommissionResolver {
+    private readonly logger = new Logger(CommissionResolver.name);
+    constructor(private readonly service: CommissionService) {}
+
+    @Mutation(() => CreateCommissionResponse)
+    async createCommission(@Args('input') input: CreateCommissionRequest): Promise<CreateCommissionResponse> {
+        const commission = await this.service.createCommission(input);
+        return {
+            success: true,
+            message: 'Commission created successfully',
+            id: commission.id,
+        };
+    }
+
+    @Query(() => GetCommissionByIdResponse)
+    async getCommissionById(@Args('id') id: string): Promise<GetCommissionByIdResponse> {
+        const commission = await this.service.getById(id);
+        return {
+            success: true,
+            message: commission ? 'Commission fetched successfully' : 'Commission not found',
+            commission: commission ?? undefined,
+        };
+    }
+
+    @Query(() => GetAllCommissionsResponse)
+    async getAllCommissions(
+        @Args('limit', { type: () => Number, nullable: true }) limit = 10,
+        @Args('offset', { type: () => Number, nullable: true }) offset = 0
+    ): Promise<GetAllCommissionsResponse> {
+        const { commissions, total } = await this.service.getAll(limit, offset);
+        return {
+            success: true,
+            message: 'Commissions fetched successfully',
+            commissions,
+            total,
+        };
+    }
+
+    @Mutation(() => UpdateCommissionResponse)
+    async updateCommission(@Args('input') input: UpdateCommissionRequest) {
+        this.logger.log('Updating commission', input );
+
+        try {
+            const { id, ...updateData } = input;
+            const commission = await this.service.updateCommission(id, updateData);
+            if (!commission) {
+                return {
+                    success: false,
+                    message: 'Commission not found',
+                };
+            }
+            return {
+                success: true,
+                message: 'Commission updated successfully',
+            };
+        } catch (error) {
+            this.logger.error('Error in updateCommission', error);
+            return {
+                success: false,
+                message: error.message || 'Failed to update commission',
+            };
+        }
+    }
+
+}

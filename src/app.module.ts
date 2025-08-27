@@ -19,6 +19,7 @@ import { AdapterModule } from '@/adapters/adapter.module';
 import { UploadModule } from '@/upload/upload.module';
 import { CacheModule } from '@nestjs/cache-manager';
 import { AirportsModule } from '@/airport/airport.module';
+import { CommissionModule } from '@/commission/commission.module';
 
 @Module({
     imports: [
@@ -36,6 +37,7 @@ import { AirportsModule } from '@/airport/airport.module';
         AdapterModule,
         UploadModule,
         AirportsModule,
+        CommissionModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 // Database config

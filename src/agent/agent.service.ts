@@ -4,6 +4,8 @@ import { plainToInstance } from 'class-transformer';
 import { AgentRepository } from '@/agent/agent.repository';
 import { Agent } from '@/agent/agent.entity';
 import { CreateAgentRequest } from '@/agent/agent.schema';
+import { UserRole } from '@/common/enum/user.enum';
+import { UserTokenPayload } from '@/common/utils/token.util';
 
 @Injectable()
 export class AgentService {
@@ -11,7 +13,7 @@ export class AgentService {
 
     constructor(
         private readonly repo: AgentRepository,
-        private readonly bcryptUtil: BcryptUtil,
+        private readonly bcryptUtil: BcryptUtil
     ) {}
 
     async createAgent(input: CreateAgentRequest, agency: any): Promise<string> {
@@ -31,7 +33,20 @@ export class AgentService {
         }
     }
 
-    async getAllAgents(limit: number, offset: number): Promise<{ agents: Agent[]; total: number }> {
+    async getAllAgents(
+        limit: number,
+        offset: number,
+        user: UserTokenPayload
+    ): Promise<{ agents: Agent[]; total: number }> {
+        if (user.role === UserRole.ADMIN) {
+            const [agents, total] = await this.repo.getAllAgents(limit, offset);
+            return { agents, total };
+        }
+        if (user.role === UserRole.AGENCY) {
+            const agencyId = user.id;
+            const [agents, total] = await this.repo.getAllAgentByAgency(agencyId, limit, offset);
+            return { agents, total };
+        }
         try {
             const [agents, total] = await this.repo.getAllAgents(limit, offset);
             return { agents, total };

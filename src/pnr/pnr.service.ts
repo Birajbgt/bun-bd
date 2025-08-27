@@ -4,6 +4,8 @@ import { Ticket } from '@/ticket/ticket.schema';
 import { SabrePnrAdapterService } from '@/adapters/sabre/pnr.adapter';
 import { PnrRepository } from '@/pnr/pnr.repository';
 import { UserTokenPayload } from '@/common/utils/token.util';
+import { DataSource } from 'typeorm';
+import { Commission } from '@/commission/commission.entity';
 
 @Injectable()
 export class PnrService {
@@ -11,7 +13,8 @@ export class PnrService {
 
     constructor(
         private readonly sabrePnrAdapterService: SabrePnrAdapterService,
-        private readonly pnrRepository: PnrRepository
+        private readonly pnrRepository: PnrRepository,
+        private readonly dataSource: DataSource
     ) {}
 
     async Pnr(input: CreatePnrInput, decodedToken: UserTokenPayload): Promise<CreatePnrOutput> {
@@ -60,5 +63,33 @@ export class PnrService {
 
     async AllPnr() {
         return await this.pnrRepository.getAllPnr();
+    }
+
+    async getCommissionFromPNR(pnrNumber: string): Promise<number> {
+        try {
+            const flightDetails = await this.pnrRepository.checkFlight(pnrNumber);
+            const flightDetail = flightDetails?.[0];
+            if (!flightDetail) return 0;
+
+            const originAirport = flightDetail.departureAirport;
+            const airlineUsed = flightDetail.airline;
+
+            const commissionRepo = this.dataSource.getRepository(Commission);
+            const commissionForAirline = await commissionRepo.findOne({ where: { airline: airlineUsed } });
+            if (!commissionForAirline) return 0;
+
+            if (
+                originAirport === 'KTM' &&
+                commissionForAirline.ktmOriginPercentage !== null &&
+                commissionForAirline.ktmOriginPercentage !== undefined
+            ) {
+                return commissionForAirline.ktmOriginPercentage;
+            }
+
+            return commissionForAirline.commissionPercentage ?? 0;
+        } catch (error) {
+            console.error('Error in getCommissionFromPNR:', error);
+            return 0;
+        }
     }
 }
