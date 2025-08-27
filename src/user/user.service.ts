@@ -70,4 +70,32 @@ export class UserService {
             throw error;
         }
     }
+    async findByEmail(email: string) {
+        try {
+            return await this.userRepo.findByEmail(email);
+        } catch (error) {
+            this.logger.error(`Error finding user by email ${email}:`, error);
+            throw error;
+        }
+    }
+
+    async create(data: Partial<User>) {
+        try {
+            return await this.userRepo.createUser({
+                email: data.email,
+                firstName: data.firstName,
+                middleName: data.middleName,
+                lastName: data.lastName,
+                accountType: data.accountType || UserAccountType.GOOGLE,
+                hashedPassword: 'Google_LOGIN',
+                isEmailVerified: data.isEmailVerified || true,
+            });
+        } catch (error) {
+            this.logger.error('Error creating user:', error);
+            throw error;
+        }
+    }
+    async updateUserPassword(userId: string, hashedPassword: string): Promise<void> {
+        await this.userRepo.updatePassword(userId, hashedPassword);
+    }
 }

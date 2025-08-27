@@ -96,4 +96,8 @@ export class AdminService {
 
         return await this.repo.updateMarkup(id, input);
     }
+
+    async updateAdminPassword(userId: string, hashedPassword: string): Promise<void> {
+        await this.repo.updatePassword(userId, hashedPassword);
+    }
 }

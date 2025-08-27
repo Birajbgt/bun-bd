@@ -1,13 +1,15 @@
 import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
-import { LoginInput } from '@/auth/auth.schema';
+import { InitiateForgotPasswordRequest, LoginInput, ValidateForgotPasswordRequest } from '@/auth/auth.schema';
 import { UserService } from '@/user/user.service';
 import { AdminService } from '@/admin/admin.service';
 import { AgentService } from '@/agent/agent.service';
 import { AgencyService } from '@/agency/agency.service';
-import { TokenUtil } from '@/common/utils/token.util';
-import { UserRole } from '@/common/enum/user.enum';
+import { TokenUtil, UserTokenPayload } from '@/common/utils/token.util';
+import { UserAccountType, UserRole } from '@/common/enum/user.enum';
 import { compareSync } from 'bcryptjs';
 import { TokenService } from '@/tokens/token.service';
+import { OAuth2Client } from 'google-auth-library';
+import { BcryptUtil } from '@/common/utils/bcrypt.util';
 
 interface AuthDetails {
     id: string;
@@ -20,10 +22,16 @@ type TokenResponse = {
     accessToken: string;
     refreshToken: string;
 };
+type GoogleResponse = {
+    accessToken: string;
+    refreshToken: string;
+    user: UserTokenPayload;
+};
 
 @Injectable()
 export class AuthService {
     private readonly logger = new Logger(AuthService.name);
+    private googleClient: OAuth2Client;
 
     constructor(
         private readonly tokenUtil: TokenUtil,
@@ -31,8 +39,11 @@ export class AuthService {
         private readonly agencyService: AgencyService,
         private readonly agentService: AgentService,
         private readonly adminService: AdminService,
-        private readonly tokenService: TokenService
-    ) {}
+        private readonly tokenService: TokenService,
+        private readonly bcryptUtil: BcryptUtil
+    ) {
+        this.googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+    }
 
     async login(input: LoginInput): Promise<TokenResponse> {
         const userDetails = await this.getUserIdAndPasswordBasedOnRole(input.email, input.role);
@@ -49,7 +60,7 @@ export class AuthService {
         }
 
         if (twoFactorEnabled) {
-            await this.tokenService.generateAndSendTwoFactorCode(id, email);
+            await this.tokenService.generateAndSendTwoFactorCode(id, email, input.role);
             throw new UnauthorizedException('Two-factor authentication required. A code has been sent to your email.');
         }
 
@@ -153,5 +164,129 @@ export class AuthService {
             twoFactorEnabled: user.twoFactorEnabled || false,
             email: user.email,
         };
+    }
+    async validateGoogleToken(idToken: string): Promise<GoogleResponse> {
+        try {
+            const ticket = await this.googleClient.verifyIdToken({
+                idToken,
+                audience: process.env.GOOGLE_CLIENT_ID,
+            });
+            const payload = ticket.getPayload();
+            if (!payload || !payload.email) {
+                throw new Error('Invalid Google token or email not returned');
+            }
+            const { email, email_verified, given_name, family_name } = payload;
+            if (!email_verified) {
+                throw new Error('Email not verified');
+            }
+            const user = await this.userService.findByEmail(email);
+            if (user) {
+                if ('isBlocked' in user && user.isBlocked) {
+                    throw new Error('User is blocked');
+                }
+
+                const userPayload: UserTokenPayload = {
+                    id: user.id,
+                    email: user.email,
+                    role: UserRole.USER,
+                };
+
+                return {
+                    accessToken: this.tokenUtil.generateAccessToken(userPayload),
+                    refreshToken: this.tokenUtil.generateRefreshToken(userPayload),
+                    user: userPayload,
+                };
+            }
+            const newUser = await this.userService.create({
+                email,
+                firstName: given_name,
+                lastName: family_name,
+                accountType: UserAccountType.GOOGLE,
+                hashedPassword: 'GOOGLE_ACCOUNT_USER',
+            });
+            const newUserPayload: UserTokenPayload = {
+                id: newUser.id,
+                email: newUser.email,
+                role: UserRole.USER,
+            };
+            return {
+                accessToken: this.tokenUtil.generateAccessToken(newUserPayload),
+                refreshToken: this.tokenUtil.generateRefreshToken(newUserPayload),
+                user: newUserPayload,
+            };
+        } catch (error) {
+            console.error('Error validating Google token:', error);
+            throw error;
+        }
+    }
+
+    async initiateForgetPassword(input: InitiateForgotPasswordRequest) {
+        const { email, role } = input;
+        const user = await this.getUserIdAndPasswordBasedOnRole(input.email, input.role);
+        if (!user) {
+            throw new UnauthorizedException('User not found.');
+        }
+        try {
+            const sendEmail = await this.tokenService.generateOtp(user.id, user.email, role);
+            this.logger.log(`Sending email to ${sendEmail}`);
+            return { message: 'Email sent successfully' };
+        } catch (error) {
+            this.logger.warn(`Initiate for email ${email}`);
+            this.logger.error(error);
+            throw error;
+        }
+    }
+    async validateAndUpdatePassword(input: ValidateForgotPasswordRequest) {
+        const { token, password } = input;
+
+        try {
+            const tokenData = await this.tokenService.validateOtp(token);
+            const { userId, user_role } = tokenData;
+
+            let user;
+            switch (user_role) {
+                case UserRole.ADMIN:
+                    user = await this.adminService.getSubAdminById(userId);
+                    break;
+                case UserRole.AGENT:
+                    user = await this.agentService.getAgentById(userId);
+                    break;
+                case UserRole.AGENCY:
+                    user = await this.agencyService.getAgencyById(userId);
+                    break;
+                case UserRole.USER:
+                    user = await this.userService.getUserById(userId);
+                    break;
+                default:
+                    throw new Error('Unknown role type');
+            }
+
+            if (!user) {
+                throw new UnauthorizedException('User not found');
+            }
+
+            const hashedPassword = await this.bcryptUtil.hashPassword(password);
+
+            switch (user_role) {
+                case UserRole.ADMIN:
+                    await this.adminService.updateAdminPassword(userId, hashedPassword);
+                    break;
+                case UserRole.AGENT:
+                    await this.agentService.updateAgentPassword(userId, hashedPassword);
+                    break;
+                case UserRole.AGENCY:
+                    await this.agencyService.updateAgencyPassword(userId, hashedPassword);
+                    break;
+                case UserRole.USER:
+                    await this.userService.updateUserPassword(userId, hashedPassword);
+                    break;
+                default:
+                    throw new Error('Unknown role type');
+            }
+            return 'Password updated successfully';
+        } catch (error) {
+            this.logger.error('Error updating password', error);
+            throw new UnauthorizedException('Error updating password');
+        }
     }
 }

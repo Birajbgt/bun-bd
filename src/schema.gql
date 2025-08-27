@@ -216,11 +216,25 @@ type GetUserByIdResponse {
   user: User!
 }
 
+type GoogleLoginResponse {
+  accessToken: String!
+  errorCode: String
+  message: String!
+  refreshToken: String!
+  success: Boolean!
+  user: UserTokenPayLoad!
+}
+
 type GroupedItineraryResponseDto {
   LegDescription: LegDescriptionDto!
   messages: [MessageDto!]!
   sortedItineraries: [SortedItineraryDto!]!
   statistics: Float!
+}
+
+input InitiateForgotPasswordRequest {
+  email: String!
+  role: UserRole!
 }
 
 type ItineraryLegDescDto {
@@ -271,8 +285,11 @@ type Mutation {
   enableTwoFactorAuth(input: TwoFactorAuthInput!): CommonResponse!
   getAirTicket(input: Ticket!): JSON!
   getSabrePnrBody(input: CreatePnrInput!): JSON!
+  initiateForgetPassword(input: InitiateForgotPasswordRequest!): String!
   login(input: LoginInput!): LoginResponse!
+  loginWithGoogle(token: String!): GoogleLoginResponse!
   refreshToken(input: RefreshTokenInput!): LoginResponse!
+  resetPassword(input: ValidateForgotPasswordRequest!): String!
   updateAdminMarkup(input: UpdateAgencyMarkupLimitInput!): AgencyEntity!
   updateAgencyMarkup(input: UpdateAgencyMarkupInput!): AgencyEntity!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
@@ -495,6 +512,17 @@ enum UserRole {
   AGENT
   GUEST
   USER
+}
+
+type UserTokenPayLoad {
+  email: String!
+  id: String!
+  role: UserRole!
+}
+
+input ValidateForgotPasswordRequest {
+  password: String!
+  token: String!
 }
 
 input VerifyTwoFactorAuthInput {

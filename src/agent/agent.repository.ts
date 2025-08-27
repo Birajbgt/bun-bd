@@ -85,4 +85,24 @@ export class AgentRepository {
             throw error;
         }
     }
+
+    async updatePassword(id: string, newPassword: string): Promise<Agent | null> {
+        try {
+            const agentRepo = this.dataSource.getRepository(Agent);
+
+            const agent = await agentRepo.findOne({ where: { id } });
+            if (!agent) {
+                this.logger.warn(`Agent with ID ${id} not found`);
+                return null;
+            }
+            agent.hashedPassword = newPassword;
+
+            await agentRepo.save(agent);
+
+            return agent;
+        } catch (error) {
+            this.logger.error(`Error updating password for admin ${id}:`, error);
+            throw error;
+        }
+    }
 }
