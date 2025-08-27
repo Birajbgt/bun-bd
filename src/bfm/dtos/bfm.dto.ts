@@ -131,6 +131,12 @@ export class GroupedItineraryResponseDto {
 
     @Field(() => [SortedItineraryDto])
     sortedItineraries: SortedItineraryDto[];
+
+    @Field(() => Number, { nullable: true })
+    minPrice?: number | null;
+
+    @Field(() => Number, { nullable: true })
+    maxPrice?: number | null;
 }
 
 @ObjectType()

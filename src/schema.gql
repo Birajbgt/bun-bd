@@ -227,7 +227,9 @@ type GoogleLoginResponse {
 
 type GroupedItineraryResponseDto {
   LegDescription: LegDescriptionDto!
+  maxPrice: Float
   messages: [MessageDto!]!
+  minPrice: Float
   sortedItineraries: [SortedItineraryDto!]!
   statistics: Float!
 }

@@ -35,6 +35,9 @@ export class BmfService {
             }
 
             const filteredData = this.applyFilters(response, input.filter);
+            const fares = filteredData.sortedItineraries.map(i => i.fareDetails?.totalFare ?? 0);
+            filteredData.minPrice = fares.length > 0 ? Math.min(...fares) : null;
+            filteredData.maxPrice = fares.length > 0 ? Math.max(...fares) : null;
 
             return { hashKey, data: filteredData };
         } catch (error) {
@@ -80,6 +83,14 @@ export class BmfService {
             filtered.sortedItineraries = filtered.sortedItineraries.filter((itinerary) =>
                 itinerary.passengerInfos.every((pax) => pax.segmentDetails.every((seg) => seg.cabinCode === classCode))
             );
+        }
+        if (filtered.sortedItineraries.length > 0) {
+            const fares = filtered.sortedItineraries.map(i => i.fareDetails?.totalFare ?? 0);
+            filtered.minPrice = Math.min(...fares);
+            filtered.maxPrice = Math.max(...fares);
+        } else {
+            filtered.minPrice = null;
+            filtered.maxPrice = null;
         }
         return filtered;
     }
