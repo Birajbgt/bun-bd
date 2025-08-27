@@ -30,7 +30,7 @@ async function seedAdmin() {
       VALUES ($1, $2, $3, $4, $5, $6, $7) 
       RETURNING id, email, name, role
     `,
-            [id, 'admin@gmail.com', hashedPassword, 'Biraj Admin', 'SUPERADMIN', now, now]
+            [id, 'admin@gmail.com', hashedPassword, 'Password@123', 'SUPERADMIN', now, now]
         );
 
         console.log('Admin seeded successfully:', result[0]);
