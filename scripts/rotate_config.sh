@@ -12,7 +12,7 @@ fi
 
 ENVIRONMENT="$1"
 CONFIG_FILE="$2"
-SERVICE_NAME="${ENVIRONMENT}_backend"
+SERVICE_NAME="gotravel_${ENVIRONMENT}_backend"
 NEW_CONFIG_NAME="${ENVIRONMENT}_backend_config"
 TIMESTAMPED_CONFIG_NAME="${ENVIRONMENT}_backend_config.$(date +%s)"
 
