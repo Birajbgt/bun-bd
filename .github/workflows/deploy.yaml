@@ -1,97 +1,97 @@
 name: Deploy Service to Environment
 
 on:
-  workflow_call:
-    inputs:
-      environment:
-        description: "Target environment to deploy (e.g. develop, staging, production)"
-        type: string
-        required: true
-      runner:
-        description: "Runner label or name to deploy on"
-        type: string
-        required: true
-    secrets:
-      doppler_token:
-        description: "Doppler service token for secrets management"
-        required: true
+    workflow_call:
+        inputs:
+            environment:
+                description: 'Target environment to deploy (e.g. develop, staging, production)'
+                type: string
+                required: true
+            runner:
+                description: 'Runner label or name to deploy on'
+                type: string
+                required: true
+        secrets:
+            doppler_token:
+                description: 'Doppler service token for secrets management'
+                required: true
 
 permissions:
-  packages: write
-  contents: read
+    packages: write
+    contents: read
 
 jobs:
-  build:
-    name: Build & Push Docker Image
-    runs-on: ubuntu-latest
-    outputs:
-      image_tag: ${{ steps.meta.outputs.tags }}
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v5
+    build:
+        name: Build & Push Docker Image
+        runs-on: ubuntu-latest
+        outputs:
+            image_tag: ${{ steps.meta.outputs.tags }}
+        steps:
+            - name: Checkout Repository
+              uses: actions/checkout@v5
 
-      - name: Install Doppler CLI
-        run: curl -Ls https://cli.doppler.com/install.sh | sudo sh
+            - name: Install Doppler CLI
+              run: curl -Ls https://cli.doppler.com/install.sh | sudo sh
 
-      - name: Fetch Environment Secrets
-        env:
-          DOPPLER_TOKEN: ${{ secrets.doppler_token }}
-        run: doppler secrets download --no-file --format env --config ${{ inputs.environment }} > .env
+            - name: Fetch Environment Secrets
+              env:
+                  DOPPLER_TOKEN: ${{ secrets.doppler_token }}
+              run: doppler secrets download --no-file --format env --config ${{ inputs.environment }} > .env
 
-      - name: Authenticate with GitHub Container Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+            - name: Authenticate with GitHub Container Registry
+              uses: docker/login-action@v3
+              with:
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract Docker Metadata
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ghcr.io/${{ github.repository }}
-          tags: type=raw,value=${{ inputs.environment }}-{{date 'YYYYMMDDHHMM'}}-{{sha}}
+            - name: Extract Docker Metadata
+              id: meta
+              uses: docker/metadata-action@v5
+              with:
+                  images: ghcr.io/${{ github.repository }}
+                  tags: type=raw,value=${{ inputs.environment }}-{{date 'YYYYMMDDHHMM'}}-{{sha}}
 
-      - name: Build & Push Docker Image
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
+            - name: Build & Push Docker Image
+              uses: docker/build-push-action@v5
+              with:
+                  context: .
+                  push: true
+                  tags: ${{ steps.meta.outputs.tags }}
 
-  deploy:
-    name: Deploy Service Stack
-    needs: build
-    runs-on: ${{ inputs.runner }}
-    steps:
-      - name: Checkout Docker + Scripts
-        uses: actions/checkout@v5
-        with:
-          sparse-checkout: |
-            docker/
-            scripts/
-          sparse-checkout-cone-mode: true
+    deploy:
+        name: Deploy Service Stack
+        needs: build
+        runs-on: ${{ inputs.runner }}
+        steps:
+            - name: Checkout Docker + Scripts
+              uses: actions/checkout@v5
+              with:
+                  sparse-checkout: |
+                      docker/
+                      scripts/
+                  sparse-checkout-cone-mode: true
 
-      - name: Make Scripts Executable
-        run: chmod +x scripts/*.sh
+            - name: Make Scripts Executable
+              run: chmod +x scripts/*.sh
 
-      - name: Ensure Doppler CLI Installed
-        run: scripts/ensure_doppler.sh
+            - name: Ensure Doppler CLI Installed
+              run: scripts/ensure_doppler.sh
 
-      - name: Fetch Environment Secrets
-        env:
-          DOPPLER_TOKEN: ${{ secrets.doppler_token }}
-        run: doppler secrets download --no-file --format env --config ${{ inputs.environment }} > .env
+            - name: Fetch Environment Secrets
+              env:
+                  DOPPLER_TOKEN: ${{ secrets.doppler_token }}
+              run: doppler secrets download --no-file --format env --config ${{ inputs.environment }} > .env
 
-      - name: Authenticate with GitHub Container Registry
-        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+            - name: Authenticate with GitHub Container Registry
+              run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-      - name: Ensure Backend Service Exists
-        run: scripts/ensure_backend_service.sh "${{ inputs.environment }}" "${{ needs.build.outputs.image_tag }}"
+            - name: Ensure Backend Service Exists
+              run: scripts/ensure_backend_service.sh "${{ inputs.environment }}" "${{ needs.build.outputs.image_tag }}"
 
-      - name: Rotate Docker Config
-        id: rotate_config
-        run: scripts/rotate_config.sh "${{ inputs.environment }}"
+            - name: Rotate Docker Config
+              id: rotate_config
+              run: scripts/rotate_config.sh "${{ inputs.environment }}"
 
-      - name: Deploy Docker Stack
-        run: scripts/deploy_stack.sh "${{ inputs.environment }}" "${{ needs.build.outputs.image_tag }}" "${{ steps.rotate_config.outputs.config_name }}"
+            - name: Deploy Docker Stack
+              run: scripts/deploy_stack.sh "${{ inputs.environment }}" "${{ needs.build.outputs.image_tag }}" "${{ steps.rotate_config.outputs.config_name }}"
