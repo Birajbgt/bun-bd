@@ -81,7 +81,7 @@ import { CommissionModule } from '@/commission/commission.module';
                 EMAIL_PASS: joiInstance.string().default('to-be-implemented'),
                 EMAIL_TEMPLATES_PATH: joiInstance.string().default('templates'),
             }),
-            validationOptions: { abortEarly: true },
+            validationOptions: { abortEarly: true, convert: true },
             isGlobal: true,
         }),
         CacheModule.register(),
