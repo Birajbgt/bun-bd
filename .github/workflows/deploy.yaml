@@ -64,7 +64,7 @@ jobs:
         needs: build
         runs-on: ${{ inputs.runner }}
         steps:
-            - name: CheckoutDockerAndScripts
+            - name: CheckoutRepository
               uses: actions/checkout@v5
               with:
                   sparse-checkout: |
@@ -75,75 +75,40 @@ jobs:
             - name: InstallDopplerCLI
               run: |
                   if ! command -v doppler &> /dev/null; then
-                    echo "[INFO] Doppler CLI not found, installing..."
                     curl -Ls https://cli.doppler.com/install.sh | sudo sh
-                    if [ $? -ne 0 ]; then
-                      echo "[ERROR] Failed to install Doppler CLI"
-                      exit 1
-                    fi
-                    echo "[INFO] Doppler CLI installed successfully"
-                  else
-                    echo "[INFO] Doppler CLI already installed"
                   fi
 
             - name: DownloadEnvironmentSecrets
               env:
                   DOPPLER_TOKEN: ${{ secrets.doppler_token }}
               run: |
-                  if [ -z "${{ inputs.environment }}" ] || [ -z "$DOPPLER_TOKEN" ]; then
-                    echo "[ERROR] Environment or Doppler token not provided"
-                    exit 1
-                  fi
-                  echo "[INFO] Downloading environment secrets for ${{ inputs.environment }}"
-                  doppler secrets download --no-file --format env --config ${{ inputs.environment }} > .env
-                  if [ $? -ne 0 ]; then
-                    echo "[ERROR] Failed to download environment secrets"
-                    exit 1
-                  fi
-                  echo "[INFO] Environment secrets downloaded successfully"
+                  echo "Downloading environment secrets for ${{ inputs.environment }}"
+                  doppler secrets download --no-file --format env --config ${{ inputs.environment }} > docker/.env
+                  echo "Environment secrets saved to docker/.env"
 
             - name: AuthenticateWithGitHubContainerRegistry
               run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-            - name: CheckIfStackExists
-              run: |
-                  STACK_NAME="gotravel_${{ inputs.environment }}"
-                  if [ -z "$STACK_NAME" ]; then
-                    echo "[ERROR] Stack name not provided"
-                    exit 1
-                  fi
-                  if ! docker stack ls | grep -q "$STACK_NAME"; then
-                    echo "[ERROR] Stack $STACK_NAME does not exist. Please ensure the stack is created before deployment."
-                    exit 1
-                  fi
-                  echo "[INFO] Stack $STACK_NAME exists"
-
-            - name: CheckIfServiceExists
-              run: |
-                  STACK_NAME="gotravel_${{ inputs.environment }}"
-                  SERVICE_NAME="${STACK_NAME}_app"
-                  if [ -z "$STACK_NAME" ]; then
-                    echo "[ERROR] Stack name not provided"
-                    exit 1
-                  fi
-                  if ! docker stack services "$STACK_NAME" | grep -q "$SERVICE_NAME"; then
-                    echo "[INFO] Service $SERVICE_NAME does not exist, it will be created during stack deployment."
-                  else
-                    echo "[INFO] Service $SERVICE_NAME already exists"
-                  fi
-
-            - name: DeployDockerStackWithEnv
+            - name: DeployDockerStack
               run: |
                   STACK_NAME="gotravel_${{ inputs.environment }}"
                   IMAGE_TAG="${{ needs.build.outputs.image_tag }}"
-                  if [ -z "$STACK_NAME" ] || [ -z "${{ inputs.environment }}" ] || [ -z "$IMAGE_TAG" ]; then
-                    echo "[ERROR] Stack name, environment, or image tag not provided"
-                    exit 1
-                  fi
-                  echo "[INFO] Deploying stack $STACK_NAME with image $IMAGE_TAG using .env"
-                  docker stack deploy --with-registry-auth --compose-file "docker/compose.${{ inputs.environment }}.yaml" "$STACK_NAME"
-                  if [ $? -ne 0 ]; then
-                    echo "[ERROR] Failed to deploy stack $STACK_NAME"
-                    exit 1
-                  fi
-                  echo "[INFO] Stack $STACK_NAME deployed successfully"
+
+                  echo "Deploying stack $STACK_NAME with image $IMAGE_TAG"
+
+                  # Export the image tag for docker-compose
+                  export IMAGE_TAG="$IMAGE_TAG"
+
+                  # Deploy the stack
+                  docker stack deploy \
+                    --with-registry-auth \
+                    --compose-file "docker/compose.${{ inputs.environment }}.yaml" \
+                    "$STACK_NAME"
+
+                  echo "Stack $STACK_NAME deployed successfully"
+
+            - name: VerifyDeployment
+              run: |
+                  STACK_NAME="gotravel_${{ inputs.environment }}"
+                  echo "Verifying deployment for stack $STACK_NAME"
+                  docker stack services "$STACK_NAME"
