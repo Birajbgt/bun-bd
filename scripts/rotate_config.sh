@@ -55,7 +55,17 @@ fi
 
 # Create timestamped backup config
 echo "Creating timestamped backup: $TIMESTAMPED_CONFIG_NAME"
-docker config inspect $CURRENT_CONFIG --format '{{.Spec.Data}}' | base64 -d | docker config create $TIMESTAMPED_CONFIG_NAME -
+# Create a temporary file to store the config content
+TEMP_FILE=$(mktemp)
+docker config inspect $CURRENT_CONFIG --pretty > "$TEMP_FILE"
+# Try to get the actual config content - Docker configs are stored as plain text
+if ! docker config inspect $CURRENT_CONFIG --format '{{printf "%s" .Spec.Data}}' > "${TEMP_FILE}.data" 2>/dev/null; then
+    echo "ERROR: Could not retrieve config data from $CURRENT_CONFIG"
+    rm -f "$TEMP_FILE" "${TEMP_FILE}.data"
+    exit 1
+fi
+docker config create $TIMESTAMPED_CONFIG_NAME "${TEMP_FILE}.data"
+rm -f "$TEMP_FILE" "${TEMP_FILE}.data"
 
 # If we have a new config file, use it; otherwise use current config content
 if [ -n "$CONFIG_FILE" ] && [ -f "$CONFIG_FILE" ]; then
@@ -79,7 +89,14 @@ sleep 10
 # Create the final config with the standard name
 if [ "$CONFIG_SOURCE" != "$TIMESTAMPED_CONFIG_NAME" ]; then
     # We used a temp config from file, now create the standard name
-    docker config inspect $CONFIG_SOURCE --format '{{.Spec.Data}}' | base64 -d | docker config create $NEW_CONFIG_NAME -
+    TEMP_FILE2=$(mktemp)
+    if ! docker config inspect $CONFIG_SOURCE --format '{{printf "%s" .Spec.Data}}' > "$TEMP_FILE2" 2>/dev/null; then
+        echo "ERROR: Could not retrieve config data from $CONFIG_SOURCE"
+        rm -f "$TEMP_FILE2"
+        exit 1
+    fi
+    docker config create $NEW_CONFIG_NAME "$TEMP_FILE2"
+    rm -f "$TEMP_FILE2"
 
     # Update service to use the standard config name
     docker service update --config-rm $CONFIG_SOURCE --config-add source=$NEW_CONFIG_NAME,target=/app/config $SERVICE_NAME
