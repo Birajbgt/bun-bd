@@ -60,7 +60,7 @@ jobs:
                   tags: ${{ steps.meta.outputs.tags }}
 
     deploy:
-        name: Deploy Service Stack
+        name: Deploy Docker Stack with .env
         needs: build
         runs-on: ${{ inputs.runner }}
         steps:
@@ -86,38 +86,16 @@ jobs:
             - name: Authenticate with GitHub Container Registry
               run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-            - name: Deploy Docker Stack (with default or existing config)
-              id: deploy_stack
+            - name: Deploy Docker Stack directly with .env
               run: |
-                  CONFIG_NAME="${{ inputs.environment }}_env_config"
-                  IMAGE_TAG="${{ needs.build.outputs.image_tag }}"
                   STACK_NAME="gotravel_${{ inputs.environment }}"
+                  IMAGE_TAG="${{ needs.build.outputs.image_tag }}"
 
-                  # Check if config exists, create if missing
-                  if ! docker config ls --format '{{.Name}}' | grep -q "^$CONFIG_NAME$"; then
-                    echo "[INFO] Config $CONFIG_NAME not found, creating..."
-                    cat .env | docker config create "$CONFIG_NAME" -
-                  fi
+                  echo "[INFO] Deploying stack $STACK_NAME with image $IMAGE_TAG using .env"
 
-                  echo "[INFO] Deploying stack $STACK_NAME with image $IMAGE_TAG and config $CONFIG_NAME"
-                  CONFIG_NAME="$CONFIG_NAME" IMAGE_TAG="$IMAGE_TAG" docker stack deploy --with-registry-auth --compose-file "docker/compose.${{ inputs.environment }}.yaml" "$STACK_NAME"
-
-            - name: Rotate Docker Config (only if service exists)
-              id: rotate_config
-              run: |
-                  SERVICE_NAME="gotravel_${{ inputs.environment }}_backend"
-                  ENV="${{ inputs.environment }}"
-                  if docker service ls --filter name="$SERVICE_NAME" -q | grep -q .; then
-                    echo "[INFO] Rotating config for $SERVICE_NAME"
-                    NEW_CONFIG="${ENV}_env_config_$(date +%s)"
-                    cat .env | docker config create "$NEW_CONFIG" -
-                    docker service update --config-rm "${ENV}_env_config" --config-add source="$NEW_CONFIG",target=/app/.env "$SERVICE_NAME"
-
-                    # Remove old configs safely
-                    docker config ls --format '{{.Name}}' | grep "${ENV}_env_config" | grep -v "$NEW_CONFIG" | xargs -r docker config rm
-
-                    echo "config_name=$NEW_CONFIG" >> $GITHUB_OUTPUT
-                  else
-                    echo "No existing service, skipping config rotation"
-                    echo "config_name=${ENV}_env_config" >> $GITHUB_OUTPUT
-                  fi
+                  # Deploy or update stack using the .env file
+                  docker stack deploy \
+                    --with-registry-auth \
+                    --compose-file "docker/compose.${{ inputs.environment }}.yaml" \
+                    --env-file .env \
+                    "$STACK_NAME"
