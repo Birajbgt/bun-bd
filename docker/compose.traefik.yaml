@@ -1,55 +1,55 @@
 services:
-  traefik:
-    image: traefik:v3.5.0
-    ports:
-      - "80:80"
-      - "443:443"
-    command:
-      # API and Dashboard
-      - "--api.dashboard=true"
-      # Docker Swarm Provider
-      - "--providers.swarm.watch=true"
-      - "--providers.swarm.endpoint=unix:///var/run/docker.sock"
-      - "--providers.docker.exposedByDefault=false"
-      # Entrypoints
-      - "--entrypoints.web.address=:80"
-      - "--entrypoints.websecure.address=:443"
-      # HTTP to HTTPS Redirection
-      - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
-      - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
-      # Let's Encrypt for SSL
-      - "--certificatesresolvers.letsencrypt.acme.tlschallenge=true"
-      - "--certificatesresolvers.letsencrypt.acme.email=admin@gotravelpartner.com.au"
-      - "--certificatesresolvers.letsencrypt.acme.storage=/certificates/acme.json"
-      - "--certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web"
-      # Logging
-      - "--log.level=INFO"
-      - "--accesslog=true"
-    volumes:
-      - "/var/run/docker.sock:/var/run/docker.sock:ro"
-      - "traefik-certificates:/certificates"
-    networks:
-      - traefik-public
-    deploy:
-      mode: replicated
-      replicas: 1
-      placement:
-        constraints:
-          - node.role == manager
-      labels:
-        - "traefik.enable=false"
-        - "traefik.http.routers.dashboard.rule=Host(`traefik.gotravelpartner.com.au`)"
-        - "traefik.http.routers.dashboard.service=api@internal"
-        - "traefik.http.routers.dashboard.entrypoints=websecure"
-        - "traefik.http.routers.dashboard.tls=true"
-        - "traefik.http.routers.dashboard.tls.certresolver=letsencrypt"
-        - "traefik.http.routers.dashboard.middlewares=auth"
-        - "traefik.http.middlewares.auth.basicauth.users=admin:$$apr1$$H6uskkkD$$vX7GqG1nZMfO85eD0/.9e0"
+    traefik:
+        image: traefik:v3.5.0
+        ports:
+            - '80:80'
+            - '443:443'
+        command:
+            # API and Dashboard
+            - '--api.dashboard=true'
+            # Docker Swarm Provider
+            - '--providers.swarm.watch=true'
+            - '--providers.swarm.endpoint=unix:///var/run/docker.sock'
+            - '--providers.docker.exposedByDefault=false'
+            # Entrypoints
+            - '--entrypoints.web.address=:80'
+            - '--entrypoints.websecure.address=:443'
+            # HTTP to HTTPS Redirection
+            - '--entrypoints.web.http.redirections.entrypoint.to=websecure'
+            - '--entrypoints.web.http.redirections.entrypoint.scheme=https'
+            # Let's Encrypt for SSL
+            - '--certificatesresolvers.letsencrypt.acme.tlschallenge=true'
+            - '--certificatesresolvers.letsencrypt.acme.email=admin@gotravelpartner.com.au'
+            - '--certificatesresolvers.letsencrypt.acme.storage=/certificates/acme.json'
+            - '--certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web'
+            # Logging
+            - '--log.level=INFO'
+            - '--accesslog=true'
+        volumes:
+            - '/var/run/docker.sock:/var/run/docker.sock:ro'
+            - 'traefik-certificates:/certificates'
+        networks:
+            - traefik-public
+        deploy:
+            mode: replicated
+            replicas: 1
+            placement:
+                constraints:
+                    - node.role == manager
+            labels:
+                - 'traefik.enable=false'
+                - 'traefik.http.routers.dashboard.rule=Host(`traefik.gotravelpartner.com.au`)'
+                - 'traefik.http.routers.dashboard.service=api@internal'
+                - 'traefik.http.routers.dashboard.entrypoints=websecure'
+                - 'traefik.http.routers.dashboard.tls=true'
+                - 'traefik.http.routers.dashboard.tls.certresolver=letsencrypt'
+                - 'traefik.http.routers.dashboard.middlewares=auth'
+                - 'traefik.http.middlewares.auth.basicauth.users=admin:$$apr1$$H6uskkkD$$vX7GqG1nZMfO85eD0/.9e0'
 
 volumes:
-  traefik-certificates:
+    traefik-certificates:
 
 networks:
-  traefik-public:
-    driver: overlay
-    name: traefik-public
+    traefik-public:
+        driver: overlay
+        name: traefik-public
