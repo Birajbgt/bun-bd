@@ -1,34 +1,36 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Check if environment argument is provided
-[[ $# -ne 1 ]] && { echo "[ERROR] Usage: $0 <environment>"; exit 1; }
-ENVIRONMENT="$1"
-
-# Check if .env file exists
-[[ ! -f .env ]] && { echo "[ERROR] Missing .env file"; exit 1; }
-
-TIMESTAMP=$(date +%s)
-NEW_CONFIG="${ENVIRONMENT}_env_config_${TIMESTAMP}"
-SERVICE_NAME="gotravel_${ENVIRONMENT}_backend"
-
-echo "[INFO] Creating new config: $NEW_CONFIG"
-docker config create "$NEW_CONFIG" .env || { echo "[ERROR] Failed to create config $NEW_CONFIG"; exit 1; }
-
-echo "[INFO] Looking for old configs for service $SERVICE_NAME"
-OLD_CONFIGS=$(docker service inspect "$SERVICE_NAME" --format '{{range .Spec.TaskTemplate.ContainerSpec.Configs}}{{if eq .File.Name "/app/.env"}}{{.ConfigName}}{{end}}{{end}}' || true)
-
-if [[ -n "$OLD_CONFIGS" ]]; then
-    echo "[INFO] Removing old configs: $OLD_CONFIGS"
-    for CONFIG in $OLD_CONFIGS; do
-        docker service update --config-rm "$CONFIG" "$SERVICE_NAME" || { echo "[ERROR] Failed to remove config $CONFIG"; exit 1; }
-    done
+if [[ $# -ne 1 ]]; then
+  echo "[ERROR] Usage: $0 <environment>"
+  exit 1
 fi
 
-echo "[INFO] Updating service $SERVICE_NAME with new config"
-docker service update --config-add source="$NEW_CONFIG",target=/app/.env "$SERVICE_NAME" || { echo "[ERROR] Failed to update service $SERVICE_NAME"; exit 1; }
+ENV="$1"
+SERVICE="gotravel_${ENV}_backend"
+CONFIG_PREFIX="${ENV}_env_config"
+CONFIG_PATH="/config/path/in/container"
 
-echo "[INFO] Cleaning up older configs"
-docker config ls --format '{{.Name}}' | grep "^${ENVIRONMENT}_env_config_" | sort | head -n -1 | xargs -r docker config rm 2>/dev/null || true
+echo "[INFO] Rotating config for environment: $ENV"
 
-[[ -n "${GITHUB_OUTPUT:-}" ]] && echo "config_name=$NEW_CONFIG" >> "$GITHUB_OUTPUT" || echo "[INFO] GITHUB_OUTPUT not set, skipping output"
+# Create new config
+NEW_CONFIG="${CONFIG_PREFIX}_$(date +%s)"
+echo "new config content here" | docker config create "$NEW_CONFIG" -
+echo "[INFO] Created new config: $NEW_CONFIG"
+
+#  Update service
+docker service update \
+  --config-rm "$CONFIG_PREFIX" \
+  --config-add source="$NEW_CONFIG",target="$CONFIG_PATH" \
+  "$SERVICE"
+echo "[INFO] Service $SERVICE updated to use $NEW_CONFIG"
+
+#  Remove old configs
+OLD_CONFIGS=$(docker config ls --format '{{.Name}}' | grep "$CONFIG_PREFIX" | grep -v "$NEW_CONFIG" || true)
+if [[ -n "$OLD_CONFIGS" ]]; then
+  echo "[INFO] Removing old configs:"
+  echo "$OLD_CONFIGS"
+  echo "$OLD_CONFIGS" | xargs -r docker config rm
+fi
+
+echo "[INFO] Config rotation completed successfully."
