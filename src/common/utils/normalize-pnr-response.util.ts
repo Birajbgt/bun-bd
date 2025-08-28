@@ -45,9 +45,7 @@ export class NormalizePnrResponse {
                 aircraft: seg?.Equipment?.AirEquipType || air?.EquipmentType || 'Unknown',
                 distance: seg?.AirMilesFlown || air?.AirMilesFlown || 0,
                 duration:
-                    typeof air?.ElapsedTime === 'number'
-                        ? `${air.ElapsedTime} mins`
-                        : air?.ElapsedTime || 'Unknown',
+                    typeof air?.ElapsedTime === 'number' ? `${air.ElapsedTime} mins` : air?.ElapsedTime || 'Unknown',
                 mealCode: seg?.Meal?.[0]?.Code || air?.MealCode?.[0] || 'Unknown',
             }));
         });

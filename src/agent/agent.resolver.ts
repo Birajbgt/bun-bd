@@ -60,7 +60,7 @@ export class AgentResolver {
             throw new InternalServerErrorException('User role not found in request');
         }
         try {
-            const res = await this.service.getAllAgents(limit, offset,req.user);
+            const res = await this.service.getAllAgents(limit, offset, req.user);
             return {
                 success: true,
                 message: 'Agencies fetched successfully',

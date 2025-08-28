@@ -12,9 +12,7 @@ async function bootstrap() {
         });
 
         const configService = app.get(ConfigService);
-        const corsOrigins = configService
-            .get<string>('CORS_ORIGINS')
-            ?.split(',') || ['http://localhost:3000'];
+        const corsOrigins = configService.get<string>('CORS_ORIGINS')?.split(',') || ['http://localhost:3000'];
 
         app.enableCors({ origin: corsOrigins });
         logger.log(`CORS enabled for origins: ${corsOrigins.join(', ')}`);
@@ -24,7 +22,7 @@ async function bootstrap() {
                 transform: true,
                 whitelist: true,
                 forbidNonWhitelisted: true,
-            }),
+            })
         );
 
         logger.log('All microservices started successfully');
@@ -35,7 +33,6 @@ async function bootstrap() {
         logger.log(`Application successfully started on port ${port}`);
         logger.log(`GraphQL Playground available at: http://localhost:${port}/graphql`);
         logger.log('Application is ready to handle requests');
-
     } catch (error) {
         logger.error('Failed to bootstrap application', error);
         process.exit(1);

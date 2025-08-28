@@ -91,7 +91,7 @@ export class AgencyService {
         // Check that the new markup does not exceed the limit
         if (input.MarkupValue !== undefined && input.MarkupValue > agency.MarkupLimit) {
             throw new InternalServerErrorException(
-                `Markup value (${input.MarkupValue}) exceeds agency limit (${agency.MarkupLimit})`,
+                `Markup value (${input.MarkupValue}) exceeds agency limit (${agency.MarkupLimit})`
             );
         }
 

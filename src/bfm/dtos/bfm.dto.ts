@@ -148,7 +148,6 @@ export class GroupedItineraryResponseDto {
     @Field(() => Number, { nullable: true })
     maxPrice?: number | null;
 
-
     @Field(() => [Airlines], { nullable: true })
     airlines?: Airlines[];
 }
@@ -157,6 +156,6 @@ export class GroupedItineraryResponseDto {
 export class BFMResponse {
     @Field(() => GroupedItineraryResponseDto, { nullable: true })
     data: GroupedItineraryResponseDto;
-    @Field( { nullable: true })
+    @Field({ nullable: true })
     hashKey: string;
 }

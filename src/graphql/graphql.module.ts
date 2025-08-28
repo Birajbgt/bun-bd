@@ -54,7 +54,6 @@ export type GraphqlContext = {
                             details,
                         };
                     },
-
                 };
             },
         }),
