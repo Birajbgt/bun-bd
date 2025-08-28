@@ -1,110 +1,34 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-set -e
-
-# Check if environment parameter is provided
-if [ -z "$1" ]; then
-    echo "Usage: $0 <environment> [config_file_path]"
-    echo "Example: $0 develop"
-    echo "Example: $0 develop ./config.json"
-    exit 1
-fi
-
+# Check if environment argument is provided
+[[ $# -ne 1 ]] && { echo "[ERROR] Usage: $0 <environment>"; exit 1; }
 ENVIRONMENT="$1"
-CONFIG_FILE="$2"
+
+# Check if .env file exists
+[[ ! -f .env ]] && { echo "[ERROR] Missing .env file"; exit 1; }
+
+TIMESTAMP=$(date +%s)
+NEW_CONFIG="${ENVIRONMENT}_env_config_${TIMESTAMP}"
 SERVICE_NAME="gotravel_${ENVIRONMENT}_backend"
-NEW_CONFIG_NAME="${ENVIRONMENT}_backend_config"
-TIMESTAMPED_CONFIG_NAME="${ENVIRONMENT}_backend_config.$(date +%s)"
 
-echo "Starting config rotation for service: $SERVICE_NAME"
+echo "[INFO] Creating new config: $NEW_CONFIG"
+docker config create "$NEW_CONFIG" .env || { echo "[ERROR] Failed to create config $NEW_CONFIG"; exit 1; }
 
-# Check if service exists
-if ! docker service inspect $SERVICE_NAME >/dev/null 2>&1; then
-    echo "ERROR: Service $SERVICE_NAME not found"
-    exit 1
+echo "[INFO] Looking for old configs for service $SERVICE_NAME"
+OLD_CONFIGS=$(docker service inspect "$SERVICE_NAME" --format '{{range .Spec.TaskTemplate.ContainerSpec.Configs}}{{if eq .File.Name "/app/.env"}}{{.ConfigName}}{{end}}{{end}}' || true)
+
+if [[ -n "$OLD_CONFIGS" ]]; then
+    echo "[INFO] Removing old configs: $OLD_CONFIGS"
+    for CONFIG in $OLD_CONFIGS; do
+        docker service update --config-rm "$CONFIG" "$SERVICE_NAME" || { echo "[ERROR] Failed to remove config $CONFIG"; exit 1; }
+    done
 fi
 
-# Get current service configuration
-echo "Getting current service config..."
-CURRENT_CONFIG=$(docker service inspect $SERVICE_NAME --format '{{range .Spec.TaskTemplate.ContainerSpec.Configs}}{{.ConfigName}}{{end}}' 2>/dev/null || echo "")
+echo "[INFO] Updating service $SERVICE_NAME with new config"
+docker service update --config-add source="$NEW_CONFIG",target=/app/.env "$SERVICE_NAME" || { echo "[ERROR] Failed to update service $SERVICE_NAME"; exit 1; }
 
-if [ -z "$CURRENT_CONFIG" ]; then
-    echo "WARNING: No current config found for service $SERVICE_NAME"
+echo "[INFO] Cleaning up older configs"
+docker config ls --format '{{.Name}}' | grep "^${ENVIRONMENT}_env_config_" | sort | head -n -1 | xargs -r docker config rm 2>/dev/null || true
 
-    if [ -z "$CONFIG_FILE" ]; then
-        echo "ERROR: No current config exists and no config file provided"
-        exit 1
-    fi
-
-    if [ ! -f "$CONFIG_FILE" ]; then
-        echo "ERROR: Config file not found: $CONFIG_FILE"
-        exit 1
-    fi
-
-    docker config create $NEW_CONFIG_NAME $CONFIG_FILE
-    docker service update --config-add source=$NEW_CONFIG_NAME,target=/app/config $SERVICE_NAME
-    echo "SUCCESS: Initial config created and applied: $NEW_CONFIG_NAME"
-    exit 0
-else
-    echo "Current config: $CURRENT_CONFIG"
-fi
-
-# Create timestamped backup
-echo "Creating timestamped backup: $TIMESTAMPED_CONFIG_NAME"
-TEMP_FILE=$(mktemp)
-docker config inspect $CURRENT_CONFIG --format '{{printf "%s" .Spec.Data}}' > "$TEMP_FILE"
-docker config create $TIMESTAMPED_CONFIG_NAME "$TEMP_FILE"
-rm -f "$TEMP_FILE"
-
-# Determine config source
-if [ -n "$CONFIG_FILE" ] && [ -f "$CONFIG_FILE" ]; then
-    echo "Using new config file: $CONFIG_FILE"
-    docker config create $NEW_CONFIG_NAME $CONFIG_FILE
-else
-    echo "Using current config content for rotation"
-    TEMP_FILE2=$(mktemp)
-    docker config inspect $CURRENT_CONFIG --format '{{printf "%s" .Spec.Data}}' > "$TEMP_FILE2"
-    docker config create $NEW_CONFIG_NAME "$TEMP_FILE2"
-    rm -f "$TEMP_FILE2"
-fi
-
-# Check if service is currently paused and handle it
-UPDATE_STATE=$(docker service inspect $SERVICE_NAME --format '{{.UpdateStatus.State}}' 2>/dev/null || echo "")
-if [ "$UPDATE_STATE" = "paused" ]; then
-    echo "WARNING: Service is currently paused. Attempting to resume..."
-    docker service update --force $SERVICE_NAME || true
-    sleep 5
-fi
-
-# Update service
-echo "Updating service $SERVICE_NAME..."
-if ! docker service update --config-rm $CURRENT_CONFIG --config-add source=$NEW_CONFIG_NAME,target=/app/config $SERVICE_NAME; then
-    echo "WARNING: Service update failed, checking if paused..."
-
-    # Check if update is paused and try to continue
-    UPDATE_STATE=$(docker service inspect $SERVICE_NAME --format '{{.UpdateStatus.State}}' 2>/dev/null || echo "")
-    if [ "$UPDATE_STATE" = "paused" ]; then
-        echo "Service update paused. Forcing continuation..."
-        docker service update --force $SERVICE_NAME
-    fi
-fi
-
-# Wait for update
-echo "Waiting for service update..."
-sleep 15
-
-# Check final state
-FINAL_STATE=$(docker service inspect $SERVICE_NAME --format '{{.UpdateStatus.State}}' 2>/dev/null || echo "")
-if [ "$FINAL_STATE" = "paused" ]; then
-    echo "WARNING: Service is still paused. Manual intervention may be required."
-    echo "You can try: docker service update --force $SERVICE_NAME"
-    echo "Or rollback: docker service rollback $SERVICE_NAME"
-fi
-
-# Remove old config
-echo "Removing old config: $CURRENT_CONFIG"
-docker config rm $CURRENT_CONFIG || echo "WARNING: Could not remove old config"
-
-echo "SUCCESS: Config rotation completed"
-echo "Active config: $NEW_CONFIG_NAME"
-echo "Backup created: $TIMESTAMPED_CONFIG_NAME"
+[[ -n "${GITHUB_OUTPUT:-}" ]] && echo "config_name=$NEW_CONFIG" >> "$GITHUB_OUTPUT" || echo "[INFO] GITHUB_OUTPUT not set, skipping output"
