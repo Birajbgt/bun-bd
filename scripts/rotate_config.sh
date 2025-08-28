@@ -68,13 +68,38 @@ else
     rm -f "$TEMP_FILE2"
 fi
 
+# Check if service is currently paused and handle it
+UPDATE_STATE=$(docker service inspect $SERVICE_NAME --format '{{.UpdateStatus.State}}' 2>/dev/null || echo "")
+if [ "$UPDATE_STATE" = "paused" ]; then
+    echo "WARNING: Service is currently paused. Attempting to resume..."
+    docker service update --force $SERVICE_NAME || true
+    sleep 5
+fi
+
 # Update service
 echo "Updating service $SERVICE_NAME..."
-docker service update --config-rm $CURRENT_CONFIG --config-add source=$NEW_CONFIG_NAME,target=/app/config $SERVICE_NAME
+if ! docker service update --config-rm $CURRENT_CONFIG --config-add source=$NEW_CONFIG_NAME,target=/app/config $SERVICE_NAME; then
+    echo "WARNING: Service update failed, checking if paused..."
+
+    # Check if update is paused and try to continue
+    UPDATE_STATE=$(docker service inspect $SERVICE_NAME --format '{{.UpdateStatus.State}}' 2>/dev/null || echo "")
+    if [ "$UPDATE_STATE" = "paused" ]; then
+        echo "Service update paused. Forcing continuation..."
+        docker service update --force $SERVICE_NAME
+    fi
+fi
 
 # Wait for update
 echo "Waiting for service update..."
-sleep 10
+sleep 15
+
+# Check final state
+FINAL_STATE=$(docker service inspect $SERVICE_NAME --format '{{.UpdateStatus.State}}' 2>/dev/null || echo "")
+if [ "$FINAL_STATE" = "paused" ]; then
+    echo "WARNING: Service is still paused. Manual intervention may be required."
+    echo "You can try: docker service update --force $SERVICE_NAME"
+    echo "Or rollback: docker service rollback $SERVICE_NAME"
+fi
 
 # Remove old config
 echo "Removing old config: $CURRENT_CONFIG"
