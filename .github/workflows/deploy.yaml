@@ -22,37 +22,37 @@ permissions:
 
 jobs:
     build:
-        name: BuildAndPushDockerImage
+        name: Build And Push Docker Image
         runs-on: ubuntu-latest
         outputs:
             image_tag: ${{ steps.meta.outputs.tags }}
         steps:
-            - name: CheckoutRepository
+            - name: Checkout Repository
               uses: actions/checkout@v5
 
-            - name: InstallDopplerCLI
+            - name: Install Doppler CLI
               run: curl -Ls https://cli.doppler.com/install.sh | sudo sh
 
-            - name: FetchEnvironmentSecrets
+            - name: Fetch Environment Secrets
               env:
                   DOPPLER_TOKEN: ${{ secrets.doppler_token }}
               run: doppler secrets download --no-file --format env --config ${{ inputs.environment }} > .env
 
-            - name: AuthenticateWithGitHubContainerRegistry
+            - name: Authenticate With GitHub Container Registry
               uses: docker/login-action@v3
               with:
                   registry: ghcr.io
                   username: ${{ github.actor }}
                   password: ${{ secrets.GITHUB_TOKEN }}
 
-            - name: ExtractDockerMetadata
+            - name: Extract Docker Metadata
               id: meta
               uses: docker/metadata-action@v5
               with:
                   images: ghcr.io/${{ github.repository }}
                   tags: type=raw,value=${{ inputs.environment }}-{{date 'YYYYMMDDHHMM'}}-{{sha}}
 
-            - name: BuildAndPushDockerImage
+            - name: Build And Push Docker Image
               uses: docker/build-push-action@v5
               with:
                   context: .
@@ -60,11 +60,11 @@ jobs:
                   tags: ${{ steps.meta.outputs.tags }}
 
     deploy:
-        name: DeployDockerStack
+        name: Deploy Docker Stack
         needs: build
         runs-on: ${{ inputs.runner }}
         steps:
-            - name: CheckoutRepository
+            - name: Checkout Repository
               uses: actions/checkout@v5
               with:
                   sparse-checkout: |
@@ -72,43 +72,31 @@ jobs:
                       scripts/
                   sparse-checkout-cone-mode: true
 
-            - name: InstallDopplerCLI
+            - name: Install Doppler CLI
               run: |
                   if ! command -v doppler &> /dev/null; then
                     curl -Ls https://cli.doppler.com/install.sh | sudo sh
                   fi
 
-            - name: DownloadEnvironmentSecrets
+            - name: Make Scripts Executable
+              run: chmod +x scripts/*.sh
+
+            - name: Download Environment Secrets
               env:
                   DOPPLER_TOKEN: ${{ secrets.doppler_token }}
-              run: |
-                  echo "Downloading environment secrets for ${{ inputs.environment }}"
-                  doppler secrets download --no-file --format env --config ${{ inputs.environment }} > docker/.env
-                  echo "Environment secrets saved to docker/.env"
+              run: ./scripts/download-secrets.sh "${{ inputs.environment }}"
 
-            - name: AuthenticateWithGitHubContainerRegistry
+            - name: Authenticate With GitHub Container Registry
               run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-            - name: DeployDockerStack
-              run: |
-                  STACK_NAME="gotravel_${{ inputs.environment }}"
-                  IMAGE_TAG="${{ needs.build.outputs.image_tag }}"
+            - name: Deploy Docker Stack
+              run: ./scripts/deploy-stack.sh "${{ inputs.environment }}" "${{ needs.build.outputs.image_tag }}"
 
-                  echo "Deploying stack $STACK_NAME with image $IMAGE_TAG"
+            - name: Validate Stack Deployment
+              run: ./scripts/validate-deployment.sh "${{ inputs.environment }}"
 
-                  # Export the image tag for docker-compose
-                  export IMAGE_TAG="$IMAGE_TAG"
+            - name: Verify Service Running Status
+              run: ./scripts/verify-service-status.sh "${{ inputs.environment }}"
 
-                  # Deploy the stack
-                  docker stack deploy \
-                    --with-registry-auth \
-                    --compose-file "docker/compose.${{ inputs.environment }}.yaml" \
-                    "$STACK_NAME"
-
-                  echo "Stack $STACK_NAME deployed successfully"
-
-            - name: VerifyDeployment
-              run: |
-                  STACK_NAME="gotravel_${{ inputs.environment }}"
-                  echo "Verifying deployment for stack $STACK_NAME"
-                  docker stack services "$STACK_NAME"
+            - name: Cleanup Unused Docker Images
+              run: ./scripts/cleanup-docker.sh

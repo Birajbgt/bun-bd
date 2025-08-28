@@ -17,7 +17,7 @@ FROM node:24-alpine AS runner
 WORKDIR /app
 
 RUN addgroup --system --gid 1001 nestjs && \
-    adduser --system --uid 1001 nestjs
+	adduser --system --uid 1001 nestjs
 
 RUN mkdir -p /app/src && chown -R nestjs:nestjs /app
 
