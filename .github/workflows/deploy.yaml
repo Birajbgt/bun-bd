@@ -96,7 +96,7 @@ jobs:
                   # Check if config exists, create if missing
                   if ! docker config ls --format '{{.Name}}' | grep -q "^$CONFIG_NAME$"; then
                     echo "[INFO] Config $CONFIG_NAME not found, creating..."
-                    echo "default content or secrets" | docker config create "$CONFIG_NAME" -
+                    cat .env | docker config create "$CONFIG_NAME" -
                   fi
 
                   echo "[INFO] Deploying stack $STACK_NAME with image $IMAGE_TAG and config $CONFIG_NAME"
@@ -111,7 +111,7 @@ jobs:
                     echo "[INFO] Rotating config for $SERVICE_NAME"
                     NEW_CONFIG="${ENV}_env_config_$(date +%s)"
                     cat .env | docker config create "$NEW_CONFIG" -
-                    docker service update --config-rm "${ENV}_env_config" --config-add source="$NEW_CONFIG",target=/config/path/in/container "$SERVICE_NAME"
+                    docker service update --config-rm "${ENV}_env_config" --config-add source="$NEW_CONFIG",target=/app/.env "$SERVICE_NAME"
 
                     # Remove old configs safely
                     docker config ls --format '{{.Name}}' | grep "${ENV}_env_config" | grep -v "$NEW_CONFIG" | xargs -r docker config rm
