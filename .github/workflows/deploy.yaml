@@ -36,7 +36,7 @@ jobs:
             - name: Fetch Environment Secrets
               env:
                   DOPPLER_TOKEN: ${{ secrets.doppler_token }}
-              run: doppler secrets download --no-file --format env --config ${{ inputs.environment }} > .env
+              run: doppler secrets download --no-file --format env --config "${{ inputs.environment }}" | sed 's/^"\(.*\)"$/\1/; s/^\(.*\)\"$/\1/g; s/\"//g' > .env
 
             - name: Authenticate With GitHub Container Registry
               uses: docker/login-action@v3

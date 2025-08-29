@@ -14,7 +14,7 @@ if [ -z "$DOPPLER_TOKEN" ]; then
 fi
 
 echo "[INFO] Downloading environment secrets for $ENVIRONMENT"
-doppler secrets download --no-file --format env --config "$ENVIRONMENT" > docker/.env
+doppler secrets download --no-file --format env --config "$ENVIRONMENT" | sed 's/^"\(.*\)"$/\1/; s/^\(.*\)\"$/\1/g; s/\"//g' > docker/.env
 
 if [ $? -eq 0 ]; then
     echo "[INFO] Environment secrets saved to docker/.env"
