@@ -75,7 +75,7 @@ import { CommissionModule } from '@/commission/commission.module';
                 // Email config
                 EMAIL_FROM: joiInstance.string().default('noreply@gotravel.com'),
                 EMAIL_HOST: joiInstance.string().default('smtp.gmail.com'),
-                EMAIL_PORT: joiInstance.number().strict(false).default(587),
+                EMAIL_PORT: joiInstance.string().default('587'),
                 EMAIL_SECURE: joiInstance.boolean().default(false),
                 EMAIL_USER: joiInstance.string().default('service@gotravel.com'),
                 EMAIL_PASS: joiInstance.string().default('to-be-implemented'),
