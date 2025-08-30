@@ -84,19 +84,19 @@ jobs:
             - name: Download Environment Secrets
               env:
                   DOPPLER_TOKEN: ${{ secrets.doppler_token }}
-              run: ./scripts/download-secrets.sh "${{ inputs.environment }}"
+              run: ./scripts/download_secrets.sh "${{ inputs.environment }}"
 
             - name: Authenticate With GitHub Container Registry
               run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
             - name: Deploy Docker Stack
-              run: ./scripts/deploy-stack.sh "${{ inputs.environment }}" "${{ needs.build.outputs.image_tag }}"
+              run: ./scripts/deploy_stack.sh "${{ inputs.environment }}" "${{ needs.build.outputs.image_tag }}"
 
-            - name: Validate Stack Deployment
-              run: ./scripts/validate-deployment.sh "${{ inputs.environment }}"
+            - name: Check Stack Deployment
+              run: ./scripts/check_stack.sh "${{ inputs.environment }}"
 
-            - name: Verify Service Running Status
-              run: ./scripts/verify-service-status.sh "${{ inputs.environment }}"
+            - name: Check Service Running Status
+              run: ./scripts/check_services.sh "${{ inputs.environment }}"
 
             - name: Cleanup Unused Docker Images
-              run: ./scripts/cleanup-docker.sh
+              run: ./scripts/cleanup_docker.sh

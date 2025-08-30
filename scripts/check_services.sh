@@ -20,7 +20,7 @@ while [ $ATTEMPT -lt $MAX_ATTEMPTS ]; do
     echo "[INFO] Attempt $ATTEMPT of $MAX_ATTEMPTS"
 
     # Get service status
-    SERVICE_STATUS=$(docker service ps "$SERVICE_NAME" --format "table {{.CurrentState}}" --no-trunc | tail -n +2)
+    SERVICE_STATUS=$(docker service ps "$SERVICE_NAME" --filter "desired-state=running" --format "{{.CurrentState}}" --no-trunc)
 
     if echo "$SERVICE_STATUS" | grep -q "Running"; then
         echo "[SUCCESS] Service $SERVICE_NAME is running successfully!"
