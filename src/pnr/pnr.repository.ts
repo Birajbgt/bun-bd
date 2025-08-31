@@ -10,7 +10,7 @@ import { CreatePnrInput } from '@/pnr/pnr.schema';
 import { PnrStatus } from '@/common/enum/pnr.enum';
 import { FlightDetailDto, PnrSuccessResponseDto } from '@/pnr/dtos/pnr-response.dto';
 import { PnrPriceEntity } from '@/pnr-price/pnr-price.entity';
-import { parseSectorBaggage } from '@/common/utils/baggage.util';
+import { parseSectorBaggage, processBaggageDetails } from '@/common/utils/baggage.util';
 import { UserTokenPayload } from '@/common/utils/token.util';
 import { MarkupUtil } from '@/common/utils/markup.util';
 import { Agent } from '@/agent/agent.entity';
@@ -260,13 +260,8 @@ export class PnrRepository {
             .getOne()) as any;
 
         if (result && result.baggageDetails) {
-            const allDetailLines = result.baggageDetails
-                .map((b) => b.detail?.baggageData)
-                .filter(Boolean)
-                .flatMap((details: string[]) => details);
-            const baggageMaps = parseSectorBaggage(allDetailLines);
+            result.baggage = processBaggageDetails(result.baggageDetails);
             delete result.baggageDetails;
-            result.baggage = baggageMaps;
         }
         if (result?.flights?.length) {
             result.flights = result.flights.map(({ id, createdAt, updatedAt, pnrId, ...rest }) => rest);
@@ -337,14 +332,9 @@ export class PnrRepository {
             .getMany()) as any[];
 
         return results.map((result) => {
-            if (result?.baggageDetails) {
-                const allDetailLines = result.baggageDetails
-                    .map((b) => b.detail?.baggageData)
-                    .filter(Boolean)
-                    .flatMap((details: string[]) => details);
-                const baggageMaps = parseSectorBaggage(allDetailLines);
+            if (result.baggageDetails) {
+                result.baggage = processBaggageDetails(result.baggageDetails);
                 delete result.baggageDetails;
-                result.baggage = baggageMaps;
             }
 
             if (result?.flights?.length) {
@@ -420,14 +410,9 @@ export class PnrRepository {
             .getMany()) as any[];
 
         return results.map((result) => {
-            if (result?.baggageDetails) {
-                const allDetailLines = result.baggageDetails
-                    .map((b) => b.detail?.baggageData)
-                    .filter(Boolean)
-                    .flatMap((details: string[]) => details);
-                const baggageMaps = parseSectorBaggage(allDetailLines);
+            if (result.baggageDetails) {
+                result.baggage = processBaggageDetails(result.baggageDetails);
                 delete result.baggageDetails;
-                result.baggage = baggageMaps;
             }
 
             if (result?.flights?.length) {

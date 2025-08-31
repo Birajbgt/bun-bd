@@ -70,3 +70,15 @@ export function parseSectorBaggages(details: string[]) {
 
     return baggageMap;
 }
+
+export function processBaggageDetails(baggageDetails: any[]) {
+    if (!baggageDetails) return undefined;
+
+    const allDetailLines = baggageDetails
+        .map((b) => b.detail?.baggageData)
+        .filter(Boolean)
+        .flatMap((details: string[]) => details);
+
+    return parseSectorBaggage(allDetailLines);
+}
+
