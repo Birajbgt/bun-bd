@@ -1,13 +1,8 @@
 import { DataSource, Repository } from 'typeorm';
 import { PnrEntity } from '@/pnr/pnr.entity';
 import { PnrStatus } from '@/common/enum/pnr.enum';
-import { PnrPassengerEntity } from '@/pnr-passenger/pnr-passenger.entity';
-import { PnrFlightDetailEntity } from '@/pnr-flight-details/pnr-flight-details.entity';
-import { PnrContactDetailEntity } from '@/pnr-contact-person/pnr-contact-person.entity';
-import { PnrPriceEntity } from '@/pnr-price/pnr-price.entity';
-import { PnrBaggageDetailEntity } from '@/pnr-baggage/pnr-baggage.entity';
-import { PnrTaxEntity } from '@/pnr-tax/pnr-tax.entity';
 import { processBaggageDetails } from '@/common/utils/baggage.util';
+import { processTaxesByRole } from '@/common/utils/taxes.util';
 
 export async function PnrUtil(pnrNumber: string, pnrRepository: Repository<PnrEntity>): Promise<string | null> {
     const pnr = await pnrRepository.findOne({
@@ -47,20 +42,10 @@ export function cleanArray<T extends { id?: any; createdAt?: any; updatedAt?: an
     });
 }
 
-export type PnrJoined = PnrEntity & {
-    passengers?: PnrPassengerEntity[];
-    flights?: PnrFlightDetailEntity[];
-    contactDetails: PnrContactDetailEntity | null;
-    price?: PnrPriceEntity | null;
-    baggageDetails?: PnrBaggageDetailEntity[];
-    taxes?: PnrTaxEntity[];
-    baggage?: any;
-};
-
 export async function buildPnrQuery(
     dataSource: DataSource,
     { userId, agentIds, limit, offset }: { userId?: string; agentIds?: string[]; limit: number; offset: number }
-): Promise<PnrJoined[]> {
+) {
     const qb = dataSource
         .getRepository(PnrEntity)
         .createQueryBuilder('pnr')
@@ -80,12 +65,12 @@ export async function buildPnrQuery(
         qb.where('pnr.user_id IN (:...agentIds)', { agentIds });
     }
 
-    return (await qb.getMany()) as PnrJoined[];
+    return await qb.getMany();
 }
 
-export function cleanPnr(result: PnrJoined, user?: any): PnrJoined {
+export function cleanPnr(result: any, user?: any) {
     if (result.baggageDetails) {
-        result.baggage = processBaggageDetails(result.baggageDetails);
+        result.baggageDetails = processBaggageDetails(result.baggageDetails);
         delete result.baggageDetails;
     }
 
@@ -107,32 +92,8 @@ export function cleanPnr(result: PnrJoined, user?: any): PnrJoined {
         result.passengers = result.passengers.map(({ id, createdAt, updatedAt, pnrId, ...rest }) => rest);
     }
 
-    if (result?.taxes?.length) {
-        const rawTaxes = result.taxes as Array<any>;
-        const cleaned = rawTaxes.map((t) => ({ ...(t?.taxDetails || {}) }));
-
-        const role: string | undefined = user?.role;
-        const isAdmin = role === 'ADMIN' || role === 'SUBADMIN' || role === 'SUPER_ADMIN';
-        const isAgent = role === 'AGENT';
-
-        if (!role || role === 'USER') {
-            delete result.taxes;
-        } else if (isAgent) {
-            const filtered = cleaned.map((detail) => {
-                if (!detail || typeof detail !== 'object') return detail;
-                const copy: any = { ...detail };
-                delete copy.individualAdminMarkup;
-                delete copy.totalAdminMarkupForThisPaxType;
-                delete copy.individualMarkup;
-                delete copy.totalMarkupForThisPaxType;
-                return copy;
-            });
-            result.taxes = filtered;
-        } else if (isAdmin) {
-            result.taxes = cleaned;
-        } else {
-            delete result.taxes;
-        }
+    if (result?.taxes) {
+        result.taxes = processTaxesByRole(result.taxes, user?.role);
     }
 
     return result;
