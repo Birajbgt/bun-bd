@@ -1,5 +1,5 @@
 import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
-import { DiscountService } from './discount.service';
+import { DiscountService } from '@/discount/discount.service';
 import {
     CreateDiscountRequest,
     CreateDiscountResponse,
@@ -7,7 +7,7 @@ import {
     GetDiscountByIdResponse,
     UpdateDiscountRequest,
     UpdateDiscountResponse,
-} from './discount.schema';
+} from '@/discount/discount.schema';
 import { Logger } from '@nestjs/common';
 
 @Resolver()
