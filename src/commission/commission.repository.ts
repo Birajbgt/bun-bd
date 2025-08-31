@@ -36,7 +36,6 @@ export class CommissionRepository {
         return { commissions, total };
     }
     async updateCommission(id: string, updateData: Partial<Commission>) {
-        console.log('Updating commission', id, updateData);
         const repo = this.dataSource.getRepository(Commission);
 
         const commission = await repo.findOneBy({ id });
