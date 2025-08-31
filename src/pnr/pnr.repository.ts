@@ -13,7 +13,7 @@ import { PnrPriceEntity } from '@/pnr-price/pnr-price.entity';
 import { parseSectorBaggage } from '@/common/utils/baggage.util';
 import { UserTokenPayload } from '@/common/utils/token.util';
 import { MarkupUtil } from '@/common/utils/markup.util';
-import { Agent } from '@/agent/agent.entity';
+import { AgentEntity } from '@/agent/agent.entity';
 
 @Injectable()
 export class PnrRepository {
@@ -398,7 +398,7 @@ export class PnrRepository {
     }
 
     async getAllPnrByAgency(agencyId: string, limit: number, offset: number, user?: any): Promise<PnrEntity[]> {
-        const agentRepo = this.dataSource.getRepository(Agent);
+        const agentRepo = this.dataSource.getRepository(AgentEntity);
         const pnrRepo = this.dataSource.getRepository(PnrEntity);
 
         const agents = await agentRepo.find({ where: { agencyId } });

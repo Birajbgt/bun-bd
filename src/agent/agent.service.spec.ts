@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { AgentService } from '@/agent/agent.service';
 import { AgentRepository } from '@/agent/agent.repository';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
-import { Agent } from '@/agent/agent.entity';
+import { AgentEntity } from '@/agent/agent.entity';
 import { CreateAgentRequest } from '@/agent/agent.schema';
 import { InternalServerErrorException } from '@nestjs/common';
 
@@ -11,7 +11,7 @@ describe('AgentService', () => {
     let repository: AgentRepository;
     let bcryptUtil: BcryptUtil;
 
-    const createMockAgentEntity = (overrides?: Partial<Agent>): Agent => ({
+    const createMockAgentEntity = (overrides?: Partial<AgentEntity>): AgentEntity => ({
         id: 'mockId',
         createdAt: Date.now(),
         updatedAt: Date.now(),
@@ -74,7 +74,7 @@ describe('AgentService', () => {
             const result = await service.createAgent(input);
 
             expect(bcryptUtil.hashPassword).toHaveBeenCalledWith(input.password);
-            expect(repository.createAgent).toHaveBeenCalledWith(expect.any(Agent));
+            expect(repository.createAgent).toHaveBeenCalledWith(expect.any(AgentEntity));
             expect(result).toBe(agentId);
         });
 
@@ -96,7 +96,7 @@ describe('AgentService', () => {
 
     describe('getAllAgents', () => {
         it('should return a list of agents and total count', async () => {
-            const agents: Agent[] = [
+            const agents: AgentEntity[] = [
                 createMockAgentEntity({ id: 'agent1', name: 'Agent One', email: 'agent1@example.com' }),
             ];
             const total = 1;
@@ -118,7 +118,7 @@ describe('AgentService', () => {
 
     describe('getAgentById', () => {
         it('should return an agent if found', async () => {
-            const agent: Agent = createMockAgentEntity({
+            const agent: AgentEntity = createMockAgentEntity({
                 id: 'agent1',
                 name: 'Agent One',
                 email: 'agent1@example.com',

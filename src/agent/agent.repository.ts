@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { Agent } from '@/agent/agent.entity';
+import { AgentEntity } from '@/agent/agent.entity';
 
 @Injectable()
 export class AgentRepository {
@@ -8,9 +8,9 @@ export class AgentRepository {
 
     constructor(private readonly dataSource: DataSource) {}
 
-    async createAgent(data: Agent): Promise<string> {
+    async createAgent(data: AgentEntity): Promise<string> {
         try {
-            const agentRepo = this.dataSource.getRepository(Agent);
+            const agentRepo = this.dataSource.getRepository(AgentEntity);
             const agent = agentRepo.create(data);
             await agentRepo.save(agent);
             return agent.id;
@@ -20,9 +20,9 @@ export class AgentRepository {
         }
     }
 
-    async getAllAgents(limit: number, offset: number): Promise<[agents: Agent[], total: number]> {
+    async getAllAgents(limit: number, offset: number): Promise<[agents: AgentEntity[], total: number]> {
         try {
-            const agentRepo = this.dataSource.getRepository(Agent);
+            const agentRepo = this.dataSource.getRepository(AgentEntity);
             return await agentRepo.findAndCount({
                 skip: offset,
                 take: limit,
@@ -38,9 +38,9 @@ export class AgentRepository {
         agencyId: string,
         limit: number,
         offset: number
-    ): Promise<[agents: Agent[], total: number]> {
+    ): Promise<[agents: AgentEntity[], total: number]> {
         try {
-            const agentRepo = this.dataSource.getRepository(Agent);
+            const agentRepo = this.dataSource.getRepository(AgentEntity);
             return await agentRepo.findAndCount({
                 where: { agencyId },
                 skip: offset,
@@ -53,9 +53,9 @@ export class AgentRepository {
         }
     }
 
-    async getAgentById(id: string): Promise<Agent | null> {
+    async getAgentById(id: string): Promise<AgentEntity | null> {
         try {
-            const agentRepo = this.dataSource.getRepository(Agent);
+            const agentRepo = this.dataSource.getRepository(AgentEntity);
             const agent = await agentRepo.findOne({
                 where: {
                     id,
@@ -77,9 +77,9 @@ export class AgentRepository {
 
     async getAgentIdAndPasswordHashByEmail(
         email: string
-    ): Promise<Pick<Agent, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
+    ): Promise<Pick<AgentEntity, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
         try {
-            const agentRepo = this.dataSource.getRepository(Agent);
+            const agentRepo = this.dataSource.getRepository(AgentEntity);
             const agent = await agentRepo.findOne({
                 where: { email },
                 select: ['id', 'hashedPassword', 'twoFactorEnabled', 'email'],
@@ -97,7 +97,7 @@ export class AgentRepository {
 
     async updateTwoFactorStatus(id: string, enable: boolean): Promise<void> {
         try {
-            const agentRepo = this.dataSource.getRepository(Agent);
+            const agentRepo = this.dataSource.getRepository(AgentEntity);
             await agentRepo.update(id, { twoFactorEnabled: enable });
         } catch (error) {
             this.logger.error(`Error updating 2FA status for agent ${id}:`, error);
@@ -105,9 +105,9 @@ export class AgentRepository {
         }
     }
 
-    async updatePassword(id: string, newPassword: string): Promise<Agent | null> {
+    async updatePassword(id: string, newPassword: string): Promise<AgentEntity | null> {
         try {
-            const agentRepo = this.dataSource.getRepository(Agent);
+            const agentRepo = this.dataSource.getRepository(AgentEntity);
 
             const agent = await agentRepo.findOne({ where: { id } });
             if (!agent) {
