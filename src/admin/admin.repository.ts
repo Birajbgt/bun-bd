@@ -37,6 +37,16 @@ export class AdminRepository {
         }
     }
 
+    async findAllIds(): Promise<{ id: string }[]> {
+        try {
+            const adminRepo = this.dataSource.getRepository(AdminEntity);
+            return await adminRepo.find({ select: ['id'] });
+        } catch (error) {
+            this.logger.error('Error fetching all admin ids:', error);
+            throw error;
+        }
+    }
+
     async getSubAdminById(id: string): Promise<AdminEntity | null> {
         try {
             const adminRepo = this.dataSource.getRepository(AdminEntity);

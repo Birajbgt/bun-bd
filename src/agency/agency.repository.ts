@@ -35,6 +35,16 @@ export class AgencyRepository {
         }
     }
 
+    async findAllIds(): Promise<{ id: string }[]> {
+        try {
+            const agencyRepo = this.dataSource.getRepository(AgencyEntity);
+            return await agencyRepo.find({ select: ['id'] });
+        } catch (error) {
+            this.logger.error('Error fetching all agency ids:', error);
+            throw error;
+        }
+    }
+
     async getAgencyById(id: string): Promise<AgencyEntity | null> {
         try {
             const agencyRepo = this.dataSource.getRepository(AgencyEntity);

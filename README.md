@@ -11,7 +11,5 @@ pnpm start:dev
 
 ## Terms
 
-* **BFM** – Bargain Finder Max
-* **LFS** – Low Fare Search
-
----
+- **BFM** – Bargain Finder Max
+- **LFS** – Low Fare Search
