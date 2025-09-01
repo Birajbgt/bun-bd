@@ -45,15 +45,17 @@ type AgencyEntity {
   twoFactorEnabled: Boolean!
 }
 
-type Agent {
+type AgentEntity {
   address: String
   agencyId: String!
   dateOfBirth: Float
   email: String!
+  firstName: String!
   gender: UserGender
   isEmailVerified: Boolean!
   isPhoneVerified: Boolean!
-  name: String!
+  lastName: String!
+  middleName: String
   nationality: String
   phone: String
   secondaryEmail: String
@@ -268,7 +270,7 @@ type GetUserByIdResponse {
   errorCode: String
   message: String!
   success: Boolean!
-  user: User!
+  user: UserEntity!
 }
 
 type GoogleLoginResponse {
@@ -417,13 +419,13 @@ input Price {
 type Query {
   getAgency: AgencyEntity!
   getAgencyById(id: String!): AgencyEntity!
-  getAgentById(id: String!): Agent!
+  getAgentById(id: String!): AgentEntity!
   getAirports(input: AirportInputDto!): PaginatedAirportsDto!
   getAllAgencies(limit: Float!, offset: Float!): [AgencyEntity!]!
-  getAllAgents(limit: Float!, offset: Float!): [Agent!]!
+  getAllAgents(limit: Float!, offset: Float!): [AgentEntity!]!
   getAllCommissions(limit: Float, offset: Float): GetAllCommissionsResponse!
   getAllSubAdmins(limit: Float!, offset: Float!): [AdminEntity!]!
-  getAllUsers(limit: Float!, offset: Float!): [User!]!
+  getAllUsers(limit: Float!, offset: Float!): [UserEntity!]!
   getCommissionById(id: String!): GetCommissionByIdResponse!
   getPNRDetails: JSON!
   getPNRDetailsByPnrId(input: Ticket!): JSON!
@@ -433,7 +435,7 @@ type Query {
   getSubAdminById(id: String!): AdminEntity!
   getTicketDetails(input: Ticket!): JSON!
   getUser: GetUserByIdResponse!
-  getUserById(id: String!): User!
+  getUserById(id: String!): UserEntity!
   searchFlights(input: BfmRequestInput!): BFMResponse!
 }
 
@@ -553,7 +555,12 @@ type UpdateCommissionResponse {
   success: Boolean!
 }
 
-type User {
+enum UserAccountType {
+  GOOGLE
+  WEB
+}
+
+type UserEntity {
   accountType: UserAccountType!
   address: String
   dateOfBirth: Float
@@ -569,11 +576,6 @@ type User {
   secondaryEmail: String
   secondaryPhone: String
   twoFactorEnabled: Boolean!
-}
-
-enum UserAccountType {
-  GOOGLE
-  WEB
 }
 
 enum UserGender {
