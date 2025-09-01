@@ -104,6 +104,23 @@ input BfmRequestInput {
   student: Float = 0
 }
 
+type Commission {
+  airline: String!
+  code: String!
+  commissionPercentage: Float!
+  discount: String
+  ktmOriginPercentage: Float
+}
+
+type CommissionUpdate {
+  airline: String!
+  code: String!
+  commissionPercentage: Float!
+  discount: String
+  id: String!
+  ktmOriginPercentage: Float
+}
+
 type CommonResponse {
   errorCode: String
   message: String!
@@ -139,12 +156,29 @@ input CreateAgentRequest {
   address: String!
   dateOfBirth: String!
   email: String!
+  firstName: String!
+  lastName: String!
+  middleName: String
   nationality: String!
   password: String!
   phone: String!
 }
 
 type CreateAgentResponse {
+  errorCode: String
+  id: String!
+  message: String!
+  success: Boolean!
+}
+
+input CreateCommissionRequest {
+  airline: String!
+  code: String!
+  commissionPercentage: Float
+  ktmOriginPercentage: Float
+}
+
+type CreateCommissionResponse {
   errorCode: String
   id: String!
   message: String!
@@ -207,6 +241,21 @@ input FlightDetailsDto {
   marketingAirline: String!
   operationAirline: String!
   originLocation: String!
+}
+
+type GetAllCommissionsResponse {
+  commissions: [CommissionUpdate!]!
+  errorCode: String
+  message: String!
+  success: Boolean!
+  total: Float!
+}
+
+type GetCommissionByIdResponse {
+  commission: Commission
+  errorCode: String
+  message: String!
+  success: Boolean!
 }
 
 type GetUserByIdResponse {
@@ -279,6 +328,7 @@ type MessageDto {
 type Mutation {
   createAgency(input: CreateAgencyRequest!): CreateAgencyResponse!
   createAgent(input: CreateAgentRequest!): CreateAgentResponse!
+  createCommission(input: CreateCommissionRequest!): CreateCommissionResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
   deletePnr(input: Ticket!): String!
@@ -292,6 +342,7 @@ type Mutation {
   resetPassword(input: ValidateForgotPasswordRequest!): String!
   updateAdminMarkup(input: UpdateAgencyMarkupLimitInput!): AgencyEntity!
   updateAgencyMarkup(input: UpdateAgencyMarkupInput!): AgencyEntity!
+  updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
 }
 
@@ -355,13 +406,16 @@ input Price {
 }
 
 type Query {
+  getAgency: AgencyEntity!
   getAgencyById(id: String!): AgencyEntity!
   getAgentById(id: String!): Agent!
   getAirports(input: AirportInputDto!): PaginatedAirportsDto!
   getAllAgencies(limit: Float!, offset: Float!): [AgencyEntity!]!
   getAllAgents(limit: Float!, offset: Float!): [Agent!]!
+  getAllCommissions(limit: Float, offset: Float): GetAllCommissionsResponse!
   getAllSubAdmins(limit: Float!, offset: Float!): [AdminEntity!]!
   getAllUsers(limit: Float!, offset: Float!): [User!]!
+  getCommissionById(id: String!): GetCommissionByIdResponse!
   getPNRDetails: JSON!
   getPNRDetailsByPnrId(input: Ticket!): JSON!
   getPnrRetrievalBody(input: Ticket!): JSON!
@@ -475,6 +529,19 @@ input UpdateAgencyMarkupInput {
 input UpdateAgencyMarkupLimitInput {
   MarkupValue: Float!
   agencyId: ID!
+}
+
+input UpdateCommissionRequest {
+  commissionPercentage: Float
+  id: String!
+  ktmOriginPercentage: Float
+}
+
+type UpdateCommissionResponse {
+  errorCode: String
+  id: String
+  message: String!
+  success: Boolean!
 }
 
 type User {

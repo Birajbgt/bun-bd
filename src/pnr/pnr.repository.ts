@@ -10,9 +10,11 @@ import { CreatePnrInput } from '@/pnr/pnr.schema';
 import { PnrStatus } from '@/common/enum/pnr.enum';
 import { FlightDetailDto, PnrSuccessResponseDto } from '@/pnr/dtos/pnr-response.dto';
 import { PnrPriceEntity } from '@/pnr-price/pnr-price.entity';
-import { parseSectorBaggage } from '@/common/utils/baggage.util';
+import { parseSectorBaggage, processBaggageDetails } from '@/common/utils/baggage.util';
 import { UserTokenPayload } from '@/common/utils/token.util';
 import { MarkupUtil } from '@/common/utils/markup.util';
+import { Agent } from '@/agent/agent.entity';
+import { buildPnrQuery, cleanPnr } from '@/common/utils/pnr.util';
 
 @Injectable()
 export class PnrRepository {
@@ -113,14 +115,15 @@ export class PnrRepository {
                 adminMarkupValue = Number(markups?.adminMarkup || 0);
                 agencyMarkupValue = Number(markups?.agencyMarkup || 0);
             } catch (e) {
-                this.logger.warn('Failed to compute user markups for PNR price save. Defaulting to 0.', e as any);
+                this.logger.warn('Failed to compute user markups for PNR price save. Defaulting to 0.', e);
             }
 
             const totalPassengersFromTax = (taxData || []).reduce((sum: number, item: any) => {
                 const qty = Number(item?.passengerQuantity ?? 0);
                 return sum + (isNaN(qty) ? 0 : qty);
             }, 0);
-            const totalPassengers = totalPassengersFromTax > 0 ? totalPassengersFromTax : (input?.passengers?.length || 0);
+            const totalPassengers =
+                totalPassengersFromTax > 0 ? totalPassengersFromTax : input?.passengers?.length || 0;
 
             const perPassengerAdminMarkup = Number(adminMarkupValue || 0);
             const perPassengerAgencyMarkup = Number(agencyMarkupValue || 0);
@@ -229,6 +232,20 @@ export class PnrRepository {
         return `Total Passengers: ${total} (Adults: ${counts.ADT}, Children: ${counts.CNN}, Infants: ${counts.INF})`;
     }
 
+    async checkFlight(pnrNumber: string): Promise<PnrFlightDetailEntity[]> {
+        const pnrRepo = this.dataSource.getRepository(PnrEntity);
+        const FlightRepo = this.dataSource.getRepository(PnrFlightDetailEntity);
+
+        const pnr = await pnrRepo.findOne({ where: { pnrNumber } });
+        if (!pnr) {
+            throw new NotFoundException(`PNR with number "${pnrNumber}" not found.`);
+        }
+
+        const passengers = await FlightRepo.find({ where: { pnrId: pnr.id } });
+
+        return passengers;
+    }
+
     async getPnrByNumber(pnrNumber: string, user?: any): Promise<any> {
         const pnrRepo = this.dataSource.getRepository(PnrEntity);
 
@@ -244,13 +261,8 @@ export class PnrRepository {
             .getOne()) as any;
 
         if (result && result.baggageDetails) {
-            const allDetailLines = result.baggageDetails
-                .map((b) => b.detail?.baggageData)
-                .filter(Boolean)
-                .flatMap((details: string[]) => details);
-            const baggageMaps = parseSectorBaggage(allDetailLines);
+            result.baggage = processBaggageDetails(result.baggageDetails);
             delete result.baggageDetails;
-            result.baggage = baggageMaps;
         }
         if (result?.flights?.length) {
             result.flights = result.flights.map(({ id, createdAt, updatedAt, pnrId, ...rest }) => rest);
@@ -302,5 +314,19 @@ export class PnrRepository {
     async getAllPnr(): Promise<PnrEntity[]> {
         const pnrRepo = this.dataSource.getRepository(PnrEntity);
         return await pnrRepo.find();
+    }
+    async getAllPnrByUser(userId: string, limit: number, offset: number, user?: any): Promise<PnrEntity[]> {
+        const results = await buildPnrQuery(this.dataSource, { userId, limit, offset });
+        return results.map((r) => cleanPnr(r, user));
+    }
+
+    async getAllPnrByAgency(agencyId: string, limit: number, offset: number, user?: any): Promise<PnrEntity[]> {
+        const agentRepo = this.dataSource.getRepository(Agent);
+        const agents = await agentRepo.find({ where: { agencyId } });
+        const agentIds = agents.map((a) => a.id);
+        if (!agentIds.length) return [];
+
+        const results = await buildPnrQuery(this.dataSource, { agentIds, limit, offset });
+        return results.map((r) => cleanPnr(r, user));
     }
 }

@@ -1,6 +1,8 @@
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { PnrEntity } from '@/pnr/pnr.entity';
 import { PnrStatus } from '@/common/enum/pnr.enum';
+import { processBaggageDetails } from '@/common/utils/baggage.util';
+import { processTaxesByRole } from '@/common/utils/taxes.util';
 
 export async function PnrUtil(pnrNumber: string, pnrRepository: Repository<PnrEntity>): Promise<string | null> {
     const pnr = await pnrRepository.findOne({
@@ -26,8 +28,73 @@ export async function PNRBookingsUtil(
     await pnrRepository.save(pnr);
     return pnr;
 }
+
 export function cleanArray<T extends { id?: any; createdAt?: any; updatedAt?: any; pnrId?: any }>(
     arr: T[]
 ): Omit<T, 'id' | 'createdAt' | 'updatedAt' | 'pnrId'>[] {
-    return arr.map(({ id, createdAt, updatedAt, pnrId, ...rest }) => rest);
+    return arr.map((item) => {
+        const copy = { ...item };
+        delete copy.id;
+        delete copy.createdAt;
+        delete copy.updatedAt;
+        delete copy.pnrId;
+        return copy;
+    });
+}
+
+export async function buildPnrQuery(
+    dataSource: DataSource,
+    { userId, agentIds, limit, offset }: { userId?: string; agentIds?: string[]; limit: number; offset: number }
+) {
+    const qb = dataSource
+        .getRepository(PnrEntity)
+        .createQueryBuilder('pnr')
+        .leftJoinAndMapMany('pnr.passengers', 'pnr_passengers', 'passengers', 'passengers.pnr_id = pnr.id')
+        .leftJoinAndMapMany('pnr.flights', 'pnr_flight_details', 'flights', 'flights.pnr_id = pnr.id')
+        .leftJoinAndMapOne('pnr.contactDetails', 'pnr_contact_details', 'contact', 'contact.pnr_id = pnr.id')
+        .leftJoinAndMapOne('pnr.price', 'pnr_price', 'price', 'price.pnr_id = pnr.id')
+        .leftJoinAndMapMany('pnr.baggageDetails', 'pnr_baggage_details', 'baggage', 'baggage.pnr_id = pnr.id')
+        .leftJoinAndMapMany('pnr.taxes', 'pnr_taxes', 'taxes', 'taxes.pnr_id = pnr.id')
+        .take(limit)
+        .skip(offset)
+        .orderBy('pnr.createdAt', 'DESC');
+
+    if (userId) {
+        qb.where('pnr.user_id = :userId', { userId });
+    } else if (agentIds?.length) {
+        qb.where('pnr.user_id IN (:...agentIds)', { agentIds });
+    }
+
+    return await qb.getMany();
+}
+
+export function cleanPnr(result: any, user?: any) {
+    if (result.baggageDetails) {
+        result.baggageDetails = processBaggageDetails(result.baggageDetails);
+        delete result.baggageDetails;
+    }
+
+    if (result?.flights?.length) {
+        result.flights = result.flights.map(({ id, createdAt, updatedAt, pnrId, ...rest }) => rest);
+    }
+
+    if (result?.contactDetails) {
+        const { id, createdAt, updatedAt, pnrId, ...cleanContact } = result.contactDetails;
+        result.contactDetails = cleanContact;
+    }
+
+    if (result?.price) {
+        const { id, createdAt, updatedAt, pnrId, ...cleanPrice } = result.price;
+        result.price = cleanPrice;
+    }
+
+    if (result?.passengers?.length) {
+        result.passengers = result.passengers.map(({ id, createdAt, updatedAt, pnrId, ...rest }) => rest);
+    }
+
+    if (result?.taxes) {
+        result.taxes = processTaxesByRole(result.taxes, user?.role);
+    }
+
+    return result;
 }

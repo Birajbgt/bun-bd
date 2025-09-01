@@ -27,9 +27,28 @@ export class AgentRepository {
                 skip: offset,
                 take: limit,
                 select: ['id', 'name', 'email', 'nationality', 'phone'],
+                order: { createdAt: 'DESC' },
             });
         } catch (error) {
             this.logger.error('Error fetching agents:', error);
+            throw error;
+        }
+    }
+    async getAllAgentByAgency(
+        agencyId: string,
+        limit: number,
+        offset: number
+    ): Promise<[agents: Agent[], total: number]> {
+        try {
+            const agentRepo = this.dataSource.getRepository(Agent);
+            return await agentRepo.findAndCount({
+                where: { agencyId },
+                skip: offset,
+                take: limit,
+                select: ['id', 'name', 'email', 'nationality', 'phone'],
+            });
+        } catch (error) {
+            this.logger.error(`Error fetching agents for agency ${agencyId}:`, error);
             throw error;
         }
     }
