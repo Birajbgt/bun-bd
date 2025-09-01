@@ -419,6 +419,7 @@ input Price {
 type Query {
   getAgency: AgencyEntity!
   getAgencyById(id: String!): AgencyEntity!
+  getAgent: AgentEntity!
   getAgentById(id: String!): AgentEntity!
   getAirports(input: AirportInputDto!): PaginatedAirportsDto!
   getAllAgencies(limit: Float!, offset: Float!): [AgencyEntity!]!
