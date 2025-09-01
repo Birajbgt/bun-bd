@@ -1,5 +1,5 @@
 import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
-import { CommissionService } from './commission.service';
+import { CommissionService } from '@/commission/commission.service';
 import {
     CreateCommissionRequest,
     CreateCommissionResponse,
@@ -7,7 +7,7 @@ import {
     GetCommissionByIdResponse,
     UpdateCommissionRequest,
     UpdateCommissionResponse,
-} from './commission.schema';
+} from '@/commission/commission.schema';
 import { Logger } from '@nestjs/common';
 
 @Resolver()

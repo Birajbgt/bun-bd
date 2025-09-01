@@ -8,7 +8,7 @@ import {
     UpdateAgencyMarkupInput,
     UpdateAgencyMarkupLimitInput,
 } from '@/agency/agency.schema';
-import { InternalServerErrorException, Logger, UseGuards } from '@nestjs/common';
+import { InternalServerErrorException, Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { AgencyEntity } from '@/agency/agency.entity';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 
@@ -70,6 +70,25 @@ export class AgencyResolver {
             this.logger.error('Error fetching agency by id:', error);
             throw error;
         }
+    }
+
+    @Query(() => AgencyEntity)
+    @UseGuards(JwtAuthGuard)
+    async getAgency(@Context() context: { req: any }): Promise<GetAgencyByIdResponse> {
+        const { req } = context;
+        const userId = req.user.id;
+
+        const res = await this.service.getAgencyById(userId);
+        if (!res) {
+            this.logger.error(`Agency not found with id from token: ${userId}`);
+            throw new UnauthorizedException('Agency not found');
+        }
+
+        return {
+            success: true,
+            message: 'Agency fetched successfully',
+            agency: res,
+        };
     }
     @Mutation(() => AgencyEntity)
     async updateAgencyMarkup(

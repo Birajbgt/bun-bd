@@ -243,7 +243,7 @@ export class AuthService {
         try {
             const sendEmail = await this.tokenService.generateOtp(user.id, user.email, role);
             this.logger.log(`Sending email to ${sendEmail}`);
-            return { message: 'Email sent successfully' };
+            return 'Email sent successfully';
         } catch (error) {
             this.logger.warn(`Initiate for email ${email}`);
             this.logger.error(error);
