@@ -168,6 +168,7 @@ input CreateAgentRequest {
   dateOfBirth: String!
   email: String!
   firstName: String!
+  gender: UserGender!
   lastName: String!
   middleName: String
   nationality: String!
