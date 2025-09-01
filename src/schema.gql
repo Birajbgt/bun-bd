@@ -403,6 +403,7 @@ input Price {
 }
 
 type Query {
+  getAgency: AgencyEntity!
   getAgencyById(id: String!): AgencyEntity!
   getAgentById(id: String!): Agent!
   getAirports(input: AirportInputDto!): PaginatedAirportsDto!
