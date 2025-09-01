@@ -53,6 +53,11 @@ export abstract class CommonUserEntity extends CommonEntity {
     isEmailVerified?: boolean;
 
     @Field(() => Boolean)
+    @Column({ name: 'is_blocked', type: 'boolean', nullable: false, default: false })
+    @IsOptional()
+    isBlocked?: boolean;
+
+    @Field(() => Boolean)
     @Column({ name: 'is_phone_verified', type: 'boolean', nullable: false, default: false })
     @IsOptional()
     isPhoneVerified?: boolean;

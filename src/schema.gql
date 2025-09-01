@@ -8,6 +8,7 @@ type AdminEntity {
   dateOfBirth: Float
   email: String!
   gender: UserGender
+  isBlocked: Boolean!
   isEmailVerified: Boolean!
   isPhoneVerified: Boolean!
   name: String!
@@ -34,6 +35,7 @@ type AgencyEntity {
   dateOfBirth: Float
   email: String!
   gender: UserGender
+  isBlocked: Boolean!
   isEmailVerified: Boolean!
   isPhoneVerified: Boolean!
   licenseNumber: String!
@@ -52,6 +54,7 @@ type AgentEntity {
   email: String!
   firstName: String!
   gender: UserGender
+  isBlocked: Boolean!
   isEmailVerified: Boolean!
   isPhoneVerified: Boolean!
   lastName: String!
@@ -568,6 +571,7 @@ type UserEntity {
   email: String!
   firstName: String!
   gender: UserGender
+  isBlocked: Boolean!
   isEmailVerified: Boolean!
   isPhoneVerified: Boolean!
   lastName: String!
