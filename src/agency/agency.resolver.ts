@@ -107,7 +107,7 @@ export class AgencyResolver {
         return await this.service.updateAgencyMarkup(agencyId, input);
     }
     @Mutation(() => AgencyEntity)
-    async updateAdminMarkup(
+    async updateAgencyLimitMarkup(
         @Args('input') input: UpdateAgencyMarkupLimitInput,
         @Context() context: any
     ): Promise<AgencyEntity | null> {

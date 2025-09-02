@@ -442,7 +442,8 @@ type Mutation {
   loginWithGoogle(token: String!): GoogleLoginResponse!
   refreshToken(input: RefreshTokenInput!): LoginResponse!
   resetPassword(input: ValidateForgotPasswordRequest!): String!
-  updateAdminMarkup(input: UpdateAgencyMarkupLimitInput!): AgencyEntity!
+  updateAdminMarkup(input: UpdateAdminMarkupInput!): AdminEntity!
+  updateAgencyLimitMarkup(input: UpdateAgencyMarkupLimitInput!): AgencyEntity!
   updateAgencyMarkup(input: UpdateAgencyMarkupInput!): AgencyEntity!
   updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
@@ -623,6 +624,11 @@ input TwoFactorAuthInput {
   email: String!
   enable: Boolean!
   role: UserRole!
+}
+
+input UpdateAdminMarkupInput {
+  agencyMarkupValue: Float
+  userMarkupValue: Float
 }
 
 input UpdateAgencyMarkupInput {
