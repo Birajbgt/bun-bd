@@ -8,7 +8,7 @@ import {
     GetSubAdminByIdResponse,
     UpdateAdminMarkupInput,
 } from '@/admin/admin.schema';
-import { InternalServerErrorException, Logger, UseGuards } from '@nestjs/common';
+import { InternalServerErrorException, Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { CommonResponse } from '@/common/schemas/common.schema';
 
@@ -54,7 +54,7 @@ export class AdminResolver {
         }
     }
 
-    @Query(() => AdminEntity)
+    @Query(() => GetSubAdminByIdResponse)
     async getSubAdminById(@Args('id') id: string): Promise<GetSubAdminByIdResponse | null> {
         try {
             const res = await this.service.getSubAdminById(id);
@@ -94,5 +94,25 @@ export class AdminResolver {
             this.logger.error(`Error updating markups:`, error);
             throw error;
         }
+    }
+
+    @Query(() => GetSubAdminByIdResponse)
+    @UseGuards(JwtAuthGuard)
+    async getAdmin(@Context() context: { req: any }): Promise<GetSubAdminByIdResponse> {
+        const { req } = context;
+        const userId = req.user.id;
+
+        const res = await this.service.getAdminById(userId);
+        if (!res) {
+            this.logger.error(`Admin not found with id from token: ${userId}`);
+            throw new UnauthorizedException('Admin not found');
+        }
+        this.logger.log(res);
+
+        return {
+            success: true,
+            message: 'Admin fetched successfully',
+            admin: res,
+        };
     }
 }

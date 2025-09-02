@@ -60,6 +60,29 @@ export class AdminRepository {
             throw error;
         }
     }
+    async getAllAdminById(id: string): Promise<AdminEntity | null> {
+        try {
+            const adminRepo = this.dataSource.getRepository(AdminEntity);
+
+            const admin = await adminRepo.findOne({
+                where: {
+                    id,
+                },
+                select: ['id', 'name', 'email', 'phone', 'nationality', 'address', 'dateOfBirth', 'gender'],
+            });
+
+            if (!admin) {
+                this.logger.warn(`admin not found : ${id}`);
+                return null;
+            }
+
+            return admin;
+        } catch (error) {
+            this.logger.error('Error fetching sub-admin by ID:', error);
+            throw error;
+        }
+    }
+
 
     async getAdminById(id: string): Promise<AdminEntity | null> {
         try {

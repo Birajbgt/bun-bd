@@ -53,6 +53,19 @@ export class AdminService {
             throw new InternalServerErrorException('Failed to retrieve sub-admin');
         }
     }
+    async getAdminById(id: string): Promise<AdminEntity | null> {
+        try {
+            const admin = await this.repo.getAllAdminById(id);
+            if (!admin) {
+                this.logger.error('Sub-admin not found');
+                return null;
+            }
+            return admin;
+        } catch (error) {
+            this.logger.error('Error fetching sub-admin by ID:', error);
+            throw new InternalServerErrorException('Failed to retrieve sub-admin');
+        }
+    }
 
     async getAdminIdAndHashedPasswordByEmail(
         email: string

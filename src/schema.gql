@@ -364,6 +364,13 @@ type GetCommissionByIdResponse {
   success: Boolean!
 }
 
+type GetSubAdminByIdResponse {
+  admin: AdminEntity!
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
 type GetUserByIdResponse {
   errorCode: String
   message: String!
@@ -516,6 +523,7 @@ input Price {
 }
 
 type Query {
+  getAdmin: GetSubAdminByIdResponse!
   getAgency: GetAgencyByIdResponse!
   getAgencyById(id: String!): GetAgencyByIdResponse!
   getAgent: GetAgentByIdResponse!
@@ -532,7 +540,7 @@ type Query {
   getPnrRetrievalBody(input: Ticket!): JSON!
   getRevalidateBody(input: RevalidateFlightId!): GroupedItineraryResponseDto!
   getSabreRevalidateBody(input: RevalidateDto!): GroupedItineraryResponseDto!
-  getSubAdminById(id: String!): AdminEntity!
+  getSubAdminById(id: String!): GetSubAdminByIdResponse!
   getTicketDetails(input: Ticket!): JSON!
   getUser: GetUserByIdResponse!
   getUserById(id: String!): GetUserByIdResponse!
