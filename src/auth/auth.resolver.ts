@@ -10,7 +10,7 @@ import {
     VerifyTwoFactorAuthInput,
 } from '@/auth/auth.schema';
 import { AuthService } from '@/auth/auth.service';
-import { UnauthorizedException, InternalServerErrorException, Logger } from '@nestjs/common';
+import { UnauthorizedException, InternalServerErrorException, Logger, ForbiddenException } from '@nestjs/common';
 import { CommonResponse } from '@/common/schemas/common.schema';
 
 @Resolver()
@@ -30,7 +30,7 @@ export class AuthResolver {
                 refreshToken: token.refreshToken,
             };
         } catch (error) {
-            if (error instanceof UnauthorizedException) {
+            if (error instanceof UnauthorizedException || error instanceof ForbiddenException) {
                 throw error;
             }
             this.logger.error('Unexpected error during login:', error);
