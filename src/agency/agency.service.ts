@@ -30,10 +30,10 @@ export class AgencyService {
         }
     }
 
-    async getAllAgencies(limit: number, offset: number): Promise<{ admins: AgencyEntity[]; total: number }> {
+    async getAllAgencies(limit: number, offset: number): Promise<{ agency: AgencyEntity[]; total: number }> {
         try {
             const [agencies, total] = await this.repo.getAllAgencies(limit, offset);
-            return { admins: agencies, total };
+            return { agency: agencies, total };
         } catch (error) {
             this.logger.error('Error fetching agencies:', error);
             throw new InternalServerErrorException('Failed to retrieve agencies');

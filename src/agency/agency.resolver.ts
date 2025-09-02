@@ -44,7 +44,7 @@ export class AgencyResolver {
             return {
                 success: true,
                 message: 'Agencies fetched successfully',
-                agencies: res.admins,
+                agencies: res.agency,
                 total: res.total,
             };
         } catch (error) {

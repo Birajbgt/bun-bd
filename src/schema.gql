@@ -285,6 +285,14 @@ type GetAllCommissionsResponse {
   total: Float!
 }
 
+type GetAllUsersResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
+  total: Float!
+  users: [UserEntity!]!
+}
+
 type GetCommissionByIdResponse {
   commission: Commission
   errorCode: String
@@ -452,7 +460,7 @@ type Query {
   getAllAgents(limit: Float!, offset: Float!): [AgentEntity!]!
   getAllCommissions(limit: Float, offset: Float): GetAllCommissionsResponse!
   getAllSubAdmins(limit: Float!, offset: Float!): [AdminEntity!]!
-  getAllUsers(limit: Float!, offset: Float!): [UserEntity!]!
+  getAllUsers(limit: Float!, offset: Float!): GetAllUsersResponse!
   getCommissionById(id: String!): GetCommissionByIdResponse!
   getPNRDetails: JSON!
   getPNRDetailsByPnrId(input: Ticket!): JSON!
@@ -462,7 +470,7 @@ type Query {
   getSubAdminById(id: String!): AdminEntity!
   getTicketDetails(input: Ticket!): JSON!
   getUser: GetUserByIdResponse!
-  getUserById(id: String!): UserEntity!
+  getUserById(id: String!): GetUserByIdResponse!
   searchFlights(input: BfmRequestInput!): BFMResponse!
 }
 
