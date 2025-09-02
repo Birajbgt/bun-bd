@@ -48,6 +48,8 @@ export class AgencyRepository {
                     'email',
                     'phone',
                     'nationality',
+                    'contactPersonName',
+                    'contactPersonNumber',
                     'address',
                     'dateOfBirth',
                     'gender',

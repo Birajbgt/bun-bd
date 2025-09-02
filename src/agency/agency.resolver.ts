@@ -53,7 +53,7 @@ export class AgencyResolver {
         }
     }
 
-    @Query(() => AgencyEntity)
+    @Query(() => GetAgencyByIdResponse)
     async getAgencyById(@Args('id') id: string): Promise<GetAgencyByIdResponse | null> {
         try {
             const res = await this.service.getAgencyById(id);
@@ -72,7 +72,7 @@ export class AgencyResolver {
         }
     }
 
-    @Query(() => AgencyEntity)
+    @Query(() => GetAgencyByIdResponse)
     @UseGuards(JwtAuthGuard)
     async getAgency(@Context() context: { req: any }): Promise<GetAgencyByIdResponse> {
         const { req } = context;

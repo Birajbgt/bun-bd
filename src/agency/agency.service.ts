@@ -42,12 +42,12 @@ export class AgencyService {
 
     async getAgencyById(id: string): Promise<AgencyEntity | null> {
         try {
-            const admin = await this.repo.getAgencyById(id);
-            if (!admin) {
+            const agency = await this.repo.getAgencyById(id);
+            if (!agency) {
                 this.logger.error('Agency not found');
                 return null;
             }
-            return admin;
+            return agency;
         } catch (error) {
             this.logger.error('Error fetching agency by ID:', error);
             throw new InternalServerErrorException('Failed to retrieve agency');

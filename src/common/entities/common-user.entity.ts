@@ -16,7 +16,7 @@ import { UserGender } from '@/common/enum/user.enum';
 
 @ObjectType()
 export abstract class CommonUserEntity extends CommonEntity {
-    @Field(() => String)
+    @Field(() => String, { nullable: true })
     @Column({ name: 'email', type: 'varchar', nullable: false, unique: true })
     @IsEmail()
     @MinLength(5)
@@ -47,22 +47,22 @@ export abstract class CommonUserEntity extends CommonEntity {
     @IsPhoneNumber()
     secondaryPhone?: string;
 
-    @Field(() => Boolean)
+    @Field(() => Boolean, { nullable: true })
     @Column({ name: 'is_email_verified', type: 'boolean', nullable: false, default: false })
     @IsOptional()
     isEmailVerified?: boolean;
 
-    @Field(() => Boolean)
+    @Field(() => Boolean, { nullable: true })
     @Column({ name: 'is_blocked', type: 'boolean', nullable: false, default: false })
     @IsOptional()
     isBlocked?: boolean;
 
-    @Field(() => Boolean)
+    @Field(() => Boolean, { nullable: true })
     @Column({ name: 'is_phone_verified', type: 'boolean', nullable: false, default: false })
     @IsOptional()
     isPhoneVerified?: boolean;
 
-    @Field(() => Boolean)
+    @Field(() => Boolean, { nullable: true })
     @Column({ name: 'two_factor_enabled', type: 'boolean', nullable: false, default: false })
     @IsOptional()
     twoFactorEnabled?: boolean;

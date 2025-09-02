@@ -8,6 +8,7 @@ DROP TABLE IF EXISTS
     migrations,
     pnr_baggagedetails,
     pnr_flight_details,
+    pnr_contact_details,
     pnr_passengers,
     pnr_price
     pnr_taxes,

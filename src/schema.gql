@@ -6,18 +6,18 @@ type AdminEntity {
   address: String
   agencyMarkupValue: Float!
   dateOfBirth: Float
-  email: String!
+  email: String
   gender: UserGender
-  isBlocked: Boolean!
-  isEmailVerified: Boolean!
-  isPhoneVerified: Boolean!
+  isBlocked: Boolean
+  isEmailVerified: Boolean
+  isPhoneVerified: Boolean
   name: String!
   nationality: String
   phone: String
   role: AdminRole!
   secondaryEmail: String
   secondaryPhone: String
-  twoFactorEnabled: Boolean!
+  twoFactorEnabled: Boolean
   userMarkupValue: Float!
 }
 
@@ -27,43 +27,43 @@ enum AdminRole {
 }
 
 type AgencyEntity {
-  MarkupLimit: Float!
+  MarkupLimit: Float
   MarkupValue: Float!
   address: String
   contactPersonName: String!
   contactPersonNumber: String!
   dateOfBirth: Float
-  email: String!
+  email: String
   gender: UserGender
-  isBlocked: Boolean!
-  isEmailVerified: Boolean!
-  isPhoneVerified: Boolean!
-  licenseNumber: String!
+  isBlocked: Boolean
+  isEmailVerified: Boolean
+  isPhoneVerified: Boolean
+  licenseNumber: String
   name: String!
   nationality: String
   phone: String
   secondaryEmail: String
   secondaryPhone: String
-  twoFactorEnabled: Boolean!
+  twoFactorEnabled: Boolean
 }
 
 type AgentEntity {
   address: String
   agencyId: String!
   dateOfBirth: Float
-  email: String!
+  email: String
   firstName: String!
   gender: UserGender
-  isBlocked: Boolean!
-  isEmailVerified: Boolean!
-  isPhoneVerified: Boolean!
+  isBlocked: Boolean
+  isEmailVerified: Boolean
+  isPhoneVerified: Boolean
   lastName: String!
   middleName: String
   nationality: String
   phone: String
   secondaryEmail: String
   secondaryPhone: String
-  twoFactorEnabled: Boolean!
+  twoFactorEnabled: Boolean
 }
 
 type Airlines {
@@ -255,6 +255,13 @@ input FlightDetailsDto {
   originLocation: String!
 }
 
+type GetAgencyByIdResponse {
+  agency: AgencyEntity!
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
 type GetAllCommissionsResponse {
   commissions: [CommissionUpdate!]!
   errorCode: String
@@ -421,8 +428,8 @@ input Price {
 }
 
 type Query {
-  getAgency: AgencyEntity!
-  getAgencyById(id: String!): AgencyEntity!
+  getAgency: GetAgencyByIdResponse!
+  getAgencyById(id: String!): GetAgencyByIdResponse!
   getAgent: AgentEntity!
   getAgentById(id: String!): AgentEntity!
   getAirports(input: AirportInputDto!): PaginatedAirportsDto!
@@ -569,19 +576,19 @@ type UserEntity {
   accountType: UserAccountType!
   address: String
   dateOfBirth: Float
-  email: String!
+  email: String
   firstName: String!
   gender: UserGender
-  isBlocked: Boolean!
-  isEmailVerified: Boolean!
-  isPhoneVerified: Boolean!
+  isBlocked: Boolean
+  isEmailVerified: Boolean
+  isPhoneVerified: Boolean
   lastName: String!
   middleName: String
   nationality: String
   phone: String
   secondaryEmail: String
   secondaryPhone: String
-  twoFactorEnabled: Boolean!
+  twoFactorEnabled: Boolean
 }
 
 enum UserGender {
