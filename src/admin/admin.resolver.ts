@@ -10,6 +10,7 @@ import {
 } from '@/admin/admin.schema';
 import { InternalServerErrorException, Logger, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
+import { CommonResponse } from '@/common/schemas/common.schema';
 
 @Resolver(() => AdminEntity)
 @UseGuards(JwtAuthGuard)
@@ -71,20 +72,24 @@ export class AdminResolver {
             throw new InternalServerErrorException('Could not fetch sub-admin by id');
         }
     }
-    @Mutation(() => AdminEntity)
+    @Mutation(() => CommonResponse)
     async updateAdminMarkup(
         @Args('input') input: UpdateAdminMarkupInput,
         @Context() context: any
-    ): Promise<AdminEntity | null> {
+    ): Promise<CommonResponse | null> {
         try {
             const { req } = context;
-            const adminId = req.user?.id; // decoded from JwtAuthGuard
+            const adminId = req.user?.id;
 
             if (!adminId) {
                 throw new InternalServerErrorException('Admin ID not found in request');
             }
 
-            return await this.service.updateMarkup(adminId, input);
+            await this.service.updateMarkup(adminId, input);
+            return {
+                success: true,
+                message: 'Admin markups updated successfully',
+            };
         } catch (error) {
             this.logger.error(`Error updating markups:`, error);
             throw new InternalServerErrorException('Could not update admin markups');

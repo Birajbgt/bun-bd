@@ -442,7 +442,7 @@ type Mutation {
   loginWithGoogle(token: String!): GoogleLoginResponse!
   refreshToken(input: RefreshTokenInput!): LoginResponse!
   resetPassword(input: ValidateForgotPasswordRequest!): String!
-  updateAdminMarkup(input: UpdateAdminMarkupInput!): AdminEntity!
+  updateAdminMarkup(input: UpdateAdminMarkupInput!): CommonResponse!
   updateAgencyLimitMarkup(input: UpdateAgencyMarkupLimitInput!): AgencyEntity!
   updateAgencyMarkup(input: UpdateAgencyMarkupInput!): AgencyEntity!
   updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
