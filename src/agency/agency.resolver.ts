@@ -34,7 +34,7 @@ export class AgencyResolver {
         }
     }
 
-    @Query(() => [AgencyEntity])
+    @Query(() => GetAllAgenciesResponse)
     async getAllAgencies(
         @Args('limit') limit: number,
         @Args('offset') offset: number
@@ -44,7 +44,7 @@ export class AgencyResolver {
             return {
                 success: true,
                 message: 'Agencies fetched successfully',
-                agencies: res.admins,
+                agencies: res.agency,
                 total: res.total,
             };
         } catch (error) {

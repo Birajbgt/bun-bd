@@ -30,10 +30,10 @@ export class AgencyService {
         }
     }
 
-    async getAllAgencies(limit: number, offset: number): Promise<{ admins: AgencyEntity[]; total: number }> {
+    async getAllAgencies(limit: number, offset: number): Promise<{ agency: any; total: number }> {
         try {
             const [agencies, total] = await this.repo.getAllAgencies(limit, offset);
-            return { admins: agencies, total };
+            return { agency: agencies, total };
         } catch (error) {
             this.logger.error('Error fetching agencies:', error);
             throw new InternalServerErrorException('Failed to retrieve agencies');
@@ -42,12 +42,12 @@ export class AgencyService {
 
     async getAgencyById(id: string): Promise<AgencyEntity | null> {
         try {
-            const admin = await this.repo.getAgencyById(id);
-            if (!admin) {
+            const agency = await this.repo.getAgencyById(id);
+            if (!agency) {
                 this.logger.error('Agency not found');
                 return null;
             }
-            return admin;
+            return agency;
         } catch (error) {
             this.logger.error('Error fetching agency by ID:', error);
             throw new InternalServerErrorException('Failed to retrieve agency');
@@ -91,7 +91,7 @@ export class AgencyService {
         // Check that the new markup does not exceed the limit
         if (input.MarkupValue !== undefined && input.MarkupValue > agency.MarkupLimit) {
             throw new InternalServerErrorException(
-                `Markup value (${input.MarkupValue}) exceeds agency limit (${agency.MarkupLimit})`,
+                `Markup value (${input.MarkupValue}) exceeds agency limit (${agency.MarkupLimit})`
             );
         }
 

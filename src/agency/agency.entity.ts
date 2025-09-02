@@ -30,7 +30,7 @@ export class AgencyEntity extends CommonUserEntity {
     @MaxLength(50)
     contactPersonNumber: string;
 
-    @Field(() => Number)
+    @Field(() => Number, { nullable: true })
     @Column({ name: 'markup_value', type: 'float', nullable: true, default: 0 })
     MarkupValue?: number;
 

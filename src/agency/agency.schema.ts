@@ -11,6 +11,7 @@ import {
 } from 'class-validator';
 import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
 import { AgencyEntity } from '@/agency/agency.entity';
+import { AgentEntity } from '@/agent/agent.entity';
 
 @InputType()
 export class CreateAgencyRequest {
@@ -66,8 +67,14 @@ export class CreateAgencyResponse extends CommonResponse {
 
 @ObjectType()
 export class GetAllAgenciesResponse extends PaginationResponse {
-    @Field(() => [AgencyEntity])
-    agencies: AgencyEntity[];
+    @Field(() => [AgencyWithAgentCount])
+    agencies: AgencyWithAgentCount[];
+}
+
+@ObjectType()
+export class AgencyWithAgentCount extends AgencyEntity {
+    @Field(() => Number)
+    agentCount: number;
 }
 
 @ObjectType()

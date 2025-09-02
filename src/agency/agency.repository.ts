@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { AgencyEntity } from '@/agency/agency.entity';
 import { DataSource } from 'typeorm';
 import { UpdateAgencyMarkupInput } from '@/agency/agency.schema';
+import { AgentEntity } from '@/agent/agent.entity';
 
 @Injectable()
 export class AgencyRepository {
@@ -21,16 +22,46 @@ export class AgencyRepository {
         }
     }
 
-    async getAllAgencies(limit: number, offset: number): Promise<[agencies: AgencyEntity[], total: number]> {
+    async getAllAgencies(
+        limit: number,
+        offset: number
+    ): Promise<[(AgencyEntity & { agents: AgentEntity[] })[], number]> {
         try {
             const agencyRepo = this.dataSource.getRepository(AgencyEntity);
-            return await agencyRepo.findAndCount({
+            const agentRepo = this.dataSource.getRepository(AgentEntity);
+
+            const [agencies, total] = await agencyRepo.findAndCount({
                 skip: offset,
                 take: limit,
-                select: ['id', 'name', 'email', 'nationality', 'phone'],
+                select: [
+                    'id',
+                    'name',
+                    'email',
+                    'nationality',
+                    'phone',
+                    'contactPersonName',
+                    'contactPersonNumber',
+                    'createdAt',
+                    'MarkupLimit',
+                    'MarkupValue',
+                    'licenseNumber',
+                ],
             });
+
+            const agenciesWithAgents = await Promise.all(
+                agencies.map(async (agency) => {
+                    const [agents, agentCount] = await agentRepo.findAndCount({
+                        where: { agencyId: agency.id },
+                        select: ['id', 'firstName', 'middleName', 'lastName', 'email', 'nationality', 'phone'],
+                    });
+                    return Object.assign(agency, { agents, agentCount });
+                })
+            );
+            this.logger.log('agencies', agenciesWithAgents);
+
+            return [agenciesWithAgents, total];
         } catch (error) {
-            this.logger.error('Error fetching agencies:', error);
+            this.logger.error('Error fetching agencies with agents:', error);
             throw error;
         }
     }
