@@ -26,7 +26,17 @@ export class AgentRepository {
             return await agentRepo.findAndCount({
                 skip: offset,
                 take: limit,
-                select: ['id', 'firstName', 'middleName', 'lastName', 'email', 'nationality', 'phone'],
+                select: [
+                    'id',
+                    'firstName',
+                    'middleName',
+                    'lastName',
+                    'email',
+                    'nationality',
+                    'phone',
+                    'address',
+                    'createdAt',
+                ],
                 order: { createdAt: 'DESC' },
             });
         } catch (error) {
@@ -71,6 +81,8 @@ export class AgentRepository {
                     'address',
                     'dateOfBirth',
                     'gender',
+                    'agencyId',
+                    'createdAt'
                 ],
             });
 

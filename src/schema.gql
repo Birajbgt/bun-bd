@@ -5,9 +5,11 @@
 type AdminEntity {
   address: String
   agencyMarkupValue: Float!
+  createdAt: Float!
   dateOfBirth: Float
   email: String
   gender: UserGender
+  id: ID!
   isBlocked: Boolean
   isEmailVerified: Boolean
   isPhoneVerified: Boolean
@@ -32,9 +34,11 @@ type AgencyEntity {
   address: String
   contactPersonName: String!
   contactPersonNumber: String!
+  createdAt: Float!
   dateOfBirth: Float
   email: String
   gender: UserGender
+  id: ID!
   isBlocked: Boolean
   isEmailVerified: Boolean
   isPhoneVerified: Boolean
@@ -50,10 +54,12 @@ type AgencyEntity {
 type AgentEntity {
   address: String
   agencyId: String!
+  createdAt: Float!
   dateOfBirth: Float
   email: String
   firstName: String!
   gender: UserGender
+  id: ID!
   isBlocked: Boolean
   isEmailVerified: Boolean
   isPhoneVerified: Boolean
@@ -119,7 +125,9 @@ type Commission {
   airline: String!
   code: String!
   commissionPercentage: Float!
+  createdAt: Float!
   discount: String
+  id: ID!
   ktmOriginPercentage: Float
 }
 
@@ -257,6 +265,13 @@ input FlightDetailsDto {
 
 type GetAgencyByIdResponse {
   agency: AgencyEntity!
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+type GetAgentByIdResponse {
+  agent: AgentEntity!
   errorCode: String
   message: String!
   success: Boolean!
@@ -430,7 +445,7 @@ input Price {
 type Query {
   getAgency: GetAgencyByIdResponse!
   getAgencyById(id: String!): GetAgencyByIdResponse!
-  getAgent: AgentEntity!
+  getAgent: GetAgentByIdResponse!
   getAgentById(id: String!): AgentEntity!
   getAirports(input: AirportInputDto!): PaginatedAirportsDto!
   getAllAgencies(limit: Float!, offset: Float!): [AgencyEntity!]!
@@ -575,10 +590,12 @@ enum UserAccountType {
 type UserEntity {
   accountType: UserAccountType!
   address: String
+  createdAt: Float!
   dateOfBirth: Float
   email: String
   firstName: String!
   gender: UserGender
+  id: ID!
   isBlocked: Boolean
   isEmailVerified: Boolean
   isPhoneVerified: Boolean

@@ -91,7 +91,7 @@ export class AgentResolver {
             throw error;
         }
     }
-    @Query(() => AgentEntity)
+    @Query(() => GetAgentByIdResponse)
     @UseGuards(JwtAuthGuard)
     async getAgent(@Context() context: { req: any }): Promise<GetAgentByIdResponse> {
         const { req } = context;
