@@ -1,6 +1,11 @@
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { AgencyEntity } from '@/agency/agency.entity';
-import { CreateAgencyRequest, UpdateAgencyMarkupInput, UpdateAgencyMarkupLimitInput } from '@/agency/agency.schema';
+import {
+    AgencyWithAgent,
+    CreateAgencyRequest,
+    UpdateAgencyMarkupInput,
+    UpdateAgencyMarkupLimitInput,
+} from '@/agency/agency.schema';
 import { AgencyRepository } from '@/agency/agency.repository';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
 import { plainToInstance } from 'class-transformer';
@@ -40,14 +45,14 @@ export class AgencyService {
         }
     }
 
-    async getAgencyById(id: string): Promise<AgencyEntity | null> {
+    async getAgencyById(id: string): Promise<AgencyWithAgent | null> {
         try {
-            const admin = await this.repo.getAgencyById(id);
-            if (!admin) {
+            const agency = await this.repo.getAgencyById(id);
+            if (!agency) {
                 this.logger.error('Agency not found');
                 return null;
             }
-            return admin;
+            return agency;
         } catch (error) {
             this.logger.error('Error fetching agency by ID:', error);
             throw new InternalServerErrorException('Failed to retrieve agency');
@@ -91,7 +96,7 @@ export class AgencyService {
         // Check that the new markup does not exceed the limit
         if (input.MarkupValue !== undefined && input.MarkupValue > agency.MarkupLimit) {
             throw new InternalServerErrorException(
-                `Markup value (${input.MarkupValue}) exceeds agency limit (${agency.MarkupLimit})`,
+                `Markup value (${input.MarkupValue}) exceeds agency limit (${agency.MarkupLimit})`
             );
         }
 

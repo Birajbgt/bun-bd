@@ -61,6 +61,7 @@ export class AgencyResolver {
                 this.logger.error('Agency not found with id: ' + id + '');
                 return null;
             }
+            this.logger.log(res);
             return {
                 success: true,
                 message: 'Agency fetched successfully',
@@ -83,6 +84,7 @@ export class AgencyResolver {
             this.logger.error(`Agency not found with id from token: ${userId}`);
             throw new UnauthorizedException('Agency not found');
         }
+        this.logger.log(res);
 
         return {
             success: true,
@@ -95,18 +97,14 @@ export class AgencyResolver {
         @Args('input') input: UpdateAgencyMarkupInput,
         @Context() context: any
     ): Promise<AgencyEntity | null> {
-        try {
-            const { req } = context;
-            const agencyId = req.user?.id;
+        const { req } = context;
+        const agencyId = req.user?.id;
 
-            if (!agencyId) {
-                throw new InternalServerErrorException('Admin ID not found in request');
-            }
-
-            return await this.service.updateAgencyMarkup(agencyId, input);
-        } catch (error) {
-            throw error;
+        if (!agencyId) {
+            throw new InternalServerErrorException('Admin ID not found in request');
         }
+
+        return await this.service.updateAgencyMarkup(agencyId, input);
     }
     @Mutation(() => AgencyEntity)
     async updateAdminMarkup(

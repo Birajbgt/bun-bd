@@ -51,6 +51,31 @@ type AgencyEntity {
   twoFactorEnabled: Boolean
 }
 
+type AgencyWithAgent {
+  MarkupLimit: Float
+  MarkupValue: Float
+  address: String
+  agentCount: Float!
+  agents: [AgentEntity!]!
+  contactPersonName: String!
+  contactPersonNumber: String!
+  createdAt: Float!
+  dateOfBirth: Float
+  email: String
+  gender: UserGender
+  id: ID!
+  isBlocked: Boolean
+  isEmailVerified: Boolean
+  isPhoneVerified: Boolean
+  licenseNumber: String
+  name: String!
+  nationality: String
+  phone: String
+  secondaryEmail: String
+  secondaryPhone: String
+  twoFactorEnabled: Boolean
+}
+
 type AgencyWithAgentCount {
   MarkupLimit: Float
   MarkupValue: Float
@@ -288,7 +313,7 @@ input FlightDetailsDto {
 }
 
 type GetAgencyByIdResponse {
-  agency: AgencyEntity!
+  agency: AgencyWithAgent!
   errorCode: String
   message: String!
   success: Boolean!

@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { AgencyEntity } from '@/agency/agency.entity';
 import { DataSource } from 'typeorm';
-import { UpdateAgencyMarkupInput } from '@/agency/agency.schema';
+import { AgencyWithAgent, UpdateAgencyMarkupInput } from '@/agency/agency.schema';
 import { AgentEntity } from '@/agent/agent.entity';
 
 @Injectable()
@@ -68,15 +68,13 @@ export class AgencyRepository {
             throw error;
         }
     }
-
-    async getAgencyById(id: string): Promise<AgencyEntity | null> {
+    async getAgencyById(id: string): Promise<AgencyWithAgent | null> {
         try {
             const agencyRepo = this.dataSource.getRepository(AgencyEntity);
-            // const agentRepo = this.dataSource.getRepository(AgentEntity);
+            const agentRepo = this.dataSource.getRepository(AgentEntity);
+
             const agency = await agencyRepo.findOne({
-                where: {
-                    id,
-                },
+                where: { id },
                 select: [
                     'id',
                     'name',
@@ -99,18 +97,33 @@ export class AgencyRepository {
                 this.logger.warn(`Agency not found with ID: ${id}`);
                 return null;
             }
-            // const [agents, agentCount] = await agentRepo.findAndCount({
-            //     where: { agencyId: agency.id },
-            //     select: ['id', 'firstName', 'middleName', 'lastName', 'email', 'nationality', 'phone','createdAt',],
-            // });
-            // return Object.assign(agency, { agents, agentCount });
-            return agency;
+
+            const [agents, agentCount] = await agentRepo.findAndCount({
+                where: { agencyId: agency.id },
+                select: [
+                    'id',
+                    'firstName',
+                    'middleName',
+                    'lastName',
+                    'email',
+                    'nationality',
+                    'phone',
+                    'createdAt',
+                    'agencyId',
+                ],
+            });
+
+            const agencyWithAgent = new AgencyWithAgent();
+            Object.assign(agencyWithAgent, agency);
+            agencyWithAgent.agents = agents;
+            agencyWithAgent.agentCount = agentCount;
+
+            return agencyWithAgent;
         } catch (error) {
             this.logger.error('Error fetching agency by ID:', error);
             throw error;
         }
     }
-
     async getAgencyIdAndHashedPasswordByEmail(
         email: string
     ): Promise<Pick<AgencyEntity, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {

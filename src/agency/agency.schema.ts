@@ -78,9 +78,18 @@ export class AgencyWithAgentCount extends AgencyEntity {
 }
 
 @ObjectType()
+export class AgencyWithAgent extends AgencyEntity {
+    @Field(() => Number)
+    agentCount: number;
+
+    @Field(() => [AgentEntity])
+    agents?: AgentEntity[];
+}
+
+@ObjectType()
 export class GetAgencyByIdResponse extends CommonResponse {
-    @Field(() => AgencyEntity)
-    agency: AgencyEntity;
+    @Field(() => AgencyWithAgent)
+    agency: AgencyWithAgent;
 }
 @InputType()
 export class UpdateAgencyMarkupInput {
