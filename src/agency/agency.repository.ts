@@ -45,6 +45,9 @@ export class AgencyRepository {
                     'MarkupLimit',
                     'MarkupValue',
                     'licenseNumber',
+                    'isEmailVerified',
+                    'isPhoneVerified',
+                    'twoFactorEnabled',
                 ],
             });
 
