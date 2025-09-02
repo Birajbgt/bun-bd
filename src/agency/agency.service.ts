@@ -43,6 +43,7 @@ export class AgencyService {
     async getAgencyById(id: string): Promise<AgencyEntity | null> {
         try {
             const agency = await this.repo.getAgencyById(id);
+            this.logger.log('Agency found', agency);
             if (!agency) {
                 this.logger.error('Agency not found');
                 return null;

@@ -72,6 +72,7 @@ export class AgencyRepository {
     async getAgencyById(id: string): Promise<AgencyEntity | null> {
         try {
             const agencyRepo = this.dataSource.getRepository(AgencyEntity);
+            // const agentRepo = this.dataSource.getRepository(AgentEntity);
             const agency = await agencyRepo.findOne({
                 where: {
                     id,
@@ -82,11 +83,15 @@ export class AgencyRepository {
                     'email',
                     'phone',
                     'nationality',
+                    'contactPersonName',
+                    'contactPersonNumber',
                     'address',
                     'dateOfBirth',
                     'gender',
                     'MarkupValue',
                     'MarkupLimit',
+                    'licenseNumber',
+                    'createdAt',
                 ],
             });
 
@@ -94,8 +99,13 @@ export class AgencyRepository {
                 this.logger.warn(`Agency not found with ID: ${id}`);
                 return null;
             }
-
+            // const [agents, agentCount] = await agentRepo.findAndCount({
+            //     where: { agencyId: agency.id },
+            //     select: ['id', 'firstName', 'middleName', 'lastName', 'email', 'nationality', 'phone','createdAt',],
+            // });
+            // return Object.assign(agency, { agents, agentCount });
             return agency;
+
         } catch (error) {
             this.logger.error('Error fetching agency by ID:', error);
             throw error;
