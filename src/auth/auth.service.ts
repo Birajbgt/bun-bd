@@ -1,4 +1,4 @@
-import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { InitiateForgotPasswordRequest, LoginInput, ValidateForgotPasswordRequest } from '@/auth/auth.schema';
 import { UserService } from '@/user/user.service';
 import { AdminService } from '@/admin/admin.service';
@@ -10,6 +10,11 @@ import { compareSync } from 'bcryptjs';
 import { TokenService } from '@/tokens/token.service';
 import { OAuth2Client } from 'google-auth-library';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
+import { ConfigService } from '@nestjs/config';
+import { AdminEntity } from '@/admin/admin.entity';
+import { AgencyEntity } from '@/agency/agency.entity';
+import { UserEntity } from '@/user/user.entity';
+import { AgentEntity } from '@/agent/agent.entity';
 
 interface AuthDetails {
     id: string;
@@ -40,9 +45,10 @@ export class AuthService {
         private readonly agentService: AgentService,
         private readonly adminService: AdminService,
         private readonly tokenService: TokenService,
-        private readonly bcryptUtil: BcryptUtil
+        private readonly bcryptUtil: BcryptUtil,
+        private configService: ConfigService
     ) {
-        this.googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+        this.googleClient = new OAuth2Client(this.configService.get<string>('GOOGLE_CLIENT_ID'));
     }
 
     async login(input: LoginInput): Promise<TokenResponse> {
@@ -61,7 +67,7 @@ export class AuthService {
 
         if (twoFactorEnabled) {
             await this.tokenService.generateAndSendTwoFactorCode(id, email, input.role);
-            throw new UnauthorizedException('Two-factor authentication required. A code has been sent to your email.');
+            throw new ForbiddenException('Two-factor authentication required. A code has been sent to your email.');
         }
 
         const accessToken = this.tokenUtil.generateAccessToken({ id, email: input.email, role: input.role });
@@ -70,15 +76,15 @@ export class AuthService {
         return { accessToken, refreshToken };
     }
 
-    async refreshToken(refreshToken: string): Promise<TokenResponse> {
+    refreshToken(refreshToken: string): TokenResponse {
         try {
             const decoded = this.tokenUtil.verifyToken(refreshToken, true);
             const { id, email, role } = decoded;
 
-            const accessToken = this.tokenUtil.generateAccessToken({ id, email, role });
+            const newAccessToken = this.tokenUtil.generateAccessToken({ id, email, role });
             const newRefreshToken = this.tokenUtil.generateRefreshToken({ id, email, role });
 
-            return { accessToken, refreshToken: newRefreshToken };
+            return { accessToken: newAccessToken, refreshToken: newRefreshToken };
         } catch (error) {
             this.logger.error('Invalid refresh token:', error);
             throw new UnauthorizedException('Invalid refresh token');
@@ -165,13 +171,16 @@ export class AuthService {
             email: user.email,
         };
     }
+
     async validateGoogleToken(idToken: string): Promise<GoogleResponse> {
         try {
             const ticket = await this.googleClient.verifyIdToken({
                 idToken,
-                audience: process.env.GOOGLE_CLIENT_ID,
+                audience: this.configService.get<string>('GOOGLE_CLIENT_ID'),
             });
+
             const payload = ticket.getPayload();
+
             if (!payload || !payload.email) {
                 throw new Error('Invalid Google token or email not returned');
             }
@@ -179,9 +188,11 @@ export class AuthService {
             if (!email_verified) {
                 throw new Error('Email not verified');
             }
-            const user = await this.userService.findByEmail(email);
+
+            const user: UserEntity | null = await this.userService.findByEmail(email);
+
             if (user) {
-                if ('isBlocked' in user && user.isBlocked) {
+                if ('isBlocked' in user && user?.isBlocked) {
                     throw new Error('User is blocked');
                 }
 
@@ -197,18 +208,21 @@ export class AuthService {
                     user: userPayload,
                 };
             }
-            const newUser = await this.userService.create({
+
+            const newUser: UserEntity = await this.userService.create({
                 email,
                 firstName: given_name,
                 lastName: family_name,
                 accountType: UserAccountType.GOOGLE,
                 hashedPassword: 'GOOGLE_ACCOUNT_USER',
             });
+
             const newUserPayload: UserTokenPayload = {
                 id: newUser.id,
                 email: newUser.email,
                 role: UserRole.USER,
             };
+
             return {
                 accessToken: this.tokenUtil.generateAccessToken(newUserPayload),
                 refreshToken: this.tokenUtil.generateRefreshToken(newUserPayload),
@@ -243,7 +257,8 @@ export class AuthService {
             const tokenData = await this.tokenService.validateOtp(token);
             const { userId, user_role } = tokenData;
 
-            let user;
+            let user: AdminEntity | AgencyEntity | AgentEntity | UserEntity | null;
+
             switch (user_role) {
                 case UserRole.ADMIN:
                     user = await this.adminService.getSubAdminById(userId);

@@ -1,7 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { User } from '@/user/user.entity';
-import { AdminEntity } from '@/admin/admin.entity';
+import { UserEntity } from '@/user/user.entity';
 
 @Injectable()
 export class UserRepository {
@@ -9,9 +8,9 @@ export class UserRepository {
 
     constructor(private readonly dataSource: DataSource) {}
 
-    async createUser(data: Partial<User>): Promise<User> {
+    async createUser(data: Partial<UserEntity>): Promise<UserEntity> {
         try {
-            const userRepo = this.dataSource.getRepository(User);
+            const userRepo = this.dataSource.getRepository(UserEntity);
             const user = userRepo.create(data);
             return await userRepo.save(user);
         } catch (error) {
@@ -20,13 +19,26 @@ export class UserRepository {
         }
     }
 
-    async getAllUsers(limit: number, offset: number): Promise<[users: User[], total: number]> {
+    async getAllUsers(limit: number, offset: number): Promise<[users: UserEntity[], total: number]> {
         try {
-            const userRepo = this.dataSource.getRepository(User);
+            const userRepo = this.dataSource.getRepository(UserEntity);
             return await userRepo.findAndCount({
                 skip: offset,
                 take: limit,
-                select: ['id', 'firstName', 'middleName', 'lastName', 'accountType', 'email', 'nationality', 'phone'],
+                select: [
+                    'id',
+                    'firstName',
+                    'middleName',
+                    'lastName',
+                    'accountType',
+                    'email',
+                    'nationality',
+                    'phone',
+                    'createdAt',
+                    'address',
+                    'dateOfBirth',
+                    'gender',
+                ],
             });
         } catch (error) {
             this.logger.error('Error fetching agents:', error);
@@ -34,9 +46,9 @@ export class UserRepository {
         }
     }
 
-    async getUserById(id: string): Promise<User | null> {
+    async getUserById(id: string): Promise<UserEntity | null> {
         try {
-            const userRepo = this.dataSource.getRepository(User);
+            const userRepo = this.dataSource.getRepository(UserEntity);
             const user = await userRepo.findOne({
                 where: {
                     id,
@@ -70,7 +82,7 @@ export class UserRepository {
 
     async updateTwoFactorStatus(id: string, enable: boolean): Promise<void> {
         try {
-            const userRepo = this.dataSource.getRepository(User);
+            const userRepo = this.dataSource.getRepository(UserEntity);
             await userRepo.update(id, { twoFactorEnabled: enable });
         } catch (error) {
             this.logger.error(`Error updating 2FA status for user ${id}:`, error);
@@ -80,9 +92,9 @@ export class UserRepository {
 
     async getUserIdAndHashedPasswordByEmail(
         email: string
-    ): Promise<Pick<User, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
+    ): Promise<Pick<UserEntity, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
         try {
-            const userRepo = this.dataSource.getRepository(User);
+            const userRepo = this.dataSource.getRepository(UserEntity);
             const user = await userRepo.findOne({
                 where: { email },
                 select: ['id', 'hashedPassword', 'twoFactorEnabled', 'email'],
@@ -97,9 +109,9 @@ export class UserRepository {
             throw error;
         }
     }
-    async findByEmail(email: string): Promise<User | null> {
+    async findByEmail(email: string): Promise<UserEntity | null> {
         try {
-            const userRepo = this.dataSource.getRepository(User);
+            const userRepo = this.dataSource.getRepository(UserEntity);
             const user = await userRepo.findOne({
                 where: { email },
             });
@@ -109,9 +121,9 @@ export class UserRepository {
             throw error;
         }
     }
-    async updatePassword(id: string, newPassword: string): Promise<User | null> {
+    async updatePassword(id: string, newPassword: string): Promise<UserEntity | null> {
         try {
-            const userRepo = this.dataSource.getRepository(User);
+            const userRepo = this.dataSource.getRepository(UserEntity);
 
             const user = await userRepo.findOne({ where: { id } });
             if (!user) {

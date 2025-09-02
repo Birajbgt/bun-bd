@@ -105,7 +105,6 @@ export class AgencyRepository {
             // });
             // return Object.assign(agency, { agents, agentCount });
             return agency;
-
         } catch (error) {
             this.logger.error('Error fetching agency by ID:', error);
             throw error;

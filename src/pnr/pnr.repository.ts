@@ -10,7 +10,7 @@ import { CreatePnrInput } from '@/pnr/pnr.schema';
 import { PnrStatus } from '@/common/enum/pnr.enum';
 import { FlightDetailDto, PnrSuccessResponseDto } from '@/pnr/dtos/pnr-response.dto';
 import { PnrPriceEntity } from '@/pnr-price/pnr-price.entity';
-import {  processBaggageDetails } from '@/common/utils/baggage.util';
+import { processBaggageDetails } from '@/common/utils/baggage.util';
 import { UserTokenPayload } from '@/common/utils/token.util';
 import { MarkupUtil } from '@/common/utils/markup.util';
 import { buildPnrQuery, cleanPnr } from '@/common/utils/pnr.util';

@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { UserService } from '@/user/user.service';
 import { UserRepository } from '@/user/user.repository';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
-import { User } from '@/user/user.entity';
+import { UserEntity } from '@/user/user.entity';
 import { CreateUserInput } from '@/user/user.schema';
 import { UserAccountType } from '@/common/enum/user.enum';
 
@@ -11,7 +11,7 @@ describe('UserService', () => {
     let repository: UserRepository;
     let bcryptUtil: BcryptUtil;
 
-    const createMockUserEntity = (overrides?: Partial<User>): User => ({
+    const createMockUserEntity = (overrides?: Partial<UserEntity>): UserEntity => ({
         id: 'mockId',
         createdAt: Date.now(),
         updatedAt: Date.now(),
@@ -102,7 +102,7 @@ describe('UserService', () => {
 
     describe('getAllUsers', () => {
         it('should return a list of users and total count', async () => {
-            const users: User[] = [createMockUserEntity({ id: 'user1', email: 'user1@example.com' })];
+            const users: UserEntity[] = [createMockUserEntity({ id: 'user1', email: 'user1@example.com' })];
             const total = 1;
 
             jest.spyOn(repository, 'getAllUsers').mockResolvedValue([users, total]);
@@ -122,7 +122,7 @@ describe('UserService', () => {
 
     describe('getUserById', () => {
         it('should return a user if found', async () => {
-            const user: User = createMockUserEntity({
+            const user: UserEntity = createMockUserEntity({
                 id: 'user1',
                 email: 'user1@example.com',
             });

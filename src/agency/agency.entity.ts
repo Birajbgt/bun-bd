@@ -12,7 +12,7 @@ export class AgencyEntity extends CommonUserEntity {
     @MaxLength(50)
     name: string;
 
-    @Field(() => String)
+    @Field(() => String, { nullable: true })
     @Column({ name: 'license_number', type: 'varchar', nullable: false })
     @MinLength(2)
     @MaxLength(50)

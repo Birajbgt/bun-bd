@@ -1,23 +1,30 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/bin/bash
+set -e
 
-# Check arguments
-[[ $# -ne 3 ]] && { echo "[ERROR] Usage: $0 <environment> <image_tag> <config_name>"; exit 1; }
+ENVIRONMENT=$1
+IMAGE_TAG=$2
 
-ENVIRONMENT="$1"
-IMAGE_TAG="$2"
-CONFIG_NAME="$3"
+if [ -z "$ENVIRONMENT" ] || [ -z "$IMAGE_TAG" ]; then
+    echo "[ERROR] Environment or image tag not provided"
+    exit 1
+fi
 
-echo "[INFO] Deploying stack gotravel_${ENVIRONMENT}"
-echo "[INFO] Using image: $IMAGE_TAG"
-echo "[INFO] Using config: $CONFIG_NAME"
+STACK_NAME="gotravel_$ENVIRONMENT"
 
-# Pull the image
-docker pull "$IMAGE_TAG" || { echo "[ERROR] Failed to pull image $IMAGE_TAG"; exit 1; }
+echo "[INFO] Deploying stack $STACK_NAME with image $IMAGE_TAG"
 
-# Remove standalone service if it exists to avoid conflicts
-echo "[INFO] Removing standalone service gotravel_${ENVIRONMENT}_backend if it exists"
-docker service rm "gotravel_${ENVIRONMENT}_backend" 2>/dev/null || true
+# Export the image tag for docker-compose
+export IMAGE_TAG="$IMAGE_TAG"
 
-# Deploy stack, updating existing services if they exist
-CONFIG_NAME="$CONFIG_NAME" IMAGE_TAG="$IMAGE_TAG" docker stack deploy --with-registry-auth --compose-file "docker/compose.${ENVIRONMENT}.yaml" "gotravel_${ENVIRONMENT}" || { echo "[ERROR] Failed to deploy stack gotravel_${ENVIRONMENT}"; exit 1; }
+# Deploy the stack
+docker stack deploy \
+    --with-registry-auth \
+    --compose-file "docker/compose.$ENVIRONMENT.yaml" \
+    "$STACK_NAME"
+
+if [ $? -eq 0 ]; then
+    echo "[INFO] Stack $STACK_NAME deployed successfully"
+else
+    echo "[ERROR] Failed to deploy stack $STACK_NAME"
+    exit 1
+fi

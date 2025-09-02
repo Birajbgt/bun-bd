@@ -120,6 +120,16 @@ export class LegDescriptionDto {
 }
 
 @ObjectType()
+export class Airlines {
+    @Field()
+    name: string;
+    @Field()
+    logo: string;
+    @Field()
+    code: string;
+}
+
+@ObjectType()
 export class GroupedItineraryResponseDto {
     @Field() statistics: number;
 
@@ -131,12 +141,21 @@ export class GroupedItineraryResponseDto {
 
     @Field(() => [SortedItineraryDto])
     sortedItineraries: SortedItineraryDto[];
+
+    @Field(() => Number, { nullable: true })
+    minPrice?: number | null;
+
+    @Field(() => Number, { nullable: true })
+    maxPrice?: number | null;
+
+    @Field(() => [Airlines], { nullable: true })
+    airlines?: Airlines[];
 }
 
 @ObjectType()
 export class BFMResponse {
     @Field(() => GroupedItineraryResponseDto, { nullable: true })
     data: GroupedItineraryResponseDto;
-    @Field( { nullable: true })
+    @Field({ nullable: true })
     hashKey: string;
 }

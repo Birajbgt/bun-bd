@@ -55,7 +55,7 @@ export class AgentRepository {
                 where: { agencyId },
                 skip: offset,
                 take: limit,
-                select: ['id', 'firstName', 'middleName', 'lastName', 'email', 'nationality', 'phone', 'createdAt'],
+                select: ['id', 'firstName', 'middleName', 'lastName', 'email', 'nationality', 'phone'],
             });
         } catch (error) {
             this.logger.error(`Error fetching agents for agency ${agencyId}:`, error);
@@ -82,7 +82,7 @@ export class AgentRepository {
                     'dateOfBirth',
                     'gender',
                     'agencyId',
-                    'createdAt'
+                    'createdAt',
                 ],
             });
 

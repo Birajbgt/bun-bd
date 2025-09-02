@@ -51,7 +51,7 @@ export class CommissionResolver {
 
     @Mutation(() => UpdateCommissionResponse)
     async updateCommission(@Args('input') input: UpdateCommissionRequest) {
-        this.logger.log('Updating commission', input );
+        this.logger.log('Updating commission', input);
 
         try {
             const { id, ...updateData } = input;
@@ -74,5 +74,4 @@ export class CommissionResolver {
             };
         }
     }
-
 }

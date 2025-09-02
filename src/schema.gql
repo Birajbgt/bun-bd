@@ -5,18 +5,21 @@
 type AdminEntity {
   address: String
   agencyMarkupValue: Float!
+  createdAt: Float!
   dateOfBirth: Float
-  email: String!
+  email: String
   gender: UserGender
-  isEmailVerified: Boolean!
-  isPhoneVerified: Boolean!
+  id: ID!
+  isBlocked: Boolean
+  isEmailVerified: Boolean
+  isPhoneVerified: Boolean
   name: String!
   nationality: String
   phone: String
   role: AdminRole!
   secondaryEmail: String
   secondaryPhone: String
-  twoFactorEnabled: Boolean!
+  twoFactorEnabled: Boolean
   userMarkupValue: Float!
 }
 
@@ -31,18 +34,21 @@ type AgencyEntity {
   address: String
   contactPersonName: String!
   contactPersonNumber: String!
+  createdAt: Float!
   dateOfBirth: Float
-  email: String!
+  email: String
   gender: UserGender
-  isEmailVerified: Boolean!
-  isPhoneVerified: Boolean!
-  licenseNumber: String!
+  id: ID!
+  isBlocked: Boolean
+  isEmailVerified: Boolean
+  isPhoneVerified: Boolean
+  licenseNumber: String
   name: String!
   nationality: String
   phone: String
   secondaryEmail: String
   secondaryPhone: String
-  twoFactorEnabled: Boolean!
+  twoFactorEnabled: Boolean
 }
 
 type AgencyWithAgentCount {
@@ -52,36 +58,48 @@ type AgencyWithAgentCount {
   agentCount: Float!
   contactPersonName: String!
   contactPersonNumber: String!
+  createdAt: Float!
   dateOfBirth: Float
-  email: String!
+  email: String
   gender: UserGender
-  isEmailVerified: Boolean!
-  isPhoneVerified: Boolean!
-  licenseNumber: String!
+  id: ID!
+  isBlocked: Boolean
+  isEmailVerified: Boolean
+  isPhoneVerified: Boolean
+  licenseNumber: String
   name: String!
   nationality: String
   phone: String
   secondaryEmail: String
   secondaryPhone: String
-  twoFactorEnabled: Boolean!
+  twoFactorEnabled: Boolean
 }
 
 type AgentEntity {
   address: String
   agencyId: String
+  createdAt: Float!
   dateOfBirth: Float
-  email: String!
+  email: String
   firstName: String!
   gender: UserGender
-  isEmailVerified: Boolean!
-  isPhoneVerified: Boolean!
+  id: ID!
+  isBlocked: Boolean
+  isEmailVerified: Boolean
+  isPhoneVerified: Boolean
   lastName: String!
   middleName: String
   nationality: String
   phone: String
   secondaryEmail: String
   secondaryPhone: String
-  twoFactorEnabled: Boolean!
+  twoFactorEnabled: Boolean
+}
+
+type Airlines {
+  code: String!
+  logo: String!
+  name: String!
 }
 
 type AirportDto {
@@ -131,7 +149,9 @@ type Commission {
   airline: String!
   code: String!
   commissionPercentage: Float!
+  createdAt: Float!
   discount: String
+  id: ID!
   ktmOriginPercentage: Float
 }
 
@@ -180,6 +200,7 @@ input CreateAgentRequest {
   dateOfBirth: String!
   email: String!
   firstName: String!
+  gender: UserGender!
   lastName: String!
   middleName: String
   nationality: String!
@@ -266,8 +287,26 @@ input FlightDetailsDto {
   originLocation: String!
 }
 
+type GetAgencyByIdResponse {
+  agency: AgencyEntity!
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+type GetAgentByIdResponse {
+  agent: AgentEntity!
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
 type GetAllAgenciesResponse {
   agencies: [AgencyWithAgentCount!]!
+  errorCode: String
+  message: String!
+  success: Boolean!
+  total: Float!
 }
 
 type GetAllCommissionsResponse {
@@ -276,6 +315,14 @@ type GetAllCommissionsResponse {
   message: String!
   success: Boolean!
   total: Float!
+}
+
+type GetAllUsersResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
+  total: Float!
+  users: [UserEntity!]!
 }
 
 type GetCommissionByIdResponse {
@@ -289,7 +336,7 @@ type GetUserByIdResponse {
   errorCode: String
   message: String!
   success: Boolean!
-  user: User!
+  user: UserEntity!
 }
 
 type GoogleLoginResponse {
@@ -303,7 +350,10 @@ type GoogleLoginResponse {
 
 type GroupedItineraryResponseDto {
   LegDescription: LegDescriptionDto!
+  airlines: [Airlines!]
+  maxPrice: Float
   messages: [MessageDto!]!
+  minPrice: Float
   sortedItineraries: [SortedItineraryDto!]!
   statistics: Float!
 }
@@ -433,15 +483,16 @@ input Price {
 }
 
 type Query {
-  getAgency: AgencyEntity!
-  getAgencyById(id: String!): AgencyEntity!
+  getAgency: GetAgencyByIdResponse!
+  getAgencyById(id: String!): GetAgencyByIdResponse!
+  getAgent: GetAgentByIdResponse!
   getAgentById(id: String!): AgencyEntity!
   getAirports(input: AirportInputDto!): PaginatedAirportsDto!
   getAllAgencies(limit: Float!, offset: Float!): GetAllAgenciesResponse!
   getAllAgents(limit: Float!, offset: Float!): [AgentEntity!]!
   getAllCommissions(limit: Float, offset: Float): GetAllCommissionsResponse!
   getAllSubAdmins(limit: Float!, offset: Float!): [AdminEntity!]!
-  getAllUsers(limit: Float!, offset: Float!): [User!]!
+  getAllUsers(limit: Float!, offset: Float!): GetAllUsersResponse!
   getCommissionById(id: String!): GetCommissionByIdResponse!
   getPNRDetails: JSON!
   getPNRDetailsByPnrId(input: Ticket!): JSON!
@@ -451,7 +502,7 @@ type Query {
   getSubAdminById(id: String!): AdminEntity!
   getTicketDetails(input: Ticket!): JSON!
   getUser: GetUserByIdResponse!
-  getUserById(id: String!): User!
+  getUserById(id: String!): GetUserByIdResponse!
   searchFlights(input: BfmRequestInput!): BFMResponse!
 }
 
@@ -571,27 +622,30 @@ type UpdateCommissionResponse {
   success: Boolean!
 }
 
-type User {
+enum UserAccountType {
+  GOOGLE
+  WEB
+}
+
+type UserEntity {
   accountType: UserAccountType!
   address: String
+  createdAt: Float!
   dateOfBirth: Float
-  email: String!
+  email: String
   firstName: String!
   gender: UserGender
-  isEmailVerified: Boolean!
-  isPhoneVerified: Boolean!
+  id: ID!
+  isBlocked: Boolean
+  isEmailVerified: Boolean
+  isPhoneVerified: Boolean
   lastName: String!
   middleName: String
   nationality: String
   phone: String
   secondaryEmail: String
   secondaryPhone: String
-  twoFactorEnabled: Boolean!
-}
-
-enum UserAccountType {
-  GOOGLE
-  WEB
+  twoFactorEnabled: Boolean
 }
 
 enum UserGender {

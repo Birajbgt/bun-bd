@@ -61,7 +61,7 @@ export class AgentResolver {
             throw new InternalServerErrorException('User role not found in request');
         }
         try {
-            const res = await this.service.getAllAgents(limit, offset,req.user);
+            const res = await this.service.getAllAgents(limit, offset, req.user);
             return {
                 success: true,
                 message: 'Agencies fetched successfully',
@@ -86,6 +86,29 @@ export class AgentResolver {
                 success: true,
                 message: 'Agent fetched successfully',
                 agent: res,
+            };
+        } catch (error) {
+            this.logger.error('Error fetching agency by id:', error);
+            throw error;
+        }
+    }
+    @Query(() => GetAgentByIdResponse)
+    @UseGuards(JwtAuthGuard)
+    async getAgent(@Context() context: { req: any }): Promise<GetAgentByIdResponse> {
+        const { req } = context;
+        const userId = req.user?.id;
+        if (!userId) {
+            throw new InternalServerErrorException('User id not found in request');
+        }
+        try {
+            const agent = await this.service.getAgentById(userId);
+            if (!agent) {
+                throw new InternalServerErrorException('Agent not found in request');
+            }
+            return {
+                success: true,
+                message: 'Agent fetched successfully',
+                agent: agent,
             };
         } catch (error) {
             this.logger.error('Error fetching agency by id:', error);

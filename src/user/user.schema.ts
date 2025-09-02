@@ -1,7 +1,7 @@
 import { Field, InputType, ObjectType } from '@nestjs/graphql';
 import { IsEmail, IsNotEmpty, IsOptional, MaxLength, MinLength } from 'class-validator';
 import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
-import { User } from '@/user/user.entity';
+import { UserEntity } from '@/user/user.entity';
 
 @InputType()
 export class CreateUserInput {
@@ -44,12 +44,12 @@ export class CreateUserResponse extends CommonResponse {
 
 @ObjectType()
 export class GetAllUsersResponse extends PaginationResponse {
-    @Field(() => [User])
-    users: User[];
+    @Field(() => [UserEntity])
+    users: UserEntity[];
 }
 
 @ObjectType()
 export class GetUserByIdResponse extends CommonResponse {
-    @Field(() => User)
-    user: User;
+    @Field(() => UserEntity)
+    user: UserEntity;
 }
