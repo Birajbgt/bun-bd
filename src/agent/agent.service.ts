@@ -2,7 +2,7 @@ import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
 import { plainToInstance } from 'class-transformer';
 import { AgentRepository } from '@/agent/agent.repository';
-import { Agent } from '@/agent/agent.entity';
+import { AgentEntity } from '@/agent/agent.entity';
 import { CreateAgentRequest } from '@/agent/agent.schema';
 import { UserRole } from '@/common/enum/user.enum';
 import { UserTokenPayload } from '@/common/utils/token.util';
@@ -20,7 +20,7 @@ export class AgentService {
         const agencyId = agency;
         try {
             const hashedPassword = await this.bcryptUtil.hashPassword(input.password);
-            const agency = plainToInstance(Agent, {
+            const agency = plainToInstance(AgentEntity, {
                 ...input,
                 dateOfBirth: input.dateOfBirth ? new Date(input.dateOfBirth).getTime() : null,
                 hashedPassword,
@@ -37,7 +37,7 @@ export class AgentService {
         limit: number,
         offset: number,
         user: UserTokenPayload
-    ): Promise<{ agents: Agent[]; total: number }> {
+    ): Promise<{ agents: AgentEntity[]; total: number }> {
         if (user.role === UserRole.ADMIN) {
             const [agents, total] = await this.repo.getAllAgents(limit, offset);
             return { agents, total };
@@ -56,7 +56,7 @@ export class AgentService {
         }
     }
 
-    async getAgentById(id: string): Promise<Agent | null> {
+    async getAgentById(id: string): Promise<AgentEntity | null> {
         try {
             const agent = await this.repo.getAgentById(id);
             if (!agent) {
@@ -72,7 +72,7 @@ export class AgentService {
 
     async getAgentIdAndPasswordHashByEmail(
         email: string
-    ): Promise<Pick<Agent, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
+    ): Promise<Pick<AgentEntity, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
         try {
             const agent = await this.repo.getAgentIdAndPasswordHashByEmail(email);
             if (!agent) {

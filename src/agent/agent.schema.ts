@@ -10,7 +10,7 @@ import {
     MinLength,
 } from 'class-validator';
 import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
-import { Agent } from '@/agent/agent.entity';
+import { AgentEntity } from '@/agent/agent.entity';
 
 @InputType()
 export class CreateAgentRequest {
@@ -79,12 +79,12 @@ export class CreateAgentResponse extends CommonResponse {
 
 @ObjectType()
 export class GetAllAgentsResponse extends PaginationResponse {
-    @Field(() => [Agent])
-    agents: Agent[];
+    @Field(() => [AgentEntity])
+    agents: AgentEntity[];
 }
 
 @ObjectType()
 export class GetAgentByIdResponse extends CommonResponse {
-    @Field(() => Agent)
-    agent: Agent;
+    @Field(() => AgentEntity)
+    agent: AgentEntity;
 }
