@@ -92,7 +92,7 @@ export class AdminResolver {
             };
         } catch (error) {
             this.logger.error(`Error updating markups:`, error);
-            throw new InternalServerErrorException('Could not update admin markups');
+            throw error;
         }
     }
 }

@@ -319,6 +319,13 @@ type GetAgencyByIdResponse {
   success: Boolean!
 }
 
+type GetAgencyResponse {
+  agency: AgencyEntity
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
 type GetAgentByIdResponse {
   agent: AgentEntity!
   errorCode: String
@@ -443,8 +450,8 @@ type Mutation {
   refreshToken(input: RefreshTokenInput!): LoginResponse!
   resetPassword(input: ValidateForgotPasswordRequest!): String!
   updateAdminMarkup(input: UpdateAdminMarkupInput!): CommonResponse!
-  updateAgencyLimitMarkup(input: UpdateAgencyMarkupLimitInput!): AgencyEntity!
-  updateAgencyMarkup(input: UpdateAgencyMarkupInput!): AgencyEntity!
+  updateAgencyLimitMarkup(input: UpdateAgencyMarkupLimitInput!): GetAgencyResponse!
+  updateAgencyMarkup(input: UpdateAgencyMarkupInput!): GetAgencyResponse!
   updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
 }

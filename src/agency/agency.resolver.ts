@@ -4,6 +4,7 @@ import {
     CreateAgencyRequest,
     CreateAgencyResponse,
     GetAgencyByIdResponse,
+    GetAgencyResponse,
     GetAllAgenciesResponse,
     UpdateAgencyMarkupInput,
     UpdateAgencyMarkupLimitInput,
@@ -92,25 +93,33 @@ export class AgencyResolver {
             agency: res,
         };
     }
-    @Mutation(() => AgencyEntity)
+    @Mutation(() => GetAgencyResponse)
     async updateAgencyMarkup(
         @Args('input') input: UpdateAgencyMarkupInput,
         @Context() context: any
-    ): Promise<AgencyEntity | null> {
+    ): Promise<GetAgencyResponse> {
         const { req } = context;
         const agencyId = req.user?.id;
 
         if (!agencyId) {
             throw new InternalServerErrorException('Admin ID not found in request');
         }
-
-        return await this.service.updateAgencyMarkup(agencyId, input);
+        try {
+            const agency = await this.service.updateAgencyMarkup(agencyId, input);
+            return {
+                success: true,
+                message: 'Markup Set Successfully',
+                agency: agency,
+            };
+        } catch (error) {
+            throw error;
+        }
     }
-    @Mutation(() => AgencyEntity)
+    @Mutation(() => GetAgencyResponse)
     async updateAgencyLimitMarkup(
         @Args('input') input: UpdateAgencyMarkupLimitInput,
         @Context() context: any
-    ): Promise<AgencyEntity | null> {
+    ): Promise<GetAgencyResponse | null> {
         const { req } = context;
         const admin = req.user?.id;
 
@@ -118,7 +127,12 @@ export class AgencyResolver {
             throw new InternalServerErrorException('Admin ID not found in request');
         }
         try {
-            return await this.service.updateAgencyMarkupLimit(admin, input);
+            const agency = await this.service.updateAgencyMarkupLimit(admin, input);
+            return {
+                success: true,
+                message: 'Markup limit Set Successfully',
+                agency: agency,
+            };
         } catch (error) {
             this.logger.error(`Error updating markups:`, error);
             throw error;

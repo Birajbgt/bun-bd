@@ -91,6 +91,13 @@ export class GetAgencyByIdResponse extends CommonResponse {
     @Field(() => AgencyWithAgent)
     agency: AgencyWithAgent;
 }
+
+@ObjectType()
+export class GetAgencyResponse extends CommonResponse {
+    @Field(() => AgencyEntity, { nullable: true })
+    agency?: AgencyEntity | null;
+}
+
 @InputType()
 export class UpdateAgencyMarkupInput {
     @Field(() => Float, { nullable: true })
