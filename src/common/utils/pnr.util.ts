@@ -58,9 +58,8 @@ export async function buildPnrQuery(
         .take(limit)
         .skip(offset)
         .orderBy('pnr.createdAt', 'DESC');
-
     if (userId) {
-        qb.where('pnr.user_id = :userId', { userId });
+        qb.where('pnr.booked_by_id = :userId', { userId });
     } else if (agentIds?.length) {
         qb.where('pnr.user_id IN (:...agentIds)', { agentIds });
     }

@@ -15,6 +15,7 @@ import { Transform, Type } from 'class-transformer';
 import { PassengerType, TripType } from '@/common/enum/pnr.enum';
 import { WarningDto } from '@/pnr/dtos/sabre-pnr-response.dto';
 import { NoDuplicatePassengers } from '@/common/validator/passenger.validator';
+import { CommonResponse } from '@/common/schemas/common.schema';
 
 @InputType()
 export class PassengerInput {
@@ -125,6 +126,7 @@ export class ContactPerson {
     phone: string;
 }
 
+@ObjectType()
 @InputType()
 export class Price {
     @Field()
@@ -173,4 +175,223 @@ export class CreatePnrOutput {
     pnrId?: string;
 
     message?: string;
+}
+
+
+@ObjectType()
+export class PassengerDto {
+    @Field()
+    createdAt: string;
+
+    @Field()
+    updatedAt: string;
+
+    @Field()
+    pnrId: string;
+
+    @Field()
+    firstName: string;
+
+    @Field({ nullable: true })
+    middleName?: string;
+
+    @Field()
+    lastName: string;
+
+    @Field()
+    passengerType: string;
+
+    @Field()
+    gender: string;
+
+    @Field()
+    dateOfBirth: string;
+
+    @Field()
+    nationality: string;
+
+    @Field()
+    passportNumber: string;
+
+    @Field()
+    passportExpire: string;
+}
+
+@ObjectType()
+export class FlightDto {
+
+    @Field()
+    createdAt: string;
+
+
+    @Field()
+    pnrId: string;
+
+    @Field()
+    airline: string;
+
+    @Field()
+    flightNumber: string;
+
+    @Field()
+    departureAirport: string;
+
+    @Field()
+    departureTerminal: string;
+
+    @Field()
+    arrivalAirport: string;
+
+    @Field()
+    arrivalTerminal: string;
+
+    @Field()
+    departureTime: string;
+
+    @Field()
+    arrivalTime: string;
+
+    @Field()
+    aircraftType: string;
+
+    @Field()
+    bookingClass: string;
+
+    @Field()
+    cabinClass: string;
+
+    @Field()
+    mealCode: string;
+
+    @Field()
+    distance: string;
+
+    @Field()
+    duration: string;
+}
+
+@ObjectType()
+export class ContactDetailsDto {
+    @Field()
+    createdAt: string;
+
+    @Field()
+    updatedAt: string;
+
+    @Field()
+    pnrId: string;
+
+    @Field()
+    firstName: string;
+
+    @Field({ nullable: true })
+    middleName?: string;
+
+    @Field()
+    lastName: string;
+
+    @Field()
+    phone: string;
+
+    @Field()
+    email: string;
+}
+
+@ObjectType()
+export class PriceDto {
+    @Field()
+    createdAt: string;
+
+    @Field()
+    updatedAt: string;
+
+    @Field()
+    pnrId: string;
+
+    @Field()
+    pnrPrice: string;
+
+    @Field()
+    adminMarkupPrice: string;
+
+    @Field()
+    agencyMarkupPrice: string;
+
+    @Field()
+    discount: string;
+
+    @Field()
+    bookingPrice: string;
+
+    @Field()
+    currency: string;
+}
+
+@ObjectType()
+export class BaggageDetailInnerDto {
+    @Field(() => [String])
+    baggageData: string[];
+}
+
+@ObjectType()
+export class BaggageDetailsDto {
+    @Field()
+    createdAt: string;
+
+    @Field()
+    updatedAt: string;
+
+    @Field()
+    pnrId: string;
+
+    @Field(() => BaggageDetailInnerDto)
+    detail: BaggageDetailInnerDto;
+}
+
+@ObjectType()
+export class PnrResponseDto {
+    @Field()
+    createdAt: string;
+
+    @Field()
+    updatedAt: string;
+
+    @Field()
+    bookedByType: string;
+
+    @Field()
+    bookedById: string;
+
+    @Field()
+    isPaid: boolean;
+
+    @Field()
+    status: string;
+
+    @Field()
+    pnrNumber: string;
+
+    @Field()
+    tripType: string;
+
+    @Field(() => [PassengerDto])
+    passengers: PassengerDto[];
+
+    @Field(() => [FlightDto])
+    flights: FlightDto[];
+
+    @Field(() => ContactDetailsDto)
+    contactDetails: ContactDetailsDto;
+
+    @Field(() => PriceDto)
+    price: PriceDto;
+
+    @Field(() => [BaggageDetailsDto])
+    baggageDetails: BaggageDetailsDto[];
+}
+
+@ObjectType()
+export class PnrResponseOutput extends CommonResponse {
+    @Field(() => [PnrResponseDto])
+    pnr?: PnrResponseDto[];
 }

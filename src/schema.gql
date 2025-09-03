@@ -156,6 +156,17 @@ type BFMResponse {
   hashKey: String
 }
 
+type BaggageDetailInnerDto {
+  baggageData: [String!]!
+}
+
+type BaggageDetailsDto {
+  createdAt: String!
+  detail: BaggageDetailInnerDto!
+  pnrId: String!
+  updatedAt: String!
+}
+
 type BaggageInfoDto {
   airlineCode: String!
   provisionType: String!
@@ -207,6 +218,17 @@ type CommonResponse {
   success: Boolean!
 }
 
+type ContactDetailsDto {
+  createdAt: String!
+  email: String!
+  firstName: String!
+  lastName: String!
+  middleName: String
+  phone: String!
+  pnrId: String!
+  updatedAt: String!
+}
+
 input ContactPerson {
   email: String!
   firstName: String!
@@ -255,7 +277,7 @@ type CreateAgentResponse {
 input CreateCommissionRequest {
   airline: String!
   code: String!
-  commissionPercentage: Float
+  commissionPercentage: Float!
   ktmOriginPercentage: Float
 }
 
@@ -350,6 +372,25 @@ input FlightDetailsDto {
   marketingAirline: String!
   operationAirline: String!
   originLocation: String!
+}
+
+type FlightDto {
+  aircraftType: String!
+  airline: String!
+  arrivalAirport: String!
+  arrivalTerminal: String!
+  arrivalTime: String!
+  bookingClass: String!
+  cabinClass: String!
+  createdAt: String!
+  departureAirport: String!
+  departureTerminal: String!
+  departureTime: String!
+  distance: String!
+  duration: String!
+  flightNumber: String!
+  mealCode: String!
+  pnrId: String!
 }
 
 type GetAgencyByIdResponse {
@@ -526,6 +567,21 @@ type PaginatedAirportsDto {
   total: Int!
 }
 
+type PassengerDto {
+  createdAt: String!
+  dateOfBirth: String!
+  firstName: String!
+  gender: String!
+  lastName: String!
+  middleName: String
+  nationality: String!
+  passengerType: String!
+  passportExpire: String!
+  passportNumber: String!
+  pnrId: String!
+  updatedAt: String!
+}
+
 type PassengerInfoDto {
   baggageInfo: [BaggageInfoDto!]!
   baseFare: Float!
@@ -562,6 +618,29 @@ enum PassengerType {
   STU
 }
 
+type PnrResponseDto {
+  baggageDetails: [BaggageDetailsDto!]!
+  bookedById: String!
+  bookedByType: String!
+  contactDetails: ContactDetailsDto!
+  createdAt: String!
+  flights: [FlightDto!]!
+  isPaid: Boolean!
+  passengers: [PassengerDto!]!
+  pnrNumber: String!
+  price: PriceDto!
+  status: String!
+  tripType: String!
+  updatedAt: String!
+}
+
+type PnrResponseOutput {
+  errorCode: String
+  message: String!
+  pnr: [PnrResponseDto!]!
+  success: Boolean!
+}
+
 input PnrSegmentInput {
   arrivalDateTime: String!
   bookingCode: String!
@@ -576,6 +655,18 @@ input PnrSegmentInput {
 input Price {
   amount: Float!
   currency: String!
+}
+
+type PriceDto {
+  adminMarkupPrice: String!
+  agencyMarkupPrice: String!
+  bookingPrice: String!
+  createdAt: String!
+  currency: String!
+  discount: String!
+  pnrId: String!
+  pnrPrice: String!
+  updatedAt: String!
 }
 
 type Query {
@@ -594,6 +685,7 @@ type Query {
   getAllUsers(limit: Float!, offset: Float!): GetAllUsersResponse!
   getCommissionById(id: String!): GetCommissionByIdResponse!
   getDiscountById(id: String!): GetDiscountByIdResponse!
+  getPNRDetail(limit: Float!, offset: Float!): PnrResponseOutput!
   getPNRDetails: JSON!
   getPNRDetailsByPnrId(input: Ticket!): JSON!
   getPnrRetrievalBody(input: Ticket!): JSON!
