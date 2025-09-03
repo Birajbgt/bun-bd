@@ -219,10 +219,8 @@ export class PassengerDto {
 
 @ObjectType()
 export class FlightDto {
-
     @Field()
     createdAt: string;
-
 
     @Field()
     pnrId: string;
@@ -300,17 +298,14 @@ export class ContactDetailsDto {
 @ObjectType()
 export class PriceDto {
     @Field()
-    createdAt: string;
+    bookingPrice: string;
 
     @Field()
-    updatedAt: string;
+    currency: string;
+}
 
-    @Field()
-    pnrId: string;
-
-    @Field()
-    pnrPrice: string;
-
+@ObjectType()
+export class AdminPriceDto {
     @Field()
     adminMarkupPrice: string;
 
@@ -319,6 +314,18 @@ export class PriceDto {
 
     @Field()
     discount: string;
+
+    @Field()
+    bookingPrice: string;
+
+    @Field()
+    currency: string;
+}
+
+@ObjectType()
+export class AgencyPriceDto {
+    @Field()
+    agencyMarkupPrice: string;
 
     @Field()
     bookingPrice: string;

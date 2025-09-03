@@ -658,15 +658,8 @@ input Price {
 }
 
 type PriceDto {
-  adminMarkupPrice: String!
-  agencyMarkupPrice: String!
   bookingPrice: String!
-  createdAt: String!
   currency: String!
-  discount: String!
-  pnrId: String!
-  pnrPrice: String!
-  updatedAt: String!
 }
 
 type Query {
