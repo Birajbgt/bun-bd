@@ -1,7 +1,8 @@
-import { Field, ID } from '@nestjs/graphql';
+import { Field, ID, ObjectType } from '@nestjs/graphql';
 import { BeforeInsert, BeforeUpdate, Column, PrimaryColumn } from 'typeorm';
 import { v4 as uuid } from 'uuid';
 
+@ObjectType()
 export abstract class CommonEntity {
     @Field(() => ID)
     @PrimaryColumn({
@@ -11,6 +12,7 @@ export abstract class CommonEntity {
     })
     id: string;
 
+    @Field()
     @Column({
         name: 'created_at',
         type: 'bigint',

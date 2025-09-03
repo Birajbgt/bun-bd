@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { Commission } from './commission.entity';
-import { CreateCommissionRequest } from './commission.schema';
+import { Commission } from '@/commission/commission.entity';
+import { CreateCommissionRequest } from '@/commission/commission.schema';
 
 @Injectable()
 export class CommissionRepository {
@@ -36,7 +36,6 @@ export class CommissionRepository {
         return { commissions, total };
     }
     async updateCommission(id: string, updateData: Partial<Commission>) {
-        console.log('Updating commission', id, updateData);
         const repo = this.dataSource.getRepository(Commission);
 
         const commission = await repo.findOneBy({ id });

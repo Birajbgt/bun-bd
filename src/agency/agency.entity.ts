@@ -12,7 +12,7 @@ export class AgencyEntity extends CommonUserEntity {
     @MaxLength(50)
     name: string;
 
-    @Field(() => String)
+    @Field(() => String, { nullable: true })
     @Column({ name: 'license_number', type: 'varchar', nullable: false })
     @MinLength(2)
     @MaxLength(50)
@@ -30,11 +30,11 @@ export class AgencyEntity extends CommonUserEntity {
     @MaxLength(50)
     contactPersonNumber: string;
 
-    @Field(() => Number)
+    @Field(() => Number, { nullable: true })
     @Column({ name: 'markup_value', type: 'float', nullable: true, default: 0 })
     MarkupValue?: number;
 
-    @Field(() => Number)
+    @Field(() => Number, { nullable: true })
     @Column({ name: 'markup_limit', type: 'float', nullable: true })
     MarkupLimit?: number;
 }

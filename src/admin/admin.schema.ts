@@ -93,3 +93,17 @@ export class UpdateAdminMarkupInput {
     @IsNumber()
     agencyMarkupValue?: number;
 }
+
+@ObjectType()
+export class AdminMarkupResponse extends CommonResponse {
+    @Field(() => AdminMarkup, { nullable: true })
+    admin?: AdminMarkup | null;
+}
+@ObjectType()
+export class AdminMarkup {
+    @Field(() => Number, { nullable: true })
+    userMarkupValue?: number;
+
+    @Field(() => Number, { nullable: true })
+    agencyMarkupValue?: number;
+}

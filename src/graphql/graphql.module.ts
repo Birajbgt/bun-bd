@@ -30,6 +30,9 @@ export type GraphqlContext = {
                     plugins: [ApolloServerPluginLandingPageLocalDefault()],
                     persistedQueries: false,
                     fieldResolverEnhancers: ['interceptors', 'guards'],
+                    subscriptions: {
+                        'graphql-ws': true,
+                    },
                     formatError: (error) => {
                         const originalError = error.extensions?.originalError as {
                             message: string | string[];

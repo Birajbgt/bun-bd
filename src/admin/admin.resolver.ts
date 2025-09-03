@@ -2,14 +2,16 @@ import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { AdminEntity } from '@/admin/admin.entity';
 import { AdminService } from '@/admin/admin.service';
 import {
+    AdminMarkupResponse,
     CreateSubAdminRequest,
     CreateSubAdminResponse,
     GetAllSubAdminsResponse,
     GetSubAdminByIdResponse,
     UpdateAdminMarkupInput,
 } from '@/admin/admin.schema';
-import { InternalServerErrorException, Logger, UseGuards } from '@nestjs/common';
+import { InternalServerErrorException, Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
+import { CommonResponse } from '@/common/schemas/common.schema';
 
 @Resolver(() => AdminEntity)
 @UseGuards(JwtAuthGuard)
@@ -53,7 +55,7 @@ export class AdminResolver {
         }
     }
 
-    @Query(() => AdminEntity)
+    @Query(() => GetSubAdminByIdResponse)
     async getSubAdminById(@Args('id') id: string): Promise<GetSubAdminByIdResponse | null> {
         try {
             const res = await this.service.getSubAdminById(id);
@@ -71,23 +73,56 @@ export class AdminResolver {
             throw new InternalServerErrorException('Could not fetch sub-admin by id');
         }
     }
-    @Mutation(() => AdminEntity)
+    @Mutation(() => CommonResponse)
     async updateAdminMarkup(
         @Args('input') input: UpdateAdminMarkupInput,
         @Context() context: any
-    ): Promise<AdminEntity | null> {
+    ): Promise<CommonResponse | null> {
         try {
             const { req } = context;
-            const adminId = req.user?.id; // decoded from JwtAuthGuard
+            const adminId = req.user?.id;
 
             if (!adminId) {
                 throw new InternalServerErrorException('Admin ID not found in request');
             }
 
-            return await this.service.updateMarkup(adminId, input);
+            await this.service.updateMarkup(adminId, input);
+            return {
+                success: true,
+                message: 'Admin markups updated successfully',
+            };
         } catch (error) {
             this.logger.error(`Error updating markups:`, error);
-            throw new InternalServerErrorException('Could not update admin markups');
+            throw error;
         }
+    }
+
+    @Query(() => GetSubAdminByIdResponse)
+    @UseGuards(JwtAuthGuard)
+    async getAdmin(@Context() context: { req: any }): Promise<GetSubAdminByIdResponse> {
+        const { req } = context;
+        const userId = req.user.id;
+
+        const res = await this.service.getAdminById(userId);
+        if (!res) {
+            this.logger.error(`Admin not found with id from token: ${userId}`);
+            throw new UnauthorizedException('Admin not found');
+        }
+        this.logger.log(res);
+
+        return {
+            success: true,
+            message: 'Admin fetched successfully',
+            admin: res,
+        };
+    }
+    @Query(() => AdminMarkupResponse)
+    async getAdminMarkup(): Promise<AdminMarkupResponse | null> {
+        const res = await this.service.adminMarkup();
+        return {
+            success: true,
+            message: 'Admin markup fetched successfully',
+            admin: res,
+        };
     }
 }

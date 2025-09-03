@@ -20,6 +20,7 @@ import { UploadModule } from '@/upload/upload.module';
 import { CacheModule } from '@nestjs/cache-manager';
 import { AirportsModule } from '@/airport/airport.module';
 import { CommissionModule } from '@/commission/commission.module';
+import { DiscountModule } from '@/discount/discount.module';
 
 @Module({
     imports: [
@@ -38,6 +39,7 @@ import { CommissionModule } from '@/commission/commission.module';
         UploadModule,
         AirportsModule,
         CommissionModule,
+        DiscountModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 // Database config
@@ -80,6 +82,11 @@ import { CommissionModule } from '@/commission/commission.module';
                 EMAIL_USER: joiInstance.string().default('service@gotravel.com'),
                 EMAIL_PASS: joiInstance.string().default('to-be-implemented'),
                 EMAIL_TEMPLATES_PATH: joiInstance.string().default('templates'),
+
+                // OAuth config
+                GOOGLE_CLIENT_ID: joiInstance.string().required(),
+                GOOGLE_CLIENT_SECRET: joiInstance.string().required(),
+                GOOGLE_CALLBACK_URL: joiInstance.string().required(),
             }),
             validationOptions: { abortEarly: true },
             isGlobal: true,
