@@ -8,9 +8,11 @@ import {
     UpdateCommissionRequest,
     UpdateCommissionResponse,
 } from '@/commission/commission.schema';
-import { Logger } from '@nestjs/common';
+import { Logger, UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 
 @Resolver()
+@UseGuards(JwtAuthGuard)
 export class CommissionResolver {
     private readonly logger = new Logger(CommissionResolver.name);
     constructor(private readonly service: CommissionService) {}

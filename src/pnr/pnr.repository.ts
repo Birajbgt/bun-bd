@@ -10,11 +10,11 @@ import { CreatePnrInput } from '@/pnr/pnr.schema';
 import { PnrStatus } from '@/common/enum/pnr.enum';
 import { FlightDetailDto, PnrSuccessResponseDto } from '@/pnr/dtos/pnr-response.dto';
 import { PnrPriceEntity } from '@/pnr-price/pnr-price.entity';
-import { parseSectorBaggage, processBaggageDetails } from '@/common/utils/baggage.util';
+import { processBaggageDetails } from '@/common/utils/baggage.util';
 import { UserTokenPayload } from '@/common/utils/token.util';
 import { MarkupUtil } from '@/common/utils/markup.util';
-import { AgentEntity } from '@/agent/agent.entity';
 import { buildPnrQuery, cleanPnr } from '@/common/utils/pnr.util';
+import { AgentEntity } from '@/agent/agent.entity';
 
 @Injectable()
 export class PnrRepository {

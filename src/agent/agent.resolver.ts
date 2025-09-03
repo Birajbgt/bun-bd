@@ -9,6 +9,7 @@ import {
 } from '@/agent/agent.schema';
 import { AgentEntity } from '@/agent/agent.entity';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
+import { AgencyEntity } from '@/agency/agency.entity';
 
 @Resolver()
 @UseGuards(JwtAuthGuard)
@@ -73,7 +74,7 @@ export class AgentResolver {
         }
     }
 
-    @Query(() => AgentEntity)
+    @Query(() => AgencyEntity)
     async getAgentById(@Args('id') id: string): Promise<GetAgentByIdResponse | null> {
         try {
             const res = await this.service.getAgentById(id);

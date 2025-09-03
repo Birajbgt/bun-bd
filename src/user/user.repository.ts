@@ -38,6 +38,7 @@ export class UserRepository {
                     'address',
                     'dateOfBirth',
                     'gender',
+                    'createdAt',
                 ],
             });
         } catch (error) {
@@ -65,6 +66,7 @@ export class UserRepository {
                     'address',
                     'dateOfBirth',
                     'gender',
+                    'createdAt',
                 ],
             });
 

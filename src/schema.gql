@@ -4,7 +4,7 @@
 
 type AdminEntity {
   address: String
-  agencyMarkupValue: Float!
+  agencyMarkupValue: Float
   createdAt: Float!
   dateOfBirth: Float
   email: String
@@ -20,7 +20,19 @@ type AdminEntity {
   secondaryEmail: String
   secondaryPhone: String
   twoFactorEnabled: Boolean
-  userMarkupValue: Float!
+  userMarkupValue: Float
+}
+
+type AdminMarkup {
+  agencyMarkupValue: Float
+  userMarkupValue: Float
+}
+
+type AdminMarkupResponse {
+  admin: AdminMarkup
+  errorCode: String
+  message: String!
+  success: Boolean!
 }
 
 enum AdminRole {
@@ -30,8 +42,57 @@ enum AdminRole {
 
 type AgencyEntity {
   MarkupLimit: Float
-  MarkupValue: Float!
+  MarkupValue: Float
   address: String
+  contactPersonName: String!
+  contactPersonNumber: String!
+  createdAt: Float!
+  dateOfBirth: Float
+  email: String
+  gender: UserGender
+  id: ID!
+  isBlocked: Boolean
+  isEmailVerified: Boolean
+  isPhoneVerified: Boolean
+  licenseNumber: String
+  name: String!
+  nationality: String
+  phone: String
+  secondaryEmail: String
+  secondaryPhone: String
+  twoFactorEnabled: Boolean
+}
+
+type AgencyWithAgent {
+  MarkupLimit: Float
+  MarkupValue: Float
+  address: String
+  agentCount: Float!
+  agents: [AgentEntity!]!
+  contactPersonName: String!
+  contactPersonNumber: String!
+  createdAt: Float!
+  dateOfBirth: Float
+  email: String
+  gender: UserGender
+  id: ID!
+  isBlocked: Boolean
+  isEmailVerified: Boolean
+  isPhoneVerified: Boolean
+  licenseNumber: String
+  name: String!
+  nationality: String
+  phone: String
+  secondaryEmail: String
+  secondaryPhone: String
+  twoFactorEnabled: Boolean
+}
+
+type AgencyWithAgentCount {
+  MarkupLimit: Float
+  MarkupValue: Float
+  address: String
+  agentCount: Float!
   contactPersonName: String!
   contactPersonNumber: String!
   createdAt: Float!
@@ -53,7 +114,7 @@ type AgencyEntity {
 
 type AgentEntity {
   address: String
-  agencyId: String!
+  agencyId: String
   createdAt: Float!
   dateOfBirth: Float
   email: String
@@ -205,6 +266,19 @@ type CreateCommissionResponse {
   success: Boolean!
 }
 
+input CreateDiscountRequest {
+  airline: String!
+  code: String!
+  discountPercentage: Float!
+}
+
+type CreateDiscountResponse {
+  errorCode: String
+  id: String!
+  message: String!
+  success: Boolean!
+}
+
 input CreatePnrInput {
   contactPerson: ContactPerson!
   passengers: [PassengerInput!]!
@@ -246,6 +320,21 @@ type CreateUserResponse {
   success: Boolean!
 }
 
+type Discount {
+  airline: String!
+  code: String!
+  createdAt: Float!
+  discountPercentage: Float!
+  id: ID!
+}
+
+type DiscountsUpdate {
+  airline: String!
+  code: String!
+  discountPercentage: Float!
+  id: String!
+}
+
 type FareDetailDto {
   baseFare: Float!
   currency: String!
@@ -264,7 +353,14 @@ input FlightDetailsDto {
 }
 
 type GetAgencyByIdResponse {
-  agency: AgencyEntity!
+  agency: AgencyWithAgent!
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+type GetAgencyResponse {
+  agency: AgencyEntity
   errorCode: String
   message: String!
   success: Boolean!
@@ -277,8 +373,24 @@ type GetAgentByIdResponse {
   success: Boolean!
 }
 
+type GetAllAgenciesResponse {
+  agencies: [AgencyWithAgentCount!]!
+  errorCode: String
+  message: String!
+  success: Boolean!
+  total: Float!
+}
+
 type GetAllCommissionsResponse {
   commissions: [CommissionUpdate!]!
+  errorCode: String
+  message: String!
+  success: Boolean!
+  total: Float!
+}
+
+type GetAllDiscountsResponse {
+  discounts: [DiscountsUpdate!]!
   errorCode: String
   message: String!
   success: Boolean!
@@ -295,6 +407,20 @@ type GetAllUsersResponse {
 
 type GetCommissionByIdResponse {
   commission: Commission
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+type GetDiscountByIdResponse {
+  discount: Discount
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+type GetSubAdminByIdResponse {
+  admin: AdminEntity!
   errorCode: String
   message: String!
   success: Boolean!
@@ -374,6 +500,7 @@ type Mutation {
   createAgency(input: CreateAgencyRequest!): CreateAgencyResponse!
   createAgent(input: CreateAgentRequest!): CreateAgentResponse!
   createCommission(input: CreateCommissionRequest!): CreateCommissionResponse!
+  createDiscount(input: CreateDiscountRequest!): CreateDiscountResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
   deletePnr(input: Ticket!): String!
@@ -385,8 +512,9 @@ type Mutation {
   loginWithGoogle(token: String!): GoogleLoginResponse!
   refreshToken(input: RefreshTokenInput!): LoginResponse!
   resetPassword(input: ValidateForgotPasswordRequest!): String!
-  updateAdminMarkup(input: UpdateAgencyMarkupLimitInput!): AgencyEntity!
-  updateAgencyMarkup(input: UpdateAgencyMarkupInput!): AgencyEntity!
+  updateAdminMarkup(input: UpdateAdminMarkupInput!): CommonResponse!
+  updateAgencyLimitMarkup(input: UpdateAgencyMarkupLimitInput!): GetAgencyResponse!
+  updateAgencyMarkup(input: UpdateAgencyMarkupInput!): GetAgencyResponse!
   updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
 }
@@ -451,23 +579,27 @@ input Price {
 }
 
 type Query {
+  getAdmin: GetSubAdminByIdResponse!
+  getAdminMarkup: AdminMarkupResponse!
   getAgency: GetAgencyByIdResponse!
   getAgencyById(id: String!): GetAgencyByIdResponse!
   getAgent: GetAgentByIdResponse!
-  getAgentById(id: String!): AgentEntity!
+  getAgentById(id: String!): AgencyEntity!
   getAirports(input: AirportInputDto!): PaginatedAirportsDto!
-  getAllAgencies(limit: Float!, offset: Float!): [AgencyEntity!]!
+  getAllAgencies(limit: Float!, offset: Float!): GetAllAgenciesResponse!
   getAllAgents(limit: Float!, offset: Float!): [AgentEntity!]!
   getAllCommissions(limit: Float, offset: Float): GetAllCommissionsResponse!
+  getAllDiscounts(limit: Float, offset: Float): GetAllDiscountsResponse!
   getAllSubAdmins(limit: Float!, offset: Float!): [AdminEntity!]!
   getAllUsers(limit: Float!, offset: Float!): GetAllUsersResponse!
   getCommissionById(id: String!): GetCommissionByIdResponse!
+  getDiscountById(id: String!): GetDiscountByIdResponse!
   getPNRDetails: JSON!
   getPNRDetailsByPnrId(input: Ticket!): JSON!
   getPnrRetrievalBody(input: Ticket!): JSON!
   getRevalidateBody(input: RevalidateFlightId!): GroupedItineraryResponseDto!
   getSabreRevalidateBody(input: RevalidateDto!): GroupedItineraryResponseDto!
-  getSubAdminById(id: String!): AdminEntity!
+  getSubAdminById(id: String!): GetSubAdminByIdResponse!
   getTicketDetails(input: Ticket!): JSON!
   getUser: GetUserByIdResponse!
   getUserById(id: String!): GetUserByIdResponse!
@@ -566,6 +698,11 @@ input TwoFactorAuthInput {
   email: String!
   enable: Boolean!
   role: UserRole!
+}
+
+input UpdateAdminMarkupInput {
+  agencyMarkupValue: Float
+  userMarkupValue: Float
 }
 
 input UpdateAgencyMarkupInput {

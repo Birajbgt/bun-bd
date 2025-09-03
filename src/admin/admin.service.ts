@@ -1,7 +1,7 @@
 import { plainToInstance } from 'class-transformer';
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { AdminEntity } from '@/admin/admin.entity';
-import { CreateSubAdminRequest, UpdateAdminMarkupInput } from '@/admin/admin.schema';
+import { AdminMarkup, CreateSubAdminRequest, UpdateAdminMarkupInput } from '@/admin/admin.schema';
 import { AdminRole } from '@/common/enum/admin.enum';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
 import { AdminRepository } from '@/admin/admin.repository';
@@ -43,6 +43,19 @@ export class AdminService {
     async getSubAdminById(id: string): Promise<AdminEntity | null> {
         try {
             const admin = await this.repo.getSubAdminById(id);
+            if (!admin) {
+                this.logger.error('Sub-admin not found');
+                return null;
+            }
+            return admin;
+        } catch (error) {
+            this.logger.error('Error fetching sub-admin by ID:', error);
+            throw new InternalServerErrorException('Failed to retrieve sub-admin');
+        }
+    }
+    async getAdminById(id: string): Promise<AdminEntity | null> {
+        try {
+            const admin = await this.repo.getAllAdminById(id);
             if (!admin) {
                 this.logger.error('Sub-admin not found');
                 return null;
@@ -99,5 +112,15 @@ export class AdminService {
 
     async updateAdminPassword(userId: string, hashedPassword: string): Promise<void> {
         await this.repo.updatePassword(userId, hashedPassword);
+    }
+
+    async adminMarkup(): Promise<AdminMarkup | null> {
+        const admin = await this.repo.adminMarkup();
+
+        if (!admin) return null;
+        return {
+            userMarkupValue: admin.userMarkupValue,
+            agencyMarkupValue: admin.agencyMarkupValue,
+        };
     }
 }

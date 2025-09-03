@@ -1,6 +1,11 @@
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { AgencyEntity } from '@/agency/agency.entity';
-import { CreateAgencyRequest, UpdateAgencyMarkupInput, UpdateAgencyMarkupLimitInput } from '@/agency/agency.schema';
+import {
+    AgencyWithAgent,
+    CreateAgencyRequest,
+    UpdateAgencyMarkupInput,
+    UpdateAgencyMarkupLimitInput,
+} from '@/agency/agency.schema';
 import { AgencyRepository } from '@/agency/agency.repository';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
 import { plainToInstance } from 'class-transformer';
@@ -30,7 +35,7 @@ export class AgencyService {
         }
     }
 
-    async getAllAgencies(limit: number, offset: number): Promise<{ agency: AgencyEntity[]; total: number }> {
+    async getAllAgencies(limit: number, offset: number): Promise<{ agency: any; total: number }> {
         try {
             const [agencies, total] = await this.repo.getAllAgencies(limit, offset);
             return { agency: agencies, total };
@@ -40,7 +45,7 @@ export class AgencyService {
         }
     }
 
-    async getAgencyById(id: string): Promise<AgencyEntity | null> {
+    async getAgencyById(id: string): Promise<AgencyWithAgent | null> {
         try {
             const agency = await this.repo.getAgencyById(id);
             if (!agency) {

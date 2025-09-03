@@ -24,7 +24,7 @@ export class AgentEntity extends CommonUserEntity {
     @MinLength(2)
     @MaxLength(50)
     lastName: string;
-    @Field(() => String)
+    @Field(() => String, { nullable: true })
     @Column({ name: 'agency_id', type: 'varchar', nullable: false })
     agencyId: string;
 }
