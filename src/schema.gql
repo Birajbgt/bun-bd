@@ -4,7 +4,7 @@
 
 type AdminEntity {
   address: String
-  agencyMarkupValue: Float!
+  agencyMarkupValue: Float
   createdAt: Float!
   dateOfBirth: Float
   email: String
@@ -20,7 +20,7 @@ type AdminEntity {
   secondaryEmail: String
   secondaryPhone: String
   twoFactorEnabled: Boolean
-  userMarkupValue: Float!
+  userMarkupValue: Float
 }
 
 type AdminMarkup {

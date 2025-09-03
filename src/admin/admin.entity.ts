@@ -19,12 +19,12 @@ export class AdminEntity extends CommonUserEntity {
     role: AdminRole;
 
     // this is the markup value to be added by only the super admin for users
-    @Field(() => Number)
+    @Field(() => Number, { nullable: true })
     @Column({ name: 'user_markup_value', type: 'float', nullable: true })
     userMarkupValue?: number;
 
     // this is the markup value to be added by only the super admin for agency
-    @Field(() => Number)
+    @Field(() => Number, { nullable: true })
     @Column({ name: 'agency_markup_value', type: 'float', nullable: true })
     agencyMarkupValue?: number;
 }

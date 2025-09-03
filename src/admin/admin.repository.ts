@@ -68,7 +68,20 @@ export class AdminRepository {
                 where: {
                     id,
                 },
-                select: ['id', 'name', 'email', 'phone', 'nationality', 'address', 'dateOfBirth', 'gender'],
+                select: [
+                    'id',
+                    'name',
+                    'email',
+                    'phone',
+                    'nationality',
+                    'address',
+                    'dateOfBirth',
+                    'gender',
+                    'role',
+                    'userMarkupValue',
+                    'agencyMarkupValue',
+                    'createdAt',
+                ],
             });
 
             if (!admin) {
