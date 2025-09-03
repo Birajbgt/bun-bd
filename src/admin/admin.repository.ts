@@ -83,7 +83,6 @@ export class AdminRepository {
         }
     }
 
-
     async getAdminById(id: string): Promise<AdminEntity | null> {
         try {
             const adminRepo = this.dataSource.getRepository(AdminEntity);
@@ -213,5 +212,18 @@ export class AdminRepository {
             this.logger.error(`Error updating password for admin ${id}:`, error);
             throw error;
         }
+    }
+    async adminMarkup(): Promise<AdminEntity | null> {
+        const adminRepo = this.dataSource.getRepository(AdminEntity);
+        const admin = await adminRepo.findOne({
+            where: {
+                role: AdminRole.SUPERADMIN,
+            },
+            select: ['userMarkupValue', 'agencyMarkupValue'],
+        });
+        if (!admin) {
+            return null;
+        }
+        return admin;
     }
 }

@@ -1,7 +1,7 @@
 import { plainToInstance } from 'class-transformer';
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { AdminEntity } from '@/admin/admin.entity';
-import { CreateSubAdminRequest, UpdateAdminMarkupInput } from '@/admin/admin.schema';
+import { AdminMarkup, CreateSubAdminRequest, UpdateAdminMarkupInput } from '@/admin/admin.schema';
 import { AdminRole } from '@/common/enum/admin.enum';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
 import { AdminRepository } from '@/admin/admin.repository';
@@ -112,5 +112,15 @@ export class AdminService {
 
     async updateAdminPassword(userId: string, hashedPassword: string): Promise<void> {
         await this.repo.updatePassword(userId, hashedPassword);
+    }
+
+    async adminMarkup(): Promise<AdminMarkup | null> {
+        const admin = await this.repo.adminMarkup();
+
+        if (!admin) return null;
+        return {
+            userMarkupValue: admin.userMarkupValue,
+            agencyMarkupValue: admin.agencyMarkupValue,
+        };
     }
 }

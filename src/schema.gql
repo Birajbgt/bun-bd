@@ -23,6 +23,18 @@ type AdminEntity {
   userMarkupValue: Float!
 }
 
+type AdminMarkup {
+  agencyMarkupValue: Float
+  userMarkupValue: Float
+}
+
+type AdminMarkupResponse {
+  admin: AdminMarkup
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
 enum AdminRole {
   SUBADMIN
   SUPERADMIN
@@ -524,6 +536,7 @@ input Price {
 
 type Query {
   getAdmin: GetSubAdminByIdResponse!
+  getAdminMarkup: AdminMarkupResponse!
   getAgency: GetAgencyByIdResponse!
   getAgencyById(id: String!): GetAgencyByIdResponse!
   getAgent: GetAgentByIdResponse!

@@ -2,6 +2,7 @@ import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { AdminEntity } from '@/admin/admin.entity';
 import { AdminService } from '@/admin/admin.service';
 import {
+    AdminMarkupResponse,
     CreateSubAdminRequest,
     CreateSubAdminResponse,
     GetAllSubAdminsResponse,
@@ -112,6 +113,15 @@ export class AdminResolver {
         return {
             success: true,
             message: 'Admin fetched successfully',
+            admin: res,
+        };
+    }
+    @Query(() => AdminMarkupResponse)
+    async getAdminMarkup(): Promise<AdminMarkupResponse | null> {
+        const res = await this.service.adminMarkup();
+        return {
+            success: true,
+            message: 'Admin markup fetched successfully',
             admin: res,
         };
     }
