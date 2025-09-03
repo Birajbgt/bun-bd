@@ -15,12 +15,12 @@ export class CreateDiscountRequest {
     @IsString()
     code: string;
 
-    @Field(() => Number, { nullable: true })
+    @Field(() => Number)
     @IsOptional()
     @IsNumber()
     @Min(0)
     @Max(100)
-    discountPercentage?: number;
+    discountPercentage: number;
 }
 
 @ObjectType()
@@ -47,25 +47,6 @@ export class DiscountsUpdate {
 
     @Field(() => Number)
     discountPercentage: number;
-    
-}
-@InputType()
-export class UpdateDiscountRequest {
-    @Field(() => String, { nullable: false })
-    @IsString()
-    id: string;
-
-    @Field(() => Number, { nullable: true })
-    @IsOptional()
-    @Min(0)
-    @Max(100)
-    discountPercentage?: number;
-}
-
-@ObjectType()
-export class UpdateDiscountResponse extends CommonResponse {
-    @Field(() => String, { nullable: true })
-    id?: string;
 }
 
 @ObjectType()

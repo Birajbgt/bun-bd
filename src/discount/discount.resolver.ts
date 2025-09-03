@@ -5,12 +5,12 @@ import {
     CreateDiscountResponse,
     GetAllDiscountsResponse,
     GetDiscountByIdResponse,
-    UpdateDiscountRequest,
-    UpdateDiscountResponse,
 } from '@/discount/discount.schema';
-import { Logger } from '@nestjs/common';
+import { Logger, UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 
 @Resolver()
+@UseGuards(JwtAuthGuard)
 export class DiscountResolver {
     private readonly logger = new Logger(DiscountResolver.name);
     constructor(private readonly service: DiscountService) {}
@@ -47,31 +47,5 @@ export class DiscountResolver {
             discounts,
             total,
         };
-    }
-
-    @Mutation(() => UpdateDiscountResponse)
-    async updateDiscount(@Args('input') input: UpdateDiscountRequest) {
-        this.logger.log('Updating discount', input);
-
-        try {
-            const { id, ...updateData } = input;
-            const discount = await this.service.updateDiscount(id, updateData);
-            if (!discount) {
-                return {
-                    success: false,
-                    message: 'Discount not found',
-                };
-            }
-            return {
-                success: true,
-                message: 'Discount updated successfully',
-            };
-        } catch (error) {
-            this.logger.error('Error in updateDiscount', error);
-            return {
-                success: false,
-                message: error.message || 'Failed to update discount',
-            };
-        }
     }
 }

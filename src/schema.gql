@@ -266,6 +266,19 @@ type CreateCommissionResponse {
   success: Boolean!
 }
 
+input CreateDiscountRequest {
+  airline: String!
+  code: String!
+  discountPercentage: Float!
+}
+
+type CreateDiscountResponse {
+  errorCode: String
+  id: String!
+  message: String!
+  success: Boolean!
+}
+
 input CreatePnrInput {
   contactPerson: ContactPerson!
   passengers: [PassengerInput!]!
@@ -305,6 +318,21 @@ type CreateUserResponse {
   id: String!
   message: String!
   success: Boolean!
+}
+
+type Discount {
+  airline: String!
+  code: String!
+  createdAt: Float!
+  discountPercentage: Float!
+  id: ID!
+}
+
+type DiscountsUpdate {
+  airline: String!
+  code: String!
+  discountPercentage: Float!
+  id: String!
 }
 
 type FareDetailDto {
@@ -361,6 +389,14 @@ type GetAllCommissionsResponse {
   total: Float!
 }
 
+type GetAllDiscountsResponse {
+  discounts: [DiscountsUpdate!]!
+  errorCode: String
+  message: String!
+  success: Boolean!
+  total: Float!
+}
+
 type GetAllUsersResponse {
   errorCode: String
   message: String!
@@ -371,6 +407,13 @@ type GetAllUsersResponse {
 
 type GetCommissionByIdResponse {
   commission: Commission
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+type GetDiscountByIdResponse {
+  discount: Discount
   errorCode: String
   message: String!
   success: Boolean!
@@ -457,6 +500,7 @@ type Mutation {
   createAgency(input: CreateAgencyRequest!): CreateAgencyResponse!
   createAgent(input: CreateAgentRequest!): CreateAgentResponse!
   createCommission(input: CreateCommissionRequest!): CreateCommissionResponse!
+  createDiscount(input: CreateDiscountRequest!): CreateDiscountResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
   deletePnr(input: Ticket!): String!
@@ -545,9 +589,11 @@ type Query {
   getAllAgencies(limit: Float!, offset: Float!): GetAllAgenciesResponse!
   getAllAgents(limit: Float!, offset: Float!): [AgentEntity!]!
   getAllCommissions(limit: Float, offset: Float): GetAllCommissionsResponse!
+  getAllDiscounts(limit: Float, offset: Float): GetAllDiscountsResponse!
   getAllSubAdmins(limit: Float!, offset: Float!): [AdminEntity!]!
   getAllUsers(limit: Float!, offset: Float!): GetAllUsersResponse!
   getCommissionById(id: String!): GetCommissionByIdResponse!
+  getDiscountById(id: String!): GetDiscountByIdResponse!
   getPNRDetails: JSON!
   getPNRDetailsByPnrId(input: Ticket!): JSON!
   getPnrRetrievalBody(input: Ticket!): JSON!
