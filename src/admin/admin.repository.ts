@@ -119,7 +119,7 @@ export class AdminRepository {
             throw error;
         }
     }
-    async getAdmin(): Promise<AdminEntity | null> {
+    async getSuperAdmin(): Promise<AdminEntity | null> {
         try {
             const adminRepo = this.dataSource.getRepository(AdminEntity);
 
