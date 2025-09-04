@@ -16,6 +16,7 @@ import { PassengerType, TripType } from '@/common/enum/pnr.enum';
 import { WarningDto } from '@/pnr/dtos/sabre-pnr-response.dto';
 import { NoDuplicatePassengers } from '@/common/validator/passenger.validator';
 import { CommonResponse } from '@/common/schemas/common.schema';
+import { GraphQLJSONObject } from 'graphql-type-json';
 
 @InputType()
 export class PassengerInput {
@@ -309,17 +310,6 @@ export class AgencyPriceDto {
     currency: string;
 }
 
-@ObjectType()
-export class BaggageDetailInnerDto {
-    @Field(() => [String])
-    baggageData: string[];
-}
-
-@ObjectType()
-export class BaggageDetailsDto {
-    @Field(() => BaggageDetailInnerDto)
-    detail: BaggageDetailInnerDto;
-}
 
 @ObjectType()
 export class UserPnrResponseDto {
@@ -359,8 +349,8 @@ export class UserPnrResponseDto {
     @Field(() => PriceDto)
     price: PriceDto;
 
-    @Field(() => [BaggageDetailsDto])
-    baggageDetails: BaggageDetailsDto[];
+    @Field(() => GraphQLJSONObject)
+    baggageDetails: { [key: string]: { checkInBaggage: string, cabinBaggage: string } };
 }
 
 @ObjectType()
@@ -401,8 +391,8 @@ export class AgentPnrResponseDto {
     @Field(() => PriceDto)
     price: PriceDto;
 
-    @Field(() => [BaggageDetailsDto])
-    baggageDetails: BaggageDetailsDto[];
+    @Field(() => GraphQLJSONObject)
+    baggageDetails: { [key: string]: { checkInBaggage: string, cabinBaggage: string } };
     @Field(() => [Taxes])
     taxes: Taxes[];
 }
@@ -536,8 +526,8 @@ export class AgencyPnrResponseDto {
     @Field(() => AgencyPriceDto)
     price: AgencyPriceDto;
 
-    @Field(() => [BaggageDetailsDto])
-    baggageDetails: BaggageDetailsDto[];
+    @Field(() => GraphQLJSONObject)
+    baggageDetails: { [key: string]: { checkInBaggage: string, cabinBaggage: string } };
     @Field(() => [Taxes])
     taxes: Taxes[];
 }
@@ -586,8 +576,8 @@ export class AdminPnrResponseDto {
     @Field(() => AdminPriceDto)
     price: AdminPriceDto;
 
-    @Field(() => [BaggageDetailsDto])
-    baggageDetails: BaggageDetailsDto[];
+    @Field(() => GraphQLJSONObject)
+    baggageDetails: { [key: string]: { checkInBaggage: string, cabinBaggage: string } };
     @Field(() => [AdminTaxes])
     taxes: AdminTaxes[];
 }

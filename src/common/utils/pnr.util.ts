@@ -90,7 +90,6 @@ export async function buildPnrQuery(
 export function cleanPnr(result: any, user?: any) {
     if (result.baggageDetails) {
         result.baggageDetails = processBaggageDetails(result.baggageDetails);
-        delete result.baggageDetails;
     }
 
     if (result?.flights?.length) {

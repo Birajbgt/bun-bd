@@ -36,7 +36,7 @@ type AdminMarkupResponse {
 }
 
 type AdminPnrResponseDto {
-  baggageDetails: [BaggageDetailsDto!]!
+  baggageDetails: JSONObject!
   bookedById: String!
   bookedByType: String!
   contactDetails: ContactDetailsDto!
@@ -107,7 +107,7 @@ type AgencyEntity {
 }
 
 type AgencyPnrResponseDto {
-  baggageDetails: [BaggageDetailsDto!]!
+  baggageDetails: JSONObject!
   bookedById: String!
   bookedByType: String!
   contactDetails: ContactDetailsDto!
@@ -207,7 +207,7 @@ type AgentEntity {
 }
 
 type AgentPnrResponseDto {
-  baggageDetails: [BaggageDetailsDto!]!
+  baggageDetails: JSONObject!
   bookedById: String!
   bookedByType: String!
   contactDetails: ContactDetailsDto!
@@ -251,14 +251,6 @@ input AirportInputDto {
 type BFMResponse {
   data: GroupedItineraryResponseDto
   hashKey: String
-}
-
-type BaggageDetailInnerDto {
-  baggageData: [String!]!
-}
-
-type BaggageDetailsDto {
-  detail: BaggageDetailInnerDto!
 }
 
 type BaggageInfoDto {
@@ -612,6 +604,11 @@ The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://
 """
 scalar JSON
 
+"""
+The `JSONObject` scalar type represents JSON objects as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf).
+"""
+scalar JSONObject
+
 type LegDescriptionDto {
   ArrivalLocation: String!
   DepartureDate: String!
@@ -958,7 +955,7 @@ enum UserGender {
 }
 
 type UserPnrResponseDto {
-  baggageDetails: [BaggageDetailsDto!]!
+  baggageDetails: JSONObject!
   bookedById: String!
   bookedByType: String!
   contactDetails: ContactDetailsDto!
