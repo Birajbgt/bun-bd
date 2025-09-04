@@ -65,7 +65,7 @@ export class PnrResolver {
         if (!decoded || !decoded.role) {
             throw new UnauthorizedException('Invalid token');
         }
-        return this.pnrService.PnrDetails(input, decoded);
+        return this.pnrService.PnrDetail(input, decoded);
     }
     @Query(() => PnrResponseOutput)
     @UseGuards(JwtAuthGuard)
@@ -80,7 +80,6 @@ export class PnrResolver {
         const user = { id: userId, role: role };
 
         const res = await this.pnrService.PnrDetailByUser(user, limit, offset);
-        this.logger.log('Successfully retrieve PNRDetail:', res);
         return {
             success: true,
             message: 'PNR Fetched Successfully',

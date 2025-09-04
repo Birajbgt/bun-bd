@@ -63,22 +63,21 @@ export class PnrService {
         }
     }
 
-    async PnrDetails(input: Ticket, user?: any) {
+    async PnrDetail(input: Ticket, user?: any) {
         return await this.pnrRepository.getPnrByNumber(input.PNR_Id, user);
     }
 
     async PnrDetailByUser(user: any, limit: number, offset: number): Promise<UserPnrResponseDto[]> {
         return await this.pnrRepository.getAllPnrByUser(user, limit, offset);
     }
+
     async PnrDetailsByAgent(user: any, limit: number, offset: number): Promise<AgentPnrResponseDto[]> {
         const res: AgentPnrResponseDto[] = await this.pnrRepository.getAllPnrByUser(user, limit, offset);
-        this.logger.log('Successfully retrieve PNRDetailsByAgent:', res);
         return res;
     }
 
     async PnrDetailsByAgency(user: any, limit: number, offset: number): Promise<AgencyPnrResponseDto[]> {
         const res = await this.pnrRepository.getAllPnrByAgency(limit, offset, user);
-        this.logger.log('Successfully retrieve PNRDetailsByAgency:', res);
         return res;
     }
 
