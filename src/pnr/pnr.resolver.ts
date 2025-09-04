@@ -1,6 +1,6 @@
 import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
 import GraphQLJSON from 'graphql-type-json';
-import { CreatePnrInput, PnrResponseDto, PnrResponseOutput } from '@/pnr/pnr.schema';
+import { AgentPnrResponseOutput, CreatePnrInput, PnrResponseOutput } from '@/pnr/pnr.schema';
 import { PnrService } from '@/pnr/pnr.service';
 import { Ticket } from '@/ticket/ticket.schema';
 import { ForbiddenException, Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
@@ -67,15 +67,37 @@ export class PnrResolver {
 
     @Query(() => PnrResponseOutput)
     @UseGuards(JwtAuthGuard)
-    async getPNRDetail(
+    async getUserPNRDetail(
         @Context() context: { req: any },
         @Args('limit') limit: number,
         @Args('offset') offset: number
     ): Promise<PnrResponseOutput> {
         const { req } = context;
         const userId = req.user.id;
+        const role = req.user.role;
+        const user = { id: userId, role: role };
 
-        const res = await this.pnrService.PnrDetailByUser(userId, limit, offset);
+        const res = await this.pnrService.PnrDetailByUser(user, limit, offset);
+        this.logger.log('Successfully retrieve PNRDetail:', res);
+        return {
+            success: true,
+            message: 'PNR Fetched Successfully',
+            pnr: res,
+        };
+    }
+    @Query(() => AgentPnrResponseOutput)
+    @UseGuards(JwtAuthGuard)
+    async getAgentPNRDetail(
+        @Context() context: { req: any },
+        @Args('limit') limit: number,
+        @Args('offset') offset: number
+    ): Promise<AgentPnrResponseOutput> {
+        const { req } = context;
+        const userId = req.user.id;
+        const role = req.user.role;
+        const user = { id: userId, role: role };
+
+        const res = await this.pnrService.PnrDetailsByAgent(user, limit, offset);
         this.logger.log('Successfully retrieve PNRDetail:', res);
         return {
             success: true,

@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { CreatePnrInput, CreatePnrOutput, PnrResponseDto } from '@/pnr/pnr.schema';
+import { AgentPnrResponseDto, CreatePnrInput, CreatePnrOutput, UserPnrResponseDto } from '@/pnr/pnr.schema';
 import { Ticket } from '@/ticket/ticket.schema';
 import { SabrePnrAdapterService } from '@/adapters/sabre/pnr.adapter';
 import { PnrRepository } from '@/pnr/pnr.repository';
@@ -65,10 +65,14 @@ export class PnrService {
         return await this.pnrRepository.getAllPnr();
     }
 
-    async PnrDetailByUser(user: any, limit: number, offset: number): Promise<PnrResponseDto[]> {
+    async PnrDetailByUser(user: any, limit: number, offset: number): Promise<UserPnrResponseDto[]> {
         return await this.pnrRepository.getAllPnrByUser(user, limit, offset);
     }
-
+    async PnrDetailsByAgent(user: any, limit: number, offset: number): Promise<AgentPnrResponseDto[]> {
+        const res: AgentPnrResponseDto[] = await this.pnrRepository.getAllPnrByUser(user, limit, offset);
+        this.logger.log('Successfully retrieve PNRDetailsByAgent:', res);
+        return res;
+    }
 
     async getCommissionFromPNR(pnrNumber: string): Promise<number> {
         try {

@@ -1,4 +1,4 @@
-import { InputType, Field, ObjectType } from '@nestjs/graphql';
+import { InputType, Field, ObjectType, Int } from '@nestjs/graphql';
 import {
     IsOptional,
     IsString,
@@ -177,18 +177,8 @@ export class CreatePnrOutput {
     message?: string;
 }
 
-
 @ObjectType()
 export class PassengerDto {
-    @Field()
-    createdAt: string;
-
-    @Field()
-    updatedAt: string;
-
-    @Field()
-    pnrId: string;
-
     @Field()
     firstName: string;
 
@@ -219,12 +209,6 @@ export class PassengerDto {
 
 @ObjectType()
 export class FlightDto {
-    @Field()
-    createdAt: string;
-
-    @Field()
-    pnrId: string;
-
     @Field()
     airline: string;
 
@@ -270,15 +254,6 @@ export class FlightDto {
 
 @ObjectType()
 export class ContactDetailsDto {
-    @Field()
-    createdAt: string;
-
-    @Field()
-    updatedAt: string;
-
-    @Field()
-    pnrId: string;
-
     @Field()
     firstName: string;
 
@@ -342,21 +317,12 @@ export class BaggageDetailInnerDto {
 
 @ObjectType()
 export class BaggageDetailsDto {
-    @Field()
-    createdAt: string;
-
-    @Field()
-    updatedAt: string;
-
-    @Field()
-    pnrId: string;
-
     @Field(() => BaggageDetailInnerDto)
     detail: BaggageDetailInnerDto;
 }
 
 @ObjectType()
-export class PnrResponseDto {
+export class UserPnrResponseDto {
     @Field()
     createdAt: string;
 
@@ -398,7 +364,130 @@ export class PnrResponseDto {
 }
 
 @ObjectType()
+export class AgentPnrResponseDto {
+    @Field()
+    createdAt: string;
+
+    @Field()
+    updatedAt: string;
+
+    @Field()
+    bookedByType: string;
+
+    @Field()
+    bookedById: string;
+
+    @Field()
+    isPaid: boolean;
+
+    @Field()
+    status: string;
+
+    @Field()
+    pnrNumber: string;
+
+    @Field()
+    tripType: string;
+
+    @Field(() => [PassengerDto])
+    passengers: PassengerDto[];
+
+    @Field(() => [FlightDto])
+    flights: FlightDto[];
+
+    @Field(() => ContactDetailsDto)
+    contactDetails: ContactDetailsDto;
+
+    @Field(() => PriceDto)
+    price: PriceDto;
+
+    @Field(() => [BaggageDetailsDto])
+    baggageDetails: BaggageDetailsDto[];
+    @Field(() => [Taxes])
+    taxes: Taxes[];
+}
+
+@ObjectType()
+export class TaxBreakdownCodeDto {
+    @Field()
+    TaxPaid: boolean;
+
+    @Field()
+    content: string;
+}
+
+@ObjectType()
+export class TaxDto {
+    @Field()
+    Amount: string;
+
+    @Field({ nullable: true })
+    TaxCode?: string;
+}
+
+@ObjectType()
+export class Taxes {
+    @Field()
+    PassengerType: string;
+    @Field()
+    PassengerQuantity: string;
+    @Field(() => TaxDto)
+    Tax: TaxDto;
+
+    @Field(() => [TaxBreakdownCodeDto])
+    TaxBreakdownCode: TaxBreakdownCodeDto[];
+}
+
+@ObjectType()
+export class BaseFareDto {
+    @Field()
+    Amount: string;
+}
+
+@ObjectType()
+export class EquivFareDto {
+    @Field()
+    Amount: string;
+}
+
+@ObjectType()
+export class TotalFareAmountDto {
+    @Field()
+    Amount: string;
+}
+
+@ObjectType()
+export class TotalFareDto {
+    @Field(() => Taxes)
+    Taxes: Taxes;
+
+    @Field(() => BaseFareDto)
+    BaseFare: BaseFareDto;
+
+    @Field(() => EquivFareDto)
+    EquivFare: EquivFareDto;
+
+    @Field(() => TotalFareAmountDto)
+    TotalFare: TotalFareAmountDto;
+}
+
+@ObjectType()
+export class CalculationDto {
+    @Field(() => Int)
+    perPassengerTotal: number;
+
+    @Field(() => Int)
+    perPassengerTotalWithMarkup: number;
+}
+
+@ObjectType()
 export class PnrResponseOutput extends CommonResponse {
-    @Field(() => [PnrResponseDto])
-    pnr?: PnrResponseDto[];
+    @Field(() => [UserPnrResponseDto])
+    pnr?: UserPnrResponseDto[];
+}
+
+@ObjectType()
+export class AgentPnrResponseOutput extends CommonResponse {
+    @Field(() => [AgentPnrResponseDto])
+    pnr?: AgentPnrResponseDto[];
 }
