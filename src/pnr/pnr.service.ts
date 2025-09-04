@@ -74,6 +74,12 @@ export class PnrService {
         return res;
     }
 
+    async PnrDetailsByAgency(user: any, limit: number, offset: number): Promise<AgentPnrResponseDto[]> {
+        const res = await this.pnrRepository.getAllPnrByAgency(limit, offset, user);
+        this.logger.log('Successfully retrieve PNRDetailsByAgency:', res);
+        return res;
+    }
+
     async getCommissionFromPNR(pnrNumber: string): Promise<number> {
         try {
             const flightDetails = await this.pnrRepository.checkFlight(pnrNumber);

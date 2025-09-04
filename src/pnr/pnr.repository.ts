@@ -316,13 +316,13 @@ export class PnrRepository {
         return await pnrRepo.find();
     }
 
-    async getAllPnrByAgency(agencyId: string, limit: number, offset: number, user?: any): Promise<PnrEntity[]> {
+    async getAllPnrByAgency(limit: number, offset: number, user?: any) {
         const agentRepo = this.dataSource.getRepository(AgentEntity);
-        const agents = await agentRepo.find({ where: { agencyId } });
+        const agents = await agentRepo.find({ where: { agencyId: user.id } });
         const agentIds = agents.map((a) => a.id);
         if (!agentIds.length) return [];
 
-        const results = await buildPnrQuery(this.dataSource, { agentIds, limit, offset });
+        const results = await buildPnrQuery(this.dataSource, { agentIds: agentIds, limit: limit, offset: offset });
         return results.map((r) => cleanPnr(r, user));
     }
 

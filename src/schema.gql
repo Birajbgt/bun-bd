@@ -63,6 +63,30 @@ type AgencyEntity {
   twoFactorEnabled: Boolean
 }
 
+type AgencyPnrResponseDto {
+  baggageDetails: [BaggageDetailsDto!]!
+  bookedById: String!
+  bookedByType: String!
+  contactDetails: ContactDetailsDto!
+  createdAt: String!
+  flights: [FlightDto!]!
+  isPaid: Boolean!
+  passengers: [PassengerDto!]!
+  pnrNumber: String!
+  price: PriceDto!
+  status: String!
+  taxes: [Taxes!]!
+  tripType: String!
+  updatedAt: String!
+}
+
+type AgencyPnrResponseOutput {
+  errorCode: String
+  message: String!
+  pnr: [AgencyPnrResponseDto!]!
+  success: Boolean!
+}
+
 type AgencyWithAgent {
   MarkupLimit: Float
   MarkupValue: Float
@@ -672,6 +696,7 @@ type Query {
   getAdminMarkup: AdminMarkupResponse!
   getAgency: GetAgencyByIdResponse!
   getAgencyById(id: String!): GetAgencyByIdResponse!
+  getAgencyPNRDetail(limit: Float!, offset: Float!): AgencyPnrResponseOutput!
   getAgent: GetAgentByIdResponse!
   getAgentById(id: String!): AgencyEntity!
   getAgentPNRDetail(limit: Float!, offset: Float!): AgentPnrResponseOutput!

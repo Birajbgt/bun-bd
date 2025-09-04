@@ -491,3 +491,53 @@ export class AgentPnrResponseOutput extends CommonResponse {
     @Field(() => [AgentPnrResponseDto])
     pnr?: AgentPnrResponseDto[];
 }
+
+@ObjectType()
+export class AgencyPnrResponseOutput extends CommonResponse {
+    @Field(() => [AgencyPnrResponseDto])
+    pnr?: AgencyPnrResponseDto[];
+}
+
+@ObjectType()
+export class AgencyPnrResponseDto {
+    @Field()
+    createdAt: string;
+
+    @Field()
+    updatedAt: string;
+
+    @Field()
+    bookedByType: string;
+
+    @Field()
+    bookedById: string;
+
+    @Field()
+    isPaid: boolean;
+
+    @Field()
+    status: string;
+
+    @Field()
+    pnrNumber: string;
+
+    @Field()
+    tripType: string;
+
+    @Field(() => [PassengerDto])
+    passengers: PassengerDto[];
+
+    @Field(() => [FlightDto])
+    flights: FlightDto[];
+
+    @Field(() => ContactDetailsDto)
+    contactDetails: ContactDetailsDto;
+
+    @Field(() => PriceDto)
+    price: PriceDto;
+
+    @Field(() => [BaggageDetailsDto])
+    baggageDetails: BaggageDetailsDto[];
+    @Field(() => [Taxes])
+    taxes: Taxes[];
+}
