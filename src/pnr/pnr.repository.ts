@@ -311,9 +311,10 @@ export class PnrRepository {
         return result;
     }
 
-    async getAllPnr(): Promise<PnrEntity[]> {
-        const pnrRepo = this.dataSource.getRepository(PnrEntity);
-        return await pnrRepo.find();
+    async getAllPnr(limit: number, offset: number, isAdmin: boolean, user: any) {
+        const results = await buildPnrQuery(this.dataSource, { limit: limit, offset: offset, isAdmin: isAdmin });
+        this.logger.log('Successfully retrieve PNRDetailsByAgency',results);
+        return results.map((r) => cleanPnr(r, user));
     }
 
     async getAllPnrByAgency(limit: number, offset: number, user?: any) {

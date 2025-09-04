@@ -1,12 +1,19 @@
 import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
 import GraphQLJSON from 'graphql-type-json';
-import { AgencyPnrResponseOutput, AgentPnrResponseOutput, CreatePnrInput, PnrResponseOutput } from '@/pnr/pnr.schema';
+import {
+    AdminPnrResponseOutput,
+    AgencyPnrResponseOutput,
+    AgentPnrResponseOutput,
+    CreatePnrInput,
+    PnrResponseOutput,
+} from '@/pnr/pnr.schema';
 import { PnrService } from '@/pnr/pnr.service';
 import { Ticket } from '@/ticket/ticket.schema';
 import { ForbiddenException, Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { TokenUtil } from '@/common/utils/token.util';
 import { ValidPnrRole } from '@/common/enum/pnr.enum';
+import { UserRole } from '@/common/enum/user.enum';
 
 @Resolver()
 @UseGuards(JwtAuthGuard)
@@ -60,11 +67,6 @@ export class PnrResolver {
         }
         return this.pnrService.PnrDetails(input, decoded);
     }
-    @Query(() => GraphQLJSON)
-    getPNRDetails(): any {
-        return this.pnrService.AllPnr();
-    }
-
     @Query(() => PnrResponseOutput)
     @UseGuards(JwtAuthGuard)
     async getUserPNRDetail(
@@ -118,6 +120,28 @@ export class PnrResolver {
         const user = { id: userId, role: role };
 
         const res = await this.pnrService.PnrDetailsByAgency(user, limit, offset);
+        this.logger.log('Successfully retrieve PNRDetail:', res);
+        return {
+            success: true,
+            message: 'PNR Fetched Successfully',
+            pnr: res,
+        };
+    }
+    @Query(() => AdminPnrResponseOutput)
+    @UseGuards(JwtAuthGuard)
+    async getAdminPNRDetail(
+        @Context() context: { req: any },
+        @Args('limit') limit: number,
+        @Args('offset') offset: number
+    ): Promise<AdminPnrResponseOutput> {
+        const { req } = context;
+        const userId = req.user.id;
+        const role = req.user.role;
+        const user = { id: userId, role: role };
+        if (role !== UserRole.ADMIN) {
+            throw new UnauthorizedException('Not authorized');
+        }
+        const res = await this.pnrService.PnrDetailsByAdmin(true, limit, offset,user);
         this.logger.log('Successfully retrieve PNRDetail:', res);
         return {
             success: true,

@@ -45,11 +45,16 @@ export function cleanArray<T extends { id?: any; createdAt?: any; updatedAt?: an
 
 export async function buildPnrQuery(
     dataSource: DataSource,
-    { userId, agentIds, limit, offset }: { userId?: string; agentIds?: string[]; limit: number; offset: number }
+    {
+        userId,
+        agentIds,
+        limit,
+        offset,
+        isAdmin,
+    }: { userId?: string; agentIds?: string[]; limit: number; offset: number; isAdmin?: boolean }
 ) {
     const take = Number(limit ?? 10);
     const skip = Number(offset ?? 0);
-
 
     if (isNaN(take)) {
         throw new Error(`Invalid "limit" value: ${limit}`);
@@ -70,10 +75,13 @@ export async function buildPnrQuery(
         .take(take)
         .skip(skip)
         .orderBy('pnr.createdAt', 'DESC');
-    if (userId) {
-        qb.where('pnr.booked_by_id = :userId', { userId });
-    } else if (agentIds?.length) {
-        qb.where('pnr.booked_by_id IN (:...agentIds)', { agentIds });
+    if (isAdmin) {
+    } else {
+        if (userId) {
+            qb.where('pnr.booked_by_id = :userId', { userId });
+        } else if (agentIds?.length) {
+            qb.where('pnr.booked_by_id IN (:...agentIds)', { agentIds });
+        }
     }
 
     return await qb.getMany();
@@ -94,7 +102,7 @@ export function cleanPnr(result: any, user?: any) {
         result.contactDetails = cleanContact;
     }
     if (result?.price) {
-        result.price = processPriceByRole(result.price,user?.role);
+        result.price = processPriceByRole(result.price, user?.role);
     }
     if (result?.passengers?.length) {
         result.passengers = result.passengers.map(({ id, createdAt, updatedAt, pnrId, ...rest }) => rest);

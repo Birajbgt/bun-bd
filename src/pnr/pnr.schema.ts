@@ -533,11 +533,83 @@ export class AgencyPnrResponseDto {
     @Field(() => ContactDetailsDto)
     contactDetails: ContactDetailsDto;
 
-    @Field(() => PriceDto)
-    price: PriceDto;
+    @Field(() => AgencyPriceDto)
+    price: AgencyPriceDto;
 
     @Field(() => [BaggageDetailsDto])
     baggageDetails: BaggageDetailsDto[];
     @Field(() => [Taxes])
     taxes: Taxes[];
+}
+
+@ObjectType()
+export class AdminPnrResponseOutput extends CommonResponse {
+    @Field(() => [AdminPnrResponseDto])
+    pnr?: AdminPnrResponseDto[];
+}
+
+@ObjectType()
+export class AdminPnrResponseDto {
+    @Field()
+    createdAt: string;
+
+    @Field()
+    updatedAt: string;
+
+    @Field()
+    bookedByType: string;
+
+    @Field()
+    bookedById: string;
+
+    @Field()
+    isPaid: boolean;
+
+    @Field()
+    status: string;
+
+    @Field()
+    pnrNumber: string;
+
+    @Field()
+    tripType: string;
+
+    @Field(() => [PassengerDto])
+    passengers: PassengerDto[];
+
+    @Field(() => [FlightDto])
+    flights: FlightDto[];
+
+    @Field(() => ContactDetailsDto)
+    contactDetails: ContactDetailsDto;
+
+    @Field(() => AdminPriceDto)
+    price: AdminPriceDto;
+
+    @Field(() => [BaggageDetailsDto])
+    baggageDetails: BaggageDetailsDto[];
+    @Field(() => [AdminTaxes])
+    taxes: AdminTaxes[];
+}
+
+@ObjectType()
+export class AdminTaxes {
+    @Field(() => TotalFareDto)
+    TotalFare: TotalFareDto;
+    @Field()
+    PassengerType: string;
+    @Field()
+    PassengerQuantity: string;
+    @Field(() => CalculationDto)
+    calculations: CalculationDto;
+
+    @Field()
+    totalAdminMarkupForThisPaxType: number;
+    @Field()
+    totalAgencyMarkupForThisPaxType: number;
+    @Field(() => TaxDto)
+    Tax: TaxDto;
+
+    @Field(() => [TaxBreakdownCodeDto])
+    TaxBreakdownCode: TaxBreakdownCodeDto[];
 }
