@@ -22,6 +22,16 @@ export class AgencyRepository {
         }
     }
 
+    async findAllIds(): Promise<{ id: string }[]> {
+        try {
+            const agencyRepo = this.dataSource.getRepository(AgencyEntity);
+            return await agencyRepo.find({ select: ['id'] });
+        } catch (error) {
+            this.logger.error('Error fetching all agency ids:', error);
+            throw error;
+        }
+    }
+
     async getAllAgencies(
         limit: number,
         offset: number
@@ -124,6 +134,7 @@ export class AgencyRepository {
             throw error;
         }
     }
+
     async getAgencyIdAndHashedPasswordByEmail(
         email: string
     ): Promise<Pick<AgencyEntity, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {

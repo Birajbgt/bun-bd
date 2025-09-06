@@ -47,6 +47,16 @@ export class UserRepository {
         }
     }
 
+    async findAllIds(): Promise<{ id: string }[]> {
+        try {
+            const userRepo = this.dataSource.getRepository(UserEntity);
+            return await userRepo.find({ select: ['id'] });
+        } catch (error) {
+            this.logger.error('Error fetching all user ids:', error);
+            throw error;
+        }
+    }
+
     async getUserById(id: string): Promise<UserEntity | null> {
         try {
             const userRepo = this.dataSource.getRepository(UserEntity);

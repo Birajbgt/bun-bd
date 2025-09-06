@@ -301,6 +301,13 @@ type CreateDiscountResponse {
   success: Boolean!
 }
 
+input CreateNotificationInput {
+  body: String!
+  title: String!
+  userId: String!
+  userType: UserRole!
+}
+
 input CreatePnrInput {
   contactPerson: ContactPerson!
   passengers: [PassengerInput!]!
@@ -538,12 +545,14 @@ type MessageDto {
 }
 
 type Mutation {
+  clearAllNotifications: CommonResponse!
   createAgency(input: CreateAgencyRequest!): CreateAgencyResponse!
   createAgent(input: CreateAgentRequest!): CreateAgentResponse!
   createCommission(input: CreateCommissionRequest!): CreateCommissionResponse!
   createDiscount(input: CreateDiscountRequest!): CreateDiscountResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
+  deleteNotification(id: String!): CommonResponse!
   deletePnr(input: Ticket!): String!
   enableTwoFactorAuth(input: TwoFactorAuthInput!): CommonResponse!
   getAirTicket(input: Ticket!): JSON!
@@ -551,8 +560,11 @@ type Mutation {
   initiateForgetPassword(input: InitiateForgotPasswordRequest!): String!
   login(input: LoginInput!): LoginResponse!
   loginWithGoogle(token: String!): GoogleLoginResponse!
+  markAllAsRead: CommonResponse!
+  readNotification(id: String!): NotificationResponse!
   refreshToken(input: RefreshTokenInput!): LoginResponse!
   resetPassword(input: ValidateForgotPasswordRequest!): String!
+  sendTestPing(input: CreateNotificationInput!): CommonResponse!
   updateAdminMarkup(input: UpdateAdminMarkupInput!): CommonResponse!
   updateAgencyLimitMarkup(input: UpdateAgencyMarkupLimitInput!): GetAgencyResponse!
   updateAgencyMarkup(input: UpdateAgencyMarkupInput!): GetAgencyResponse!
@@ -560,11 +572,41 @@ type Mutation {
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
 }
 
+type NotificationEntity {
+  body: String!
+  createdAt: Float!
+  id: ID!
+  read: Boolean!
+  title: String!
+  userId: String!
+  userType: UserRole!
+}
+
+type NotificationResponse {
+  data: NotificationEntity
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
 type PaginatedAirportsDto {
   data: [AirportDto!]!
   page: Int!
   size: Int!
   total: Int!
+}
+
+type PaginatedNotificationResponse {
+  data: [NotificationEntity!]
+  errorCode: String
+  message: String!
+  success: Boolean!
+  total: Float!
+}
+
+input PaginationRequest {
+  limit: Float!
+  offset: Float!
 }
 
 type PassengerDto {
@@ -685,6 +727,7 @@ type Query {
   getAllUsers(limit: Float!, offset: Float!): GetAllUsersResponse!
   getCommissionById(id: String!): GetCommissionByIdResponse!
   getDiscountById(id: String!): GetDiscountByIdResponse!
+  getMyNotifications(pagination: PaginationRequest!): PaginatedNotificationResponse!
   getPNRDetail(limit: Float!, offset: Float!): PnrResponseOutput!
   getPNRDetails: JSON!
   getPNRDetailsByPnrId(input: Ticket!): JSON!
@@ -693,6 +736,7 @@ type Query {
   getSabreRevalidateBody(input: RevalidateDto!): GroupedItineraryResponseDto!
   getSubAdminById(id: String!): GetSubAdminByIdResponse!
   getTicketDetails(input: Ticket!): JSON!
+  getUnreadCount: UnreadCountResponse!
   getUser: GetUserByIdResponse!
   getUserById(id: String!): GetUserByIdResponse!
   searchFlights(input: BfmRequestInput!): BFMResponse!
@@ -771,6 +815,10 @@ type SortedItineraryDto {
   totalStops: Float!
 }
 
+type Subscription {
+  notificationAdded: NotificationEntity!
+}
+
 input Ticket {
   PNR_Id: String!
 }
@@ -790,6 +838,13 @@ input TwoFactorAuthInput {
   email: String!
   enable: Boolean!
   role: UserRole!
+}
+
+type UnreadCountResponse {
+  count: Int!
+  errorCode: String
+  message: String!
+  success: Boolean!
 }
 
 input UpdateAdminMarkupInput {

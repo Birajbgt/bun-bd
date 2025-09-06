@@ -115,6 +115,15 @@ export class AgencyService {
 
         return await this.repo.updateMarkupLimit(input.agencyId, input.MarkupValue);
     }
+    async findAllIds(): Promise<{ id: string }[]> {
+        try {
+            return await this.repo.findAllIds();
+        } catch (error) {
+            this.logger.error('Error fetching all agency ids:', error);
+            throw new InternalServerErrorException('Failed to retrieve all agency ids');
+        }
+    }
+
     async updateAgencyPassword(userId: string, hashedPassword: string): Promise<void> {
         await this.repo.updatePassword(userId, hashedPassword);
     }

@@ -21,6 +21,7 @@ import { CacheModule } from '@nestjs/cache-manager';
 import { AirportsModule } from '@/airport/airport.module';
 import { CommissionModule } from '@/commission/commission.module';
 import { DiscountModule } from '@/discount/discount.module';
+import { NotificationModule } from '@/notification/notification.module';
 
 @Module({
     imports: [
@@ -40,6 +41,7 @@ import { DiscountModule } from '@/discount/discount.module';
         AirportsModule,
         CommissionModule,
         DiscountModule,
+        NotificationModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 // Database config
