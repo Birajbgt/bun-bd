@@ -11,6 +11,7 @@ import {
 } from 'class-validator';
 import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
 import { AgencyEntity } from '@/agency/agency.entity';
+import { AgentEntity } from '@/agent/agent.entity';
 
 @InputType()
 export class CreateAgencyRequest {
@@ -66,15 +67,37 @@ export class CreateAgencyResponse extends CommonResponse {
 
 @ObjectType()
 export class GetAllAgenciesResponse extends PaginationResponse {
-    @Field(() => [AgencyEntity])
-    agencies: AgencyEntity[];
+    @Field(() => [AgencyWithAgentCount])
+    agencies: AgencyWithAgentCount[];
+}
+
+@ObjectType()
+export class AgencyWithAgentCount extends AgencyEntity {
+    @Field(() => Number)
+    agentCount: number;
+}
+
+@ObjectType()
+export class AgencyWithAgent extends AgencyEntity {
+    @Field(() => Number)
+    agentCount: number;
+
+    @Field(() => [AgentEntity])
+    agents?: AgentEntity[];
 }
 
 @ObjectType()
 export class GetAgencyByIdResponse extends CommonResponse {
-    @Field(() => AgencyEntity)
-    agency: AgencyEntity;
+    @Field(() => AgencyWithAgent)
+    agency: AgencyWithAgent;
 }
+
+@ObjectType()
+export class GetAgencyResponse extends CommonResponse {
+    @Field(() => AgencyEntity, { nullable: true })
+    agency?: AgencyEntity | null;
+}
+
 @InputType()
 export class UpdateAgencyMarkupInput {
     @Field(() => Float, { nullable: true })

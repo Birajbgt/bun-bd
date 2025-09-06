@@ -1,10 +1,39 @@
 import { Field, InputType, ObjectType } from '@nestjs/graphql';
-import { IsDateString, IsEmail, IsNotEmpty, IsPhoneNumber, IsString, MaxLength, MinLength } from 'class-validator';
+import {
+    IsDateString,
+    IsEmail,
+    IsEnum,
+    IsNotEmpty,
+    IsOptional,
+    IsPhoneNumber,
+    IsString,
+    MaxLength,
+    MinLength,
+} from 'class-validator';
 import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
 import { AgentEntity } from '@/agent/agent.entity';
+import { UserGender } from '@/common/enum/user.enum';
 
 @InputType()
 export class CreateAgentRequest {
+    @Field(() => String)
+    @IsNotEmpty()
+    @MinLength(2)
+    @MaxLength(50)
+    firstName: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @MinLength(2)
+    @MaxLength(50)
+    middleName?: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @MinLength(2)
+    @MaxLength(50)
+    lastName: string;
+
     @Field(() => String)
     @IsNotEmpty()
     @IsEmail()
@@ -42,6 +71,11 @@ export class CreateAgentRequest {
     @MinLength(2)
     @MaxLength(255)
     address: string;
+
+    @Field(() => UserGender)
+    @IsOptional()
+    @IsEnum(UserGender)
+    gender?: UserGender;
 }
 
 @ObjectType()

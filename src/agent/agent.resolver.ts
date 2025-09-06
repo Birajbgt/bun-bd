@@ -9,6 +9,7 @@ import {
 } from '@/agent/agent.schema';
 import { AgentEntity } from '@/agent/agent.entity';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
+import { AgencyEntity } from '@/agency/agency.entity';
 
 @Resolver()
 @UseGuards(JwtAuthGuard)
@@ -73,7 +74,7 @@ export class AgentResolver {
         }
     }
 
-    @Query(() => AgentEntity)
+    @Query(() => AgencyEntity)
     async getAgentById(@Args('id') id: string): Promise<GetAgentByIdResponse | null> {
         try {
             const res = await this.service.getAgentById(id);
@@ -85,6 +86,29 @@ export class AgentResolver {
                 success: true,
                 message: 'Agent fetched successfully',
                 agent: res,
+            };
+        } catch (error) {
+            this.logger.error('Error fetching agency by id:', error);
+            throw error;
+        }
+    }
+    @Query(() => GetAgentByIdResponse)
+    @UseGuards(JwtAuthGuard)
+    async getAgent(@Context() context: { req: any }): Promise<GetAgentByIdResponse> {
+        const { req } = context;
+        const userId = req.user?.id;
+        if (!userId) {
+            throw new InternalServerErrorException('User id not found in request');
+        }
+        try {
+            const agent = await this.service.getAgentById(userId);
+            if (!agent) {
+                throw new InternalServerErrorException('Agent not found in request');
+            }
+            return {
+                success: true,
+                message: 'Agent fetched successfully',
+                agent: agent,
             };
         } catch (error) {
             this.logger.error('Error fetching agency by id:', error);

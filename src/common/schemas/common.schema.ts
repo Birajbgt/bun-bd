@@ -24,6 +24,7 @@ export class PaginationRequest {
     offset: number;
 }
 
+@ObjectType()
 export class PaginationResponse extends CommonResponse {
     @Field(() => Number)
     total: number;

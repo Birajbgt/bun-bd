@@ -11,7 +11,7 @@ export class MarkupUtil {
         private readonly agencyRepo: AgencyRepository
     ) {}
     async getSuperAdmin() {
-        return await this.adminRepo.getAdmin();
+        return await this.adminRepo.getSuperAdmin();
     }
 
     async checkUser(input: any) {

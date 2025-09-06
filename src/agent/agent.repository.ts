@@ -26,7 +26,17 @@ export class AgentRepository {
             return await agentRepo.findAndCount({
                 skip: offset,
                 take: limit,
-                select: ['id', 'name', 'email', 'nationality', 'phone'],
+                select: [
+                    'id',
+                    'firstName',
+                    'middleName',
+                    'lastName',
+                    'email',
+                    'nationality',
+                    'phone',
+                    'address',
+                    'createdAt',
+                ],
                 order: { createdAt: 'DESC' },
             });
         } catch (error) {
@@ -56,7 +66,7 @@ export class AgentRepository {
                 where: { agencyId },
                 skip: offset,
                 take: limit,
-                select: ['id', 'name', 'email', 'nationality', 'phone'],
+                select: ['id', 'firstName', 'middleName', 'lastName', 'email', 'nationality', 'phone', 'createdAt'],
             });
         } catch (error) {
             this.logger.error(`Error fetching agents for agency ${agencyId}:`, error);
@@ -71,7 +81,20 @@ export class AgentRepository {
                 where: {
                     id,
                 },
-                select: ['id', 'name', 'email', 'phone', 'nationality', 'address', 'dateOfBirth', 'gender'],
+                select: [
+                    'id',
+                    'firstName',
+                    'middleName',
+                    'lastName',
+                    'email',
+                    'phone',
+                    'nationality',
+                    'address',
+                    'dateOfBirth',
+                    'gender',
+                    'agencyId',
+                    'createdAt',
+                ],
             });
 
             if (!agent) {

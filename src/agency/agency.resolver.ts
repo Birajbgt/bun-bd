@@ -4,11 +4,12 @@ import {
     CreateAgencyRequest,
     CreateAgencyResponse,
     GetAgencyByIdResponse,
+    GetAgencyResponse,
     GetAllAgenciesResponse,
     UpdateAgencyMarkupInput,
     UpdateAgencyMarkupLimitInput,
 } from '@/agency/agency.schema';
-import { InternalServerErrorException, Logger, UseGuards } from '@nestjs/common';
+import { InternalServerErrorException, Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { AgencyEntity } from '@/agency/agency.entity';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 
@@ -34,7 +35,7 @@ export class AgencyResolver {
         }
     }
 
-    @Query(() => [AgencyEntity])
+    @Query(() => GetAllAgenciesResponse)
     async getAllAgencies(
         @Args('limit') limit: number,
         @Args('offset') offset: number
@@ -44,7 +45,7 @@ export class AgencyResolver {
             return {
                 success: true,
                 message: 'Agencies fetched successfully',
-                agencies: res.admins,
+                agencies: res.agency,
                 total: res.total,
             };
         } catch (error) {
@@ -53,7 +54,7 @@ export class AgencyResolver {
         }
     }
 
-    @Query(() => AgencyEntity)
+    @Query(() => GetAgencyByIdResponse)
     async getAgencyById(@Args('id') id: string): Promise<GetAgencyByIdResponse | null> {
         try {
             const res = await this.service.getAgencyById(id);
@@ -61,6 +62,7 @@ export class AgencyResolver {
                 this.logger.error('Agency not found with id: ' + id + '');
                 return null;
             }
+            this.logger.log(res);
             return {
                 success: true,
                 message: 'Agency fetched successfully',
@@ -71,29 +73,53 @@ export class AgencyResolver {
             throw error;
         }
     }
-    @Mutation(() => AgencyEntity)
+
+    @Query(() => GetAgencyByIdResponse)
+    @UseGuards(JwtAuthGuard)
+    async getAgency(@Context() context: { req: any }): Promise<GetAgencyByIdResponse> {
+        const { req } = context;
+        const userId = req.user.id;
+
+        const res = await this.service.getAgencyById(userId);
+        if (!res) {
+            this.logger.error(`Agency not found with id from token: ${userId}`);
+            throw new UnauthorizedException('Agency not found');
+        }
+        this.logger.log(res);
+
+        return {
+            success: true,
+            message: 'Agency fetched successfully',
+            agency: res,
+        };
+    }
+    @Mutation(() => GetAgencyResponse)
     async updateAgencyMarkup(
         @Args('input') input: UpdateAgencyMarkupInput,
         @Context() context: any
-    ): Promise<AgencyEntity | null> {
+    ): Promise<GetAgencyResponse> {
+        const { req } = context;
+        const agencyId = req.user?.id;
+
+        if (!agencyId) {
+            throw new InternalServerErrorException('Admin ID not found in request');
+        }
         try {
-            const { req } = context;
-            const agencyId = req.user?.id;
-
-            if (!agencyId) {
-                throw new InternalServerErrorException('Admin ID not found in request');
-            }
-
-            return await this.service.updateAgencyMarkup(agencyId, input);
+            const agency = await this.service.updateAgencyMarkup(agencyId, input);
+            return {
+                success: true,
+                message: 'Markup Set Successfully',
+                agency: agency,
+            };
         } catch (error) {
             throw error;
         }
     }
-    @Mutation(() => AgencyEntity)
-    async updateAdminMarkup(
+    @Mutation(() => GetAgencyResponse)
+    async updateAgencyLimitMarkup(
         @Args('input') input: UpdateAgencyMarkupLimitInput,
         @Context() context: any
-    ): Promise<AgencyEntity | null> {
+    ): Promise<GetAgencyResponse | null> {
         const { req } = context;
         const admin = req.user?.id;
 
@@ -101,7 +127,12 @@ export class AgencyResolver {
             throw new InternalServerErrorException('Admin ID not found in request');
         }
         try {
-            return await this.service.updateAgencyMarkupLimit(admin, input);
+            const agency = await this.service.updateAgencyMarkupLimit(admin, input);
+            return {
+                success: true,
+                message: 'Markup limit Set Successfully',
+                agency: agency,
+            };
         } catch (error) {
             this.logger.error(`Error updating markups:`, error);
             throw error;

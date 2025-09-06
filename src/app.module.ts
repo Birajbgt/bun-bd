@@ -20,6 +20,7 @@ import { UploadModule } from '@/upload/upload.module';
 import { CacheModule } from '@nestjs/cache-manager';
 import { AirportsModule } from '@/airport/airport.module';
 import { CommissionModule } from '@/commission/commission.module';
+import { DiscountModule } from '@/discount/discount.module';
 import { NotificationModule } from '@/notification/notification.module';
 
 @Module({
@@ -39,6 +40,7 @@ import { NotificationModule } from '@/notification/notification.module';
         UploadModule,
         AirportsModule,
         CommissionModule,
+        DiscountModule,
         NotificationModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({

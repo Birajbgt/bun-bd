@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { AgentService } from '@/agent/agent.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AgentEntity } from '@/agent/agent.entity';
 import { CommonModule } from '@/common/common.module';
 import { AgentRepository } from '@/agent/agent.repository';
 import { AgentResolver } from '@/agent/agent.resolver';
+import { AgentEntity } from '@/agent/agent.entity';
 
 @Module({
     imports: [TypeOrmModule.forFeature([AgentEntity]), CommonModule],

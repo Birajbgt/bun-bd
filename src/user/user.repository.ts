@@ -25,7 +25,21 @@ export class UserRepository {
             return await userRepo.findAndCount({
                 skip: offset,
                 take: limit,
-                select: ['id', 'firstName', 'middleName', 'lastName', 'accountType', 'email', 'nationality', 'phone'],
+                select: [
+                    'id',
+                    'firstName',
+                    'middleName',
+                    'lastName',
+                    'accountType',
+                    'email',
+                    'nationality',
+                    'phone',
+                    'createdAt',
+                    'address',
+                    'dateOfBirth',
+                    'gender',
+                    'createdAt',
+                ],
             });
         } catch (error) {
             this.logger.error('Error fetching agents:', error);
@@ -62,6 +76,7 @@ export class UserRepository {
                     'address',
                     'dateOfBirth',
                     'gender',
+                    'createdAt',
                 ],
             });
 

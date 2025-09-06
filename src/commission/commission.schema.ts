@@ -15,12 +15,12 @@ export class CreateCommissionRequest {
     @IsString()
     code: string;
 
-    @Field(() => Number, { nullable: true })
+    @Field(() => Number)
     @IsOptional()
     @IsNumber()
     @Min(0)
     @Max(100)
-    commissionPercentage?: number;
+    commissionPercentage: number;
 
     @Field(() => Number, { nullable: true })
     @IsOptional()

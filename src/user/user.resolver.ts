@@ -31,7 +31,7 @@ export class UserResolver {
         }
     }
 
-    @Query(() => [UserEntity])
+    @Query(() => GetAllUsersResponse)
     @UseGuards(JwtAuthGuard)
     async getAllUsers(@Args('limit') limit: number, @Args('offset') offset: number): Promise<GetAllUsersResponse> {
         try {
@@ -48,7 +48,7 @@ export class UserResolver {
         }
     }
 
-    @Query(() => UserEntity)
+    @Query(() => GetUserByIdResponse)
     @UseGuards(JwtAuthGuard)
     async getUserById(@Args('id') id: string): Promise<GetUserByIdResponse | null> {
         try {

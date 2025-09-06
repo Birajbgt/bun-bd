@@ -1,4 +1,4 @@
-import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { InitiateForgotPasswordRequest, LoginInput, ValidateForgotPasswordRequest } from '@/auth/auth.schema';
 import { UserService } from '@/user/user.service';
 import { AdminService } from '@/admin/admin.service';
@@ -67,7 +67,7 @@ export class AuthService {
 
         if (twoFactorEnabled) {
             await this.tokenService.generateAndSendTwoFactorCode(id, email, input.role);
-            throw new UnauthorizedException('Two-factor authentication required. A code has been sent to your email.');
+            throw new ForbiddenException('Two-factor authentication required. A code has been sent to your email.');
         }
 
         const accessToken = this.tokenUtil.generateAccessToken({ id, email: input.email, role: input.role });
@@ -243,7 +243,7 @@ export class AuthService {
         try {
             const sendEmail = await this.tokenService.generateOtp(user.id, user.email, role);
             this.logger.log(`Sending email to ${sendEmail}`);
-            return { message: 'Email sent successfully' };
+            return 'Email sent successfully';
         } catch (error) {
             this.logger.warn(`Initiate for email ${email}`);
             this.logger.error(error);

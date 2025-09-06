@@ -1,6 +1,6 @@
 import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
 import GraphQLJSON from 'graphql-type-json';
-import { CreatePnrInput } from '@/pnr/pnr.schema';
+import { CreatePnrInput, PnrResponseDto, PnrResponseOutput } from '@/pnr/pnr.schema';
 import { PnrService } from '@/pnr/pnr.service';
 import { Ticket } from '@/ticket/ticket.schema';
 import { ForbiddenException, Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
@@ -63,5 +63,24 @@ export class PnrResolver {
     @Query(() => GraphQLJSON)
     getPNRDetails(): any {
         return this.pnrService.AllPnr();
+    }
+
+    @Query(() => PnrResponseOutput)
+    @UseGuards(JwtAuthGuard)
+    async getPNRDetail(
+        @Context() context: { req: any },
+        @Args('limit') limit: number,
+        @Args('offset') offset: number
+    ): Promise<PnrResponseOutput> {
+        const { req } = context;
+        const userId = req.user.id;
+
+        const res = await this.pnrService.PnrDetailByUser(userId, limit, offset);
+        this.logger.log('Successfully retrieve PNRDetail:', res);
+        return {
+            success: true,
+            message: 'PNR Fetched Successfully',
+            pnr: res,
+        };
     }
 }
