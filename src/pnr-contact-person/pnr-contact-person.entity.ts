@@ -8,6 +8,7 @@ export class PnrContactDetailEntity extends CommonEntity {
 
     @Column('varchar', { name: 'first_name', length: 50 })
     firstName: string;
+
     @Column('varchar', { name: 'middle_name', length: 50, nullable: true })
     middleName?: string;
 

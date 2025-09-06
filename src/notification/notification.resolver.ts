@@ -6,14 +6,13 @@ import {
     UnreadCountResponse,
 } from '@/notification/notification.schema';
 import { PubSubEngine } from 'graphql-subscriptions';
-import { NOTIFICATION_ADDED } from '@/notification/notification.constants';
+import { NOTIFICATION_ADDED, PUB_SUB } from '@/notification/notification.constants';
 import { UseGuards, ExecutionContext, Inject, BadRequestException } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { NotificationEntity } from '@/notification/notification.entity';
 import { PaginationRequest, CommonResponse } from '@/common/schemas/common.schema';
 import { GqlExecutionContext } from '@nestjs/graphql';
 import { UserTokenPayload } from '@/common/utils/token.util';
-import { PUB_SUB } from '@/notification/notification.module';
 
 @Resolver(() => NotificationEntity)
 export class NotificationResolver {
@@ -26,7 +25,7 @@ export class NotificationResolver {
     @UseGuards(JwtAuthGuard)
     async getMyNotifications(
         @Context() context: ExecutionContext,
-        @Args() pagination: PaginationRequest
+        @Args('pagination') pagination: PaginationRequest
     ): Promise<PaginatedNotificationResponse> {
         const gqlContext = GqlExecutionContext.create(context);
         const user = gqlContext.getContext().req.user as UserTokenPayload;

@@ -332,11 +332,13 @@ type MessageDto {
 }
 
 type Mutation {
+  clearAllNotifications: CommonResponse!
   createAgency(input: CreateAgencyRequest!): CreateAgencyResponse!
   createAgent(input: CreateAgentRequest!): CreateAgentResponse!
   createCommission(input: CreateCommissionRequest!): CreateCommissionResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
+  deleteNotification(id: String!): CommonResponse!
   deletePnr(input: Ticket!): String!
   enableTwoFactorAuth(input: TwoFactorAuthInput!): CommonResponse!
   getAirTicket(input: Ticket!): JSON!
@@ -344,6 +346,8 @@ type Mutation {
   initiateForgetPassword(input: InitiateForgotPasswordRequest!): String!
   login(input: LoginInput!): LoginResponse!
   loginWithGoogle(token: String!): GoogleLoginResponse!
+  markAllAsRead: CommonResponse!
+  readNotification(id: String!): NotificationResponse!
   refreshToken(input: RefreshTokenInput!): LoginResponse!
   resetPassword(input: ValidateForgotPasswordRequest!): String!
   updateAdminMarkup(input: UpdateAgencyMarkupLimitInput!): AgencyEntity!
@@ -352,11 +356,35 @@ type Mutation {
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
 }
 
+type NotificationEntity {
+  body: String!
+  read: Boolean!
+  title: String!
+  userId: String!
+  userType: UserRole!
+}
+
+type NotificationResponse {
+  data: NotificationEntity
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
 type PaginatedAirportsDto {
   data: [AirportDto!]!
   page: Int!
   size: Int!
   total: Int!
+}
+
+type PaginatedNotificationResponse {
+  data: [NotificationEntity!]
+}
+
+input PaginationRequest {
+  limit: Float!
+  offset: Float!
 }
 
 type PassengerInfoDto {
@@ -421,6 +449,7 @@ type Query {
   getAllSubAdmins(limit: Float!, offset: Float!): [AdminEntity!]!
   getAllUsers(limit: Float!, offset: Float!): [UserEntity!]!
   getCommissionById(id: String!): GetCommissionByIdResponse!
+  getMyNotifications(pagination: PaginationRequest!): PaginatedNotificationResponse!
   getPNRDetails: JSON!
   getPNRDetailsByPnrId(input: Ticket!): JSON!
   getPnrRetrievalBody(input: Ticket!): JSON!
@@ -428,6 +457,7 @@ type Query {
   getSabreRevalidateBody(input: RevalidateDto!): GroupedItineraryResponseDto!
   getSubAdminById(id: String!): AdminEntity!
   getTicketDetails(input: Ticket!): JSON!
+  getUnreadCount: UnreadCountResponse!
   getUser: GetUserByIdResponse!
   getUserById(id: String!): UserEntity!
   searchFlights(input: BfmRequestInput!): BFMResponse!
@@ -506,6 +536,10 @@ type SortedItineraryDto {
   totalStops: Float!
 }
 
+type Subscription {
+  notificationAdded: NotificationEntity!
+}
+
 input Ticket {
   PNR_Id: String!
 }
@@ -525,6 +559,13 @@ input TwoFactorAuthInput {
   email: String!
   enable: Boolean!
   role: UserRole!
+}
+
+type UnreadCountResponse {
+  count: Int!
+  errorCode: String
+  message: String!
+  success: Boolean!
 }
 
 input UpdateAgencyMarkupInput {

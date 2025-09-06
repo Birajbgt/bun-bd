@@ -70,6 +70,7 @@ export class UserService {
             throw error;
         }
     }
+
     async findByEmail(email: string) {
         try {
             return await this.userRepo.findByEmail(email);
@@ -95,6 +96,16 @@ export class UserService {
             throw error;
         }
     }
+
+    async findAllIds(): Promise<{ id: string }[]> {
+        try {
+            return await this.userRepo.findAllIds();
+        } catch (error) {
+            this.logger.error('Error fetching all user ids:', error);
+            throw error;
+        }
+    }
+
     async updateUserPassword(userId: string, hashedPassword: string): Promise<void> {
         await this.userRepo.updatePassword(userId, hashedPassword);
     }

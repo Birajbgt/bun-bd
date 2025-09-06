@@ -1,31 +1,26 @@
-import { Injectable, Logger, BadRequestException, Inject, forwardRef } from '@nestjs/common';
+import { Injectable, Logger, BadRequestException, Inject } from '@nestjs/common';
 import { NotificationRepository } from '@/notification/notification.repository';
 import { CreateNotificationInput, BroadcastNotificationInput } from '@/notification/notification.schema';
 import { PubSubEngine } from 'graphql-subscriptions';
-import { NOTIFICATION_ADDED } from '@/notification/notification.constants';
+import { NOTIFICATION_ADDED, PUB_SUB } from '@/notification/notification.constants';
 import { UserRole } from '@/common/enum/user.enum';
 import { NotificationEntity } from '@/notification/notification.entity';
-import { PUB_SUB } from '@/notification/notification.module';
-import { UserRepository } from '@/user/user.repository';
-import { AdminRepository } from '@/admin/admin.repository';
-import { AgencyRepository } from '@/agency/agency.repository';
-import { AgentRepository } from '@/agent/agent.repository';
+import { UserService } from '@/user/user.service';
+import { AdminService } from '@/admin/admin.service';
+import { AgencyService } from '@/agency/agency.service';
+import { AgentService } from '@/agent/agent.service';
 
 @Injectable()
 export class NotificationService {
     private readonly logger = new Logger(NotificationService.name);
 
     constructor(
-        private readonly notificationRepository: NotificationRepository,
         @Inject(PUB_SUB) private readonly pubSub: PubSubEngine,
-        @Inject(forwardRef(() => UserRepository))
-        private readonly userRepository: UserRepository,
-        @Inject(forwardRef(() => AdminRepository))
-        private readonly adminRepository: AdminRepository,
-        @Inject(forwardRef(() => AgencyRepository))
-        private readonly agencyRepository: AgencyRepository,
-        @Inject(forwardRef(() => AgentRepository))
-        private readonly agentRepository: AgentRepository
+        private readonly notificationRepository: NotificationRepository,
+        private readonly userService: UserService,
+        private readonly adminService: AdminService,
+        private readonly agencyService: AgencyService,
+        private readonly agentService: AgentService
     ) {}
 
     async sendNotification(input: CreateNotificationInput): Promise<NotificationEntity> {
@@ -72,26 +67,37 @@ export class NotificationService {
     }
 
     private async getUserIdsForRoles(roles: UserRole[]): Promise<{ id: string; role: UserRole }[]> {
-        let userIds: { id: string; role: UserRole }[] = [];
+        const roleSet = new Set(roles);
+        const promises: Promise<{ id: string; role: UserRole }[]>[] = [];
 
-        if (roles.includes(UserRole.USER)) {
-            const users = await this.userRepository.findAllIds();
-            userIds = userIds.concat(users.map((u) => ({ id: u.id, role: UserRole.USER })));
-        }
-        if (roles.includes(UserRole.ADMIN)) {
-            const admins = await this.adminRepository.findAllIds();
-            userIds = userIds.concat(admins.map((a) => ({ id: a.id, role: UserRole.ADMIN })));
-        }
-        if (roles.includes(UserRole.AGENCY)) {
-            const agencies = await this.agencyRepository.findAllIds();
-            userIds = userIds.concat(agencies.map((a) => ({ id: a.id, role: UserRole.AGENCY })));
-        }
-        if (roles.includes(UserRole.AGENT)) {
-            const agents = await this.agentRepository.findAllIds();
-            userIds = userIds.concat(agents.map((a) => ({ id: a.id, role: UserRole.AGENT })));
+        if (roleSet.has(UserRole.USER)) {
+            promises.push(
+                this.userService.findAllIds().then((users) => users.map((u) => ({ id: u.id, role: UserRole.USER })))
+            );
         }
 
-        return userIds;
+        if (roleSet.has(UserRole.ADMIN)) {
+            promises.push(
+                this.adminService.findAllIds().then((admins) => admins.map((a) => ({ id: a.id, role: UserRole.ADMIN })))
+            );
+        }
+
+        if (roleSet.has(UserRole.AGENCY)) {
+            promises.push(
+                this.agencyService
+                    .findAllIds()
+                    .then((agencies) => agencies.map((a) => ({ id: a.id, role: UserRole.AGENCY })))
+            );
+        }
+
+        if (roleSet.has(UserRole.AGENT)) {
+            promises.push(
+                this.agentService.findAllIds().then((agents) => agents.map((a) => ({ id: a.id, role: UserRole.AGENT })))
+            );
+        }
+
+        const results = await Promise.all(promises);
+        return results.flat();
     }
 
     async getMyNotifications(userId: string, userType: UserRole, limit: number, offset: number) {
@@ -104,12 +110,13 @@ export class NotificationService {
         }
     }
 
-    async readNotification(id: string, userId: string, userType: UserRole): Promise<NotificationEntity> {
+    async readNotification(id: string, userId: string, userType: UserRole): Promise<NotificationEntity | undefined> {
         this.logger.log(`Marking notification ${id} as read for ${userType} ${userId}`);
+
         try {
             const notification = await this.notificationRepository.findByIdAndUser(id, userId, userType);
             if (!notification) {
-                throw new BadRequestException('Notification not found.');
+                return undefined; // No notifications
             }
             if (notification.read) {
                 return notification;
@@ -124,6 +131,7 @@ export class NotificationService {
 
     async markAllAsRead(userId: string, userType: UserRole): Promise<void> {
         this.logger.log(`Marking all notifications as read for ${userType} ${userId}`);
+
         try {
             await this.notificationRepository.markAllAsReadForUser(userId, userType);
         } catch (error) {

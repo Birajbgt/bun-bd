@@ -13,7 +13,6 @@ export class CreateUserInput {
 
     @Field(() => String, { nullable: true })
     @IsOptional()
-    @MinLength(2)
     @MaxLength(50)
     middleName?: string;
 
