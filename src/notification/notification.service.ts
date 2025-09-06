@@ -30,11 +30,24 @@ export class NotificationService {
             await this.pubSub.publish(NOTIFICATION_ADDED, {
                 notificationAdded: notification,
             });
+            this.logger.log(`Notification sent to ${input.userType} ${input.userId}`);
             return notification;
         } catch (error) {
             this.logger.error(`Failed to send notification: ${error.message}`, error.stack);
             throw new BadRequestException('Failed to send notification');
         }
+    }
+
+    async sendTestPingNotification(input: CreateNotificationInput): Promise<NotificationEntity> {
+        this.logger.log(`Sending test ping notification to ${input.userType} ${input.userId}`);
+
+        const testNotification: CreateNotificationInput = {
+            ...input,
+            title: input.title || 'Test Notification',
+            body: input.body || 'This is a test ping notification.',
+        };
+
+        return this.sendNotification(testNotification);
     }
 
     async sendBroadcastNotification(input: BroadcastNotificationInput): Promise<void> {

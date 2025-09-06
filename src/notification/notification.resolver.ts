@@ -1,6 +1,7 @@
 import { Args, Mutation, Query, Resolver, Subscription, Context } from '@nestjs/graphql';
 import { NotificationService } from '@/notification/notification.service';
 import {
+    CreateNotificationInput,
     NotificationResponse,
     PaginatedNotificationResponse,
     UnreadCountResponse,
@@ -20,6 +21,28 @@ export class NotificationResolver {
         private readonly notificationService: NotificationService,
         @Inject(PUB_SUB) private readonly pubSub: PubSubEngine
     ) {}
+
+    @Mutation(() => CommonResponse)
+    async sendTestPing(
+        @Args('input') input: CreateNotificationInput,
+        @Context() context: ExecutionContext
+    ): Promise<CommonResponse> {
+        const gqlContext = GqlExecutionContext.create(context);
+        const user = gqlContext.getContext().req.user as UserTokenPayload;
+
+        const testNotificationInput: CreateNotificationInput = {
+            ...input,
+            userId: user.id,
+            userType: user.role,
+        };
+
+        await this.notificationService.sendTestPingNotification(testNotificationInput);
+
+        return {
+            success: true,
+            message: 'Test ping notification sent successfully.',
+        };
+    }
 
     @Query(() => PaginatedNotificationResponse)
     @UseGuards(JwtAuthGuard)
@@ -119,7 +142,7 @@ export class NotificationResolver {
         },
         resolve: (payload) => payload.notificationAdded,
     })
-    @UseGuards(JwtAuthGuard)
+    // @UseGuards(JwtAuthGuard)
     notificationAdded() {
         return this.pubSub.asyncIterableIterator(NOTIFICATION_ADDED);
     }

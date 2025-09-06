@@ -188,6 +188,13 @@ type CreateCommissionResponse {
   success: Boolean!
 }
 
+input CreateNotificationInput {
+  body: String!
+  title: String!
+  userId: String!
+  userType: UserRole!
+}
+
 input CreatePnrInput {
   contactPerson: ContactPerson!
   passengers: [PassengerInput!]!
@@ -350,6 +357,7 @@ type Mutation {
   readNotification(id: String!): NotificationResponse!
   refreshToken(input: RefreshTokenInput!): LoginResponse!
   resetPassword(input: ValidateForgotPasswordRequest!): String!
+  sendTestPing(input: CreateNotificationInput!): CommonResponse!
   updateAdminMarkup(input: UpdateAgencyMarkupLimitInput!): AgencyEntity!
   updateAgencyMarkup(input: UpdateAgencyMarkupInput!): AgencyEntity!
   updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
