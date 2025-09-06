@@ -142,7 +142,7 @@ export class NotificationResolver {
         },
         resolve: (payload) => payload.notificationAdded,
     })
-    // @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard)
     notificationAdded() {
         return this.pubSub.asyncIterableIterator(NOTIFICATION_ADDED);
     }

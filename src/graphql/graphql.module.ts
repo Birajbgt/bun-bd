@@ -91,30 +91,30 @@ interface WebSocketContext {
                         onConnect: (
                             ctx: Context<Record<string, unknown> | undefined, unknown>
                         ): Record<string, unknown> | void => {
-                            // const connectionParams = ctx.connectionParams as Record<string, unknown> | undefined;
-                            //
-                            // if (!connectionParams) {
-                            //     throw new Error('Missing connection params');
-                            // }
-                            //
-                            // const token =
-                            //     (connectionParams.authorization as string) ||
-                            //     (connectionParams.Authorization as string);
-                            //
-                            // if (!token) {
-                            //     throw new Error('Missing authorization token');
-                            // }
-                            //
-                            // try {
-                            //     const cleanToken = token.replace('Bearer ', '').trim();
-                            //     const user = jwtService.verify(cleanToken, {
-                            //         secret: process.env.ACCESS_TOKEN_SECRET,
-                            //     });
-                            //
-                            //     return { user };
-                            // } catch {
-                            //     throw new Error('Invalid authorization token');
-                            // }
+                            const connectionParams = ctx.connectionParams as Record<string, unknown> | undefined;
+
+                            if (!connectionParams) {
+                                throw new Error('Missing connection params');
+                            }
+
+                            const token =
+                                (connectionParams.authorization as string) ||
+                                (connectionParams.Authorization as string);
+
+                            if (!token) {
+                                throw new Error('Missing authorization token');
+                            }
+
+                            try {
+                                const cleanToken = token.replace('Bearer ', '').trim();
+                                const user = jwtService.verify(cleanToken, {
+                                    secret: process.env.ACCESS_TOKEN_SECRET,
+                                });
+
+                                return { user };
+                            } catch {
+                                throw new Error('Invalid authorization token');
+                            }
                         },
                     },
                 },
