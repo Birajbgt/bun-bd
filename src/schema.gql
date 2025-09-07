@@ -540,6 +540,14 @@ type GetAllDiscountsResponse {
   total: Float!
 }
 
+type GetAllSubAdminsResponse {
+  admins: [AdminEntity!]!
+  errorCode: String
+  message: String!
+  success: Boolean!
+  total: Float!
+}
+
 type GetAllUsersResponse {
   errorCode: String
   message: String!
@@ -773,7 +781,7 @@ type Query {
   getAllAgents(limit: Float!, offset: Float!): [AgentEntity!]!
   getAllCommissions(limit: Float, offset: Float): GetAllCommissionsResponse!
   getAllDiscounts(limit: Float, offset: Float): GetAllDiscountsResponse!
-  getAllSubAdmins(limit: Float!, offset: Float!): [AdminEntity!]!
+  getAllSubAdmins(limit: Float!, offset: Float!): GetAllSubAdminsResponse!
   getAllUsers(limit: Float!, offset: Float!): GetAllUsersResponse!
   getCommissionById(id: String!): GetCommissionByIdResponse!
   getDiscountById(id: String!): GetDiscountByIdResponse!

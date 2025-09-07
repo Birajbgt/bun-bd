@@ -35,13 +35,12 @@ export class AdminResolver {
         }
     }
 
-    @Query(() => [AdminEntity])
+    @Query(() => GetAllSubAdminsResponse)
     async getAllSubAdmins(
         @Args('limit') limit: number,
         @Args('offset') offset: number
     ): Promise<GetAllSubAdminsResponse> {
         try {
-            this.logger.log('Fetching sub-admins...');
             const res = await this.service.getAllSubAdmins(limit, offset);
             return {
                 success: true,
