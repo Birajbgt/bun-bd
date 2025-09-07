@@ -611,6 +611,11 @@ The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://
 """
 scalar JSON
 
+"""
+The `JSONObject` scalar type represents JSON objects as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf).
+"""
+scalar JSONObject
+
 type LegDescriptionDto {
   ArrivalLocation: String!
   DepartureDate: String!
@@ -799,8 +804,6 @@ type Query {
   getCommissionById(id: String!): GetCommissionByIdResponse!
   getDiscountById(id: String!): GetDiscountByIdResponse!
   getMyNotifications(pagination: PaginationRequest!): PaginatedNotificationResponse!
-  getPNRDetail(limit: Float!, offset: Float!): PnrResponseOutput!
-  getPNRDetails: JSON!
   getPNRDetailsByPnrId(input: Ticket!): JSON!
   getPnrRetrievalBody(input: Ticket!): JSON!
   getRevalidateBody(input: RevalidateFlightId!): GroupedItineraryResponseDto!
