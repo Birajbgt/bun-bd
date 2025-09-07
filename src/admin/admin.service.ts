@@ -58,6 +58,7 @@ export class AdminService {
             throw new InternalServerErrorException('Failed to retrieve sub-admin');
         }
     }
+
     async getAdminById(id: string): Promise<AdminEntity | null> {
         try {
             const admin = await this.repo.getAllAdminById(id);
@@ -138,7 +139,7 @@ export class AdminService {
         };
     }
 
-    async updateMyProfile(id: string, input: UpdateAdminProfileInput): Promise<AdminEntity | null> {
+    async updateAdminProfile(id: string, input: UpdateAdminProfileInput): Promise<AdminEntity | null> {
         try {
             return await this.repo.updateProfile(id, input);
         } catch (error) {

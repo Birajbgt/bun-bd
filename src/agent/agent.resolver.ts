@@ -125,13 +125,13 @@ export class AgentResolver {
 
     @Mutation(() => GetAgentByIdResponse)
     @UseGuards(JwtAuthGuard)
-    async updateMyProfile(
+    async updateAgentProfile(
         @Context() { req }: { req: { user: { id: string } } },
         @Args('input') input: UpdateAgentProfileInput
     ): Promise<GetAgentByIdResponse> {
         const userId = req.user.id;
 
-        const res = await this.service.updateMyProfile(userId, input);
+        const res = await this.service.updateAgentProfile(userId, input);
         if (!res) {
             this.logger.error(`Agent not found with id from token: ${userId}`);
             throw new UnauthorizedException('Agent not found');

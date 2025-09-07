@@ -110,9 +110,10 @@ export class UserService {
         await this.userRepo.updatePassword(userId, hashedPassword);
     }
 
-    async updateMyProfile(id: string, input: UpdateUserProfileInput): Promise<UserEntity | null> {
+    async updateUserProfile(id: string, input: UpdateUserProfileInput): Promise<UserEntity | null> {
         try {
-            return await this.userRepo.updateProfile(id, input);
+            const newProfile: Partial<UserEntity> = {};
+            return await this.userRepo.updateProfile(id, newProfile);
         } catch (error) {
             this.logger.error(`Error updating profile for user ${id}:`, error);
             throw new InternalServerErrorException('Failed to update profile');
