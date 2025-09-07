@@ -9,7 +9,7 @@ import {
 } from '@/agency/agency.schema';
 import { AgencyRepository } from '@/agency/agency.repository';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
-import { plainToInstance } from 'class-transformer';
+import { plainToClass, plainToInstance } from 'class-transformer';
 import { AdminRepository } from '@/admin/admin.repository';
 
 @Injectable()
@@ -135,9 +135,7 @@ export class AgencyService {
 
     async updateAgencyProfile(id: string, input: UpdateAgencyProfileInput): Promise<AgencyEntity | null> {
         try {
-            // TODO
-            const newProfile: Partial<AgencyEntity> = {};
-
+            const newProfile: Partial<AgencyEntity> = plainToClass(AgencyEntity, input);
             return await this.repo.updateProfile(id, newProfile);
         } catch (error) {
             this.logger.error(`Error updating profile for agency ${id}:`, error);
