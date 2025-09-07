@@ -116,6 +116,7 @@ export class AgencyService {
 
         return await this.repo.updateMarkupLimit(input.agencyId, input.MarkupValue);
     }
+
     async findAllIds(): Promise<{ id: string }[]> {
         try {
             return await this.repo.findAllIds();
@@ -129,9 +130,12 @@ export class AgencyService {
         await this.repo.updatePassword(userId, hashedPassword);
     }
 
-    async updateMyProfile(id: string, input: UpdateAgencyProfileInput): Promise<AgencyEntity | null> {
+    async updateAgencyProfile(id: string, input: UpdateAgencyProfileInput): Promise<AgencyEntity | null> {
         try {
-            return await this.repo.updateProfile(id, input);
+            // TODO
+            const newProfile: Partial<AgencyEntity> = {};
+
+            return await this.repo.updateProfile(id, newProfile);
         } catch (error) {
             this.logger.error(`Error updating profile for agency ${id}:`, error);
             throw new InternalServerErrorException('Failed to update profile');

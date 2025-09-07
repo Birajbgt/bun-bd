@@ -107,9 +107,10 @@ export class AgentService {
         await this.repo.updatePassword(userId, hashedPassword);
     }
 
-    async updateMyProfile(id: string, input: UpdateAgentProfileInput): Promise<AgentEntity | null> {
+    async updateAgentProfile(id: string, input: UpdateAgentProfileInput): Promise<AgentEntity | null> {
         try {
-            return await this.repo.updateProfile(id, input);
+            const newProfile: Partial<AgentEntity> = {};
+            return await this.repo.updateProfile(id, newProfile);
         } catch (error) {
             this.logger.error(`Error updating profile for agent ${id}:`, error);
             throw new InternalServerErrorException('Failed to update profile');

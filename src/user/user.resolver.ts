@@ -95,13 +95,13 @@ export class UserResolver {
 
     @Mutation(() => GetUserByIdResponse)
     @UseGuards(JwtAuthGuard)
-    async updateMyProfile(
+    async updateUserProfile(
         @Context() { req }: { req: { user: { id: string } } },
         @Args('input') input: UpdateUserProfileInput
     ): Promise<GetUserByIdResponse> {
         const userId = req.user.id;
 
-        const res = await this.service.updateMyProfile(userId, input);
+        const res = await this.service.updateUserProfile(userId, input);
         if (!res) {
             this.logger.error(`User not found with id from token: ${userId}`);
             throw new UnauthorizedException('User not found');

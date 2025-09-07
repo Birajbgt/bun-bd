@@ -666,10 +666,13 @@ type Mutation {
   resetPassword(input: ValidateForgotPasswordRequest!): String!
   sendTestPing(input: CreateNotificationInput!): CommonResponse!
   updateAdminMarkup(input: UpdateAdminMarkupInput!): CommonResponse!
+  updateAdminProfile(input: UpdateAdminProfileInput!): GetSubAdminByIdResponse!
   updateAgencyLimitMarkup(input: UpdateAgencyMarkupLimitInput!): GetAgencyResponse!
   updateAgencyMarkup(input: UpdateAgencyMarkupInput!): GetAgencyResponse!
+  updateAgencyProfile(input: UpdateAgencyProfileInput!): GetAgencyResponse!
+  updateAgentProfile(input: UpdateAgentProfileInput!): GetAgentByIdResponse!
   updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
-  updateMyProfile(input: UpdateAgencyProfileInput!): GetAgencyResponse!
+  updateUserProfile(input: UpdateUserProfileInput!): GetUserByIdResponse!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
 }
 
@@ -957,6 +960,15 @@ input UpdateAdminMarkupInput {
   userMarkupValue: Float
 }
 
+input UpdateAdminProfileInput {
+  address: String
+  dateOfBirth: Float
+  gender: UserGender
+  name: String
+  nationality: String
+  phone: String
+}
+
 input UpdateAgencyMarkupInput {
   MarkupValue: Float
 }
@@ -978,6 +990,17 @@ input UpdateAgencyProfileInput {
   phone: String
 }
 
+input UpdateAgentProfileInput {
+  address: String
+  dateOfBirth: Float
+  firstName: String
+  gender: UserGender
+  lastName: String
+  middleName: String
+  nationality: String
+  phone: String
+}
+
 input UpdateCommissionRequest {
   commissionPercentage: Float
   id: String!
@@ -989,6 +1012,17 @@ type UpdateCommissionResponse {
   id: String
   message: String!
   success: Boolean!
+}
+
+input UpdateUserProfileInput {
+  address: String
+  dateOfBirth: Float
+  firstName: String
+  gender: UserGender
+  lastName: String
+  middleName: String
+  nationality: String
+  phone: String
 }
 
 enum UserAccountType {

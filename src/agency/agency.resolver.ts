@@ -138,13 +138,13 @@ export class AgencyResolver {
 
     @Mutation(() => GetAgencyResponse)
     @UseGuards(JwtAuthGuard)
-    async updateMyProfile(
+    async updateAgencyProfile(
         @Context() { req }: { req: { user: { id: string } } },
         @Args('input') input: UpdateAgencyProfileInput
     ): Promise<GetAgencyResponse> {
         const userId = req.user.id;
 
-        const res = await this.service.updateMyProfile(userId, input);
+        const res = await this.service.updateAgencyProfile(userId, input);
         if (!res) {
             this.logger.error(`Agency not found with id from token: ${userId}`);
             throw new UnauthorizedException('Agency not found');

@@ -127,13 +127,13 @@ export class AdminResolver {
 
     @Mutation(() => GetSubAdminByIdResponse)
     @UseGuards(JwtAuthGuard)
-    async updateMyProfile(
+    async updateAdminProfile(
         @Context() { req }: { req: { user: { id: string } } },
         @Args('input') input: UpdateAdminProfileInput
     ): Promise<GetSubAdminByIdResponse> {
         const userId = req.user.id;
 
-        const res = await this.service.updateMyProfile(userId, input);
+        const res = await this.service.updateAdminProfile(userId, input);
         if (!res) {
             this.logger.error(`Admin not found with id from token: ${userId}`);
             throw new UnauthorizedException('Admin not found');
