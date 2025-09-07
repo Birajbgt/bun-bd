@@ -257,8 +257,13 @@ export class PnrRepository {
         return [cleanPnr(results, user)];
     }
 
-    async getAllPnr(limit: number, offset: number, isAdmin: boolean, user: any) {
-        const results = await buildPnrQuery(this.dataSource, { limit: limit, offset: offset, isAdmin: isAdmin });
+    async getAllPnr(limit: number, offset: number, isAdmin: boolean, user: any, filters: any) {
+        const results = await buildPnrQuery(this.dataSource, {
+            limit: limit,
+            offset: offset,
+            isAdmin: isAdmin,
+            filters,
+        });
         this.logger.log('Successfully retrieve PNRDetailsByAgency',results);
         if (!results) return [];
 
@@ -269,13 +274,18 @@ export class PnrRepository {
         return [cleanPnr(results, user)];
     }
 
-    async getAllPnrByAgency(limit: number, offset: number, user?: any) {
+    async getAllPnrByAgency(limit: number, offset: number, user?: any, filters?: any) {
         const agentRepo = this.dataSource.getRepository(AgentEntity);
         const agents = await agentRepo.find({ where: { agencyId: user.id } });
         const agentIds = agents.map((a) => a.id);
         if (!agentIds.length) return [];
 
-        const results = await buildPnrQuery(this.dataSource, { agentIds: agentIds, limit: limit, offset: offset });
+        const results = await buildPnrQuery(this.dataSource, {
+            agentIds: agentIds,
+            limit: limit,
+            offset: offset,
+            filters,
+        });
         if (!results) return [];
 
         if (Array.isArray(results)) {
@@ -287,7 +297,7 @@ export class PnrRepository {
 
     async getAllPnrByUser(user: any, limit: number, offset: number) {
         const userId = user.id;
-        const results = await buildPnrQuery(this.dataSource, { userId: userId, limit: limit, offset: offset });
+        const results = await buildPnrQuery(this.dataSource, { userId: userId, limit: limit, offset: offset, });
         if (!results) return [];
 
         if (Array.isArray(results)) {

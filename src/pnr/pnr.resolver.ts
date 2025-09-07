@@ -5,6 +5,7 @@ import {
     AgencyPnrResponseOutput,
     AgentPnrResponseOutput,
     CreatePnrInput,
+    Filter,
     PnrResponseOutput,
 } from '@/pnr/pnr.schema';
 import { PnrService } from '@/pnr/pnr.service';
@@ -111,27 +112,32 @@ export class PnrResolver {
     async getAgencyPNRDetail(
         @Context() context: { req: any },
         @Args('limit') limit: number,
-        @Args('offset') offset: number
+        @Args('offset') offset: number,
+        @Args('filter', { nullable: true }) filter?: Filter
     ): Promise<AgencyPnrResponseOutput> {
+        this.logger.log('Received filter:', filter);
+
         const { req } = context;
         const userId = req.user.id;
         const role = req.user.role;
         const user = { id: userId, role: role };
 
-        const res = await this.pnrService.PnrDetailsByAgency(user, limit, offset);
-        this.logger.log('Successfully retrieve PNRDetail:', res);
+        const res = await this.pnrService.PnrDetailsByAgency(user, limit, offset, filter);
+
         return {
             success: true,
             message: 'PNR Fetched Successfully',
             pnr: res,
         };
     }
+
     @Query(() => AdminPnrResponseOutput)
     @UseGuards(JwtAuthGuard)
     async getAdminPNRDetail(
         @Context() context: { req: any },
         @Args('limit') limit: number,
-        @Args('offset') offset: number
+        @Args('offset') offset: number,
+        @Args('filter', { type: () => Filter, nullable: true }) filter?: Filter,
     ): Promise<AdminPnrResponseOutput> {
         const { req } = context;
         const userId = req.user.id;
@@ -140,7 +146,9 @@ export class PnrResolver {
         if (role !== UserRole.ADMIN) {
             throw new UnauthorizedException('Not authorized');
         }
-        const res = await this.pnrService.PnrDetailsByAdmin(true, limit, offset,user);
+        this.logger.log('Successfully retrieved PNRDetail with filter:', filter);
+        this.logger.log('Successfully retrieve PNRDetail:', filter);
+        const res = await this.pnrService.PnrDetailsByAdmin(true, limit, offset, user, filter);
         this.logger.log('Successfully retrieve PNRDetail:', res);
         return {
             success: true,
