@@ -61,10 +61,9 @@ export async function buildPnrQuery(
         filters?: {
             pnrId?: string;
             status?: string;
-            airline?: string;
-            startDate?: Date;
-            endDate?: Date;
-            isPaid?: boolean;
+            createdAt?: bigint;
+            departureDate?: bigint;
+            paymentStatus?: boolean;
         };
     }
 ) {
@@ -104,29 +103,22 @@ export async function buildPnrQuery(
         if (filters.status) {
             qb.andWhere('pnr.status = :status', { status: filters.status });
         }
-        if (filters.airline) {
-            qb.andWhere('flights.airline = :airline', { airline: filters.airline });
+        if (filters?.createdAt) {
+            qb.andWhere('pnr.created_at = :createdAt', { createdAt: filters.createdAt });
         }
-        if (filters.startDate && filters.endDate) {
-            qb.andWhere('pnr.createdAt BETWEEN :start AND :end', {
-                start: filters.startDate,
-                end: filters.endDate,
-            });
-        } else if (filters.startDate) {
-            qb.andWhere('pnr.createdAt >= :start', { start: filters.startDate });
-        } else if (filters.endDate) {
-            qb.andWhere('pnr.createdAt <= :end', { end: filters.endDate });
+
+        if (filters?.departureDate) {
+            qb.andWhere('pnr.departure_date = :departureDate', { departureDate: filters.departureDate });
         }
-        if (filters.isPaid !== undefined) {
-            qb.andWhere('pnr.isPaid = :isPaid', { isPaid: filters.isPaid });
+        if (filters.paymentStatus !== undefined) {
+            qb.andWhere('pnr.isPaid = :isPaid', { isPaid: filters.paymentStatus });
         }
     }
     if (filters?.pnrId) {
-        return await qb.getOne(); // 👈 fetch single if PNR filter is present
+        return await qb.getOne();
     } else {
         return await qb.take(take).skip(skip).getMany();
     }
-    // return await qb.getMany();
 }
 
 export function cleanPnr(result: any, user?: any) {

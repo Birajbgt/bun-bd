@@ -29,7 +29,19 @@ export class AdminRepository {
                 skip: offset,
                 take: limit,
                 where: { role: Not(AdminRole.SUPERADMIN) },
-                select: ['id', 'name', 'email', 'nationality', 'phone'],
+                select: [
+                    'id',
+                    'name',
+                    'email',
+                    'nationality',
+                    'phone',
+                    'role',
+                    'createdAt',
+                    'id',
+                    'gender',
+                    'dateOfBirth',
+                    'address',
+                ],
             });
         } catch (error) {
             this.logger.error('Error fetching sub-admins:', error);

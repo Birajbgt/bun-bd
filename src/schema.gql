@@ -467,6 +467,14 @@ type FareDetailDto {
   totalFare: Float!
 }
 
+input Filter {
+  createdAt: Float
+  departureDate: Float
+  paymentStatus: Boolean
+  pnrId: String
+  status: PnrStatus
+}
+
 input FlightDetailsDto {
   arrivalDateTime: String!
   departureDateTime: String!
@@ -533,6 +541,14 @@ type GetAllCommissionsResponse {
 
 type GetAllDiscountsResponse {
   discounts: [DiscountsUpdate!]!
+  errorCode: String
+  message: String!
+  success: Boolean!
+  total: Float!
+}
+
+type GetAllSubAdminsResponse {
+  admins: [AdminEntity!]!
   errorCode: String
   message: String!
   success: Boolean!
@@ -779,6 +795,14 @@ input PnrSegmentInput {
   origin: String!
 }
 
+enum PnrStatus {
+  ACTIVE
+  BOOKED
+  CANCELLED
+  COMPLETED
+  PENDING
+}
+
 input Price {
   amount: Float!
   currency: String!
@@ -792,19 +816,19 @@ type PriceDto {
 type Query {
   getAdmin: GetSubAdminByIdResponse!
   getAdminMarkup: AdminMarkupResponse!
-  getAdminPNRDetail(limit: Float!, offset: Float!): AdminPnrResponseOutput!
+  getAdminPNRDetail(filter: Filter, limit: Float!, offset: Float!): AdminPnrResponseOutput!
   getAgency: GetAgencyByIdResponse!
   getAgencyById(id: String!): GetAgencyByIdResponse!
-  getAgencyPNRDetail(limit: Float!, offset: Float!): AgencyPnrResponseOutput!
+  getAgencyPNRDetail(filter: Filter, limit: Float!, offset: Float!): AgencyPnrResponseOutput!
   getAgent: GetAgentByIdResponse!
   getAgentById(id: String!): AgencyEntity!
-  getAgentPNRDetail(limit: Float!, offset: Float!): AgentPnrResponseOutput!
+  getAgentPNRDetail(filter: Filter, limit: Float!, offset: Float!): AgentPnrResponseOutput!
   getAirports(input: AirportInputDto!): PaginatedAirportsDto!
   getAllAgencies(limit: Float!, offset: Float!): GetAllAgenciesResponse!
   getAllAgents(limit: Float!, offset: Float!): [AgentEntity!]!
   getAllCommissions(limit: Float, offset: Float): GetAllCommissionsResponse!
   getAllDiscounts(limit: Float, offset: Float): GetAllDiscountsResponse!
-  getAllSubAdmins(limit: Float!, offset: Float!): [AdminEntity!]!
+  getAllSubAdmins(limit: Float!, offset: Float!): GetAllSubAdminsResponse!
   getAllUsers(limit: Float!, offset: Float!): GetAllUsersResponse!
   getCommissionById(id: String!): GetCommissionByIdResponse!
   getDiscountById(id: String!): GetDiscountByIdResponse!
@@ -818,7 +842,7 @@ type Query {
   getUnreadCount: UnreadCountResponse!
   getUser: GetUserByIdResponse!
   getUserById(id: String!): GetUserByIdResponse!
-  getUserPNRDetail(limit: Float!, offset: Float!): PnrResponseOutput!
+  getUserPNRDetail(filter: Filter, limit: Float!, offset: Float!): PnrResponseOutput!
   searchFlights(input: BfmRequestInput!): BFMResponse!
 }
 
