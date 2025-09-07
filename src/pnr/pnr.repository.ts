@@ -10,7 +10,6 @@ import { CreatePnrInput } from '@/pnr/pnr.schema';
 import { PnrStatus } from '@/common/enum/pnr.enum';
 import { FlightDetailDto, PnrSuccessResponseDto } from '@/pnr/dtos/pnr-response.dto';
 import { PnrPriceEntity } from '@/pnr-price/pnr-price.entity';
-import { processBaggageDetails } from '@/common/utils/baggage.util';
 import { UserTokenPayload } from '@/common/utils/token.util';
 import { MarkupUtil } from '@/common/utils/markup.util';
 import { buildPnrQuery, cleanPnr } from '@/common/utils/pnr.util';
@@ -52,6 +51,7 @@ export class PnrRepository {
                 status: PnrStatus.ACTIVE,
                 pnrNumber: response?.pnrId || 'ABCPDF',
                 tripType: input.tripType,
+                lastTicketingDate: response.lastTicketingDate,
             });
             const savedPnr = await pnrRepo.save(pnr);
 
@@ -259,7 +259,7 @@ export class PnrRepository {
 
     async getAllPnr(limit: number, offset: number, isAdmin: boolean, user: any) {
         const results = await buildPnrQuery(this.dataSource, { limit: limit, offset: offset, isAdmin: isAdmin });
-        this.logger.log('Successfully retrieve PNRDetailsByAgency',results);
+        this.logger.log('Successfully retrieve PNRDetailsByAgency', results);
         if (!results) return [];
 
         if (Array.isArray(results)) {
