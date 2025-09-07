@@ -1,4 +1,4 @@
-import { InputType, Field, ObjectType, Int } from '@nestjs/graphql';
+import { InputType, Field, ObjectType, Int, GraphQLISODateTime } from '@nestjs/graphql';
 import {
     IsOptional,
     IsString,
@@ -12,7 +12,7 @@ import {
     ValidateNested,
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
-import { PassengerType, TripType } from '@/common/enum/pnr.enum';
+import { PassengerType, PnrStatus, TripType } from '@/common/enum/pnr.enum';
 import { WarningDto } from '@/pnr/dtos/sabre-pnr-response.dto';
 import { NoDuplicatePassengers } from '@/common/validator/passenger.validator';
 import { CommonResponse } from '@/common/schemas/common.schema';
@@ -310,7 +310,6 @@ export class AgencyPriceDto {
     currency: string;
 }
 
-
 @ObjectType()
 export class UserPnrResponseDto {
     @Field()
@@ -350,7 +349,7 @@ export class UserPnrResponseDto {
     price: PriceDto;
 
     @Field(() => GraphQLJSONObject)
-    baggageDetails: { [key: string]: { checkInBaggage: string, cabinBaggage: string } };
+    baggageDetails: { [key: string]: { checkInBaggage: string; cabinBaggage: string } };
 }
 
 @ObjectType()
@@ -392,7 +391,7 @@ export class AgentPnrResponseDto {
     price: PriceDto;
 
     @Field(() => GraphQLJSONObject)
-    baggageDetails: { [key: string]: { checkInBaggage: string, cabinBaggage: string } };
+    baggageDetails: { [key: string]: { checkInBaggage: string; cabinBaggage: string } };
     @Field(() => [Taxes])
     taxes: Taxes[];
 }
@@ -527,7 +526,7 @@ export class AgencyPnrResponseDto {
     price: AgencyPriceDto;
 
     @Field(() => GraphQLJSONObject)
-    baggageDetails: { [key: string]: { checkInBaggage: string, cabinBaggage: string } };
+    baggageDetails: { [key: string]: { checkInBaggage: string; cabinBaggage: string } };
     @Field(() => [Taxes])
     taxes: Taxes[];
 }
@@ -577,7 +576,7 @@ export class AdminPnrResponseDto {
     price: AdminPriceDto;
 
     @Field(() => GraphQLJSONObject)
-    baggageDetails: { [key: string]: { checkInBaggage: string, cabinBaggage: string } };
+    baggageDetails: { [key: string]: { checkInBaggage: string; cabinBaggage: string } };
     @Field(() => [AdminTaxes])
     taxes: AdminTaxes[];
 }
@@ -602,4 +601,27 @@ export class AdminTaxes {
 
     @Field(() => [TaxBreakdownCodeDto])
     TaxBreakdownCode: TaxBreakdownCodeDto[];
+}
+
+@InputType()
+export class Filter {
+    @Field(() => PnrStatus, { nullable: true })
+    @IsOptional()
+    status?: PnrStatus;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    pnrId?: string;
+
+    @Field(() => Number, { nullable: true })
+    @IsOptional()
+    createdAt?: number;
+
+    @Field(() => Boolean, { nullable: true })
+    @IsOptional()
+    paymentStatus?: boolean;
+
+    @Field(() => Number, { nullable: true })
+    @IsOptional()
+    departureDate?: number;
 }

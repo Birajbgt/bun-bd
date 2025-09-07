@@ -67,22 +67,22 @@ export class PnrService {
         return await this.pnrRepository.getPnrByNumber(input.PNR_Id, user);
     }
 
-    async PnrDetailByUser(user: any, limit: number, offset: number): Promise<UserPnrResponseDto[]> {
-        return await this.pnrRepository.getAllPnrByUser(user, limit, offset);
+    async PnrDetailByUser(user: any, limit: number, offset: number, filter: any): Promise<UserPnrResponseDto[]> {
+        return await this.pnrRepository.getAllPnrByUser(user, limit, offset,filter);
     }
 
-    async PnrDetailsByAgent(user: any, limit: number, offset: number): Promise<AgentPnrResponseDto[]> {
-        const res: AgentPnrResponseDto[] = await this.pnrRepository.getAllPnrByUser(user, limit, offset);
+    async PnrDetailsByAgent(user: any, limit: number, offset: number , filter: any): Promise<AgentPnrResponseDto[]> {
+        const res: AgentPnrResponseDto[] = await this.pnrRepository.getAllPnrByUser(user, limit, offset,filter);
         return res;
     }
 
-    async PnrDetailsByAgency(user: any, limit: number, offset: number): Promise<AgencyPnrResponseDto[]> {
-        const res = await this.pnrRepository.getAllPnrByAgency(limit, offset, user);
+    async PnrDetailsByAgency(user: any, limit: number, offset: number, filter: any): Promise<AgencyPnrResponseDto[]> {
+        const res = await this.pnrRepository.getAllPnrByAgency(limit, offset, user, filter);
         return res;
     }
 
-    async PnrDetailsByAdmin(isAdmin: boolean, limit: number, offset: number, user: any) {
-        const res = await this.pnrRepository.getAllPnr(limit, offset, isAdmin, user);
+    async PnrDetailsByAdmin(isAdmin: boolean, limit: number, offset: number, user: any, filter: any) {
+        const res = await this.pnrRepository.getAllPnr(limit, offset, isAdmin, user, filter);
         return res;
     }
 
