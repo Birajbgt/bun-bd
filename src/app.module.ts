@@ -22,6 +22,8 @@ import { AirportsModule } from '@/airport/airport.module';
 import { CommissionModule } from '@/commission/commission.module';
 import { DiscountModule } from '@/discount/discount.module';
 import { NotificationModule } from '@/notification/notification.module';
+import { TransactionModule } from '@/transaction/transaction.module';
+import { ConnectIpsModule } from '@/payment/connect-ips/connect-ips.module';
 
 @Module({
     imports: [
@@ -42,6 +44,8 @@ import { NotificationModule } from '@/notification/notification.module';
         CommissionModule,
         DiscountModule,
         NotificationModule,
+        TransactionModule,
+        ConnectIpsModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 // Database config
@@ -71,6 +75,16 @@ import { NotificationModule } from '@/notification/notification.module';
                 SABRE_REST_API_URL: joiInstance.string().required(),
                 SABRE_USERNAME: joiInstance.string().required(),
                 SABRE_ORG: joiInstance.string().required(),
+
+                // ConnectIPS config
+                CIPS_MERCHANT_ID: joiInstance.string().required(),
+                CIPS_APP_ID: joiInstance.string().required(),
+                CIPS_APP_NAME: joiInstance.string().required(),
+                CIPS_MERCHANT_PASSWORD: joiInstance.string().required(),
+                CIPS_LOGIN_URL: joiInstance.string().required(),
+                CIPS_VALIDATION_URL: joiInstance.string().required(),
+                CIPS_PFX_PATH: joiInstance.string().required(),
+                CIPS_PFX_PASSWORD: joiInstance.string().required(),
 
                 // RabbitMQ config
                 RMQ_URL: joiInstance.string().default('amqp://localhost:5672'),

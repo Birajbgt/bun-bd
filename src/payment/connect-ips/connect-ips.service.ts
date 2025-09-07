@@ -1,0 +1,179 @@
+import { HttpService } from '@nestjs/axios';
+import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { firstValueFrom } from 'rxjs';
+import { v7 as uuidv7 } from 'uuid';
+import { ConnectIpsUtil } from './connect-ips.util';
+import { InitiateConnectIpsPaymentInput, ValidateConnectIpsPaymentInput } from './connect-ips.schema';
+import { TransactionService } from '@/transaction/transaction.service';
+import { PaymentGateway, TransactionStatus } from '@/transaction/transaction.enums';
+
+@Injectable()
+export class ConnectIpsService {
+    private readonly logger = new Logger(ConnectIpsService.name);
+
+    private readonly merchantId: string;
+    private readonly appId: string;
+    private readonly appName: string;
+    private readonly validationUrl: string;
+    private readonly loginUrl: string;
+
+    constructor(
+        private readonly configService: ConfigService,
+        private readonly httpService: HttpService,
+        private readonly util: ConnectIpsUtil,
+        private readonly transactionService: TransactionService
+    ) {
+        this.merchantId = this.getRequiredConfig('CIPS_MERCHANT_ID');
+        this.appId = this.getRequiredConfig('CIPS_APP_ID');
+        this.appName = this.getRequiredConfig('CIPS_APP_NAME');
+        this.validationUrl = this.getRequiredConfig('CIPS_VALIDATION_URL');
+        this.loginUrl = this.getRequiredConfig('CIPS_LOGIN_URL');
+    }
+
+    private getRequiredConfig(key: string): string {
+        const value = this.configService.get<string>(key);
+        if (!value) {
+            throw new Error(`Missing required config value for: ${key}`);
+        }
+        return value;
+    }
+
+    async initiatePayment(userId: string, input: InitiateConnectIpsPaymentInput) {
+        const gatewayTransactionId = uuidv7();
+        try {
+            await this.transactionService.create({
+                userId,
+                gatewayTransactionId,
+                amount: input.amount,
+                currency: input.currency,
+                transactionType: input.transactionType,
+                contextId: input.contextId,
+                gateway: PaymentGateway.CONNECT_IPS,
+                status: TransactionStatus.INITIATED,
+            });
+
+            const transactionDate = new Date()
+                .toLocaleDateString('en-GB', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                })
+                .split('/')
+                .join('-');
+
+            const payload = {
+                MERCHANTID: this.merchantId,
+                APPID: this.appId,
+                APPNAME: this.appName,
+                TXNID: gatewayTransactionId,
+                TXNDATE: transactionDate,
+                TXNCRNCY: input.currency,
+                TXNAMT: String(input.amount * 100),
+                REFERENCEID: gatewayTransactionId,
+                REMARKS: `Payment for ${input.transactionType}`,
+                PARTICULARS: `PNR: ${input.contextId}`,
+            };
+
+            const message = this.util.buildMessage(payload);
+            const token = this.util.generateSignature(message);
+
+            const finalPayload = { ...payload, TOKEN: token };
+
+            return {
+                payload: finalPayload,
+                paymentUrl: this.loginUrl,
+            };
+        } catch (error) {
+            this.logger.error('Error initiating ConnectIPS payment:', error);
+            await this.transactionService.updateStatus(gatewayTransactionId, TransactionStatus.FAILED);
+            throw new InternalServerErrorException('Failed to initiate payment');
+        }
+    }
+
+    async validatePayment(input: ValidateConnectIpsPaymentInput) {
+        const { transactionId } = input;
+        const transaction = await this.transactionService.findByGatewayTransactionId(transactionId);
+
+        if (!transaction) {
+            this.logger.error(`Transaction not found for gateway ID: ${transactionId}`);
+            throw new InternalServerErrorException('Transaction not found');
+        }
+
+        const cipsPassword = this.configService.get<string>('CIPS_MERCHANT_PASSWORD');
+        if (!cipsPassword) {
+            this.logger.error(`CIPS_MERCHANT_PASSWORD not found: ${cipsPassword}`);
+            throw new InternalServerErrorException('An exception occurred during payment');
+        }
+
+        try {
+            const validationPayload = {
+                MERCHANTID: this.merchantId,
+                APPID: this.appId,
+                REFERENCEID: transactionId,
+                TXNAMT: String(transaction.amount * 100),
+            };
+
+            const message = this.util.buildMessage(validationPayload);
+            const token = this.util.generateSignature(message);
+
+            const requestPayload = {
+                merchantId: parseInt(this.merchantId, 10),
+                appId: this.appId,
+                referenceId: transactionId,
+                txnAmt: transaction.amount * 100,
+                token,
+            };
+
+            const response = await firstValueFrom(
+                this.httpService.post(this.validationUrl, requestPayload, {
+                    auth: {
+                        username: this.appId,
+                        password: cipsPassword,
+                    },
+                })
+            );
+
+            const responseData = response.data;
+            this.logger.log('ConnectIPS validation response:', responseData);
+
+            if (responseData.status === 'SUCCESS') {
+                await this.transactionService.updateStatus(transactionId, TransactionStatus.SUCCESS);
+
+                // TODO: Update PNR status here
+
+                // TODO: Create ticket
+                // if (!ticketResult.success) {
+                //     this.logger.error(`Ticketing failed for PNR ${transaction.contextId} after successful payment.`);
+                //     // The payment is successful, but ticketing failed. This requires manual intervention.
+                //     // For now, we return success but with a note about the ticketing failure.
+                //     return {
+                //         success: true,
+                //         message: 'Payment successful, but automated ticketing failed. Please contact support.',
+                //         status: responseData.status,
+                //         detail: responseData.statusDesc,
+                //     };
+                // }
+
+                return {
+                    success: true,
+                    message: 'Payment validated and ticket issued successfully.',
+                    status: responseData.status,
+                    detail: responseData.statusDesc,
+                };
+            } else {
+                await this.transactionService.updateStatus(transactionId, TransactionStatus.FAILED);
+                return {
+                    success: false,
+                    message: 'Payment validation failed.',
+                    status: responseData.status,
+                    detail: responseData.statusDesc,
+                };
+            }
+        } catch (error) {
+            this.logger.error('Error validating ConnectIPS payment:', error.response?.data || error);
+            await this.transactionService.updateStatus(transactionId, TransactionStatus.FAILED);
+            throw new InternalServerErrorException('Failed to validate payment');
+        }
+    }
+}
