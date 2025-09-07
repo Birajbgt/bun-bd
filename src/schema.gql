@@ -288,6 +288,16 @@ type CalculationDto {
   perPassengerTotalWithMarkup: Int!
 }
 
+input ChangePasswordRequest {
+  newPassword: String!
+  oldPassword: String!
+}
+
+type ChangePasswordResponse {
+  message: String!
+  success: Boolean!
+}
+
 type Commission {
   airline: String!
   code: String!
@@ -650,6 +660,7 @@ type MessageDto {
 }
 
 type Mutation {
+  changePassword(input: ChangePasswordRequest!): ChangePasswordResponse!
   clearAllNotifications: CommonResponse!
   createAgency(input: CreateAgencyRequest!): CreateAgencyResponse!
   createAgent(input: CreateAgentRequest!): CreateAgentResponse!

@@ -1,5 +1,10 @@
 import { ForbiddenException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
-import { InitiateForgotPasswordRequest, LoginInput, ValidateForgotPasswordRequest } from '@/auth/auth.schema';
+import {
+    ChangePasswordRequest,
+    InitiateForgotPasswordRequest,
+    LoginInput,
+    ValidateForgotPasswordRequest,
+} from '@/auth/auth.schema';
 import { UserService } from '@/user/user.service';
 import { AdminService } from '@/admin/admin.service';
 import { AgentService } from '@/agent/agent.service';
@@ -302,6 +307,63 @@ export class AuthService {
         } catch (error) {
             this.logger.error('Error updating password', error);
             throw new UnauthorizedException('Error updating password');
+        }
+    }
+
+    async changePassword(input: ChangePasswordRequest, req: any) {
+        const { oldPassword, newPassword } = input;
+        const userId = req.user.id;
+        const user_role = req.user.role;
+        const email = req.user.email;
+        this.logger.log(`Change password for userId ${userId}, oldPassword: ${oldPassword}`);
+
+        try {
+            let user: Pick<any, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null;
+            switch (user_role) {
+                case UserRole.ADMIN:
+                    user = await this.adminService.getAdminIdAndHashedPasswordByEmail(email);
+                    break;
+                case UserRole.AGENT:
+                    user = await this.agentService.getAgentIdAndPasswordHashByEmail(email);
+                    break;
+                case UserRole.AGENCY:
+                    user = await this.agencyService.getAgencyIdAndHashedPasswordByEmail(email);
+                    break;
+                case UserRole.USER:
+                    user = await this.userService.getUserIdAndHashedPasswordByEmail(email);
+                    break;
+                default:
+                    throw new Error('Unknown role type');
+            }
+
+            if (!user) {
+                throw new UnauthorizedException('User not found');
+            }
+            const isOldPasswordValid = await this.bcryptUtil.comparePasswords(oldPassword, user.hashedPassword);
+            if (!isOldPasswordValid) {
+                throw new UnauthorizedException('Old password is incorrect');
+            }
+            const hashedPassword = await this.bcryptUtil.hashPassword(newPassword);
+
+            switch (user_role) {
+                case UserRole.ADMIN:
+                    await this.adminService.updateAdminPassword(userId, hashedPassword);
+                    break;
+                case UserRole.AGENT:
+                    await this.agentService.updateAgentPassword(userId, hashedPassword);
+                    break;
+                case UserRole.AGENCY:
+                    await this.agencyService.updateAgencyPassword(userId, hashedPassword);
+                    break;
+                case UserRole.USER:
+                    await this.userService.updateUserPassword(userId, hashedPassword);
+                    break;
+                default:
+                    throw new Error('Unknown role type');
+            }
+            return 'Password updated successfully';
+        } catch (error) {
+            throw error;
         }
     }
 }
