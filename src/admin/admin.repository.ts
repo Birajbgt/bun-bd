@@ -249,4 +249,14 @@ export class AdminRepository {
         }
         return admin;
     }
+
+    async updatePermissions(id: string, permissions: string[]): Promise<AdminEntity> {
+        const adminRepo = this.dataSource.getRepository(AdminEntity);
+        const admin = await adminRepo.findOne({ where: { id } });
+        if (!admin) {
+            throw new Error(`Admin with ID ${id} not found`);
+        }
+        admin.permissions = permissions;
+        return adminRepo.save(admin);
+    }
 }

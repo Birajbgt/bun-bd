@@ -92,4 +92,8 @@ export abstract class CommonUserEntity extends CommonEntity {
     @IsString()
     @MaxLength(255)
     address?: string;
+
+    @Field(() => [String], { nullable: true })
+    @Column({ type: 'simple-array', nullable: true })
+    permissions?: string[];
 }

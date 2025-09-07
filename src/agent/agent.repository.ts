@@ -158,4 +158,14 @@ export class AgentRepository {
             throw error;
         }
     }
+
+    async updatePermissions(id: string, permissions: string[]): Promise<AgentEntity> {
+        const agentRepo = this.dataSource.getRepository(AgentEntity);
+        const agent = await agentRepo.findOne({ where: { id } });
+        if (!agent) {
+            throw new Error(`Agent with ID ${id} not found`);
+        }
+        agent.permissions = permissions;
+        return agentRepo.save(agent);
+    }
 }

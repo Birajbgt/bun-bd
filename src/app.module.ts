@@ -22,6 +22,9 @@ import { AirportsModule } from '@/airport/airport.module';
 import { CommissionModule } from '@/commission/commission.module';
 import { DiscountModule } from '@/discount/discount.module';
 import { NotificationModule } from '@/notification/notification.module';
+import { TransactionModule } from '@/transaction/transaction.module';
+import { ConnectIpsModule } from '@/payment/connect-ips/connect-ips.module';
+import { PermissionsModule } from '@/permissions/permissions.module';
 
 @Module({
     imports: [
@@ -42,6 +45,9 @@ import { NotificationModule } from '@/notification/notification.module';
         CommissionModule,
         DiscountModule,
         NotificationModule,
+        TransactionModule,
+        ConnectIpsModule,
+        PermissionsModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 // Database config
