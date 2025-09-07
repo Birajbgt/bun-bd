@@ -130,7 +130,6 @@ export class AdminRepository {
             throw error;
         }
     }
-
     async getSuperAdmin(): Promise<AdminEntity | null> {
         try {
             const adminRepo = this.dataSource.getRepository(AdminEntity);
@@ -164,18 +163,14 @@ export class AdminRepository {
             throw error;
         }
     }
-
     async getAdminIdAndHashedPasswordByEmail(
         email: string
-    ): Promise<Pick<
-        AdminEntity,
-        'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email' | 'isBlocked' | 'blockExpireTimestamp'
-    > | null> {
+    ): Promise<Pick<AdminEntity, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
         try {
             const adminRepo = this.dataSource.getRepository(AdminEntity);
             const admin = await adminRepo.findOne({
                 where: { email },
-                select: ['id', 'hashedPassword', 'twoFactorEnabled', 'email', 'isBlocked', 'blockExpireTimestamp'],
+                select: ['id', 'hashedPassword', 'twoFactorEnabled', 'email'],
             });
             if (!admin) {
                 this.logger.error('Admin not found with email: ' + email + '');
@@ -197,7 +192,6 @@ export class AdminRepository {
             throw error;
         }
     }
-
     async updateMarkup(id: string, input?: UpdateAdminMarkupInput): Promise<AdminEntity | null> {
         try {
             const adminRepo = this.dataSource.getRepository(AdminEntity);
@@ -256,6 +250,36 @@ export class AdminRepository {
             return null;
         }
         return admin;
+    }
+
+    async updateProfile(id: string, input: Partial<AdminEntity>): Promise<AdminEntity | null> {
+        try {
+            const adminRepo = this.dataSource.getRepository(AdminEntity);
+            const admin = await adminRepo.findOne({ where: { id } });
+            if (!admin) {
+                this.logger.warn(`Admin with ID ${id} not found`);
+                return null;
+            }
+            Object.assign(admin, input);
+            await adminRepo.save(admin);
+            return admin;
+        } catch (error) {
+            this.logger.error(`Error updating profile for admin ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async deleteAdmin(id: string): Promise<boolean> {
+        try {
+            const adminRepo = this.dataSource.getRepository(AdminEntity);
+            const result = await adminRepo.delete(id);
+            const affected = result?.affected ?? 0;
+
+            return affected > 0;
+        } catch (error) {
+            this.logger.error(`Error deleting admin ${id}:`, error);
+            throw error;
+        }
     }
 
     async blockAdmin(id: string, blockExpireTimestamp: number): Promise<void> {

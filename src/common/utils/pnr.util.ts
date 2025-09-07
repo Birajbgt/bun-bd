@@ -153,6 +153,5 @@ export function cleanPnr(result: any, user?: any) {
         result.taxes = processTaxesByRole(result.taxes, user?.role);
     }
 
-
     return result;
 }

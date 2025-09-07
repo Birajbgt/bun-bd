@@ -112,7 +112,7 @@ export class UserRepository {
             const userRepo = this.dataSource.getRepository(UserEntity);
             const user = await userRepo.findOne({
                 where: { email },
-                select: ['id', 'hashedPassword', 'twoFactorEnabled', 'email', 'isBlocked', 'blockExpireTimestamp'],
+                select: ['id', 'hashedPassword', 'twoFactorEnabled', 'email'],
             });
             if (!user) {
                 this.logger.warn(`User not found with email: ${email}`);
@@ -154,6 +154,36 @@ export class UserRepository {
             return user;
         } catch (error) {
             this.logger.error(`Error updating password for admin ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async updateProfile(id: string, input: Partial<UserEntity>): Promise<UserEntity | null> {
+        try {
+            const userRepo = this.dataSource.getRepository(UserEntity);
+            const user = await userRepo.findOne({ where: { id } });
+            if (!user) {
+                this.logger.warn(`User with ID ${id} not found`);
+                return null;
+            }
+            Object.assign(user, input);
+            await userRepo.save(user);
+            return user;
+        } catch (error) {
+            this.logger.error(`Error updating profile for user ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async deleteUser(id: string): Promise<boolean> {
+        try {
+            const userRepo = this.dataSource.getRepository(UserEntity);
+            const result = await userRepo.delete(id);
+            const affected = result?.affected ?? 0;
+
+            return affected > 0;
+        } catch (error) {
+            this.logger.error(`Error deleting user ${id}:`, error);
             throw error;
         }
     }

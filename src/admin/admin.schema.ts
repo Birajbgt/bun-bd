@@ -109,6 +109,47 @@ export class AdminMarkup {
 }
 
 @InputType()
+export class UpdateAdminProfileInput {
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    @MinLength(2)
+    @MaxLength(50)
+    name?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsPhoneNumber()
+    @MinLength(10)
+    @MaxLength(50)
+    phone?: string;
+
+    @Field(() => UserGender, { nullable: true })
+    @IsOptional()
+    @IsEnum(UserGender)
+    gender?: UserGender;
+
+    @Field(() => Number, { nullable: true })
+    @IsOptional()
+    @IsNumber({ allowInfinity: false, allowNaN: false, maxDecimalPlaces: 0 })
+    dateOfBirth?: number;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    @MinLength(2)
+    @MaxLength(100)
+    nationality?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    @MinLength(2)
+    @MaxLength(255)
+    address?: string;
+}
+
+@InputType()
 export class BlockAdminInput {
     @Field(() => String)
     @IsNotEmpty()

@@ -3,7 +3,8 @@ import {
     IsDateString,
     IsEmail,
     IsEnum,
-    IsNotEmpty, IsNumber,
+    IsNotEmpty,
+    IsNumber,
     IsOptional,
     IsPhoneNumber,
     IsString,
@@ -122,3 +123,55 @@ export class BlockAgentResponse extends CommonResponse {}
 
 @ObjectType()
 export class UnblockAgentResponse extends CommonResponse {}
+
+@InputType()
+export class UpdateAgentProfileInput {
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @MinLength(2)
+    @MaxLength(50)
+    firstName?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @MinLength(2)
+    @MaxLength(50)
+    middleName?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @MinLength(2)
+    @MaxLength(50)
+    lastName?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsPhoneNumber()
+    @MinLength(10)
+    @MaxLength(15)
+    phone?: string;
+
+    @Field(() => UserGender, { nullable: true })
+    @IsOptional()
+    @IsEnum(UserGender)
+    gender?: UserGender;
+
+    @Field(() => Number, { nullable: true })
+    @IsOptional()
+    @IsNumber({ allowInfinity: false, allowNaN: false, maxDecimalPlaces: 0 })
+    dateOfBirth?: number;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    @MinLength(2)
+    @MaxLength(100)
+    nationality?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    @MinLength(2)
+    @MaxLength(255)
+    address?: string;
+}

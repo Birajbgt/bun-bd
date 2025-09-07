@@ -1,7 +1,12 @@
 import { plainToInstance } from 'class-transformer';
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { AdminEntity } from '@/admin/admin.entity';
-import { AdminMarkup, CreateSubAdminRequest, UpdateAdminMarkupInput } from '@/admin/admin.schema';
+import {
+    AdminMarkup,
+    CreateSubAdminRequest,
+    UpdateAdminMarkupInput,
+    UpdateAdminProfileInput,
+} from '@/admin/admin.schema';
 import { AdminRole } from '@/common/enum/admin.enum';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
 import { AdminRepository } from '@/admin/admin.repository';
@@ -135,6 +140,24 @@ export class AdminService {
             userMarkupValue: admin.userMarkupValue,
             agencyMarkupValue: admin.agencyMarkupValue,
         };
+    }
+
+    async updateAdminProfile(id: string, input: UpdateAdminProfileInput): Promise<AdminEntity | null> {
+        try {
+            return await this.repo.updateProfile(id, input);
+        } catch (error) {
+            this.logger.error(`Error updating profile for admin ${id}:`, error);
+            throw new InternalServerErrorException('Failed to update profile');
+        }
+    }
+
+    async deleteMyProfile(id: string): Promise<boolean> {
+        try {
+            return await this.repo.deleteAdmin(id);
+        } catch (error) {
+            this.logger.error(`Error deleting admin ${id}:`, error);
+            throw new InternalServerErrorException('Failed to delete profile');
+        }
     }
 
     async blockAdmin(id: string, blockExpireTimestamp: number): Promise<void> {

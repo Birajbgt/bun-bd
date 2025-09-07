@@ -310,7 +310,6 @@ export class AgencyPriceDto {
     currency: string;
 }
 
-
 @ObjectType()
 export class UserPnrResponseDto {
     @Field()
@@ -350,7 +349,7 @@ export class UserPnrResponseDto {
     price: PriceDto;
 
     @Field(() => GraphQLJSONObject)
-    baggageDetails: { [key: string]: { checkInBaggage: string, cabinBaggage: string } };
+    baggageDetails: { [key: string]: { checkInBaggage: string; cabinBaggage: string } };
 }
 
 @ObjectType()
@@ -392,7 +391,7 @@ export class AgentPnrResponseDto {
     price: PriceDto;
 
     @Field(() => GraphQLJSONObject)
-    baggageDetails: { [key: string]: { checkInBaggage: string, cabinBaggage: string } };
+    baggageDetails: { [key: string]: { checkInBaggage: string; cabinBaggage: string } };
     @Field(() => [Taxes])
     taxes: Taxes[];
 }
@@ -527,7 +526,7 @@ export class AgencyPnrResponseDto {
     price: AgencyPriceDto;
 
     @Field(() => GraphQLJSONObject)
-    baggageDetails: { [key: string]: { checkInBaggage: string, cabinBaggage: string } };
+    baggageDetails: { [key: string]: { checkInBaggage: string; cabinBaggage: string } };
     @Field(() => [Taxes])
     taxes: Taxes[];
 }
@@ -577,7 +576,7 @@ export class AdminPnrResponseDto {
     price: AdminPriceDto;
 
     @Field(() => GraphQLJSONObject)
-    baggageDetails: { [key: string]: { checkInBaggage: string, cabinBaggage: string } };
+    baggageDetails: { [key: string]: { checkInBaggage: string; cabinBaggage: string } };
     @Field(() => [AdminTaxes])
     taxes: AdminTaxes[];
 }
