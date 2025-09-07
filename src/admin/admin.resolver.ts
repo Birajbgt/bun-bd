@@ -85,22 +85,17 @@ export class AdminResolver {
         @Args('input') input: UpdateAdminMarkupInput,
         @Context() { req }: { req: { user: { id: string } } }
     ): Promise<CommonResponse | null> {
-        try {
-            const adminId = req.user?.id;
+        const adminId = req.user?.id;
 
-            if (!adminId) {
-                throw new InternalServerErrorException('Admin ID not found in request');
-            }
-
-            await this.service.updateMarkup(adminId, input);
-            return {
-                success: true,
-                message: 'Admin markups updated successfully',
-            };
-        } catch (error) {
-            this.logger.error(`Error updating markups:`, error);
-            throw error;
+        if (!adminId) {
+            throw new InternalServerErrorException('Admin ID not found in request');
         }
+
+        await this.service.updateMarkup(adminId, input);
+        return {
+            success: true,
+            message: 'Admin markups updated successfully',
+        };
     }
 
     @Query(() => GetSubAdminByIdResponse)

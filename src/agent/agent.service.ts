@@ -1,6 +1,6 @@
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
-import { plainToInstance } from 'class-transformer';
+import { plainToClass, plainToInstance } from 'class-transformer';
 import { AgentRepository } from '@/agent/agent.repository';
 import { AgentEntity } from '@/agent/agent.entity';
 import { CreateAgentRequest, UpdateAgentProfileInput } from '@/agent/agent.schema';
@@ -112,7 +112,7 @@ export class AgentService {
 
     async updateAgentProfile(id: string, input: UpdateAgentProfileInput): Promise<AgentEntity | null> {
         try {
-            const newProfile: Partial<AgentEntity> = {};
+            const newProfile: Partial<AgentEntity> = plainToClass(AgentEntity, input);
             return await this.repo.updateProfile(id, newProfile);
         } catch (error) {
             this.logger.error(`Error updating profile for agent ${id}:`, error);

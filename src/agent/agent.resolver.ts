@@ -112,20 +112,15 @@ export class AgentResolver {
         if (!userId) {
             throw new InternalServerErrorException('User id not found in request');
         }
-        try {
-            const agent = await this.service.getAgentById(userId);
-            if (!agent) {
-                throw new InternalServerErrorException('Agent not found in request');
-            }
-            return {
-                success: true,
-                message: 'Agent fetched successfully',
-                agent: agent,
-            };
-        } catch (error) {
-            this.logger.error('Error fetching agency by id:', error);
-            throw error;
+        const agent = await this.service.getAgentById(userId);
+        if (!agent) {
+            throw new InternalServerErrorException('Agent not found in request');
         }
+        return {
+            success: true,
+            message: 'Agent fetched successfully',
+            agent: agent,
+        };
     }
 
     @Mutation(() => GetAgentByIdResponse)

@@ -4,6 +4,7 @@ import { CreateUserInput, UpdateUserProfileInput } from '@/user/user.schema';
 import { UserEntity } from '@/user/user.entity';
 import { UserRepository } from '@/user/user.repository';
 import { UserAccountType } from '@/common/enum/user.enum';
+import { plainToClass } from 'class-transformer';
 
 @Injectable()
 export class UserService {
@@ -115,7 +116,7 @@ export class UserService {
 
     async updateUserProfile(id: string, input: UpdateUserProfileInput): Promise<UserEntity | null> {
         try {
-            const newProfile: Partial<UserEntity> = {};
+            const newProfile: Partial<UserEntity> = plainToClass(UserEntity, input);
             return await this.userRepo.updateProfile(id, newProfile);
         } catch (error) {
             this.logger.error(`Error updating profile for user ${id}:`, error);

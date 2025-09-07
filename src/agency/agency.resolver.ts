@@ -15,7 +15,6 @@ import {
     UpdateAgencyProfileInput,
 } from '@/agency/agency.schema';
 import { InternalServerErrorException, Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
-import { AgencyEntity } from '@/agency/agency.entity';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { CommonResponse } from '@/common/schemas/common.schema';
 import { AdminRole } from '@/common/enum/admin.enum';
