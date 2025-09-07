@@ -47,17 +47,18 @@ export class NotificationResolver {
     @Query(() => PaginatedNotificationResponse)
     @UseGuards(JwtAuthGuard)
     async getMyNotifications(
-        @Context() context: ExecutionContext,
+        @Context() context: { req: { user: UserTokenPayload } },
         @Args('pagination') pagination: PaginationRequest
     ): Promise<PaginatedNotificationResponse> {
-        const gqlContext = GqlExecutionContext.create(context);
-        const user = gqlContext.getContext().req.user as UserTokenPayload;
+        const user = context.req.user;
+
         const [data, total] = await this.notificationService.getMyNotifications(
             user.id,
             user.role,
             pagination.limit,
             pagination.offset
         );
+
         return {
             success: true,
             message: 'Notifications fetched successfully.',
