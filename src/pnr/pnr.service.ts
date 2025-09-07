@@ -67,12 +67,12 @@ export class PnrService {
         return await this.pnrRepository.getPnrByNumber(input.PNR_Id, user);
     }
 
-    async PnrDetailByUser(user: any, limit: number, offset: number): Promise<UserPnrResponseDto[]> {
-        return await this.pnrRepository.getAllPnrByUser(user, limit, offset);
+    async PnrDetailByUser(user: any, limit: number, offset: number, filter: any): Promise<UserPnrResponseDto[]> {
+        return await this.pnrRepository.getAllPnrByUser(user, limit, offset,filter);
     }
 
-    async PnrDetailsByAgent(user: any, limit: number, offset: number): Promise<AgentPnrResponseDto[]> {
-        const res: AgentPnrResponseDto[] = await this.pnrRepository.getAllPnrByUser(user, limit, offset);
+    async PnrDetailsByAgent(user: any, limit: number, offset: number , filter: any): Promise<AgentPnrResponseDto[]> {
+        const res: AgentPnrResponseDto[] = await this.pnrRepository.getAllPnrByUser(user, limit, offset,filter);
         return res;
     }
 

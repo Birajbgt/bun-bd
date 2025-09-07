@@ -767,7 +767,7 @@ type Query {
   getAgencyPNRDetail(filter: Filter, limit: Float!, offset: Float!): AgencyPnrResponseOutput!
   getAgent: GetAgentByIdResponse!
   getAgentById(id: String!): AgencyEntity!
-  getAgentPNRDetail(limit: Float!, offset: Float!): AgentPnrResponseOutput!
+  getAgentPNRDetail(filter: Filter, limit: Float!, offset: Float!): AgentPnrResponseOutput!
   getAirports(input: AirportInputDto!): PaginatedAirportsDto!
   getAllAgencies(limit: Float!, offset: Float!): GetAllAgenciesResponse!
   getAllAgents(limit: Float!, offset: Float!): [AgentEntity!]!
@@ -785,7 +785,7 @@ type Query {
   getTicketDetails(input: Ticket!): JSON!
   getUser: GetUserByIdResponse!
   getUserById(id: String!): GetUserByIdResponse!
-  getUserPNRDetail(limit: Float!, offset: Float!): PnrResponseOutput!
+  getUserPNRDetail(filter: Filter, limit: Float!, offset: Float!): PnrResponseOutput!
   searchFlights(input: BfmRequestInput!): BFMResponse!
 }
 

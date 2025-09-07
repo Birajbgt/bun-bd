@@ -73,14 +73,15 @@ export class PnrResolver {
     async getUserPNRDetail(
         @Context() context: { req: any },
         @Args('limit') limit: number,
-        @Args('offset') offset: number
+        @Args('offset') offset: number,
+        @Args('filter', { nullable: true }) filter?: Filter
     ): Promise<PnrResponseOutput> {
         const { req } = context;
         const userId = req.user.id;
         const role = req.user.role;
         const user = { id: userId, role: role };
 
-        const res = await this.pnrService.PnrDetailByUser(user, limit, offset);
+        const res = await this.pnrService.PnrDetailByUser(user, limit, offset, filter);
         return {
             success: true,
             message: 'PNR Fetched Successfully',
@@ -92,14 +93,15 @@ export class PnrResolver {
     async getAgentPNRDetail(
         @Context() context: { req: any },
         @Args('limit') limit: number,
-        @Args('offset') offset: number
+        @Args('offset') offset: number,
+        @Args('filter', { nullable: true }) filter?: Filter
     ): Promise<AgentPnrResponseOutput> {
         const { req } = context;
         const userId = req.user.id;
         const role = req.user.role;
         const user = { id: userId, role: role };
 
-        const res = await this.pnrService.PnrDetailsByAgent(user, limit, offset);
+        const res = await this.pnrService.PnrDetailsByAgent(user, limit, offset, filter);
         this.logger.log('Successfully retrieve PNRDetail:', res);
         return {
             success: true,
@@ -137,7 +139,7 @@ export class PnrResolver {
         @Context() context: { req: any },
         @Args('limit') limit: number,
         @Args('offset') offset: number,
-        @Args('filter', { type: () => Filter, nullable: true }) filter?: Filter,
+        @Args('filter', { type: () => Filter, nullable: true }) filter?: Filter
     ): Promise<AdminPnrResponseOutput> {
         const { req } = context;
         const userId = req.user.id;

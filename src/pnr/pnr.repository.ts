@@ -295,9 +295,9 @@ export class PnrRepository {
         return [cleanPnr(results, user)];
     }
 
-    async getAllPnrByUser(user: any, limit: number, offset: number) {
+    async getAllPnrByUser(user: any, limit: number, offset: number, filters?: any) {
         const userId = user.id;
-        const results = await buildPnrQuery(this.dataSource, { userId: userId, limit: limit, offset: offset, });
+        const results = await buildPnrQuery(this.dataSource, { userId: userId, limit: limit, offset: offset,filters });
         if (!results) return [];
 
         if (Array.isArray(results)) {
