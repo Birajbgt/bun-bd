@@ -651,6 +651,7 @@ type Mutation {
   createDiscount(input: CreateDiscountRequest!): CreateDiscountResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
+  deleteMyProfile: CommonResponse!
   deleteNotification(id: String!): CommonResponse!
   deletePnr(input: Ticket!): String!
   enableTwoFactorAuth(input: TwoFactorAuthInput!): CommonResponse!
@@ -668,6 +669,7 @@ type Mutation {
   updateAgencyLimitMarkup(input: UpdateAgencyMarkupLimitInput!): GetAgencyResponse!
   updateAgencyMarkup(input: UpdateAgencyMarkupInput!): GetAgencyResponse!
   updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
+  updateMyProfile(input: UpdateAgencyProfileInput!): GetAgencyResponse!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
 }
 
@@ -962,6 +964,18 @@ input UpdateAgencyMarkupInput {
 input UpdateAgencyMarkupLimitInput {
   MarkupValue: Float!
   agencyId: ID!
+}
+
+input UpdateAgencyProfileInput {
+  address: String
+  contactPersonName: String
+  contactPersonNumber: String
+  dateOfBirth: Float
+  gender: UserGender
+  licenseNumber: String
+  name: String
+  nationality: String
+  phone: String
 }
 
 input UpdateCommissionRequest {

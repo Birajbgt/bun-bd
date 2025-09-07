@@ -1,9 +1,16 @@
 import { Resolver, Mutation, Args, Query, Context } from '@nestjs/graphql';
 import { InternalServerErrorException, Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
-import { CreateUserInput, CreateUserResponse, GetAllUsersResponse, GetUserByIdResponse } from '@/user/user.schema';
+import {
+    CreateUserInput,
+    CreateUserResponse,
+    GetAllUsersResponse,
+    GetUserByIdResponse,
+    UpdateUserProfileInput,
+} from '@/user/user.schema';
 import { UserService } from '@/user/user.service';
 import { UserEntity } from '@/user/user.entity';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
+import { CommonResponse } from '@/common/schemas/common.schema';
 
 @Resolver(() => UserEntity)
 export class UserResolver {
@@ -70,8 +77,7 @@ export class UserResolver {
 
     @Query(() => GetUserByIdResponse)
     @UseGuards(JwtAuthGuard)
-    async getUser(@Context() context: { req: any }): Promise<GetUserByIdResponse> {
-        const { req } = context;
+    async getUser(@Context() { req }: { req: { user: { id: string } } }): Promise<GetUserByIdResponse> {
         const userId = req.user.id;
 
         const res = await this.service.getUserById(userId);
@@ -84,6 +90,44 @@ export class UserResolver {
             success: true,
             message: 'User fetched successfully',
             user: res,
+        };
+    }
+
+    @Mutation(() => GetUserByIdResponse)
+    @UseGuards(JwtAuthGuard)
+    async updateMyProfile(
+        @Context() { req }: { req: { user: { id: string } } },
+        @Args('input') input: UpdateUserProfileInput
+    ): Promise<GetUserByIdResponse> {
+        const userId = req.user.id;
+
+        const res = await this.service.updateMyProfile(userId, input);
+        if (!res) {
+            this.logger.error(`User not found with id from token: ${userId}`);
+            throw new UnauthorizedException('User not found');
+        }
+
+        return {
+            success: true,
+            message: 'User updated successfully',
+            user: res,
+        };
+    }
+
+    @Mutation(() => CommonResponse)
+    @UseGuards(JwtAuthGuard)
+    async deleteMyProfile(@Context() { req }: { req: { user: { id: string } } }): Promise<CommonResponse> {
+        const userId = req.user.id;
+
+        const success = await this.service.deleteMyProfile(userId);
+        if (!success) {
+            this.logger.error(`User not found with id from token: ${userId}`);
+            throw new UnauthorizedException('User not found');
+        }
+
+        return {
+            success: true,
+            message: 'User deleted successfully',
         };
     }
 }

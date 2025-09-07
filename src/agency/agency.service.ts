@@ -5,6 +5,7 @@ import {
     CreateAgencyRequest,
     UpdateAgencyMarkupInput,
     UpdateAgencyMarkupLimitInput,
+    UpdateAgencyProfileInput,
 } from '@/agency/agency.schema';
 import { AgencyRepository } from '@/agency/agency.repository';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
@@ -126,5 +127,23 @@ export class AgencyService {
 
     async updateAgencyPassword(userId: string, hashedPassword: string): Promise<void> {
         await this.repo.updatePassword(userId, hashedPassword);
+    }
+
+    async updateMyProfile(id: string, input: UpdateAgencyProfileInput): Promise<AgencyEntity | null> {
+        try {
+            return await this.repo.updateProfile(id, input);
+        } catch (error) {
+            this.logger.error(`Error updating profile for agency ${id}:`, error);
+            throw new InternalServerErrorException('Failed to update profile');
+        }
+    }
+
+    async deleteMyProfile(id: string): Promise<boolean> {
+        try {
+            return await this.repo.deleteAgency(id);
+        } catch (error) {
+            this.logger.error(`Error deleting agency ${id}:`, error);
+            throw new InternalServerErrorException('Failed to delete profile');
+        }
     }
 }

@@ -8,6 +8,7 @@ import {
     GetAllSubAdminsResponse,
     GetSubAdminByIdResponse,
     UpdateAdminMarkupInput,
+    UpdateAdminProfileInput,
 } from '@/admin/admin.schema';
 import { InternalServerErrorException, Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
@@ -76,10 +77,9 @@ export class AdminResolver {
     @Mutation(() => CommonResponse)
     async updateAdminMarkup(
         @Args('input') input: UpdateAdminMarkupInput,
-        @Context() context: any
+        @Context() { req }: { req: { user: { id: string } } }
     ): Promise<CommonResponse | null> {
         try {
-            const { req } = context;
             const adminId = req.user?.id;
 
             if (!adminId) {
@@ -99,8 +99,7 @@ export class AdminResolver {
 
     @Query(() => GetSubAdminByIdResponse)
     @UseGuards(JwtAuthGuard)
-    async getAdmin(@Context() context: { req: any }): Promise<GetSubAdminByIdResponse> {
-        const { req } = context;
+    async getAdmin(@Context() { req }: { req: { user: { id: string } } }): Promise<GetSubAdminByIdResponse> {
         const userId = req.user.id;
 
         const res = await this.service.getAdminById(userId);
@@ -123,6 +122,44 @@ export class AdminResolver {
             success: true,
             message: 'Admin markup fetched successfully',
             admin: res,
+        };
+    }
+
+    @Mutation(() => GetSubAdminByIdResponse)
+    @UseGuards(JwtAuthGuard)
+    async updateMyProfile(
+        @Context() { req }: { req: { user: { id: string } } },
+        @Args('input') input: UpdateAdminProfileInput
+    ): Promise<GetSubAdminByIdResponse> {
+        const userId = req.user.id;
+
+        const res = await this.service.updateMyProfile(userId, input);
+        if (!res) {
+            this.logger.error(`Admin not found with id from token: ${userId}`);
+            throw new UnauthorizedException('Admin not found');
+        }
+
+        return {
+            success: true,
+            message: 'Admin updated successfully',
+            admin: res,
+        };
+    }
+
+    @Mutation(() => CommonResponse)
+    @UseGuards(JwtAuthGuard)
+    async deleteMyProfile(@Context() { req }: { req: { user: { id: string } } }): Promise<CommonResponse> {
+        const userId = req.user.id;
+
+        const success = await this.service.deleteMyProfile(userId);
+        if (!success) {
+            this.logger.error(`Admin not found with id from token: ${userId}`);
+            throw new UnauthorizedException('Admin not found');
+        }
+
+        return {
+            success: true,
+            message: 'Admin deleted successfully',
         };
     }
 }

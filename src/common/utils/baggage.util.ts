@@ -81,4 +81,3 @@ export function processBaggageDetails(baggageDetails: any[]) {
 
     return parseSectorBaggage(allDetailLines);
 }
-

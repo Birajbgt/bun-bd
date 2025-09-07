@@ -259,7 +259,7 @@ export class PnrRepository {
 
     async getAllPnr(limit: number, offset: number, isAdmin: boolean, user: any) {
         const results = await buildPnrQuery(this.dataSource, { limit: limit, offset: offset, isAdmin: isAdmin });
-        this.logger.log('Successfully retrieve PNRDetailsByAgency',results);
+        this.logger.log('Successfully retrieve PNRDetailsByAgency', results);
         if (!results) return [];
 
         if (Array.isArray(results)) {
