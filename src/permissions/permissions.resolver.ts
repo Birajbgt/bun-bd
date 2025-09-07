@@ -1,10 +1,10 @@
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
-import { PermissionsService } from './permissions.service';
+import { PermissionsService } from '@/permissions/permissions.service';
 import { UserRole } from '@/common/enum/user.enum';
-import { RequiredPermissions } from './permissions.decorator';
-import { Permissions } from './permissions.constants';
-import { PermissionsGuard } from './permissions.guard';
+import { RequiredPermissions } from '@/permissions/permissions.decorator';
+import { Permissions } from '@/permissions/permissions.constants';
+import { PermissionsGuard } from '@/permissions/permissions.guard';
 import { CommonResponse } from '@/common/schemas/common.schema';
 
 @Resolver()

@@ -4,8 +4,8 @@ import { GqlExecutionContext } from '@nestjs/graphql';
 import { JwtService } from '@nestjs/jwt';
 import { UserRole } from '@/common/enum/user.enum';
 import { UserTokenPayload } from '@/common/utils/token.util';
-import { REQUIRED_PERMISSIONS_KEY, REQUIRED_ROLES_KEY } from './permissions.decorator';
-import { PermissionsService } from './permissions.service';
+import { REQUIRED_PERMISSIONS_KEY, REQUIRED_ROLES_KEY } from '@/permissions/permissions.decorator';
+import { PermissionsService } from '@/permissions/permissions.service';
 
 @Injectable()
 export class PermissionsGuard implements CanActivate {
