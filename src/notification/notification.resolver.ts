@@ -25,10 +25,9 @@ export class NotificationResolver {
     @Mutation(() => CommonResponse)
     async sendTestPing(
         @Args('input') input: CreateNotificationInput,
-        @Context() context: ExecutionContext
+        @Context() context: { req: { user: UserTokenPayload } }
     ): Promise<CommonResponse> {
-        const gqlContext = GqlExecutionContext.create(context);
-        const user = gqlContext.getContext().req.user as UserTokenPayload;
+        const user = context.req.user;
 
         const testNotificationInput: CreateNotificationInput = {
             ...input,
