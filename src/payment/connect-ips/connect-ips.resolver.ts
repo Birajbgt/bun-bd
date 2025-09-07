@@ -20,7 +20,8 @@ export class ConnectIpsResolver {
         @Context() context: { req: any }
     ): Promise<InitiateConnectIpsPaymentResponse> {
         const userId = context.req.user.id;
-        const result = await this.service.initiatePayment(userId, input);
+        const userRole = context.req.user.role;
+        const result = await this.service.initiatePayment(userId, input, userRole);
         return {
             success: true,
             message: 'ConnectIPS payment initiation payload created successfully.',

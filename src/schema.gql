@@ -218,6 +218,20 @@ type CommonResponse {
   success: Boolean!
 }
 
+type ConnectIpsTransactionPayload {
+  APPID: String!
+  APPNAME: String!
+  MERCHANTID: String!
+  PARTICULARS: String!
+  REFERENCEID: String!
+  REMARKS: String!
+  TOKEN: String!
+  TXNAMT: String!
+  TXNCRNCY: String!
+  TXNDATE: String!
+  TXNID: String!
+}
+
 type ContactDetailsDto {
   createdAt: String!
   email: String!
@@ -500,6 +514,21 @@ type GroupedItineraryResponseDto {
   statistics: Float!
 }
 
+input InitiateConnectIpsPaymentInput {
+  amount: Float!
+  contextId: String!
+  currency: String!
+  transactionType: TransactionType!
+}
+
+type InitiateConnectIpsPaymentResponse {
+  errorCode: String
+  message: String!
+  payload: ConnectIpsTransactionPayload
+  paymentUrl: String
+  success: Boolean!
+}
+
 input InitiateForgotPasswordRequest {
   email: String!
   role: UserRole!
@@ -557,6 +586,7 @@ type Mutation {
   enableTwoFactorAuth(input: TwoFactorAuthInput!): CommonResponse!
   getAirTicket(input: Ticket!): JSON!
   getSabrePnrBody(input: CreatePnrInput!): JSON!
+  initiateConnectIpsPayment(input: InitiateConnectIpsPaymentInput!): InitiateConnectIpsPaymentResponse!
   initiateForgetPassword(input: InitiateForgotPasswordRequest!): String!
   login(input: LoginInput!): LoginResponse!
   loginWithGoogle(token: String!): GoogleLoginResponse!
@@ -569,6 +599,7 @@ type Mutation {
   updateAgencyLimitMarkup(input: UpdateAgencyMarkupLimitInput!): GetAgencyResponse!
   updateAgencyMarkup(input: UpdateAgencyMarkupInput!): GetAgencyResponse!
   updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
+  validateConnectIpsPayment(input: ValidateConnectIpsPaymentInput!): ValidateConnectIpsPaymentResponse!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
 }
 
@@ -823,6 +854,11 @@ input Ticket {
   PNR_Id: String!
 }
 
+enum TransactionType {
+  FLIGHT_BOOKING
+  WALLET_RECHARGE
+}
+
 enum TravelClass {
   C
   Y
@@ -918,6 +954,18 @@ type UserTokenPayLoad {
   email: String!
   id: String!
   role: UserRole!
+}
+
+input ValidateConnectIpsPaymentInput {
+  transactionId: String!
+}
+
+type ValidateConnectIpsPaymentResponse {
+  detail: String
+  errorCode: String
+  message: String!
+  status: String
+  success: Boolean!
 }
 
 input ValidateForgotPasswordRequest {

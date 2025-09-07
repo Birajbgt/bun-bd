@@ -7,9 +7,10 @@ import { ConnectIpsUtil } from '@/payment/connect-ips/connect-ips.util';
 import { TransactionModule } from '@/transaction/transaction.module';
 import { PnrModule } from '@/pnr/pnr.module';
 import { AdapterModule } from '@/adapters/adapter.module';
+import { CommonModule } from '@/common/common.module';
 
 @Module({
-    imports: [HttpModule, ConfigModule, TransactionModule, PnrModule, AdapterModule],
+    imports: [HttpModule, ConfigModule, TransactionModule, PnrModule, AdapterModule, CommonModule],
     providers: [ConnectIpsResolver, ConnectIpsService, ConnectIpsUtil],
     exports: [ConnectIpsService],
 })

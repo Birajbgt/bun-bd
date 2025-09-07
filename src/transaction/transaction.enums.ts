@@ -1,3 +1,5 @@
+import { registerEnumType } from '@nestjs/graphql';
+
 export enum TransactionStatus {
     PENDING = 'PENDING',
     SUCCESS = 'SUCCESS',
@@ -14,3 +16,7 @@ export enum TransactionType {
     FLIGHT_BOOKING = 'FLIGHT_BOOKING',
     WALLET_RECHARGE = 'WALLET_RECHARGE',
 }
+
+registerEnumType(TransactionType, { name: 'TransactionType' });
+registerEnumType(PaymentGateway, { name: 'PaymentGateway' });
+registerEnumType(TransactionStatus, { name: 'TransactionStatus' });

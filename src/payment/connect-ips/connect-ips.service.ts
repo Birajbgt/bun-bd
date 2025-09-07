@@ -7,6 +7,7 @@ import { ConnectIpsUtil } from './connect-ips.util';
 import { InitiateConnectIpsPaymentInput, ValidateConnectIpsPaymentInput } from './connect-ips.schema';
 import { TransactionService } from '@/transaction/transaction.service';
 import { PaymentGateway, TransactionStatus } from '@/transaction/transaction.enums';
+import { UserRole } from '@/common/enum/user.enum';
 
 @Injectable()
 export class ConnectIpsService {
@@ -39,7 +40,7 @@ export class ConnectIpsService {
         return value;
     }
 
-    async initiatePayment(userId: string, input: InitiateConnectIpsPaymentInput) {
+    async initiatePayment(userId: string, input: InitiateConnectIpsPaymentInput, userRole: UserRole) {
         const gatewayTransactionId = uuidv7();
         try {
             await this.transactionService.create({
@@ -51,6 +52,7 @@ export class ConnectIpsService {
                 contextId: input.contextId,
                 gateway: PaymentGateway.CONNECT_IPS,
                 status: TransactionStatus.INITIATED,
+                userRole: userRole,
             });
 
             const transactionDate = new Date()
