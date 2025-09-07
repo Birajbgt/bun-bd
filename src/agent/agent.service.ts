@@ -107,4 +107,22 @@ export class AgentService {
     async updateAgentPassword(userId: string, hashedPassword: string): Promise<void> {
         await this.repo.updatePassword(userId, hashedPassword);
     }
+
+    async blockAgent(id: string, blockExpireTimestamp: number): Promise<void> {
+        try {
+            await this.repo.blockAgent(id, blockExpireTimestamp);
+        } catch (error) {
+            this.logger.error(`Error blocking agent ${id}:`, error);
+            throw new InternalServerErrorException('Failed to block agent');
+        }
+    }
+
+    async unblockAgent(id: string): Promise<void> {
+        try {
+            await this.repo.unblockAgent(id);
+        } catch (error) {
+            this.logger.error(`Error unblocking agent ${id}:`, error);
+            throw new InternalServerErrorException('Failed to unblock agent');
+        }
+    }
 }

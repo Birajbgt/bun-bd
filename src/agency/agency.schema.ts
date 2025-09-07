@@ -6,6 +6,7 @@ import {
     IsOptional,
     IsPhoneNumber,
     IsPositive,
+    IsString,
     MaxLength,
     MinLength,
 } from 'class-validator';
@@ -116,3 +117,30 @@ export class UpdateAgencyMarkupLimitInput {
     @IsNotEmpty()
     agencyId: string;
 }
+
+@InputType()
+export class BlockAgencyInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    id: string;
+
+    @Field(() => Number)
+    @IsNotEmpty()
+    @IsNumber()
+    blockExpireTimestamp: number;
+}
+
+@InputType()
+export class UnblockAgencyInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    id: string;
+}
+
+@ObjectType()
+export class BlockAgencyResponse extends CommonResponse {}
+
+@ObjectType()
+export class UnblockAgencyResponse extends CommonResponse {}

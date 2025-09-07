@@ -78,6 +78,7 @@ export class AgencyRepository {
             throw error;
         }
     }
+
     async getAgencyById(id: string): Promise<AgencyWithAgent | null> {
         try {
             const agencyRepo = this.dataSource.getRepository(AgencyEntity);
@@ -184,6 +185,7 @@ export class AgencyRepository {
             throw error;
         }
     }
+
     async updateMarkupLimit(id: string, limit: number): Promise<AgencyEntity | null> {
         try {
             const agencyRepo = this.dataSource.getRepository(AgencyEntity);
@@ -202,6 +204,7 @@ export class AgencyRepository {
             throw error;
         }
     }
+
     async updatePassword(id: string, newPassword: string): Promise<AgencyEntity | null> {
         try {
             const agencyRepo = this.dataSource.getRepository(AgencyEntity);
@@ -218,6 +221,26 @@ export class AgencyRepository {
             return agency;
         } catch (error) {
             this.logger.error(`Error updating password for admin ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async blockAgency(id: string, blockExpireTimestamp: number): Promise<void> {
+        try {
+            const agencyRepo = this.dataSource.getRepository(AgencyEntity);
+            await agencyRepo.update(id, { isBlocked: true, blockExpireTimestamp });
+        } catch (error) {
+            this.logger.error(`Error blocking agency ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async unblockAgency(id: string): Promise<void> {
+        try {
+            const agencyRepo = this.dataSource.getRepository(AgencyEntity);
+            await agencyRepo.update(id, { isBlocked: false, blockExpireTimestamp: undefined });
+        } catch (error) {
+            this.logger.error(`Error unblocking agency ${id}:`, error);
             throw error;
         }
     }

@@ -132,4 +132,22 @@ export class AdminService {
             agencyMarkupValue: admin.agencyMarkupValue,
         };
     }
+
+    async blockAdmin(id: string, blockExpireTimestamp: number): Promise<void> {
+        try {
+            await this.repo.blockAdmin(id, blockExpireTimestamp);
+        } catch (error) {
+            this.logger.error(`Error blocking admin ${id}:`, error);
+            throw new InternalServerErrorException('Failed to block admin');
+        }
+    }
+
+    async unblockAdmin(id: string): Promise<void> {
+        try {
+            await this.repo.unblockAdmin(id);
+        } catch (error) {
+            this.logger.error(`Error unblocking admin ${id}:`, error);
+            throw new InternalServerErrorException('Failed to unblock admin');
+        }
+    }
 }

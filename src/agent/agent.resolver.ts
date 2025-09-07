@@ -1,15 +1,26 @@
 import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { ForbiddenException, InternalServerErrorException, Logger, UseGuards } from '@nestjs/common';
+import {
+    ForbiddenException,
+    InternalServerErrorException,
+    Logger,
+    UnauthorizedException,
+    UseGuards,
+} from '@nestjs/common';
 import { AgentService } from '@/agent/agent.service';
 import {
     CreateAgentRequest,
     CreateAgentResponse,
     GetAgentByIdResponse,
     GetAllAgentsResponse,
+    BlockAgentInput,
+    UnblockAgentInput,
+    BlockAgentResponse,
+    UnblockAgentResponse,
 } from '@/agent/agent.schema';
 import { AgentEntity } from '@/agent/agent.entity';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { AgencyEntity } from '@/agency/agency.entity';
+import { AdminRole } from '@/common/enum/admin.enum';
 
 @Resolver()
 @UseGuards(JwtAuthGuard)
@@ -92,6 +103,7 @@ export class AgentResolver {
             throw error;
         }
     }
+
     @Query(() => GetAgentByIdResponse)
     @UseGuards(JwtAuthGuard)
     async getAgent(@Context() context: { req: any }): Promise<GetAgentByIdResponse> {
@@ -113,6 +125,51 @@ export class AgentResolver {
         } catch (error) {
             this.logger.error('Error fetching agency by id:', error);
             throw error;
+        }
+    }
+
+    @Mutation(() => BlockAgentResponse)
+    async blockAgent(@Args('input') input: BlockAgentInput, @Context() context: any): Promise<BlockAgentResponse> {
+        const { req } = context;
+        const adminRole = req.user?.role;
+
+        if (adminRole !== AdminRole.SUPERADMIN) {
+            throw new UnauthorizedException('Only super admin can block agents.');
+        }
+
+        try {
+            await this.service.blockAgent(input.id, input.blockExpireTimestamp);
+            return {
+                success: true,
+                message: 'Agent blocked successfully',
+            };
+        } catch (error) {
+            this.logger.error('Error blocking agent:', error);
+            throw new InternalServerErrorException('Could not block agent');
+        }
+    }
+
+    @Mutation(() => UnblockAgentResponse)
+    async unblockAgent(
+        @Args('input') input: UnblockAgentInput,
+        @Context() context: any
+    ): Promise<UnblockAgentResponse> {
+        const { req } = context;
+        const adminRole = req.user?.role;
+
+        if (adminRole !== AdminRole.SUPERADMIN) {
+            throw new UnauthorizedException('Only super admin can unblock agents.');
+        }
+
+        try {
+            await this.service.unblockAgent(input.id);
+            return {
+                success: true,
+                message: 'Agent unblocked successfully',
+            };
+        } catch (error) {
+            this.logger.error('Error unblocking agent:', error);
+            throw new InternalServerErrorException('Could not unblock agent');
         }
     }
 }

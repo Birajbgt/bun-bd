@@ -158,4 +158,24 @@ export class AgentRepository {
             throw error;
         }
     }
+
+    async blockAgent(id: string, blockExpireTimestamp: number): Promise<void> {
+        try {
+            const agentRepo = this.dataSource.getRepository(AgentEntity);
+            await agentRepo.update(id, { isBlocked: true, blockExpireTimestamp });
+        } catch (error) {
+            this.logger.error(`Error blocking agent ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async unblockAgent(id: string): Promise<void> {
+        try {
+            const agentRepo = this.dataSource.getRepository(AgentEntity);
+            await agentRepo.update(id, { isBlocked: false, blockExpireTimestamp: undefined });
+        } catch (error) {
+            this.logger.error(`Error unblocking agent ${id}:`, error);
+            throw error;
+        }
+    }
 }

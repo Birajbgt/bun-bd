@@ -121,6 +121,7 @@ export class UserRepository {
             throw error;
         }
     }
+
     async findByEmail(email: string): Promise<UserEntity | null> {
         try {
             const userRepo = this.dataSource.getRepository(UserEntity);
@@ -133,6 +134,7 @@ export class UserRepository {
             throw error;
         }
     }
+
     async updatePassword(id: string, newPassword: string): Promise<UserEntity | null> {
         try {
             const userRepo = this.dataSource.getRepository(UserEntity);
@@ -149,6 +151,26 @@ export class UserRepository {
             return user;
         } catch (error) {
             this.logger.error(`Error updating password for admin ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async blockUser(id: string, blockExpireTimestamp: number): Promise<void> {
+        try {
+            const userRepo = this.dataSource.getRepository(UserEntity);
+            await userRepo.update(id, { isBlocked: true, blockExpireTimestamp });
+        } catch (error) {
+            this.logger.error(`Error blocking user ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async unblockUser(id: string): Promise<void> {
+        try {
+            const userRepo = this.dataSource.getRepository(UserEntity);
+            await userRepo.update(id, { isBlocked: false, blockExpireTimestamp: undefined });
+        } catch (error) {
+            this.logger.error(`Error unblocking user ${id}:`, error);
             throw error;
         }
     }

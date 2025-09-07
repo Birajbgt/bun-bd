@@ -115,6 +115,7 @@ export class AgencyService {
 
         return await this.repo.updateMarkupLimit(input.agencyId, input.MarkupValue);
     }
+
     async findAllIds(): Promise<{ id: string }[]> {
         try {
             return await this.repo.findAllIds();
@@ -126,5 +127,23 @@ export class AgencyService {
 
     async updateAgencyPassword(userId: string, hashedPassword: string): Promise<void> {
         await this.repo.updatePassword(userId, hashedPassword);
+    }
+
+    async blockAgency(id: string, blockExpireTimestamp: number): Promise<void> {
+        try {
+            await this.repo.blockAgency(id, blockExpireTimestamp);
+        } catch (error) {
+            this.logger.error(`Error blocking agency ${id}:`, error);
+            throw new InternalServerErrorException('Failed to block agency');
+        }
+    }
+
+    async unblockAgency(id: string): Promise<void> {
+        try {
+            await this.repo.unblockAgency(id);
+        } catch (error) {
+            this.logger.error(`Error unblocking agency ${id}:`, error);
+            throw new InternalServerErrorException('Failed to unblock agency');
+        }
     }
 }

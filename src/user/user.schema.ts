@@ -1,5 +1,5 @@
 import { Field, InputType, ObjectType } from '@nestjs/graphql';
-import { IsEmail, IsNotEmpty, IsOptional, MaxLength, MinLength } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
 import { UserEntity } from '@/user/user.entity';
 
@@ -52,3 +52,30 @@ export class GetUserByIdResponse extends CommonResponse {
     @Field(() => UserEntity)
     user: UserEntity;
 }
+
+@InputType()
+export class BlockUserInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    id: string;
+
+    @Field(() => Number)
+    @IsNotEmpty()
+    @IsNumber()
+    blockExpireTimestamp: number;
+}
+
+@InputType()
+export class UnblockUserInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    id: string;
+}
+
+@ObjectType()
+export class BlockUserResponse extends CommonResponse {}
+
+@ObjectType()
+export class UnblockUserResponse extends CommonResponse {}

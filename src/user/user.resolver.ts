@@ -1,9 +1,19 @@
 import { Resolver, Mutation, Args, Query, Context } from '@nestjs/graphql';
 import { InternalServerErrorException, Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
-import { CreateUserInput, CreateUserResponse, GetAllUsersResponse, GetUserByIdResponse } from '@/user/user.schema';
+import {
+    CreateUserInput,
+    CreateUserResponse,
+    GetAllUsersResponse,
+    GetUserByIdResponse,
+    BlockUserInput,
+    UnblockUserInput,
+    BlockUserResponse,
+    UnblockUserResponse,
+} from '@/user/user.schema';
 import { UserService } from '@/user/user.service';
 import { UserEntity } from '@/user/user.entity';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
+import { AdminRole } from '@/common/enum/admin.enum';
 
 @Resolver(() => UserEntity)
 export class UserResolver {
@@ -85,5 +95,49 @@ export class UserResolver {
             message: 'User fetched successfully',
             user: res,
         };
+    }
+
+    @Mutation(() => BlockUserResponse)
+    @UseGuards(JwtAuthGuard)
+    async blockUser(@Args('input') input: BlockUserInput, @Context() context: any): Promise<BlockUserResponse> {
+        const { req } = context;
+        const adminRole = req.user?.role;
+
+        if (adminRole !== AdminRole.SUPERADMIN) {
+            throw new UnauthorizedException('Only super admin can block users.');
+        }
+
+        try {
+            await this.service.blockUser(input.id, input.blockExpireTimestamp);
+            return {
+                success: true,
+                message: 'User blocked successfully',
+            };
+        } catch (error) {
+            this.logger.error('Error blocking user:', error);
+            throw new InternalServerErrorException('Could not block user');
+        }
+    }
+
+    @Mutation(() => UnblockUserResponse)
+    @UseGuards(JwtAuthGuard)
+    async unblockUser(@Args('input') input: UnblockUserInput, @Context() context: any): Promise<UnblockUserResponse> {
+        const { req } = context;
+        const adminRole = req.user?.role;
+
+        if (adminRole !== AdminRole.SUPERADMIN) {
+            throw new UnauthorizedException('Only super admin can unblock users.');
+        }
+
+        try {
+            await this.service.unblockUser(input.id);
+            return {
+                success: true,
+                message: 'User unblocked successfully',
+            };
+        } catch (error) {
+            this.logger.error('Error unblocking user:', error);
+            throw new InternalServerErrorException('Could not unblock user');
+        }
     }
 }

@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
 import { CreateUserInput } from '@/user/user.schema';
 import { UserEntity } from '@/user/user.entity';
@@ -108,5 +108,23 @@ export class UserService {
 
     async updateUserPassword(userId: string, hashedPassword: string): Promise<void> {
         await this.userRepo.updatePassword(userId, hashedPassword);
+    }
+
+    async blockUser(id: string, blockExpireTimestamp: number): Promise<void> {
+        try {
+            await this.userRepo.blockUser(id, blockExpireTimestamp);
+        } catch (error) {
+            this.logger.error(`Error blocking user ${id}:`, error);
+            throw new InternalServerErrorException('Failed to block user');
+        }
+    }
+
+    async unblockUser(id: string): Promise<void> {
+        try {
+            await this.userRepo.unblockUser(id);
+        } catch (error) {
+            this.logger.error(`Error unblocking user ${id}:`, error);
+            throw new InternalServerErrorException('Failed to unblock user');
+        }
     }
 }
