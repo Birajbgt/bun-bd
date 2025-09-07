@@ -111,12 +111,15 @@ export class AgentRepository {
 
     async getAgentIdAndPasswordHashByEmail(
         email: string
-    ): Promise<Pick<AgentEntity, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
+    ): Promise<Pick<
+        AgentEntity,
+        'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email' | 'isBlocked' | 'blockExpireTimestamp'
+    > | null> {
         try {
             const agentRepo = this.dataSource.getRepository(AgentEntity);
             const agent = await agentRepo.findOne({
                 where: { email },
-                select: ['id', 'hashedPassword', 'twoFactorEnabled', 'email'],
+                select: ['id', 'hashedPassword', 'twoFactorEnabled', 'email', 'isBlocked', 'blockExpireTimestamp'],
             });
             if (!agent) {
                 this.logger.error('Agent not found with email: ' + email);

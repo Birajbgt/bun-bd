@@ -72,7 +72,10 @@ export class AgentService {
 
     async getAgentIdAndPasswordHashByEmail(
         email: string
-    ): Promise<Pick<AgentEntity, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
+    ): Promise<Pick<
+        AgentEntity,
+        'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email' | 'isBlocked' | 'blockExpireTimestamp'
+    > | null> {
         try {
             const agent = await this.repo.getAgentIdAndPasswordHashByEmail(email);
             if (!agent) {

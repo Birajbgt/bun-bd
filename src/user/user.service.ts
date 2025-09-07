@@ -53,7 +53,10 @@ export class UserService {
 
     async getUserIdAndHashedPasswordByEmail(
         email: string
-    ): Promise<Pick<UserEntity, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
+    ): Promise<Pick<
+        UserEntity,
+        'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email' | 'isBlocked' | 'blockExpireTimestamp'
+    > | null> {
         try {
             return await this.userRepo.getUserIdAndHashedPasswordByEmail(email);
         } catch (error) {
