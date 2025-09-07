@@ -158,4 +158,34 @@ export class AgentRepository {
             throw error;
         }
     }
+
+    async updateProfile(id: string, input: Partial<AgentEntity>): Promise<AgentEntity | null> {
+        try {
+            const agentRepo = this.dataSource.getRepository(AgentEntity);
+            const agent = await agentRepo.findOne({ where: { id } });
+            if (!agent) {
+                this.logger.warn(`Agent with ID ${id} not found`);
+                return null;
+            }
+            Object.assign(agent, input);
+            await agentRepo.save(agent);
+            return agent;
+        } catch (error) {
+            this.logger.error(`Error updating profile for agent ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async deleteAgent(id: string): Promise<boolean> {
+        try {
+            const agentRepo = this.dataSource.getRepository(AgentEntity);
+            const result = await agentRepo.delete(id);
+            const affected = result?.affected ?? 0;
+
+            return affected > 0;
+        } catch (error) {
+            this.logger.error(`Error deleting agent ${id}:`, error);
+            throw error;
+        }
+    }
 }

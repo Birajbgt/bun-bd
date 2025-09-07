@@ -1,6 +1,6 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
-import { CreateUserInput } from '@/user/user.schema';
+import { CreateUserInput, UpdateUserProfileInput } from '@/user/user.schema';
 import { UserEntity } from '@/user/user.entity';
 import { UserRepository } from '@/user/user.repository';
 import { UserAccountType } from '@/common/enum/user.enum';
@@ -108,5 +108,23 @@ export class UserService {
 
     async updateUserPassword(userId: string, hashedPassword: string): Promise<void> {
         await this.userRepo.updatePassword(userId, hashedPassword);
+    }
+
+    async updateMyProfile(id: string, input: UpdateUserProfileInput): Promise<UserEntity | null> {
+        try {
+            return await this.userRepo.updateProfile(id, input);
+        } catch (error) {
+            this.logger.error(`Error updating profile for user ${id}:`, error);
+            throw new InternalServerErrorException('Failed to update profile');
+        }
+    }
+
+    async deleteMyProfile(id: string): Promise<boolean> {
+        try {
+            return await this.userRepo.deleteUser(id);
+        } catch (error) {
+            this.logger.error(`Error deleting user ${id}:`, error);
+            throw new InternalServerErrorException('Failed to delete profile');
+        }
     }
 }

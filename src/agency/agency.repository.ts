@@ -78,6 +78,7 @@ export class AgencyRepository {
             throw error;
         }
     }
+
     async getAgencyById(id: string): Promise<AgencyWithAgent | null> {
         try {
             const agencyRepo = this.dataSource.getRepository(AgencyEntity);
@@ -184,6 +185,7 @@ export class AgencyRepository {
             throw error;
         }
     }
+
     async updateMarkupLimit(id: string, limit: number): Promise<AgencyEntity | null> {
         try {
             const agencyRepo = this.dataSource.getRepository(AgencyEntity);
@@ -202,6 +204,7 @@ export class AgencyRepository {
             throw error;
         }
     }
+
     async updatePassword(id: string, newPassword: string): Promise<AgencyEntity | null> {
         try {
             const agencyRepo = this.dataSource.getRepository(AgencyEntity);
@@ -218,6 +221,36 @@ export class AgencyRepository {
             return agency;
         } catch (error) {
             this.logger.error(`Error updating password for admin ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async updateProfile(id: string, input: Partial<AgencyEntity>): Promise<AgencyEntity | null> {
+        try {
+            const agencyRepo = this.dataSource.getRepository(AgencyEntity);
+            const agency = await agencyRepo.findOne({ where: { id } });
+            if (!agency) {
+                this.logger.warn(`Agency with ID ${id} not found`);
+                return null;
+            }
+            Object.assign(agency, input);
+            await agencyRepo.save(agency);
+            return agency;
+        } catch (error) {
+            this.logger.error(`Error updating profile for agency ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async deleteAgency(id: string): Promise<boolean> {
+        try {
+            const agencyRepo = this.dataSource.getRepository(AgencyEntity);
+            const result = await agencyRepo.delete(id);
+            const affected = result?.affected ?? 0;
+
+            return affected > 0;
+        } catch (error) {
+            this.logger.error(`Error deleting agency ${id}:`, error);
             throw error;
         }
     }

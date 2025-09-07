@@ -140,7 +140,7 @@ export class PnrResolver {
         if (role !== UserRole.ADMIN) {
             throw new UnauthorizedException('Not authorized');
         }
-        const res = await this.pnrService.PnrDetailsByAdmin(true, limit, offset,user);
+        const res = await this.pnrService.PnrDetailsByAdmin(true, limit, offset, user);
         this.logger.log('Successfully retrieve PNRDetail:', res);
         return {
             success: true,
