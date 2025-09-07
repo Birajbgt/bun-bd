@@ -1,0 +1,52 @@
+services:
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin123}
+      MINIO_BROWSER_REDIRECT_URL: https://minio-console.gotravelpartner.com.au
+      MINIO_SERVER_URL: https://minio.gotravelpartner.com.au
+    volumes:
+      - minio-data:/data
+    networks:
+      - traefik-public
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:9000/minio/health/live" ]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+    deploy:
+      mode: replicated
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      labels:
+        # Enable Traefik
+        - traefik.enable=true
+        - traefik.docker.network=traefik-public
+
+        # MinIO API (S3 API)
+        - traefik.http.routers.minio-api.rule=Host(`minio.gotravelpartner.com.au`)
+        - traefik.http.routers.minio-api.entrypoints=websecure
+        - traefik.http.routers.minio-api.tls=true
+        - traefik.http.routers.minio-api.tls.certresolver=letsencrypt
+        - traefik.http.routers.minio-api.service=minio-api
+        - traefik.http.services.minio-api.loadbalancer.server.port=9000
+
+        # MinIO Console (Web UI)
+        - traefik.http.routers.minio-console.rule=Host(`minio-console.gotravelpartner.com.au`)
+        - traefik.http.routers.minio-console.entrypoints=websecure
+        - traefik.http.routers.minio-console.tls=true
+        - traefik.http.routers.minio-console.tls.certresolver=letsencrypt
+        - traefik.http.routers.minio-console.service=minio-console
+        - traefik.http.services.minio-console.loadbalancer.server.port=9001
+
+volumes:
+  minio-data:
+    driver: local
+
+networks:
+  traefik-public:
+    external: true
