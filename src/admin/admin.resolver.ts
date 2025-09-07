@@ -8,11 +8,16 @@ import {
     GetAllSubAdminsResponse,
     GetSubAdminByIdResponse,
     UpdateAdminMarkupInput,
+    BlockAdminInput,
+    UnblockAdminInput,
+    BlockAdminResponse,
+    UnblockAdminResponse,
     UpdateAdminProfileInput,
 } from '@/admin/admin.schema';
 import { InternalServerErrorException, Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { CommonResponse } from '@/common/schemas/common.schema';
+import { AdminRole } from '@/common/enum/admin.enum';
 
 @Resolver(() => AdminEntity)
 @UseGuards(JwtAuthGuard)
@@ -73,27 +78,23 @@ export class AdminResolver {
             throw new InternalServerErrorException('Could not fetch sub-admin by id');
         }
     }
+
     @Mutation(() => CommonResponse)
     async updateAdminMarkup(
         @Args('input') input: UpdateAdminMarkupInput,
         @Context() { req }: { req: { user: { id: string } } }
     ): Promise<CommonResponse | null> {
-        try {
-            const adminId = req.user?.id;
+        const adminId = req.user?.id;
 
-            if (!adminId) {
-                throw new InternalServerErrorException('Admin ID not found in request');
-            }
-
-            await this.service.updateMarkup(adminId, input);
-            return {
-                success: true,
-                message: 'Admin markups updated successfully',
-            };
-        } catch (error) {
-            this.logger.error(`Error updating markups:`, error);
-            throw error;
+        if (!adminId) {
+            throw new InternalServerErrorException('Admin ID not found in request');
         }
+
+        await this.service.updateMarkup(adminId, input);
+        return {
+            success: true,
+            message: 'Admin markups updated successfully',
+        };
     }
 
     @Query(() => GetSubAdminByIdResponse)
@@ -114,6 +115,7 @@ export class AdminResolver {
             admin: res,
         };
     }
+
     @Query(() => AdminMarkupResponse)
     async getAdminMarkup(): Promise<AdminMarkupResponse | null> {
         const res = await this.service.adminMarkup();
@@ -160,5 +162,50 @@ export class AdminResolver {
             success: true,
             message: 'Admin deleted successfully',
         };
+    }
+
+    @Mutation(() => BlockAdminResponse)
+    async blockAdmin(@Args('input') input: BlockAdminInput, @Context() context: any): Promise<BlockAdminResponse> {
+        const { req } = context;
+        const adminRole = req.user?.role;
+
+        if (adminRole !== AdminRole.SUPERADMIN) {
+            throw new UnauthorizedException('Only super admin can block other admins.');
+        }
+
+        try {
+            await this.service.blockAdmin(input.id, input.blockExpireTimestamp);
+            return {
+                success: true,
+                message: 'Admin blocked successfully',
+            };
+        } catch (error) {
+            this.logger.error('Error blocking admin:', error);
+            throw new InternalServerErrorException('Could not block admin');
+        }
+    }
+
+    @Mutation(() => UnblockAdminResponse)
+    async unblockAdmin(
+        @Args('input') input: UnblockAdminInput,
+        @Context() context: any
+    ): Promise<UnblockAdminResponse> {
+        const { req } = context;
+        const adminRole = req.user?.role;
+
+        if (adminRole !== AdminRole.SUPERADMIN) {
+            throw new UnauthorizedException('Only super admin can unblock other admins.');
+        }
+
+        try {
+            await this.service.unblockAdmin(input.id);
+            return {
+                success: true,
+                message: 'Admin unblocked successfully',
+            };
+        } catch (error) {
+            this.logger.error('Error unblocking admin:', error);
+            throw new InternalServerErrorException('Could not unblock admin');
+        }
     }
 }

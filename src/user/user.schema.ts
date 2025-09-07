@@ -114,3 +114,30 @@ export class UpdateUserProfileInput {
     @MaxLength(255)
     address?: string;
 }
+
+@InputType()
+export class BlockUserInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    id: string;
+
+    @Field(() => Number)
+    @IsNotEmpty()
+    @IsNumber()
+    blockExpireTimestamp: number;
+}
+
+@InputType()
+export class UnblockUserInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    id: string;
+}
+
+@ObjectType()
+export class BlockUserResponse extends CommonResponse {}
+
+@ObjectType()
+export class UnblockUserResponse extends CommonResponse {}

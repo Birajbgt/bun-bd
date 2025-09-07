@@ -111,12 +111,15 @@ export class AgentRepository {
 
     async getAgentIdAndPasswordHashByEmail(
         email: string
-    ): Promise<Pick<AgentEntity, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
+    ): Promise<Pick<
+        AgentEntity,
+        'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email' | 'isBlocked' | 'blockExpireTimestamp'
+    > | null> {
         try {
             const agentRepo = this.dataSource.getRepository(AgentEntity);
             const agent = await agentRepo.findOne({
                 where: { email },
-                select: ['id', 'hashedPassword', 'twoFactorEnabled', 'email'],
+                select: ['id', 'hashedPassword', 'twoFactorEnabled', 'email', 'isBlocked', 'blockExpireTimestamp'],
             });
             if (!agent) {
                 this.logger.error('Agent not found with email: ' + email);
@@ -185,6 +188,26 @@ export class AgentRepository {
             return affected > 0;
         } catch (error) {
             this.logger.error(`Error deleting agent ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async blockAgent(id: string, blockExpireTimestamp: number): Promise<void> {
+        try {
+            const agentRepo = this.dataSource.getRepository(AgentEntity);
+            await agentRepo.update(id, { isBlocked: true, blockExpireTimestamp });
+        } catch (error) {
+            this.logger.error(`Error blocking agent ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async unblockAgent(id: string): Promise<void> {
+        try {
+            const agentRepo = this.dataSource.getRepository(AgentEntity);
+            await agentRepo.update(id, { isBlocked: false, blockExpireTimestamp: undefined });
+        } catch (error) {
+            this.logger.error(`Error unblocking agent ${id}:`, error);
             throw error;
         }
     }

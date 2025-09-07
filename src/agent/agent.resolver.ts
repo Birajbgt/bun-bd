@@ -13,10 +13,15 @@ import {
     GetAgentByIdResponse,
     GetAllAgentsResponse,
     UpdateAgentProfileInput,
+    BlockAgentInput,
+    UnblockAgentInput,
+    BlockAgentResponse,
+    UnblockAgentResponse,
 } from '@/agent/agent.schema';
 import { AgentEntity } from '@/agent/agent.entity';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { AgencyEntity } from '@/agency/agency.entity';
+import { AdminRole } from '@/common/enum/admin.enum';
 import { CommonResponse } from '@/common/schemas/common.schema';
 import { UserRole } from '@/common/enum/user.enum';
 
@@ -107,20 +112,15 @@ export class AgentResolver {
         if (!userId) {
             throw new InternalServerErrorException('User id not found in request');
         }
-        try {
-            const agent = await this.service.getAgentById(userId);
-            if (!agent) {
-                throw new InternalServerErrorException('Agent not found in request');
-            }
-            return {
-                success: true,
-                message: 'Agent fetched successfully',
-                agent: agent,
-            };
-        } catch (error) {
-            this.logger.error('Error fetching agency by id:', error);
-            throw error;
+        const agent = await this.service.getAgentById(userId);
+        if (!agent) {
+            throw new InternalServerErrorException('Agent not found in request');
         }
+        return {
+            success: true,
+            message: 'Agent fetched successfully',
+            agent: agent,
+        };
     }
 
     @Mutation(() => GetAgentByIdResponse)
@@ -159,5 +159,50 @@ export class AgentResolver {
             success: true,
             message: 'Agent deleted successfully',
         };
+    }
+
+    @Mutation(() => BlockAgentResponse)
+    async blockAgent(@Args('input') input: BlockAgentInput, @Context() context: any): Promise<BlockAgentResponse> {
+        const { req } = context;
+        const adminRole = req.user?.role;
+
+        if (adminRole !== AdminRole.SUPERADMIN) {
+            throw new UnauthorizedException('Only super admin can block agents.');
+        }
+
+        try {
+            await this.service.blockAgent(input.id, input.blockExpireTimestamp);
+            return {
+                success: true,
+                message: 'Agent blocked successfully',
+            };
+        } catch (error) {
+            this.logger.error('Error blocking agent:', error);
+            throw new InternalServerErrorException('Could not block agent');
+        }
+    }
+
+    @Mutation(() => UnblockAgentResponse)
+    async unblockAgent(
+        @Args('input') input: UnblockAgentInput,
+        @Context() context: any
+    ): Promise<UnblockAgentResponse> {
+        const { req } = context;
+        const adminRole = req.user?.role;
+
+        if (adminRole !== AdminRole.SUPERADMIN) {
+            throw new UnauthorizedException('Only super admin can unblock agents.');
+        }
+
+        try {
+            await this.service.unblockAgent(input.id);
+            return {
+                success: true,
+                message: 'Agent unblocked successfully',
+            };
+        } catch (error) {
+            this.logger.error('Error unblocking agent:', error);
+            throw new InternalServerErrorException('Could not unblock agent');
+        }
     }
 }

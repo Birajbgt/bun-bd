@@ -75,7 +75,10 @@ export class AdminService {
 
     async getAdminIdAndHashedPasswordByEmail(
         email: string
-    ): Promise<Pick<AdminEntity, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
+    ): Promise<Pick<
+        AdminEntity,
+        'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email' | 'isBlocked' | 'blockExpireTimestamp'
+    > | null> {
         try {
             const admin = await this.repo.getAdminIdAndHashedPasswordByEmail(email);
             if (!admin) {
@@ -154,6 +157,24 @@ export class AdminService {
         } catch (error) {
             this.logger.error(`Error deleting admin ${id}:`, error);
             throw new InternalServerErrorException('Failed to delete profile');
+        }
+    }
+
+    async blockAdmin(id: string, blockExpireTimestamp: number): Promise<void> {
+        try {
+            await this.repo.blockAdmin(id, blockExpireTimestamp);
+        } catch (error) {
+            this.logger.error(`Error blocking admin ${id}:`, error);
+            throw new InternalServerErrorException('Failed to block admin');
+        }
+    }
+
+    async unblockAdmin(id: string): Promise<void> {
+        try {
+            await this.repo.unblockAdmin(id);
+        } catch (error) {
+            this.logger.error(`Error unblocking admin ${id}:`, error);
+            throw new InternalServerErrorException('Failed to unblock admin');
         }
     }
 }

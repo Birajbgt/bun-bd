@@ -9,7 +9,7 @@ import {
 } from '@/agency/agency.schema';
 import { AgencyRepository } from '@/agency/agency.repository';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
-import { plainToInstance } from 'class-transformer';
+import { plainToClass, plainToInstance } from 'class-transformer';
 import { AdminRepository } from '@/admin/admin.repository';
 
 @Injectable()
@@ -62,7 +62,10 @@ export class AgencyService {
 
     async getAgencyIdAndHashedPasswordByEmail(
         email: string
-    ): Promise<Pick<AgencyEntity, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
+    ): Promise<Pick<
+        AgencyEntity,
+        'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email' | 'isBlocked' | 'blockExpireTimestamp'
+    > | null> {
         try {
             const agency = await this.repo.getAgencyIdAndHashedPasswordByEmail(email);
             if (!agency) {
@@ -132,9 +135,7 @@ export class AgencyService {
 
     async updateAgencyProfile(id: string, input: UpdateAgencyProfileInput): Promise<AgencyEntity | null> {
         try {
-            // TODO
-            const newProfile: Partial<AgencyEntity> = {};
-
+            const newProfile: Partial<AgencyEntity> = plainToClass(AgencyEntity, input);
             return await this.repo.updateProfile(id, newProfile);
         } catch (error) {
             this.logger.error(`Error updating profile for agency ${id}:`, error);
@@ -148,6 +149,24 @@ export class AgencyService {
         } catch (error) {
             this.logger.error(`Error deleting agency ${id}:`, error);
             throw new InternalServerErrorException('Failed to delete profile');
+        }
+    }
+
+    async blockAgency(id: string, blockExpireTimestamp: number): Promise<void> {
+        try {
+            await this.repo.blockAgency(id, blockExpireTimestamp);
+        } catch (error) {
+            this.logger.error(`Error blocking agency ${id}:`, error);
+            throw new InternalServerErrorException('Failed to block agency');
+        }
+    }
+
+    async unblockAgency(id: string): Promise<void> {
+        try {
+            await this.repo.unblockAgency(id);
+        } catch (error) {
+            this.logger.error(`Error unblocking agency ${id}:`, error);
+            throw new InternalServerErrorException('Failed to unblock agency');
         }
     }
 }

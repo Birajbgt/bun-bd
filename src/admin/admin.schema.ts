@@ -148,3 +148,30 @@ export class UpdateAdminProfileInput {
     @MaxLength(255)
     address?: string;
 }
+
+@InputType()
+export class BlockAdminInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    id: string;
+
+    @Field(() => Number)
+    @IsNotEmpty()
+    @IsNumber()
+    blockExpireTimestamp: number;
+}
+
+@InputType()
+export class UnblockAdminInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    id: string;
+}
+
+@ObjectType()
+export class BlockAdminResponse extends CommonResponse {}
+
+@ObjectType()
+export class UnblockAdminResponse extends CommonResponse {}

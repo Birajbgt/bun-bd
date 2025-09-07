@@ -4,6 +4,7 @@ import { CreateUserInput, UpdateUserProfileInput } from '@/user/user.schema';
 import { UserEntity } from '@/user/user.entity';
 import { UserRepository } from '@/user/user.repository';
 import { UserAccountType } from '@/common/enum/user.enum';
+import { plainToClass } from 'class-transformer';
 
 @Injectable()
 export class UserService {
@@ -53,7 +54,10 @@ export class UserService {
 
     async getUserIdAndHashedPasswordByEmail(
         email: string
-    ): Promise<Pick<UserEntity, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
+    ): Promise<Pick<
+        UserEntity,
+        'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email' | 'isBlocked' | 'blockExpireTimestamp'
+    > | null> {
         try {
             return await this.userRepo.getUserIdAndHashedPasswordByEmail(email);
         } catch (error) {
@@ -112,7 +116,7 @@ export class UserService {
 
     async updateUserProfile(id: string, input: UpdateUserProfileInput): Promise<UserEntity | null> {
         try {
-            const newProfile: Partial<UserEntity> = {};
+            const newProfile: Partial<UserEntity> = plainToClass(UserEntity, input);
             return await this.userRepo.updateProfile(id, newProfile);
         } catch (error) {
             this.logger.error(`Error updating profile for user ${id}:`, error);
@@ -126,6 +130,24 @@ export class UserService {
         } catch (error) {
             this.logger.error(`Error deleting user ${id}:`, error);
             throw new InternalServerErrorException('Failed to delete profile');
+        }
+    }
+
+    async blockUser(id: string, blockExpireTimestamp: number): Promise<void> {
+        try {
+            await this.userRepo.blockUser(id, blockExpireTimestamp);
+        } catch (error) {
+            this.logger.error(`Error blocking user ${id}:`, error);
+            throw new InternalServerErrorException('Failed to block user');
+        }
+    }
+
+    async unblockUser(id: string): Promise<void> {
+        try {
+            await this.userRepo.unblockUser(id);
+        } catch (error) {
+            this.logger.error(`Error unblocking user ${id}:`, error);
+            throw new InternalServerErrorException('Failed to unblock user');
         }
     }
 }

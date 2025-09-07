@@ -138,12 +138,15 @@ export class AgencyRepository {
 
     async getAgencyIdAndHashedPasswordByEmail(
         email: string
-    ): Promise<Pick<AgencyEntity, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
+    ): Promise<Pick<
+        AgencyEntity,
+        'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email' | 'isBlocked' | 'blockExpireTimestamp'
+    > | null> {
         try {
             const agencyRepo = this.dataSource.getRepository(AgencyEntity);
             const agency = await agencyRepo.findOne({
                 where: { email },
-                select: ['id', 'hashedPassword', 'twoFactorEnabled', 'email'],
+                select: ['id', 'hashedPassword', 'twoFactorEnabled', 'email', 'isBlocked', 'blockExpireTimestamp'],
             });
             if (!agency) {
                 this.logger.error('Agency not found with email: ' + email);
@@ -251,6 +254,26 @@ export class AgencyRepository {
             return affected > 0;
         } catch (error) {
             this.logger.error(`Error deleting agency ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async blockAgency(id: string, blockExpireTimestamp: number): Promise<void> {
+        try {
+            const agencyRepo = this.dataSource.getRepository(AgencyEntity);
+            await agencyRepo.update(id, { isBlocked: true, blockExpireTimestamp });
+        } catch (error) {
+            this.logger.error(`Error blocking agency ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async unblockAgency(id: string): Promise<void> {
+        try {
+            const agencyRepo = this.dataSource.getRepository(AgencyEntity);
+            await agencyRepo.update(id, { isBlocked: false, blockExpireTimestamp: undefined });
+        } catch (error) {
+            this.logger.error(`Error unblocking agency ${id}:`, error);
             throw error;
         }
     }

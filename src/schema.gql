@@ -5,6 +5,7 @@
 type AdminEntity {
   address: String
   agencyMarkupValue: Float
+  blockExpireTimestamp: Float
   createdAt: Float!
   dateOfBirth: Float
   email: String
@@ -87,6 +88,7 @@ type AgencyEntity {
   MarkupLimit: Float
   MarkupValue: Float
   address: String
+  blockExpireTimestamp: Float
   contactPersonName: String!
   contactPersonNumber: String!
   createdAt: Float!
@@ -142,6 +144,7 @@ type AgencyWithAgent {
   address: String
   agentCount: Float!
   agents: [AgentEntity!]!
+  blockExpireTimestamp: Float
   contactPersonName: String!
   contactPersonNumber: String!
   createdAt: Float!
@@ -166,6 +169,7 @@ type AgencyWithAgentCount {
   MarkupValue: Float
   address: String
   agentCount: Float!
+  blockExpireTimestamp: Float
   contactPersonName: String!
   contactPersonNumber: String!
   createdAt: Float!
@@ -188,6 +192,7 @@ type AgencyWithAgentCount {
 type AgentEntity {
   address: String
   agencyId: String
+  blockExpireTimestamp: Float
   createdAt: Float!
   dateOfBirth: Float
   email: String
@@ -281,6 +286,50 @@ input BfmRequestInput {
   labour: Float = 0
   segments: [SegmentInput!]!
   student: Float = 0
+}
+
+input BlockAdminInput {
+  blockExpireTimestamp: Float!
+  id: String!
+}
+
+type BlockAdminResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+input BlockAgencyInput {
+  blockExpireTimestamp: Float!
+  id: String!
+}
+
+type BlockAgencyResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+input BlockAgentInput {
+  blockExpireTimestamp: Float!
+  id: String!
+}
+
+type BlockAgentResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+input BlockUserInput {
+  blockExpireTimestamp: Float!
+  id: String!
+}
+
+type BlockUserResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
 }
 
 type CalculationDto {
@@ -660,6 +709,10 @@ type MessageDto {
 }
 
 type Mutation {
+  blockAdmin(input: BlockAdminInput!): BlockAdminResponse!
+  blockAgency(input: BlockAgencyInput!): BlockAgencyResponse!
+  blockAgent(input: BlockAgentInput!): BlockAgentResponse!
+  blockUser(input: BlockUserInput!): BlockUserResponse!
   clearAllNotifications: CommonResponse!
   createAgency(input: CreateAgencyRequest!): CreateAgencyResponse!
   createAgent(input: CreateAgentRequest!): CreateAgentResponse!
@@ -681,6 +734,10 @@ type Mutation {
   refreshToken(input: RefreshTokenInput!): LoginResponse!
   resetPassword(input: ValidateForgotPasswordRequest!): String!
   sendTestPing(input: CreateNotificationInput!): CommonResponse!
+  unblockAdmin(input: UnblockAdminInput!): UnblockAdminResponse!
+  unblockAgency(input: UnblockAgencyInput!): UnblockAgencyResponse!
+  unblockAgent(input: UnblockAgentInput!): UnblockAgentResponse!
+  unblockUser(input: UnblockUserInput!): UnblockUserResponse!
   updateAdminMarkup(input: UpdateAdminMarkupInput!): CommonResponse!
   updateAdminProfile(input: UpdateAdminProfileInput!): GetSubAdminByIdResponse!
   updateAgencyLimitMarkup(input: UpdateAgencyMarkupLimitInput!): GetAgencyResponse!
@@ -972,6 +1029,46 @@ input TwoFactorAuthInput {
   role: UserRole!
 }
 
+input UnblockAdminInput {
+  id: String!
+}
+
+type UnblockAdminResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+input UnblockAgencyInput {
+  id: String!
+}
+
+type UnblockAgencyResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+input UnblockAgentInput {
+  id: String!
+}
+
+type UnblockAgentResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+input UnblockUserInput {
+  id: String!
+}
+
+type UnblockUserResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
 type UnreadCountResponse {
   count: Int!
   errorCode: String
@@ -1057,6 +1154,7 @@ enum UserAccountType {
 type UserEntity {
   accountType: UserAccountType!
   address: String
+  blockExpireTimestamp: Float
   createdAt: Float!
   dateOfBirth: Float
   email: String

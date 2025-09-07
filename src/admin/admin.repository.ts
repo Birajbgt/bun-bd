@@ -142,7 +142,6 @@ export class AdminRepository {
             throw error;
         }
     }
-
     async getSuperAdmin(): Promise<AdminEntity | null> {
         try {
             const adminRepo = this.dataSource.getRepository(AdminEntity);
@@ -176,7 +175,6 @@ export class AdminRepository {
             throw error;
         }
     }
-
     async getAdminIdAndHashedPasswordByEmail(
         email: string
     ): Promise<Pick<AdminEntity, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
@@ -206,7 +204,6 @@ export class AdminRepository {
             throw error;
         }
     }
-
     async updateMarkup(id: string, input?: UpdateAdminMarkupInput): Promise<AdminEntity | null> {
         try {
             const adminRepo = this.dataSource.getRepository(AdminEntity);
@@ -293,6 +290,26 @@ export class AdminRepository {
             return affected > 0;
         } catch (error) {
             this.logger.error(`Error deleting admin ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async blockAdmin(id: string, blockExpireTimestamp: number): Promise<void> {
+        try {
+            const adminRepo = this.dataSource.getRepository(AdminEntity);
+            await adminRepo.update(id, { isBlocked: true, blockExpireTimestamp });
+        } catch (error) {
+            this.logger.error(`Error blocking admin ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async unblockAdmin(id: string): Promise<void> {
+        try {
+            const adminRepo = this.dataSource.getRepository(AdminEntity);
+            await adminRepo.update(id, { isBlocked: false, blockExpireTimestamp: undefined });
+        } catch (error) {
+            this.logger.error(`Error unblocking admin ${id}:`, error);
             throw error;
         }
     }

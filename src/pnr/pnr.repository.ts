@@ -10,7 +10,6 @@ import { CreatePnrInput } from '@/pnr/pnr.schema';
 import { PnrStatus } from '@/common/enum/pnr.enum';
 import { FlightDetailDto, PnrSuccessResponseDto } from '@/pnr/dtos/pnr-response.dto';
 import { PnrPriceEntity } from '@/pnr-price/pnr-price.entity';
-import { processBaggageDetails } from '@/common/utils/baggage.util';
 import { UserTokenPayload } from '@/common/utils/token.util';
 import { MarkupUtil } from '@/common/utils/markup.util';
 import { buildPnrQuery, cleanPnr } from '@/common/utils/pnr.util';
@@ -241,9 +240,7 @@ export class PnrRepository {
             throw new NotFoundException(`PNR with number "${pnrNumber}" not found.`);
         }
 
-        const passengers = await FlightRepo.find({ where: { pnrId: pnr.id } });
-
-        return passengers;
+        return await FlightRepo.find({ where: { pnrId: pnr.id } });
     }
 
     async getPnrByNumber(pnrNumber: string, user?: any): Promise<any> {

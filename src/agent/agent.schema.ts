@@ -98,6 +98,33 @@ export class GetAgentByIdResponse extends CommonResponse {
 }
 
 @InputType()
+export class BlockAgentInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    id: string;
+
+    @Field(() => Number)
+    @IsNotEmpty()
+    @IsNumber()
+    blockExpireTimestamp: number;
+}
+
+@InputType()
+export class UnblockAgentInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    id: string;
+}
+
+@ObjectType()
+export class BlockAgentResponse extends CommonResponse {}
+
+@ObjectType()
+export class UnblockAgentResponse extends CommonResponse {}
+
+@InputType()
 export class UpdateAgentProfileInput {
     @Field(() => String, { nullable: true })
     @IsOptional()
