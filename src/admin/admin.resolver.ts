@@ -86,7 +86,6 @@ export class AdminResolver {
         @Context() { req }: { req: { user: { id: string } } }
     ): Promise<CommonResponse | null> {
         try {
-            const { req } = context;
             const adminId = req.user?.id;
 
             if (!adminId) {

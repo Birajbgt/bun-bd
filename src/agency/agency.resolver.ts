@@ -123,7 +123,6 @@ export class AgencyResolver {
         @Args('input') input: UpdateAgencyMarkupLimitInput,
         @Context() { req }: { req: { user: { id: string } } }
     ): Promise<GetAgencyResponse | null> {
-        const { req } = context;
         const admin = req.user?.id;
 
         if (!admin) {
