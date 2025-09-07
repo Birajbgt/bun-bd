@@ -3,6 +3,7 @@ import { PnrEntity } from '@/pnr/pnr.entity';
 import { PnrStatus } from '@/common/enum/pnr.enum';
 import { processBaggageDetails } from '@/common/utils/baggage.util';
 import { processTaxesByRole } from '@/common/utils/taxes.util';
+import { processPriceByRole } from '@/common/utils/price.util';
 
 export async function PnrUtil(pnrNumber: string, pnrRepository: Repository<PnrEntity>): Promise<string | null> {
     const pnr = await pnrRepository.findOne({
@@ -44,8 +45,39 @@ export function cleanArray<T extends { id?: any; createdAt?: any; updatedAt?: an
 
 export async function buildPnrQuery(
     dataSource: DataSource,
-    { userId, agentIds, limit, offset }: { userId?: string; agentIds?: string[]; limit: number; offset: number }
+    {
+        userId,
+        agentIds,
+        limit,
+        offset,
+        isAdmin,
+        filters,
+    }: {
+        userId?: string;
+        agentIds?: string[];
+        limit?: number;
+        offset?: number;
+        isAdmin?: boolean;
+        filters?: {
+            pnrId?: string;
+            status?: string;
+            airline?: string;
+            startDate?: Date;
+            endDate?: Date;
+            isPaid?: boolean;
+        };
+    }
 ) {
+    const take = Number(limit ?? 10);
+    const skip = Number(offset ?? 0);
+
+    if (isNaN(take)) {
+        throw new Error(`Invalid "limit" value: ${limit}`);
+    }
+
+    if (isNaN(skip)) {
+        throw new Error(`Invalid "offset" value: ${offset}`);
+    }
     const qb = dataSource
         .getRepository(PnrEntity)
         .createQueryBuilder('pnr')
@@ -55,22 +87,51 @@ export async function buildPnrQuery(
         .leftJoinAndMapOne('pnr.price', 'pnr_price', 'price', 'price.pnr_id = pnr.id')
         .leftJoinAndMapMany('pnr.baggageDetails', 'pnr_baggage_details', 'baggage', 'baggage.pnr_id = pnr.id')
         .leftJoinAndMapMany('pnr.taxes', 'pnr_taxes', 'taxes', 'taxes.pnr_id = pnr.id')
-        .take(limit)
-        .skip(offset)
+        .take(take)
+        .skip(skip)
         .orderBy('pnr.createdAt', 'DESC');
-    if (userId) {
-        qb.where('pnr.booked_by_id = :userId', { userId });
-    } else if (agentIds?.length) {
-        qb.where('pnr.user_id IN (:...agentIds)', { agentIds });
+    if (!isAdmin) {
+        if (userId) {
+            qb.where('pnr.booked_by_id = :userId', { userId });
+        } else if (agentIds?.length) {
+            qb.where('pnr.booked_by_id IN (:...agentIds)', { agentIds });
+        }
     }
-
-    return await qb.getMany();
+    if (filters) {
+        if (filters.pnrId) {
+            qb.andWhere('pnr.pnr_number = :pnrId', { pnrId: filters.pnrId });
+        }
+        if (filters.status) {
+            qb.andWhere('pnr.status = :status', { status: filters.status });
+        }
+        if (filters.airline) {
+            qb.andWhere('flights.airline = :airline', { airline: filters.airline });
+        }
+        if (filters.startDate && filters.endDate) {
+            qb.andWhere('pnr.createdAt BETWEEN :start AND :end', {
+                start: filters.startDate,
+                end: filters.endDate,
+            });
+        } else if (filters.startDate) {
+            qb.andWhere('pnr.createdAt >= :start', { start: filters.startDate });
+        } else if (filters.endDate) {
+            qb.andWhere('pnr.createdAt <= :end', { end: filters.endDate });
+        }
+        if (filters.isPaid !== undefined) {
+            qb.andWhere('pnr.isPaid = :isPaid', { isPaid: filters.isPaid });
+        }
+    }
+    if (filters?.pnrId) {
+        return await qb.getOne(); // 👈 fetch single if PNR filter is present
+    } else {
+        return await qb.take(take).skip(skip).getMany();
+    }
+    // return await qb.getMany();
 }
 
 export function cleanPnr(result: any, user?: any) {
     if (result.baggageDetails) {
         result.baggageDetails = processBaggageDetails(result.baggageDetails);
-        delete result.baggageDetails;
     }
 
     if (result?.flights?.length) {
@@ -81,12 +142,9 @@ export function cleanPnr(result: any, user?: any) {
         const { id, createdAt, updatedAt, pnrId, ...cleanContact } = result.contactDetails;
         result.contactDetails = cleanContact;
     }
-
     if (result?.price) {
-        const { id, createdAt, updatedAt, pnrId, ...cleanPrice } = result.price;
-        result.price = cleanPrice;
+        result.price = processPriceByRole(result.price, user?.role);
     }
-
     if (result?.passengers?.length) {
         result.passengers = result.passengers.map(({ id, createdAt, updatedAt, pnrId, ...rest }) => rest);
     }
@@ -94,6 +152,7 @@ export function cleanPnr(result: any, user?: any) {
     if (result?.taxes) {
         result.taxes = processTaxesByRole(result.taxes, user?.role);
     }
+
 
     return result;
 }

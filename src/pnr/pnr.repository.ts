@@ -6,7 +6,7 @@ import { PnrTaxEntity } from '@/pnr-tax/pnr-tax.entity';
 import { PnrFlightDetailEntity } from '@/pnr-flight-details/pnr-flight-details.entity';
 import { PnrBaggageDetailEntity } from '@/pnr-baggage/pnr-baggage.entity';
 import { PnrContactDetailEntity } from '@/pnr-contact-person/pnr-contact-person.entity';
-import { CreatePnrInput, PnrResponseDto } from '@/pnr/pnr.schema';
+import { CreatePnrInput } from '@/pnr/pnr.schema';
 import { PnrStatus } from '@/common/enum/pnr.enum';
 import { FlightDetailDto, PnrSuccessResponseDto } from '@/pnr/dtos/pnr-response.dto';
 import { PnrPriceEntity } from '@/pnr-price/pnr-price.entity';
@@ -247,157 +247,53 @@ export class PnrRepository {
     }
 
     async getPnrByNumber(pnrNumber: string, user?: any): Promise<any> {
-        const pnrRepo = this.dataSource.getRepository(PnrEntity);
+        const results = await buildPnrQuery(this.dataSource, { filters: { pnrId: pnrNumber } });
+        if (!results) return [];
 
-        const result = (await pnrRepo
-            .createQueryBuilder('pnr')
-            .where('pnr.pnrNumber = :pnrNumber', { pnrNumber })
-            .leftJoinAndMapMany('pnr.passengers', 'pnr_passengers', 'passengers', 'passengers.pnr_id = pnr.id')
-            .leftJoinAndMapMany('pnr.flights', 'pnr_flight_details', 'flights', 'flights.pnr_id = pnr.id')
-            .leftJoinAndMapOne('pnr.contactDetails', 'pnr_contact_details', 'contact', 'contact.pnr_id = pnr.id')
-            .leftJoinAndMapOne('pnr.price', 'pnr_price', 'price', 'price.pnr_id = pnr.id')
-            .leftJoinAndMapMany('pnr.baggageDetails', 'pnr_baggage_details', 'baggage', 'baggage.pnr_id = pnr.id')
-            .leftJoinAndMapMany('pnr.taxes', 'pnr_taxes', 'taxes', 'taxes.pnr_id = pnr.id')
-            .getOne()) as any;
-
-        if (result && result.baggageDetails) {
-            result.baggage = processBaggageDetails(result.baggageDetails);
-            delete result.baggageDetails;
-        }
-        if (result?.flights?.length) {
-            result.flights = result.flights.map(({ id, createdAt, updatedAt, pnrId, ...rest }) => rest);
-        }
-        if (result?.contactDetails) {
-            const { id, createdAt, updatedAt, pnrId, ...cleanContact } = result.contactDetails;
-            result.contactDetails = cleanContact;
+        if (Array.isArray(results)) {
+            return results.map((r) => cleanPnr(r, user));
         }
 
-        if (result?.price) {
-            const { id, createdAt, updatedAt, pnrId, ...cleanPrice } = result.price;
-            result.price = cleanPrice;
-        }
-        if (result?.passengers?.length) {
-            result.passengers = result.passengers.map(({ id, createdAt, updatedAt, pnrId, ...rest }) => rest);
-        }
-
-        if (result?.taxes?.length) {
-            const rawTaxes = result.taxes as Array<any>;
-            const cleaned = rawTaxes.map((t) => ({ ...(t?.taxDetails || {}) }));
-
-            const role: string | undefined = user?.role;
-            const isAdmin = role === 'ADMIN' || role === 'SUBADMIN' || role === 'SUPER_ADMIN';
-            const isAgent = role === 'AGENT';
-
-            if (!role || role === 'USER') {
-                delete result.taxes;
-            } else if (isAgent) {
-                const filtered = cleaned.map((detail) => {
-                    if (!detail || typeof detail !== 'object') return detail;
-                    const copy: any = { ...detail };
-                    delete copy.individualAdminMarkup;
-                    delete copy.totalAdminMarkupForThisPaxType;
-                    delete copy.individualMarkup;
-                    delete copy.totalMarkupForThisPaxType;
-                    return copy;
-                });
-                result.taxes = filtered;
-            } else if (isAdmin) {
-                result.taxes = cleaned;
-            } else {
-                delete result.taxes;
-            }
-        }
-
-        return result;
+        return [cleanPnr(results, user)];
     }
 
-    async getAllPnr(): Promise<PnrEntity[]> {
-        const pnrRepo = this.dataSource.getRepository(PnrEntity);
-        return await pnrRepo.find();
-    }
-    async getAllPnrByUsers(userId: string, limit: number, offset: number, user?: any): Promise<PnrEntity[]> {
-        this.logger.log(userId);
-        const results = await buildPnrQuery(this.dataSource, { userId, limit, offset });
-        this.logger.log(results);
-        return results.map((r) => cleanPnr(r, user));
+    async getAllPnr(limit: number, offset: number, isAdmin: boolean, user: any) {
+        const results = await buildPnrQuery(this.dataSource, { limit: limit, offset: offset, isAdmin: isAdmin });
+        this.logger.log('Successfully retrieve PNRDetailsByAgency',results);
+        if (!results) return [];
+
+        if (Array.isArray(results)) {
+            return results.map((r) => cleanPnr(r, user));
+        }
+
+        return [cleanPnr(results, user)];
     }
 
-    async getAllPnrByAgency(agencyId: string, limit: number, offset: number, user?: any): Promise<PnrEntity[]> {
+    async getAllPnrByAgency(limit: number, offset: number, user?: any) {
         const agentRepo = this.dataSource.getRepository(AgentEntity);
-        const agents = await agentRepo.find({ where: { agencyId } });
+        const agents = await agentRepo.find({ where: { agencyId: user.id } });
         const agentIds = agents.map((a) => a.id);
         if (!agentIds.length) return [];
 
-        const results = await buildPnrQuery(this.dataSource, { agentIds, limit, offset });
-        return results.map((r) => cleanPnr(r, user));
+        const results = await buildPnrQuery(this.dataSource, { agentIds: agentIds, limit: limit, offset: offset });
+        if (!results) return [];
+
+        if (Array.isArray(results)) {
+            return results.map((r) => cleanPnr(r, user));
+        }
+
+        return [cleanPnr(results, user)];
     }
-    async getAllPnrByUser(user: any, limit: number, offset: number): Promise<PnrResponseDto[]> {
-        const pnrRepo = this.dataSource.getRepository(PnrEntity);
 
-        const result = (await pnrRepo
-            .createQueryBuilder('pnr')
-            .where('pnr.booked_by_id = :user', { user })
-            .leftJoinAndMapMany('pnr.passengers', 'pnr_passengers', 'passengers', 'passengers.pnr_id = pnr.id')
-            .leftJoinAndMapMany('pnr.flights', 'pnr_flight_details', 'flights', 'flights.pnr_id = pnr.id')
-            .leftJoinAndMapOne('pnr.contactDetails', 'pnr_contact_details', 'contact', 'contact.pnr_id = pnr.id')
-            .leftJoinAndMapOne('pnr.price', 'pnr_price', 'price', 'price.pnr_id = pnr.id')
-            .leftJoinAndMapMany('pnr.baggageDetails', 'pnr_baggage_details', 'baggage', 'baggage.pnr_id = pnr.id')
-            .leftJoinAndMapMany('pnr.taxes', 'pnr_taxes', 'taxes', 'taxes.pnr_id = pnr.id')
-            .skip(offset)
-            .take(limit)
-            .orderBy('pnr.createdAt', 'DESC')
-            .getMany()) as any;
+    async getAllPnrByUser(user: any, limit: number, offset: number) {
+        const userId = user.id;
+        const results = await buildPnrQuery(this.dataSource, { userId: userId, limit: limit, offset: offset });
+        if (!results) return [];
 
-        this.logger.log("dasf",result)
-
-        if (result && result.baggageDetails) {
-            result.baggage = processBaggageDetails(result.baggageDetails);
-            delete result.baggageDetails;
-        }
-        if (result?.flights?.length) {
-            result.flights = result.flights.map(({ id, createdAt, updatedAt, pnrId, ...rest }) => rest);
-        }
-        if (result?.contactDetails) {
-            const { id, createdAt, updatedAt, pnrId, ...cleanContact } = result.contactDetails;
-            result.contactDetails = cleanContact;
+        if (Array.isArray(results)) {
+            return results.map((r) => cleanPnr(r, user));
         }
 
-        if (result?.price) {
-            const { id, createdAt, updatedAt, pnrId, ...cleanPrice } = result.price;
-            result.price = cleanPrice;
-        }
-        if (result?.passengers?.length) {
-            result.passengers = result.passengers.map(({ id, createdAt, updatedAt, pnrId, ...rest }) => rest);
-        }
-
-        if (result?.taxes?.length) {
-            const rawTaxes = result.taxes as Array<any>;
-            const cleaned = rawTaxes.map((t) => ({ ...(t?.taxDetails || {}) }));
-
-            const role: string | undefined = user?.role;
-            const isAdmin = role === 'ADMIN' || role === 'SUBADMIN' || role === 'SUPER_ADMIN';
-            const isAgent = role === 'AGENT';
-
-            if (!role || role === 'USER') {
-                delete result.taxes;
-            } else if (isAgent) {
-                const filtered = cleaned.map((detail) => {
-                    if (!detail || typeof detail !== 'object') return detail;
-                    const copy: any = { ...detail };
-                    delete copy.individualAdminMarkup;
-                    delete copy.totalAdminMarkupForThisPaxType;
-                    delete copy.individualMarkup;
-                    delete copy.totalMarkupForThisPaxType;
-                    return copy;
-                });
-                result.taxes = filtered;
-            } else if (isAdmin) {
-                result.taxes = cleaned;
-            } else {
-                delete result.taxes;
-            }
-        }
-
-        return result;
+        return [cleanPnr(results, user)];
     }
 }
