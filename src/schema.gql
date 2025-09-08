@@ -85,8 +85,6 @@ type AdminTaxes {
 }
 
 type AgencyEntity {
-  MarkupLimit: Float
-  MarkupValue: Float
   address: String
   blockExpireTimestamp: Float
   contactPersonName: String!
@@ -100,7 +98,7 @@ type AgencyEntity {
   isEmailVerified: Boolean
   isPhoneVerified: Boolean
   licenseNumber: String
-  markupNumber: Float
+  markupLimit: Float
   markupValue: Float
   name: String!
   nationality: String
@@ -156,7 +154,7 @@ type AgencyWithAgent {
   isEmailVerified: Boolean
   isPhoneVerified: Boolean
   licenseNumber: String
-  markupNumber: Float
+  markupLimit: Float
   markupValue: Float
   name: String!
   nationality: String
@@ -181,6 +179,8 @@ type AgencyWithAgentCount {
   isEmailVerified: Boolean
   isPhoneVerified: Boolean
   licenseNumber: String
+  markupLimit: Float
+  markupValue: Float
   name: String!
   nationality: String
   phone: String
