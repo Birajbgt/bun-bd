@@ -20,7 +20,7 @@ import { AdminEntity } from '@/admin/admin.entity';
 import { AgencyEntity } from '@/agency/agency.entity';
 import { UserEntity } from '@/user/user.entity';
 import { AgentEntity } from '@/agent/agent.entity';
-import { ContactPerson } from '@/pnr/pnr.schema';
+import { ContactPerson, GuestUser } from '@/pnr/pnr.schema';
 import { PasswordUtil } from '@/common/utils/password-generator.util';
 
 interface AuthDetails {
@@ -445,7 +445,7 @@ export class AuthService {
         }
     }
 
-    async createGuestUser(input: ContactPerson): Promise<TokenResponse> {
+    async createGuestUser(input: GuestUser): Promise<TokenResponse> {
         try {
             const password = PasswordUtil.generatePassword();
             this.logger.log(`Creating user with email ${input.email}`);

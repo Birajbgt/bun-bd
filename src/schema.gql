@@ -678,6 +678,13 @@ type GroupedItineraryResponseDto {
   statistics: Float!
 }
 
+input GuestUser {
+  email: String!
+  firstName: String!
+  lastName: String!
+  middleName: String
+}
+
 input InitiateForgotPasswordRequest {
   email: String!
   role: UserRole!
@@ -738,6 +745,7 @@ type Mutation {
   createAgent(input: CreateAgentRequest!): CreateAgentResponse!
   createCommission(input: CreateCommissionRequest!): CreateCommissionResponse!
   createDiscount(input: CreateDiscountRequest!): CreateDiscountResponse!
+  createGuest(input: GuestUser!): LoginResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
   createTtl(input: CreateTtlInput!): JSON!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!

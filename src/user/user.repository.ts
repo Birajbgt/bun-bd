@@ -9,8 +9,12 @@ export class UserRepository {
     constructor(private readonly dataSource: DataSource) {}
 
     async createUser(data: Partial<UserEntity>): Promise<UserEntity> {
+        const userRepo = this.dataSource.getRepository(UserEntity);
+        const ifExists = await userRepo.findOne({ where: { email: data.email } });
+        if (ifExists) {
+            throw new Error('User with this email already exists');
+        }
         try {
-            const userRepo = this.dataSource.getRepository(UserEntity);
             const user = userRepo.create(data);
             return await userRepo.save(user);
         } catch (error) {

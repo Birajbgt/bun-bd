@@ -21,6 +21,7 @@ import {
 } from '@nestjs/common';
 import { CommonResponse } from '@/common/schemas/common.schema';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
+import { GuestUser } from '@/pnr/pnr.schema';
 
 @Resolver()
 export class AuthResolver {
@@ -138,6 +139,25 @@ export class AuthResolver {
             return { success: true, message: 'Password updated successfully' };
         } catch (error) {
             return error;
+        }
+    }
+
+    @Mutation(() => LoginResponse)
+    async createGuest(@Args('input') input: GuestUser): Promise<LoginResponse> {
+        try {
+            const token = await this.authService.createGuestUser(input);
+            return {
+                success: true,
+                message: 'Login Success from Guest',
+                accessToken: token.accessToken,
+                refreshToken: token.refreshToken,
+            };
+        } catch (error) {
+            if (error instanceof UnauthorizedException || error instanceof ForbiddenException) {
+                throw error;
+            }
+            this.logger.error('Unexpected error during login:', error);
+            throw new InternalServerErrorException('Failed to login');
         }
     }
 }

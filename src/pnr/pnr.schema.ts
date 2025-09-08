@@ -127,6 +127,26 @@ export class ContactPerson {
     phone: string;
 }
 
+@InputType()
+export class GuestUser {
+    @Field()
+    @IsString()
+    firstName: string;
+
+    @Field({ nullable: true })
+    @IsString()
+    @IsOptional()
+    middleName?: string;
+
+    @Field()
+    @IsString()
+    lastName: string;
+
+    @Field()
+    @IsEmail()
+    email: string;
+}
+
 @ObjectType()
 @InputType()
 export class Price {
