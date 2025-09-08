@@ -96,6 +96,17 @@ export async function buildPnrQuery(
             qb.where('pnr.booked_by_id IN (:...agentIds)', { agentIds });
         }
     }
+
+    qb.leftJoinAndMapOne('pnr.creator', 'users', 'creatorUser', 'creatorUser.id = pnr.booked_by_id')
+        .leftJoinAndMapOne(
+            'pnr.creator',
+            'agents',
+            'creatorAgent',
+            'pnr.booked_by_type = :agentType AND creatorAgent.id = pnr.booked_by_id',
+            { agentType: 'AGENT' }
+        )
+        .leftJoinAndMapOne('creatorAgent.agency', 'agencies', 'agency', 'agency.id = creatorAgent.agency_id');
+
     qb.leftJoinAndMapMany('pnr.tickets', 'ticket', 'pnr_ticket', 'pnr_ticket.pnr_id = pnr.id');
 
     if (filters) {
@@ -118,6 +129,7 @@ export async function buildPnrQuery(
     }
     if (filters?.pnrId) {
         const data = await qb.getOne();
+
         return { data: data ? [data] : [], count: data ? 1 : 0 };
     } else {
         const [data, count] = await qb.take(take).skip(skip).getManyAndCount();
@@ -125,7 +137,8 @@ export async function buildPnrQuery(
     }
 }
 
-export function cleanPnr(result: any, user?: any) {
+export function cleanPnr(results: any, user?: any) {
+    const result = { ...results };
     if (result.baggageDetails) {
         result.baggageDetails = processBaggageDetails(result.baggageDetails);
     }
@@ -148,6 +161,62 @@ export function cleanPnr(result: any, user?: any) {
     if (result?.taxes) {
         result.taxes = processTaxesByRole(result.taxes, user?.role);
     }
-
+    if (result?.creator) {
+        result.creator = processCreatorByRole(result.creator, user?.role);
+    }
     return result;
+}
+
+export function processCreatorByRole(user: any, userRole?: string) {
+    const isAdmin = userRole === 'ADMIN' || userRole === 'SUBADMIN' || userRole === 'SUPER_ADMIN';
+    const isAgent = userRole === 'AGENT';
+    const isAgency = userRole === 'AGENCY';
+
+    if (!userRole || userRole === 'USER') {
+        return filterUserCreator(user);
+    } else if (isAgent) {
+        return filterAgentCreator(user);
+    } else if (isAdmin) {
+        return filterAdminCreator(user);
+    } else if (isAgency) {
+        return filterAgencyCreator(user);
+    } else {
+        return undefined;
+    }
+}
+
+function filterUserCreator(user) {
+    return {
+        firstName: user.firstName,
+        middleName: user.middleName,
+        lastName: user.lastName,
+        id: user.id,
+    };
+}
+
+function filterAdminCreator(user) {
+    return {
+        firstName: user.firstName,
+        middleName: user.middleName,
+        lastName: user.lastName,
+        id: user.id,
+    };
+}
+
+function filterAgencyCreator(user) {
+    return {
+        firstName: user.firstName,
+        middleName: user.middleName,
+        lastName: user.lastName,
+        id: user.id,
+    };
+}
+
+function filterAgentCreator(user) {
+    return {
+        firstName: user.firstName,
+        middleName: user.middleName,
+        lastName: user.lastName,
+        id: user.id,
+    };
 }

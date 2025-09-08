@@ -247,6 +247,7 @@ export class PnrRepository {
     async getPnrByNumber(pnrNumber: string, user?: any): Promise<any> {
         const results = await buildPnrQuery(this.dataSource, { filters: { pnrId: pnrNumber } });
         if (!results) return [];
+        this.logger.log('Error getPnrByNumber:', results);
 
         if (Array.isArray(results)) {
             return results.map((r) => cleanPnr(r, user));
