@@ -25,6 +25,7 @@ import { GoogleStrategy } from '@/auth/google.strategy';
         CommonModule,
         TokenModule,
     ],
+    exports: [AuthService],
     providers: [AuthResolver, AuthService, GoogleStrategy],
 })
 export class AuthModule {}

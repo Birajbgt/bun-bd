@@ -20,6 +20,8 @@ import { AdminEntity } from '@/admin/admin.entity';
 import { AgencyEntity } from '@/agency/agency.entity';
 import { UserEntity } from '@/user/user.entity';
 import { AgentEntity } from '@/agent/agent.entity';
+import { ContactPerson } from '@/pnr/pnr.schema';
+import { PasswordUtil } from '@/common/utils/password-generator.util';
 
 interface AuthDetails {
     id: string;
@@ -363,6 +365,44 @@ export class AuthService {
             }
             return 'Password updated successfully';
         } catch (error) {
+            throw error;
+        }
+    }
+
+    async createGuestUser(input: ContactPerson): Promise<TokenResponse> {
+        try {
+            const password = PasswordUtil.generatePassword();
+            this.logger.log(`Creating user with email ${input.email}`);
+            const userId = await this.userService.createUser({
+                email: input.email,
+                firstName: input.firstName,
+                middleName: input.middleName,
+                lastName: input.lastName,
+                password: password,
+            });
+
+            const accessToken = this.tokenUtil.generateAccessToken({
+                id: userId,
+                email: input.email,
+                role: UserRole.USER,
+            });
+
+            const refreshToken = this.tokenUtil.generateRefreshToken({
+                id: userId,
+                email: input.email,
+                role: UserRole.USER,
+            });
+            const sendEmail = await this.tokenService.generateOtpAndPassword(
+                userId,
+                input.email,
+                UserRole.USER,
+                password
+            );
+            this.logger.log(`Sending email to ${sendEmail}`);
+
+            return { accessToken, refreshToken };
+        } catch (error) {
+            this.logger.error('Error creating guest user:', error);
             throw error;
         }
     }

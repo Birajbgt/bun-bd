@@ -89,6 +89,19 @@ export class TokenService {
         this.logger.log(`Generated and sent forget password code for user ${userId} to ${email}`);
         return code;
     }
+
+    async generateOtpAndPassword(userId: string, email: string, role: UserRole, password: string): Promise<string> {
+        const code = Math.floor(100000 + Math.random() * 900000).toString();
+        const expiresAt = Date.now() + 5 * 60 * 1000;
+
+        await this.tokenRepo.createToken(userId, code, TokenCodeType.FORGET_PASSWORD, expiresAt, role);
+
+        const link = `${process.env.FRONTEND_URL}/reset-password?t=${code}`;
+        await this.emailUtil.sendEmail(email, 'guest-user', { link, password });
+
+        this.logger.log(`Generated and sent forget password code for user ${userId} to ${email}`);
+        return code;
+    }
     async validateOtp(code: string): Promise<TokenEntity> {
         const token = await this.tokenRepo.findTokenByCode(code, TokenCodeType.FORGET_PASSWORD);
         if (!token) {
