@@ -96,6 +96,8 @@ export async function buildPnrQuery(
             qb.where('pnr.booked_by_id IN (:...agentIds)', { agentIds });
         }
     }
+    qb.leftJoinAndMapMany('pnr.tickets', 'ticket', 'pnr_ticket', 'pnr_ticket.pnr_id = pnr.id');
+
     if (filters) {
         if (filters.pnrId) {
             qb.andWhere('pnr.pnr_number = :pnrId', { pnrId: filters.pnrId });
@@ -116,7 +118,8 @@ export async function buildPnrQuery(
     }
     if (filters?.pnrId) {
         const data = await qb.getOne();
-        return { data: data ? [data] : [], count: data ? 1 : 0 };    } else {
+        return { data: data ? [data] : [], count: data ? 1 : 0 };
+    } else {
         const [data, count] = await qb.take(take).skip(skip).getManyAndCount();
         return { data, count };
     }

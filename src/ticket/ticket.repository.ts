@@ -46,6 +46,7 @@ export class TicketRepository {
                     ticketNumber: summary.DocumentNumber,
                     localIssueDateTime: summary.LocalIssueDateTime,
                     firstName: summary.FirstName,
+                    middleName: summary?.MiddleName || '',
                     lastName: summary.LastName,
                     currencyCode: summary.TotalAmount.currencyCode,
                     totalAmount: parseInt(summary.TotalAmount.content),

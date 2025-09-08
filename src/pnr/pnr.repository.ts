@@ -262,7 +262,7 @@ export class PnrRepository {
             isAdmin: isAdmin,
             filters,
         });
-        this.logger.log('Successfully retrieve PNRDetailsByAgency',results);
+        this.logger.log('Successfully retrieve PNRDetailsByAgency', results);
         if (!results || !results.data) {
             return { data: [], count: 0 };
         }
