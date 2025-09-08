@@ -4,6 +4,7 @@ import { PnrStatus } from '@/common/enum/pnr.enum';
 import { processBaggageDetails } from '@/common/utils/baggage.util';
 import { processTaxesByRole } from '@/common/utils/taxes.util';
 import { processPriceByRole } from '@/common/utils/price.util';
+
 export async function PnrUtil(pnrNumber: string, pnrRepository: Repository<PnrEntity>): Promise<string | null> {
     const pnr = await pnrRepository.findOne({
         where: { pnrNumber },
@@ -88,6 +89,7 @@ export async function buildPnrQuery(
         .take(take)
         .skip(skip)
         .orderBy('pnr.createdAt', 'DESC');
+
     if (!isAdmin) {
         if (userId) {
             qb.where('pnr.booked_by_id = :userId', { userId });
@@ -96,6 +98,7 @@ export async function buildPnrQuery(
         }
     }
 
+    // Fixed creator joins - join both tables and let the data determine which one has results
     qb.leftJoinAndMapOne(
         'pnr.creatorUser',
         'users',
@@ -177,58 +180,13 @@ export function cleanPnr(results: any, user?: any) {
     return result;
 }
 
-export function processCreatorByRole(user: any, userRole?: string) {
-    if (!user) return undefined;
+export function processCreatorByRole(creator: any, userRole?: string) {
+    if (!creator) return undefined;
 
-    const isAdmin = userRole === 'ADMIN' || userRole === 'SUBADMIN' || userRole === 'SUPER_ADMIN';
-    const isAgent = userRole === 'AGENT';
-    const isAgency = userRole === 'AGENCY';
-
-    if (!userRole || userRole === 'USER') {
-        return filterUserCreator(user);
-    } else if (isAgent) {
-        return filterAgentCreator(user);
-    } else if (isAdmin) {
-        return filterAdminCreator(user);
-    } else if (isAgency) {
-        return filterAgencyCreator(user);
-    } else {
-        return undefined;
-    }
-}
-
-function filterUserCreator(user) {
     return {
-        firstName: user.firstName,
-        middleName: user.middleName,
-        lastName: user.lastName,
-        id: user.id,
-    };
-}
-
-function filterAdminCreator(user) {
-    return {
-        firstName: user.firstName,
-        middleName: user.middleName,
-        lastName: user.lastName,
-        id: user.id,
-    };
-}
-
-function filterAgencyCreator(user) {
-    return {
-        firstName: user.firstName,
-        middleName: user.middleName,
-        lastName: user.lastName,
-        id: user.id,
-    };
-}
-
-function filterAgentCreator(user) {
-    return {
-        firstName: user.firstName,
-        middleName: user.middleName,
-        lastName: user.lastName,
-        id: user.id,
+        id: creator.id,
+        firstName: creator.firstName,
+        middleName: creator.middleName,
+        lastName: creator.lastName
     };
 }

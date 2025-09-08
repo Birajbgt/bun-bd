@@ -309,6 +309,9 @@ export class AdminPriceDto {
     agencyMarkupPrice: string;
 
     @Field()
+    pnrPrice: number;
+
+    @Field()
     discount: string;
 
     @Field()

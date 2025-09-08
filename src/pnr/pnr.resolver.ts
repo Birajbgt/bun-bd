@@ -18,6 +18,7 @@ import { UserRole } from '@/common/enum/user.enum';
 import { AuthService } from '@/auth/auth.service';
 
 @Resolver()
+@UseGuards(JwtAuthGuard)
 export class PnrResolver {
     private readonly logger = new Logger(PnrResolver.name);
 

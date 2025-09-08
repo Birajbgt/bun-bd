@@ -67,6 +67,7 @@ type AdminPriceDto {
   bookingPrice: String!
   currency: String!
   discount: String!
+  pnrPrice: Float!
 }
 
 enum AdminRole {
