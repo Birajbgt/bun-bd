@@ -15,7 +15,7 @@ import { Transform, Type } from 'class-transformer';
 import { PassengerType, PnrStatus, TripType } from '@/common/enum/pnr.enum';
 import { WarningDto } from '@/pnr/dtos/sabre-pnr-response.dto';
 import { NoDuplicatePassengers } from '@/common/validator/passenger.validator';
-import { CommonResponse } from '@/common/schemas/common.schema';
+import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
 import { GraphQLJSONObject } from 'graphql-type-json';
 
 @InputType()
@@ -470,19 +470,19 @@ export class CalculationDto {
 }
 
 @ObjectType()
-export class PnrResponseOutput extends CommonResponse {
+export class PnrResponseOutput extends PaginationResponse {
     @Field(() => [UserPnrResponseDto])
     pnr?: UserPnrResponseDto[];
 }
 
 @ObjectType()
-export class AgentPnrResponseOutput extends CommonResponse {
+export class AgentPnrResponseOutput extends PaginationResponse {
     @Field(() => [AgentPnrResponseDto])
     pnr?: AgentPnrResponseDto[];
 }
 
 @ObjectType()
-export class AgencyPnrResponseOutput extends CommonResponse {
+export class AgencyPnrResponseOutput extends PaginationResponse {
     @Field(() => [AgencyPnrResponseDto])
     pnr?: AgencyPnrResponseDto[];
 }
@@ -532,7 +532,7 @@ export class AgencyPnrResponseDto {
 }
 
 @ObjectType()
-export class AdminPnrResponseOutput extends CommonResponse {
+export class AdminPnrResponseOutput extends PaginationResponse {
     @Field(() => [AdminPnrResponseDto])
     pnr?: AdminPnrResponseDto[];
 }

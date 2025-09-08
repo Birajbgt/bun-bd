@@ -115,9 +115,10 @@ export async function buildPnrQuery(
         }
     }
     if (filters?.pnrId) {
-        return await qb.getOne();
-    } else {
-        return await qb.take(take).skip(skip).getMany();
+        const data = await qb.getOne();
+        return { data: data ? [data] : [], count: data ? 1 : 0 };    } else {
+        const [data, count] = await qb.take(take).skip(skip).getManyAndCount();
+        return { data, count };
     }
 }
 

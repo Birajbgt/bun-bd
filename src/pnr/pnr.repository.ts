@@ -263,13 +263,19 @@ export class PnrRepository {
             filters,
         });
         this.logger.log('Successfully retrieve PNRDetailsByAgency',results);
-        if (!results) return [];
-
-        if (Array.isArray(results)) {
-            return results.map((r) => cleanPnr(r, user));
+        if (!results || !results.data) {
+            return { data: [], count: 0 };
         }
+        if (!results || !results.data) {
+            return { data: [], count: 0 };
+        }
+        const cleanedData = results.data.map((r) => cleanPnr(r, user));
 
-        return [cleanPnr(results, user)];
+        return {
+            data: cleanedData,
+            count: results.count,
+        };
+
     }
 
     async getAllPnrByAgency(limit: number, offset: number, user?: any, filters?: any) {
@@ -284,24 +290,33 @@ export class PnrRepository {
             offset: offset,
             filters,
         });
-        if (!results) return [];
-
-        if (Array.isArray(results)) {
-            return results.map((r) => cleanPnr(r, user));
+        if (!results || !results.data) {
+            return { data: [], count: 0 };
         }
+        if (!results || !results.data) {
+            return { data: [], count: 0 };
+        }
+        const cleanedData = results.data.map((r) => cleanPnr(r, user));
 
-        return [cleanPnr(results, user)];
+        return {
+            data: cleanedData,
+            count: results.count,
+        };
     }
 
     async getAllPnrByUser(user: any, limit: number, offset: number, filters?: any) {
         const userId = user.id;
-        const results = await buildPnrQuery(this.dataSource, { userId: userId, limit: limit, offset: offset,filters });
-        if (!results) return [];
-
-        if (Array.isArray(results)) {
-            return results.map((r) => cleanPnr(r, user));
+        const results = await buildPnrQuery(this.dataSource, { userId: userId, limit: limit, offset: offset,filters }); if (!results || !results.data) {
+            return { data: [], count: 0 };
         }
+        if (!results || !results.data) {
+            return { data: [], count: 0 };
+        }
+        const cleanedData = results.data.map((r) => cleanPnr(r, user));
 
-        return [cleanPnr(results, user)];
+        return {
+            data: cleanedData,
+            count: results.count,
+        };
     }
 }

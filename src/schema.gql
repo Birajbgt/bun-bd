@@ -58,6 +58,7 @@ type AdminPnrResponseOutput {
   message: String!
   pnr: [AdminPnrResponseDto!]!
   success: Boolean!
+  total: Float!
 }
 
 type AdminPriceDto {
@@ -130,6 +131,7 @@ type AgencyPnrResponseOutput {
   message: String!
   pnr: [AgencyPnrResponseDto!]!
   success: Boolean!
+  total: Float!
 }
 
 type AgencyPriceDto {
@@ -233,6 +235,7 @@ type AgentPnrResponseOutput {
   message: String!
   pnr: [AgentPnrResponseDto!]!
   success: Boolean!
+  total: Float!
 }
 
 type Airlines {
@@ -858,6 +861,7 @@ type PnrResponseOutput {
   message: String!
   pnr: [UserPnrResponseDto!]!
   success: Boolean!
+  total: Float!
 }
 
 input PnrSegmentInput {

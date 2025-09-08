@@ -90,7 +90,8 @@ export class PnrResolver {
         return {
             success: true,
             message: 'PNR Fetched Successfully',
-            pnr: res,
+            pnr: res.data,
+            total: res.count,
         };
     }
     @Query(() => AgentPnrResponseOutput)
@@ -111,7 +112,8 @@ export class PnrResolver {
         return {
             success: true,
             message: 'PNR Fetched Successfully',
-            pnr: res,
+            pnr: res.data,
+            total: res.count,
         };
     }
     @Query(() => AgencyPnrResponseOutput)
@@ -129,12 +131,13 @@ export class PnrResolver {
         const role = req.user.role;
         const user = { id: userId, role: role };
 
-        const res = await this.pnrService.PnrDetailsByAgency(user, limit, offset, filter);
+        const res: any = await this.pnrService.PnrDetailsByAgency(user, limit, offset, filter);
 
         return {
             success: true,
             message: 'PNR Fetched Successfully',
-            pnr: res,
+            pnr: res.data,
+            total: res.count,
         };
     }
     @Query(() => AdminPnrResponseOutput)
@@ -157,7 +160,8 @@ export class PnrResolver {
         return {
             success: true,
             message: 'PNR Fetched Successfully',
-            pnr: res,
+            pnr: res.data,
+            total: res.count,
         };
     }
 }
