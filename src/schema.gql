@@ -42,6 +42,7 @@ type AdminPnrResponseDto {
   bookedByType: String!
   contactDetails: ContactDetailsDto!
   createdAt: String!
+  creator: CreatorDto!
   flights: [FlightDto!]!
   isPaid: Boolean!
   passengers: [PassengerDto!]!
@@ -116,6 +117,7 @@ type AgencyPnrResponseDto {
   bookedByType: String!
   contactDetails: ContactDetailsDto!
   createdAt: String!
+  creator: CreatorDto!
   flights: [FlightDto!]!
   isPaid: Boolean!
   passengers: [PassengerDto!]!
@@ -220,6 +222,7 @@ type AgentPnrResponseDto {
   bookedByType: String!
   contactDetails: ContactDetailsDto!
   createdAt: String!
+  creator: CreatorDto!
   flights: [FlightDto!]!
   isPaid: Boolean!
   passengers: [PassengerDto!]!
@@ -508,6 +511,15 @@ type CreateUserResponse {
   id: String!
   message: String!
   success: Boolean!
+}
+
+type CreatorDto {
+  agencyId: String
+  agencyName: String
+  firstName: String!
+  id: String!
+  lastName: String!
+  middleName: String
 }
 
 type Discount {
@@ -1189,6 +1201,13 @@ enum UserAccountType {
   WEB
 }
 
+type UserCreatorDto {
+  firstName: String!
+  id: String!
+  lastName: String!
+  middleName: String
+}
+
 type UserEntity {
   accountType: UserAccountType!
   address: String
@@ -1223,6 +1242,7 @@ type UserPnrResponseDto {
   bookedByType: String!
   contactDetails: ContactDetailsDto!
   createdAt: String!
+  creator: UserCreatorDto!
   flights: [FlightDto!]!
   isPaid: Boolean!
   passengers: [PassengerDto!]!

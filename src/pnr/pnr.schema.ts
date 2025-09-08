@@ -146,6 +146,32 @@ export class GuestUser {
     @IsEmail()
     email: string;
 }
+@ObjectType()
+export class CreatorDto {
+    @Field()
+    id: string;
+    @Field()
+    firstName: string;
+    @Field()
+    lastName: string;
+    @Field({ nullable: true })
+    middleName: string;
+    @Field({ nullable: true })
+    agencyId: string;
+    @Field({ nullable: true })
+    agencyName: string;
+}
+@ObjectType()
+export class UserCreatorDto {
+    @Field()
+    id: string;
+    @Field()
+    firstName: string;
+    @Field()
+    lastName: string;
+    @Field({ nullable: true })
+    middleName: string;
+}
 
 @ObjectType()
 @InputType()
@@ -373,6 +399,8 @@ export class UserPnrResponseDto {
 
     @Field(() => GraphQLJSONObject)
     baggageDetails: { [key: string]: { checkInBaggage: string; cabinBaggage: string } };
+    @Field(() => UserCreatorDto)
+    creator: UserCreatorDto;
 }
 
 @ObjectType()
@@ -417,6 +445,9 @@ export class AgentPnrResponseDto {
     baggageDetails: { [key: string]: { checkInBaggage: string; cabinBaggage: string } };
     @Field(() => [Taxes])
     taxes: Taxes[];
+
+    @Field(() => CreatorDto)
+    creator: CreatorDto;
 }
 
 @ObjectType()
@@ -552,6 +583,9 @@ export class AgencyPnrResponseDto {
     baggageDetails: { [key: string]: { checkInBaggage: string; cabinBaggage: string } };
     @Field(() => [Taxes])
     taxes: Taxes[];
+
+    @Field(() => CreatorDto)
+    creator: CreatorDto;
 }
 
 @ObjectType()
@@ -602,6 +636,9 @@ export class AdminPnrResponseDto {
     baggageDetails: { [key: string]: { checkInBaggage: string; cabinBaggage: string } };
     @Field(() => [AdminTaxes])
     taxes: AdminTaxes[];
+
+    @Field(() => CreatorDto)
+    creator: CreatorDto;
 }
 
 @ObjectType()
