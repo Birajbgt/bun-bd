@@ -15,21 +15,25 @@ import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { TokenUtil } from '@/common/utils/token.util';
 import { ValidPnrRole } from '@/common/enum/pnr.enum';
 import { UserRole } from '@/common/enum/user.enum';
+import { AuthService } from '@/auth/auth.service';
 
 @Resolver()
-@UseGuards(JwtAuthGuard)
 export class PnrResolver {
     private readonly logger = new Logger(PnrResolver.name);
 
     constructor(
         private readonly pnrService: PnrService,
-        private readonly tokenUtil: TokenUtil
+        private readonly tokenUtil: TokenUtil,
+        private readonly authService: AuthService
     ) {}
 
     @Mutation(() => GraphQLJSON)
     async getSabrePnrBody(@Args('input') input: CreatePnrInput, @Context() context: { req: any }): Promise<any> {
         const authHeader = context.req.headers['authorization'];
-        if (!authHeader) throw new UnauthorizedException('No Authorization header');
+        if (!authHeader) {
+            const user = await this.authService.createGuestUser(input.contactPerson);
+            return user;
+        }
 
         const token = authHeader.split(' ')[1]; // Bearer <token>
         const decoded = this.tokenUtil.decodeToken(token);
@@ -49,6 +53,7 @@ export class PnrResolver {
             throw error;
         }
     }
+
     @Query(() => GraphQLJSON)
     getPnrRetrievalBody(@Args('input') input: Ticket): any {
         return this.pnrService.PnrRetrieval(input);

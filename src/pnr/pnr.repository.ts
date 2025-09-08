@@ -51,6 +51,7 @@ export class PnrRepository {
                 status: PnrStatus.ACTIVE,
                 pnrNumber: response?.pnrId || 'ABCPDF',
                 tripType: input.tripType,
+                lastTicketingDate: response.lastTicketingDate,
             });
             const savedPnr = await pnrRepo.save(pnr);
 

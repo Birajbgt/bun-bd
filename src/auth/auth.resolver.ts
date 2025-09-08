@@ -1,5 +1,7 @@
-import { Mutation, Resolver, Args } from '@nestjs/graphql';
+import { Mutation, Resolver, Args, Context } from '@nestjs/graphql';
 import {
+    ChangePasswordRequest,
+    ChangePasswordResponse,
     GoogleLoginResponse,
     InitiateForgotPasswordRequest,
     LoginInput,
@@ -10,8 +12,15 @@ import {
     VerifyTwoFactorAuthInput,
 } from '@/auth/auth.schema';
 import { AuthService } from '@/auth/auth.service';
-import { UnauthorizedException, InternalServerErrorException, Logger, ForbiddenException } from '@nestjs/common';
+import {
+    UnauthorizedException,
+    InternalServerErrorException,
+    Logger,
+    ForbiddenException,
+    UseGuards,
+} from '@nestjs/common';
 import { CommonResponse } from '@/common/schemas/common.schema';
+import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 
 @Resolver()
 export class AuthResolver {
@@ -115,5 +124,20 @@ export class AuthResolver {
     @Mutation(() => String)
     async resetPassword(@Args('input') input: ValidateForgotPasswordRequest) {
         return this.authService.validateAndUpdatePassword(input);
+    }
+
+    @Mutation(() => ChangePasswordResponse)
+    @UseGuards(JwtAuthGuard)
+    async changePassword(
+        @Args('input') input: ChangePasswordRequest,
+        @Context() context: { req: any }
+    ): Promise<ChangePasswordResponse> {
+        const { req } = context;
+        try {
+            await this.authService.changePassword(input, req);
+            return { success: true, message: 'Password updated successfully' };
+        } catch (error) {
+            return error;
+        }
     }
 }

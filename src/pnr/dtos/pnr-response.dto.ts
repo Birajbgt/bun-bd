@@ -117,4 +117,6 @@ export class PnrSuccessResponseDto {
 
     @Field(() => TotalPriceDto)
     totalPrice: TotalPriceDto;
+    @Field({ nullable: true })
+    lastTicketingDate: number;
 }

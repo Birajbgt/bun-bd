@@ -59,6 +59,7 @@
     "joi": "^17.13.3",
     "minio": "^8.0.5",
     "nodemailer": "^7.0.5",
+    "otp-generator": "^4.0.1",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
     "pg": "^8.16.3",

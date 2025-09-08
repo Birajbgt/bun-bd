@@ -85,6 +85,8 @@ type AdminTaxes {
 }
 
 type AgencyEntity {
+  MarkupLimit: Float
+  MarkupValue: Float
   address: String
   blockExpireTimestamp: Float
   contactPersonName: String!
@@ -179,8 +181,6 @@ type AgencyWithAgentCount {
   isEmailVerified: Boolean
   isPhoneVerified: Boolean
   licenseNumber: String
-  markupNumber: Float
-  markupValue: Float
   name: String!
   nationality: String
   phone: String
@@ -337,6 +337,16 @@ type CalculationDto {
   perPassengerTotalWithMarkup: Int!
 }
 
+input ChangePasswordRequest {
+  newPassword: String!
+  oldPassword: String!
+}
+
+type ChangePasswordResponse {
+  message: String!
+  success: Boolean!
+}
+
 type Commission {
   airline: String!
   code: String!
@@ -473,6 +483,12 @@ type CreateSubAdminResponse {
   id: String!
   message: String!
   success: Boolean!
+}
+
+input CreateTtlInput {
+  agencyId: String
+  assignedTo: TtlUserRole!
+  timeLimit: Float!
 }
 
 input CreateUserInput {
@@ -713,16 +729,19 @@ type Mutation {
   blockAgency(input: BlockAgencyInput!): BlockAgencyResponse!
   blockAgent(input: BlockAgentInput!): BlockAgentResponse!
   blockUser(input: BlockUserInput!): BlockUserResponse!
+  changePassword(input: ChangePasswordRequest!): ChangePasswordResponse!
   clearAllNotifications: CommonResponse!
   createAgency(input: CreateAgencyRequest!): CreateAgencyResponse!
   createAgent(input: CreateAgentRequest!): CreateAgentResponse!
   createCommission(input: CreateCommissionRequest!): CreateCommissionResponse!
   createDiscount(input: CreateDiscountRequest!): CreateDiscountResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
+  createTtl(input: CreateTtlInput!): JSON!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
   deleteMyProfile: CommonResponse!
   deleteNotification(id: String!): CommonResponse!
   deletePnr(input: Ticket!): String!
+  deleteTtl(id: String!): Boolean!
   enableTwoFactorAuth(input: TwoFactorAuthInput!): CommonResponse!
   getAirTicket(input: Ticket!): JSON!
   getSabrePnrBody(input: CreatePnrInput!): JSON!
@@ -896,6 +915,7 @@ type Query {
   getSabreRevalidateBody(input: RevalidateDto!): GroupedItineraryResponseDto!
   getSubAdminById(id: String!): GetSubAdminByIdResponse!
   getTicketDetails(input: Ticket!): JSON!
+  getTtl(agencyId: String, assignedTo: String, id: String): JSON!
   getUnreadCount: UnreadCountResponse!
   getUser: GetUserByIdResponse!
   getUserById(id: String!): GetUserByIdResponse!
@@ -1021,6 +1041,11 @@ enum TripType {
   MULTI_CITY
   ONE_WAY
   ROUND_TRIP
+}
+
+enum TtlUserRole {
+  AGENCY
+  USER
 }
 
 input TwoFactorAuthInput {

@@ -109,6 +109,28 @@ export class ValidateForgotPasswordRequest {
 }
 
 @InputType()
+export class ChangePasswordRequest {
+    @Field(() => String)
+    @IsNotEmpty()
+    oldPassword: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @MinLength(8)
+    @MaxLength(255)
+    newPassword: string;
+}
+
+@ObjectType()
+export class ChangePasswordResponse {
+    @Field()
+    success: boolean;
+
+    @Field()
+    message: string;
+}
+
+@InputType()
 export class InitiateForgotPasswordRequest {
     @Field(() => String)
     @IsNotEmpty()
