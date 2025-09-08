@@ -94,13 +94,13 @@ export class AgencyService {
             throw new InternalServerErrorException('agency not found');
         }
 
-        if (agency.markupNumber === undefined || agency.markupNumber === null) {
+        if (agency.markupLimit === undefined || agency.markupLimit === null) {
             throw new InternalServerErrorException('Agency MarkupLimit not set');
         }
         // Check that the new markup does not exceed the limit
-        if (input.MarkupValue !== undefined && input.MarkupValue > agency.markupNumber) {
+        if (input.MarkupValue !== undefined && input.MarkupValue > agency.markupLimit) {
             throw new InternalServerErrorException(
-                `Markup value (${input.MarkupValue}) exceeds agency limit (${agency.markupNumber})`
+                `Markup value (${input.MarkupValue}) exceeds agency limit (${agency.markupLimit})`
             );
         }
 

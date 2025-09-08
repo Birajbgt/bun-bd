@@ -52,7 +52,7 @@ export class AgencyRepository {
                     'contactPersonName',
                     'contactPersonNumber',
                     'createdAt',
-                    'markupNumber',
+                    'markupLimit',
                     'markupValue',
                     'licenseNumber',
                     'isEmailVerified',
@@ -98,7 +98,7 @@ export class AgencyRepository {
                     'dateOfBirth',
                     'gender',
                     'markupValue',
-                    'markupNumber',
+                    'markupLimit',
                     'licenseNumber',
                     'createdAt',
                 ],
@@ -198,7 +198,7 @@ export class AgencyRepository {
                 return null;
             }
             if (limit !== undefined) {
-                agency.markupNumber = limit;
+                agency.markupLimit = limit;
             }
             await agencyRepo.save(agency);
             return agency;
