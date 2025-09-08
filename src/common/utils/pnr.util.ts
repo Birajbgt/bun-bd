@@ -4,7 +4,6 @@ import { PnrStatus } from '@/common/enum/pnr.enum';
 import { processBaggageDetails } from '@/common/utils/baggage.util';
 import { processTaxesByRole } from '@/common/utils/taxes.util';
 import { processPriceByRole } from '@/common/utils/price.util';
-
 export async function PnrUtil(pnrNumber: string, pnrRepository: Repository<PnrEntity>): Promise<string | null> {
     const pnr = await pnrRepository.findOne({
         where: { pnrNumber },
@@ -97,13 +96,17 @@ export async function buildPnrQuery(
         }
     }
 
-    qb.leftJoinAndMapOne('pnr.creator', 'users', 'creatorUser', 'creatorUser.id = pnr.booked_by_id')
+    qb.leftJoinAndMapOne(
+        'pnr.creatorUser',
+        'users',
+        'creatorUser',
+        'creatorUser.id = pnr.booked_by_id'
+    )
         .leftJoinAndMapOne(
-            'pnr.creator',
+            'pnr.creatorAgent',
             'agents',
             'creatorAgent',
-            'pnr.booked_by_type = :agentType AND creatorAgent.id = pnr.booked_by_id',
-            { agentType: 'AGENT' }
+            'creatorAgent.id = pnr.booked_by_id'
         )
         .leftJoinAndMapOne('creatorAgent.agency', 'agencies', 'agency', 'agency.id = creatorAgent.agency_id');
 
@@ -139,6 +142,13 @@ export async function buildPnrQuery(
 
 export function cleanPnr(results: any, user?: any) {
     const result = { ...results };
+
+    if (result.creatorUser || result.creatorAgent) {
+        result.creator = result.creatorUser || result.creatorAgent;
+        delete result.creatorUser;
+        delete result.creatorAgent;
+    }
+
     if (result.baggageDetails) {
         result.baggageDetails = processBaggageDetails(result.baggageDetails);
     }
@@ -168,6 +178,8 @@ export function cleanPnr(results: any, user?: any) {
 }
 
 export function processCreatorByRole(user: any, userRole?: string) {
+    if (!user) return undefined;
+
     const isAdmin = userRole === 'ADMIN' || userRole === 'SUBADMIN' || userRole === 'SUPER_ADMIN';
     const isAgent = userRole === 'AGENT';
     const isAgency = userRole === 'AGENCY';
