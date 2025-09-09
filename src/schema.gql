@@ -126,6 +126,7 @@ type AgencyPnrResponseDto {
   price: AgencyPriceDto!
   status: String!
   taxes: [Taxes!]!
+  tickets: [TicketResponse!]
   tripType: String!
   updatedAt: String!
 }
@@ -231,6 +232,7 @@ type AgentPnrResponseDto {
   price: PriceDto!
   status: String!
   taxes: [Taxes!]!
+  tickets: [TicketResponse!]
   tripType: String!
   updatedAt: String!
 }
@@ -1257,6 +1259,7 @@ type UserPnrResponseDto {
   pnrNumber: String!
   price: PriceDto!
   status: String!
+  tickets: [TicketResponse!]
   tripType: String!
   updatedAt: String!
 }

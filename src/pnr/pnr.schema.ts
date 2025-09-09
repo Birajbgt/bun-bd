@@ -402,6 +402,9 @@ export class UserPnrResponseDto {
     baggageDetails: { [key: string]: { checkInBaggage: string; cabinBaggage: string } };
     @Field(() => UserCreatorDto)
     creator: UserCreatorDto;
+
+    @Field(() => [TicketResponse], { nullable: true })
+    tickets: TicketResponse[];
 }
 
 @ObjectType()
@@ -449,6 +452,9 @@ export class AgentPnrResponseDto {
 
     @Field(() => CreatorDto)
     creator: CreatorDto;
+
+    @Field(() => [TicketResponse], { nullable: true })
+    tickets: TicketResponse[];
 }
 
 @ObjectType()
@@ -587,6 +593,9 @@ export class AgencyPnrResponseDto {
 
     @Field(() => CreatorDto)
     creator: CreatorDto;
+
+    @Field(() => [TicketResponse], { nullable: true })
+    tickets: TicketResponse[];
 }
 
 @ObjectType()
