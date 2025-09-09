@@ -15,8 +15,9 @@ import { Transform, Type } from 'class-transformer';
 import { PassengerType, PnrStatus, TripType } from '@/common/enum/pnr.enum';
 import { WarningDto } from '@/pnr/dtos/sabre-pnr-response.dto';
 import { NoDuplicatePassengers } from '@/common/validator/passenger.validator';
-import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
+import { PaginationResponse } from '@/common/schemas/common.schema';
 import { GraphQLJSONObject } from 'graphql-type-json';
+import { TicketResponse } from '@/ticket/ticket.schema';
 
 @InputType()
 export class PassengerInput {
@@ -639,6 +640,9 @@ export class AdminPnrResponseDto {
 
     @Field(() => CreatorDto)
     creator: CreatorDto;
+
+    @Field(() => [TicketResponse], { nullable: true })
+    tickets: TicketResponse[];
 }
 
 @ObjectType()

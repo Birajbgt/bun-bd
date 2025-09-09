@@ -50,6 +50,7 @@ type AdminPnrResponseDto {
   price: AdminPriceDto!
   status: String!
   taxes: [AdminTaxes!]!
+  tickets: [TicketResponse!]
   tripType: String!
   updatedAt: String!
 }
@@ -1044,6 +1045,13 @@ type Taxes {
 
 input Ticket {
   PNR_Id: String!
+}
+
+type TicketResponse {
+  firstName: String!
+  lastName: String!
+  middleName: String
+  ticketNumber: String!
 }
 
 type TotalFareAmountDto {
