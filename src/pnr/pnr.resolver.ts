@@ -2,6 +2,7 @@ import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
 import GraphQLJSON from 'graphql-type-json';
 import {
     AdminPnrResponseOutput,
+    AdminPnrResponseOutputById,
     AgencyPnrResponseOutput,
     AgentPnrResponseOutput,
     CreatePnrInput,
@@ -63,8 +64,11 @@ export class PnrResolver {
     deletePnr(@Args('input') input: Ticket): any {
         return this.pnrService.deletePnr(input);
     }
-    @Query(() => GraphQLJSON)
-    getPNRDetailsByPnrId(@Args('input') input: Ticket, @Context() context: { req: any }): any {
+    @Query(() => AdminPnrResponseOutputById)
+    async getPNRDetailsByPnrId(
+        @Args('input') input: Ticket,
+        @Context() context: { req: any }
+    ): Promise<AdminPnrResponseOutputById> {
         const authHeader = context.req.headers['authorization'];
         if (!authHeader) throw new UnauthorizedException('No Authorization header');
         const token = authHeader.split(' ')[1];
@@ -72,7 +76,12 @@ export class PnrResolver {
         if (!decoded || !decoded.role) {
             throw new UnauthorizedException('Invalid token');
         }
-        return this.pnrService.PnrDetail(input, decoded);
+        const res = await this.pnrService.PnrDetail(input, decoded);
+        return {
+            success: true,
+            message: 'PNR Fetched Successfully',
+            pnr: res.data,
+        };
     }
     @Query(() => PnrResponseOutput)
     @UseGuards(JwtAuthGuard)
@@ -88,6 +97,7 @@ export class PnrResolver {
         const user = { id: userId, role: role };
 
         const res = await this.pnrService.PnrDetailByUser(user, limit, offset, filter);
+
         return {
             success: true,
             message: 'PNR Fetched Successfully',
