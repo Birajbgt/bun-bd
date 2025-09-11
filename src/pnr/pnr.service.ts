@@ -13,6 +13,7 @@ import { PnrRepository } from '@/pnr/pnr.repository';
 import { UserTokenPayload } from '@/common/utils/token.util';
 import { DataSource } from 'typeorm';
 import { Commission } from '@/commission/commission.entity';
+import { checkDuplicatePnr } from '@/common/utils/duplicate-data.util';
 
 @Injectable()
 export class PnrService {
@@ -25,6 +26,26 @@ export class PnrService {
     ) {}
 
     async Pnr(input: CreatePnrInput, decodedToken: UserTokenPayload): Promise<CreatePnrOutput> {
+        const { isDuplicate, duplicateId } = await checkDuplicatePnr(this.dataSource, {
+            passengers: input.passengers.map((p) => ({
+                firstName: p.firstName,
+                lastName: p.lastName,
+                dateOfBirth: new Date(p.dob).getTime(),
+                passportNumber: p.passportNumber,
+            })),
+            flights: input.segments.map((f) => ({
+                flightNumber: f.flightNumber,
+                departureAirport: f.origin,
+                arrivalAirport: f.destination,
+                departureTime: new Date(f.departureDateTime).getTime(),
+            })),
+
+        });
+
+
+        if (isDuplicate) {
+            throw new Error(`Duplicate PNR found: ${duplicateId}`);
+        }
         try {
             const pnrResponse = await this.sabrePnrAdapterService.createPnr(input, decodedToken);
             if (!pnrResponse.success) {

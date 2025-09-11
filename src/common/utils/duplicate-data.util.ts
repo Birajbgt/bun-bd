@@ -1,46 +1,69 @@
 import { DataSource } from 'typeorm';
 import { PnrEntity } from '@/pnr/pnr.entity';
+import { PnrPassengerEntity } from '@/pnr-passenger/pnr-passenger.entity';
+import { PnrFlightDetailEntity } from '@/pnr-flight-details/pnr-flight-details.entity';
 
 export async function checkDuplicatePnr(
     dataSource: DataSource,
-    input: any
-): Promise<{ isDuplicate: boolean; duplicateId: string | null }> {
-    const { passengerdetail, flightdetails } = input;
-
-    const normalizeFlightNumber = (num: string) => num.replace(/^0+/, '');
-    const stripTimezone = (datetime: string) => datetime.substring(0, 19);
-
-    const query = dataSource
+    input: {
+        passengers: {
+            firstName: string;
+            lastName: string;
+            dateOfBirth: number;
+            passportNumber: string;
+        }[];
+        flights: {
+            flightNumber: string;
+            departureAirport: string;
+            arrivalAirport: string;
+            departureTime: number;
+        }[];
+    }
+) {
+    const qb = dataSource
         .getRepository(PnrEntity)
         .createQueryBuilder('pnr')
-        .leftJoin('pnr.passengers', 'passenger')
-        .leftJoin('pnr.flights', 'flight');
+        .innerJoin(PnrPassengerEntity, 'passenger', 'passenger.pnrId = pnr.id')
+        .innerJoin(PnrFlightDetailEntity, 'flight', 'flight.pnrId = pnr.id');
 
-    if (passengerdetail?.length) {
-        query.andWhere(
-            `(passenger.firstname, passenger.lastname, passenger.dob, passenger.passportNumber) IN (:...passengerTuples)`,
-            {
-                passengerTuples: passengerdetail.map((p) => [p.firstName, p.lastName, p.dob, p.passportNumber]),
-            }
-        );
-    }
 
-    if (flightdetails?.length) {
-        query.andWhere(
-            `(flight.flightNumber, flight.departureAirport, flight.arrivalAirport, flight.departureDateTime) IN (:...flightTuples)`,
-            {
-                flightTuples: flightdetails.map((f) => [
-                    normalizeFlightNumber(f.flightNumber),
-                    f.originLocation,
-                    f.destinationLocation,
-                    stripTimezone(f.departureDateTime),
-                ]),
-            }
-        );
-    }
+    qb.andWhere(
+        input.passengers
+            .map(
+                (p, idx) =>
+                    `(passenger.firstName = :firstName${idx} AND passenger.lastName = :lastName${idx} AND passenger.dateOfBirth = :dob${idx} AND passenger.passportNumber = :passport${idx})`
+            )
+            .join(' OR '),
+        Object.assign(
+            {},
+            ...input.passengers.map((p, idx) => ({
+                [`firstName${idx}`]: p.firstName,
+                [`lastName${idx}`]: p.lastName,
+                [`dob${idx}`]: p.dateOfBirth,
+                [`passport${idx}`]: p.passportNumber,
+            }))
+        )
+    );
 
-    const duplicate = await query.getOne();
+    qb.andWhere(
+        input.flights
+            .map(
+                (f, idx) =>
+                    `(flight.flightNumber = :flightNumber${idx} AND flight.departureAirport = :depAirport${idx} AND flight.arrivalAirport = :arrAirport${idx} AND flight.departureTime = :depTime${idx})`
+            )
+            .join(' OR '),
+        Object.assign(
+            {},
+            ...input.flights.map((f, idx) => ({
+                [`flightNumber${idx}`]: f.flightNumber.replace(/^0+/, ''),
+                [`depAirport${idx}`]: f.departureAirport,
+                [`arrAirport${idx}`]: f.arrivalAirport,
+                [`depTime${idx}`]: f.departureTime,
+            }))
+        )
+    );
 
+    const duplicate = await qb.getOne();
     return {
         isDuplicate: !!duplicate,
         duplicateId: duplicate?.id || null,
