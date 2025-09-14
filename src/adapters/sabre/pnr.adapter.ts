@@ -140,7 +140,6 @@ export class SabrePnrAdapterService {
     async deletePnr(input: Ticket) {
         const token = await this.tokenService.getSoapToken();
         if (!token) {
-            this.logger.error('Sabre token missing');
             throw new Error('Sabre token missing');
         }
         const pnrResponse = await this.retrievalPnr(input);

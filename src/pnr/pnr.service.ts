@@ -1,12 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
-import {
-    AdminPnrResponseDto,
-    AgencyPnrResponseDto,
-    AgentPnrResponseDto,
-    CreatePnrInput,
-    CreatePnrOutput,
-    UserPnrResponseDto,
-} from '@/pnr/pnr.schema';
+import { BadRequestException, forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
+import { CreatePnrInput, CreatePnrOutput } from '@/pnr/pnr.schema';
 import { Ticket } from '@/ticket/ticket.schema';
 import { SabrePnrAdapterService } from '@/adapters/sabre/pnr.adapter';
 import { PnrRepository } from '@/pnr/pnr.repository';
@@ -15,6 +8,9 @@ import { DataSource } from 'typeorm';
 import { Commission } from '@/commission/commission.entity';
 import { checkDuplicatePnr } from '@/common/utils/duplicate-data.util';
 import { TtlService } from '@/ttl/ttl.service';
+import { PNRBookingsUtil } from '@/common/utils/pnr.util';
+import { PnrStatus } from '@/common/enum/pnr.enum';
+import { PnrEntity } from '@/pnr/pnr.entity';
 
 @Injectable()
 export class PnrService {
@@ -22,6 +18,7 @@ export class PnrService {
 
     constructor(
         private readonly sabrePnrAdapterService: SabrePnrAdapterService,
+        @Inject(forwardRef(() => TtlService))
         private readonly ttlService: TtlService,
         private readonly pnrRepository: PnrRepository,
         private readonly dataSource: DataSource
@@ -83,7 +80,17 @@ export class PnrService {
 
     async deletePnr(input: Ticket) {
         try {
-            return await this.sabrePnrAdapterService.deletePnr(input);
+            const pnr = await this.pnrRepository.getPnrByNumber(input.PNR_Id);
+            if (!pnr || pnr.count === 0 || !pnr.data || pnr.data.length === 0) {
+                throw new BadRequestException(`No PNR found for ${input.PNR_Id}`);
+            }
+            await this.sabrePnrAdapterService.deletePnr(input);
+            const pnrRepo = this.dataSource.getRepository(PnrEntity);
+            await PNRBookingsUtil(input.PNR_Id, pnrRepo, PnrStatus.CANCELLED);
+            return {
+                success: true,
+                message: 'Delete PNR  successfully',
+            };
         } catch (error) {
             this.logger.error('Error deleting PNR:', error);
             throw error;

@@ -16,12 +16,11 @@ export class TtlService {
     constructor(
         private readonly ttlRepository: TtlRepository,
         private readonly agentRepo: AgentRepository,
-        private readonly ttlUtil: TtlUtil,
-        @Inject(forwardRef(() => PnrService))
-        private readonly pnrService: PnrService,
+        @Inject(forwardRef(() => TtlUtil)) private readonly ttlUtil: TtlUtil,
+        @Inject(forwardRef(() => PnrService)) private readonly pnrService: PnrService
     ) {}
 
-    async create(input: CreateTtlInput): Promise<TtlOutput> {
+async create(input: CreateTtlInput): Promise<TtlOutput> {
         try {
             const ttl = await this.ttlRepository.createTtl(input);
 
@@ -99,7 +98,6 @@ export class TtlService {
         return this.ttlUtil.assignTtl(user, this, pnrId);
     }
     async getPnrStatusById(pnrId: string) {
-        console.log('dsafda', pnrId);
         const pnr = await this.pnrService.PnrDetail({ PNR_Id: pnrId });
         console.log(pnr);
 

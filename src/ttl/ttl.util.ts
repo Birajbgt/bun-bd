@@ -1,24 +1,26 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
 import { UserTokenPayload } from '@/common/utils/token.util';
 import { TtlService } from '@/ttl/ttl.service';
 import { PnrStatus, TtlUserRole } from '@/common/enum/pnr.enum';
-import { SabrePnrAdapterService } from '@/adapters/sabre/pnr.adapter';
+import { PnrService } from '@/pnr/pnr.service';
 
 export interface TtlTask<DataType = any> {
     id: string;
     data: DataType;
-    timeLimit: number; // in seconds
+    timeLimit: number;
     callback?: (data: DataType) => Promise<void> | void;
 }
 
 @Injectable()
 export class TtlUtil {
     private readonly logger = new Logger(TtlUtil.name);
-    private readonly sabrePnrAdapterService: SabrePnrAdapterService;
 
     private ttlTimers: Map<string, NodeJS.Timeout> = new Map();
 
-    constructor() {}
+    constructor(
+        @Inject(forwardRef(() => PnrService))
+        private readonly pnrService: PnrService
+    ) {}
     async assignTtl(user: UserTokenPayload, ttlService: TtlService, pnrId?: string) {
         let ttl = await ttlService.getTtlByUserToken(user);
 
@@ -51,7 +53,7 @@ export class TtlUtil {
 
                         switch (pnr.status) {
                             case PnrStatus.ACTIVE:
-                                await this.sabrePnrAdapterService.deletePnr({ PNR_Id: data.pnrId });
+                                await this.pnrService.deletePnr({ PNR_Id: data.pnrId });
                                 this.logger.log(
                                     `TTL expired: Deleted active PNR ${data.pnrId} for user ${data.user.id}`
                                 );
