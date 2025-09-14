@@ -1,8 +1,10 @@
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
 import GraphQLJSON from 'graphql-type-json';
 import { TtlService } from '@/ttl/ttl.service';
 import { CreateTtlInput } from '@/ttl/ttl.schema';
 import { TtlUserRole } from '@/common/enum/pnr.enum';
+import { UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 
 @Resolver()
 export class TtlResolver {
@@ -25,5 +27,21 @@ export class TtlResolver {
     async deleteTtl(@Args('id') id: string): Promise<boolean> {
         const result = await this.ttlService.deleteTtlById(id);
         return result.success;
+    }
+
+    @Query(() => GraphQLJSON)
+    @UseGuards(JwtAuthGuard)
+    async getTtlByUserToken(@Context() context: { req: any }) {
+        const { req } = context;
+        const result = await this.ttlService.getTtlByUserToken(req.user);
+        return result;
+    }
+
+    @Query(() => GraphQLJSON)
+    @UseGuards(JwtAuthGuard)
+    async startTtlForUser(@Args('pnrId') pnrId: string, @Context() context: { req: any }) {
+        const { req } = context;
+        const res = await this.ttlService.aasignttl(req.user, pnrId);
+        return res;
     }
 }

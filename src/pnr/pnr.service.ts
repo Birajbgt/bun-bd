@@ -14,6 +14,7 @@ import { UserTokenPayload } from '@/common/utils/token.util';
 import { DataSource } from 'typeorm';
 import { Commission } from '@/commission/commission.entity';
 import { checkDuplicatePnr } from '@/common/utils/duplicate-data.util';
+import { TtlService } from '@/ttl/ttl.service';
 
 @Injectable()
 export class PnrService {
@@ -21,6 +22,7 @@ export class PnrService {
 
     constructor(
         private readonly sabrePnrAdapterService: SabrePnrAdapterService,
+        private readonly ttlService: TtlService,
         private readonly pnrRepository: PnrRepository,
         private readonly dataSource: DataSource
     ) {}
@@ -39,9 +41,7 @@ export class PnrService {
                 arrivalAirport: f.destination,
                 departureTime: new Date(f.departureDateTime).getTime(),
             })),
-
         });
-
 
         if (isDuplicate) {
             throw new Error(`Duplicate PNR found: ${duplicateId}`);
@@ -55,6 +55,11 @@ export class PnrService {
                     warning: pnrResponse.message,
                 };
             }
+            // make the ttl
+            // const ttl=await this.ttlService.getTtlByRoleAndAgency(decodedToken.role,decodedToken.id)
+
+            // check the ttl then asign the ttl
+
             await this.pnrRepository.createPnrFromSabreResponse(pnrResponse, input, decodedToken);
             return {
                 success: true,
@@ -102,7 +107,7 @@ export class PnrService {
     }
 
     async PnrDetailsByAdmin(isAdmin: boolean, limit: number, offset: number, user: any, filter: any) {
-        const res= await this.pnrRepository.getAllPnr(limit, offset, isAdmin, user, filter);
+        const res = await this.pnrRepository.getAllPnr(limit, offset, isAdmin, user, filter);
         return res;
     }
 

@@ -951,11 +951,13 @@ type Query {
   getSubAdminById(id: String!): GetSubAdminByIdResponse!
   getTicketDetails(input: Ticket!): JSON!
   getTtl(agencyId: String, assignedTo: String, id: String): JSON!
+  getTtlByUserToken: JSON!
   getUnreadCount: UnreadCountResponse!
   getUser: GetUserByIdResponse!
   getUserById(id: String!): GetUserByIdResponse!
   getUserPNRDetail(filter: Filter, limit: Float!, offset: Float!): PnrResponseOutput!
   searchFlights(input: BfmRequestInput!): BFMResponse!
+  startTtlForUser(pnrId: String!): JSON!
 }
 
 input RefreshTokenInput {

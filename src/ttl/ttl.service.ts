@@ -1,20 +1,29 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { forwardRef, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import axios from 'axios';
 import { TtlRepository } from '@/ttl/ttl.repository';
 import { CreateTtlInput, TtlOutput } from '@/ttl/ttl.schema';
 import { TtlUserRole } from '@/common/enum/pnr.enum';
+import { UserTokenPayload } from '@/common/utils/token.util';
+import { UserRole } from '@/common/enum/user.enum';
+import { AgentRepository } from '@/agent/agent.repository';
+import { TtlUtil } from '@/ttl/ttl.util';
+import { PnrService } from '@/pnr/pnr.service';
 
 @Injectable()
 export class TtlService {
     private readonly logger = new Logger(TtlService.name);
 
-    constructor(private readonly ttlRepository: TtlRepository) {}
+    constructor(
+        private readonly ttlRepository: TtlRepository,
+        private readonly agentRepo: AgentRepository,
+        private readonly ttlUtil: TtlUtil,
+        private readonly pnrService: PnrService
+    ) {}
 
     async create(input: CreateTtlInput): Promise<TtlOutput> {
         try {
             const ttl = await this.ttlRepository.createTtl(input);
 
-            // Remove agencyId from output if role is USER
             if (ttl.assignedTo === TtlUserRole.USER) {
                 const { agencyId, ...rest } = ttl as any;
                 return rest;
@@ -44,7 +53,6 @@ export class TtlService {
         try {
             const result = await this.ttlRepository.deleteTtlById(id);
 
-            // Just ensure the returned success is boolean
             return {
                 success: !!result.success,
                 message: result.message,
@@ -53,5 +61,45 @@ export class TtlService {
             this.logger.error(`Error deleting TTL by id ${id}:`, error);
             throw error;
         }
+    }
+
+    async getTtlByUserToken(user: UserTokenPayload) {
+        const role = user.role;
+        const userId = user.id;
+        this.logger.log(`Getting TTL by userId ${userId}`);
+        if (!role) {
+            throw new NotFoundException('Role does not exist');
+        }
+        let ttlRole: TtlUserRole | undefined;
+
+        if (role === UserRole.USER) {
+            ttlRole = TtlUserRole.USER;
+        } else if (role === UserRole.AGENT) {
+            ttlRole = TtlUserRole.AGENCY;
+        }
+        if (ttlRole) {
+            if (ttlRole === TtlUserRole.USER) {
+                const ttls = await this.ttlRepository.getTtl({ assignedTo: ttlRole });
+                return ttls;
+            }
+            const agencyId = await this.agentRepo.getAgentById(userId);
+            const ttls = await this.ttlRepository.getTtl({ assignedTo: ttlRole, agencyId: agencyId?.agencyId });
+            this.logger.log(`Getting TTL by agency ${agencyId}`);
+            this.logger.log(`Getting TTL by time ${ttls}`);
+            return ttls;
+        }
+
+        if (role === UserRole.AGENCY) {
+            const ttls = await this.ttlRepository.getTtl({ assignedTo: ttlRole, agencyId: userId });
+            return ttls;
+        }
+    }
+    async aasignttl(user: UserTokenPayload, pnrId?: string) {
+        return this.ttlUtil.asignTtl(user, this, pnrId);
+    }
+    async getPnrStatusById(pnrId: string) {
+        const pnr = await this.pnrService.PnrDetail({ PNR_Id: pnrId }); // make sure PnrService has this method
+        if (!pnr) throw new NotFoundException(`PNR ${pnrId} not found`);
+        return pnr;
     }
 }
