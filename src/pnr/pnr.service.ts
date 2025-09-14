@@ -84,13 +84,23 @@ export class PnrService {
             if (!pnr || pnr.count === 0 || !pnr.data || pnr.data.length === 0) {
                 throw new BadRequestException(`No PNR found for ${input.PNR_Id}`);
             }
-            await this.sabrePnrAdapterService.deletePnr(input);
+            const { success, rawXml } = await this.sabrePnrAdapterService.deletePnr(input);
             const pnrRepo = this.dataSource.getRepository(PnrEntity);
             await PNRBookingsUtil(input.PNR_Id, pnrRepo, PnrStatus.CANCELLED);
-            return {
-                success: true,
-                message: 'Delete PNR  successfully',
-            };
+
+            if (success) {
+                return {
+                    success: true,
+                    message: 'PNR deleted from Sabre successfully',
+                    data: rawXml,
+                };
+            } else {
+                return {
+                    success: false,
+                    message: 'PNR not deleted from Sabre',
+                    data: rawXml,
+                };
+            }
         } catch (error) {
             this.logger.error('Error deleting PNR:', error);
             throw error;

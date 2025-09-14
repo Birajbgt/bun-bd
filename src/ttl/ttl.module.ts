@@ -8,7 +8,7 @@ import { AgentRepository } from '@/agent/agent.repository';
 import { TtlUtil } from './ttl.util';
 
 @Module({
-    imports: [CommonModule, forwardRef(() => PnrModule)], // 👈 wrap here
+    imports: [CommonModule, forwardRef(() => PnrModule)],
     providers: [TtlResolver, TtlService, TtlRepository, AgentRepository, TtlUtil],
     exports: [TtlService, TtlUtil],
 })
