@@ -9,6 +9,6 @@ import { AgentEntity } from '@/agent/agent.entity';
 @Module({
     imports: [TypeOrmModule.forFeature([AgentEntity]), CommonModule],
     providers: [AgentResolver, AgentService, AgentRepository],
-    exports: [AgentResolver, AgentService],
+    exports: [AgentResolver, AgentService, AgentRepository],
 })
 export class AgentModule {}
