@@ -17,7 +17,8 @@ export class TtlService {
         private readonly ttlRepository: TtlRepository,
         private readonly agentRepo: AgentRepository,
         private readonly ttlUtil: TtlUtil,
-        private readonly pnrService: PnrService
+        @Inject(forwardRef(() => PnrService))
+        private readonly pnrService: PnrService,
     ) {}
 
     async create(input: CreateTtlInput): Promise<TtlOutput> {
@@ -95,10 +96,13 @@ export class TtlService {
         }
     }
     async aasignttl(user: UserTokenPayload, pnrId?: string) {
-        return this.ttlUtil.asignTtl(user, this, pnrId);
+        return this.ttlUtil.assignTtl(user, this, pnrId);
     }
     async getPnrStatusById(pnrId: string) {
-        const pnr = await this.pnrService.PnrDetail({ PNR_Id: pnrId }); // make sure PnrService has this method
+        console.log('dsafda', pnrId);
+        const pnr = await this.pnrService.PnrDetail({ PNR_Id: pnrId });
+        console.log(pnr);
+
         if (!pnr) throw new NotFoundException(`PNR ${pnrId} not found`);
         return pnr;
     }

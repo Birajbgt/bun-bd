@@ -16,7 +16,7 @@ import { TtlModule } from '@/ttl/ttl.module';
         TypeOrmModule.forFeature([PnrEntity, PnrPassengerEntity]),
         CommonModule,
         AuthModule,
-        TtlModule,
+        forwardRef(() => TtlModule),
     ],
     providers: [PnrResolver, PnrService, PnrRepository],
     exports: [PnrService],

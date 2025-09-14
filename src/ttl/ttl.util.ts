@@ -1,7 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { UserTokenPayload } from '@/common/utils/token.util';
 import { TtlService } from '@/ttl/ttl.service';
-import { TtlUserRole } from '@/common/enum/pnr.enum';
+import { PnrStatus, TtlUserRole } from '@/common/enum/pnr.enum';
+import { SabrePnrAdapterService } from '@/adapters/sabre/pnr.adapter';
 
 export interface TtlTask<DataType = any> {
     id: string;
@@ -13,14 +14,12 @@ export interface TtlTask<DataType = any> {
 @Injectable()
 export class TtlUtil {
     private readonly logger = new Logger(TtlUtil.name);
+    private readonly sabrePnrAdapterService: SabrePnrAdapterService;
 
     private ttlTimers: Map<string, NodeJS.Timeout> = new Map();
 
     constructor() {}
-
-
-
-    async asignTtl(user: UserTokenPayload, ttlService: TtlService, pnrId?: string) {
+    async assignTtl(user: UserTokenPayload, ttlService: TtlService, pnrId?: string) {
         let ttl = await ttlService.getTtlByUserToken(user);
 
         if (!ttl) {
@@ -38,27 +37,29 @@ export class TtlUtil {
             data: { user, pnrId },
             timeLimit: ttl.timeLimit,
             callback: async (data) => {
+                console.log('data', data);
                 if (data.pnrId) {
+                    console.log(data.pnrId);
                     try {
-                        // First, fetch PNR status using PnrService
-                        const pnr = await ttlService.getPnrStatusById(data.pnrId);
+                        const pnrWrapper = await ttlService.getPnrStatusById(data.pnrId);
+                        const pnr = pnrWrapper.data?.[0];
+
                         if (!pnr) {
-                            this.logger.warn(`PNR ${data.pnrId} not found`);
+                            this.logger.log(`TTL expired: PNR ${data.pnrId} not found`);
                             return;
                         }
-                        console.log(pnr);
-                        this.logger.log('status', pnr.status);
 
                         switch (pnr.status) {
-                            case 'ACTIVE':
-                                // Delete only if active
-                                // await this.sabrePnrAdapterService.deletePnr({ PNR_Id: data.pnrId });
-                                this.logger.log(`TTL expired: Deleted active PNR ${data.pnrId} for user ${data.user.id}`);
+                            case PnrStatus.ACTIVE:
+                                await this.sabrePnrAdapterService.deletePnr({ PNR_Id: data.pnrId });
+                                this.logger.log(
+                                    `TTL expired: Deleted active PNR ${data.pnrId} for user ${data.user.id}`
+                                );
                                 break;
-                            case 'BOOKED':
+                            case PnrStatus.BOOKED:
                                 this.logger.log(`TTL expired: PNR ${data.pnrId} is already booked ✅`);
                                 break;
-                            case 'CANCELLED':
+                            case PnrStatus.CANCELLED:
                                 this.logger.log(`TTL expired: PNR ${data.pnrId} is already cancelled ❌`);
                                 break;
                             default:
@@ -71,12 +72,10 @@ export class TtlUtil {
                     this.logger.log(`TTL expired for user ${data.user.id} ✅`);
                 }
             },
-
         });
 
         return ttl;
     }
-
 
     startTtlTimer<DataType>(task: TtlTask<DataType>) {
         if (this.ttlTimers.has(task.id)) {
@@ -102,7 +101,6 @@ export class TtlUtil {
 
         this.ttlTimers.set(task.id, timeoutId);
     }
-
 
     cancelTtl(taskId: string): boolean {
         if (this.ttlTimers.has(taskId)) {
