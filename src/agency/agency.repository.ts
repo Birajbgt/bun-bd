@@ -90,6 +90,7 @@ export class AgencyRepository {
         try {
             const agencyRepo = this.dataSource.getRepository(AgencyEntity);
             const agentRepo = this.dataSource.getRepository(AgentEntity);
+            const ttlRepo = this.dataSource.getRepository(TtlEntity);
 
             const agency = await agencyRepo.findOne({
                 where: { id },
@@ -130,11 +131,23 @@ export class AgencyRepository {
                     'agencyId',
                 ],
             });
+            const ttl = await ttlRepo.find({
+                where: { agencyId: agency.id },
+                select: ['id', 'assignedTo', 'timeLimit', 'agencyId', 'createdAt'],
+            });
+            let ttlTime: number | null = null;
+            if (ttl.length > 0) {
+                const latestTTL = ttl.reduce((prev, curr) =>
+                    Number(curr.createdAt) > Number(prev.createdAt) ? curr : prev
+                );
+                ttlTime = Number(latestTTL.timeLimit);
+            }
 
             const agencyWithAgent = new AgencyWithAgent();
             Object.assign(agencyWithAgent, agency);
             agencyWithAgent.agents = agents;
             agencyWithAgent.agentCount = agentCount;
+            agencyWithAgent.ttlTime = ttlTime;
 
             return agencyWithAgent;
         } catch (error) {

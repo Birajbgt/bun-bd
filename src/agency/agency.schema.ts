@@ -89,6 +89,9 @@ export class AgencyWithAgent extends AgencyEntity {
 
     @Field(() => [AgentEntity])
     agents?: AgentEntity[];
+
+    @Field(() => Number, { nullable: true })
+    ttlTime?: number | null;
 }
 
 @ObjectType()
