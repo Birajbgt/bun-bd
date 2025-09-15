@@ -62,41 +62,26 @@ export class TtlRepository {
             throw error;
         }
     }
+
     async getTtl(params: { id?: string; assignedTo?: TtlUserRole; agencyId?: string }) {
-        try {
-            const repo = this.dataSource.getRepository(TtlEntity);
+        const repo = this.dataSource.getRepository(TtlEntity);
 
-            const { id, assignedTo, agencyId } = params;
+        const { id, assignedTo, agencyId } = params;
 
-            const where: any = {};
+        const where: any = {};
 
-            if (id) {
-                where.id = id;
-            }
+        if (id) where.id = id;
+        if (assignedTo) where.assignedTo = assignedTo;
+        if (assignedTo === TtlUserRole.AGENCY && agencyId) where.agencyId = agencyId;
 
-            if (assignedTo) {
-                where.assignedTo = assignedTo;
-            }
+        const ttl = await repo.findOne({ where });
+        if (!ttl) throw new Error('TTL not found');
 
-            if (assignedTo === TtlUserRole.AGENCY && agencyId) {
-                where.agencyId = agencyId;
-            }
-
-            const ttl = await repo.findOne({ where });
-
-            if (!ttl) {
-                return null;
-            }
-
-            if (ttl.assignedTo === TtlUserRole.USER) {
-                const { agencyId, ...rest } = ttl;
-                return rest;
-            }
-
-            return ttl;
-        } catch (error) {
-            this.logger.error('Error fetching TTL:', error);
-            throw error;
+        if (ttl.assignedTo === TtlUserRole.USER) {
+            const { agencyId, ...rest } = ttl;
+            return rest;
         }
+
+        return ttl;
     }
 }

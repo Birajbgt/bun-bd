@@ -1,7 +1,7 @@
 import { forwardRef, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import axios from 'axios';
 import { TtlRepository } from '@/ttl/ttl.repository';
-import { CreateTtlInput, TtlOutput } from '@/ttl/ttl.schema';
+import { CreateTtlInput, TtlOutputResponse } from '@/ttl/ttl.schema';
 import { TtlUserRole } from '@/common/enum/pnr.enum';
 import { UserTokenPayload } from '@/common/utils/token.util';
 import { UserRole } from '@/common/enum/user.enum';
@@ -20,7 +20,7 @@ export class TtlService {
         @Inject(forwardRef(() => PnrService)) private readonly pnrService: PnrService
     ) {}
 
-async create(input: CreateTtlInput): Promise<TtlOutput> {
+    async create(input: CreateTtlInput): Promise<TtlOutputResponse> {
         try {
             const ttl = await this.ttlRepository.createTtl(input);
 
@@ -29,7 +29,11 @@ async create(input: CreateTtlInput): Promise<TtlOutput> {
                 return rest;
             }
 
-            return ttl;
+            return {
+                success: true,
+                message: 'TTL created Successfully',
+                data: ttl,
+            };
         } catch (error) {
             if (axios.isAxiosError(error)) {
                 this.logger.error('Axios error:', error.response?.data || error.message);
@@ -40,10 +44,14 @@ async create(input: CreateTtlInput): Promise<TtlOutput> {
         }
     }
 
-    async getTtlByRoleAndAgency(role?: TtlUserRole, agencyId?: string, id?: string) {
+    async getTtlByRoleAndAgency(role?: TtlUserRole, agencyId?: string, id?: string): Promise<TtlOutputResponse> {
         try {
             const ttls = await this.ttlRepository.getTtl({ assignedTo: role, agencyId, id });
-            return ttls;
+            return {
+                success: true,
+                message: 'TTL fetched Successfully',
+                data: ttls,
+            };
         } catch (error) {
             this.logger.error('Error fetching TTLs by role and agency:', error);
             throw error;

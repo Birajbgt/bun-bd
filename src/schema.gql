@@ -770,7 +770,7 @@ type Mutation {
   createDiscount(input: CreateDiscountRequest!): CreateDiscountResponse!
   createGuest(input: GuestUser!): LoginResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
-  createTtl(input: CreateTtlInput!): JSON!
+  createTtl(input: CreateTtlInput!): TtlOutputResponse!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
   deleteMyProfile: CommonResponse!
   deleteNotification(id: String!): CommonResponse!
@@ -950,14 +950,12 @@ type Query {
   getSabreRevalidateBody(input: RevalidateDto!): GroupedItineraryResponseDto!
   getSubAdminById(id: String!): GetSubAdminByIdResponse!
   getTicketDetails(input: Ticket!): JSON!
-  getTtl(agencyId: String, assignedTo: String, id: String): JSON!
-  getTtlByUserToken: JSON!
+  getTtl(agencyId: String, assignedTo: String, id: String): TtlOutputResponse!
   getUnreadCount: UnreadCountResponse!
   getUser: GetUserByIdResponse!
   getUserById(id: String!): GetUserByIdResponse!
   getUserPNRDetail(filter: Filter, limit: Float!, offset: Float!): PnrResponseOutput!
   searchFlights(input: BfmRequestInput!): BFMResponse!
-  startTtlForUser(pnrId: String!): JSON!
 }
 
 input RefreshTokenInput {
@@ -1085,6 +1083,19 @@ enum TripType {
   MULTI_CITY
   ONE_WAY
   ROUND_TRIP
+}
+
+type TtlOutput {
+  agencyId: String
+  assignedTo: TtlUserRole!
+  timeLimit: Float!
+}
+
+type TtlOutputResponse {
+  data: TtlOutput!
+  errorCode: String
+  message: String!
+  success: Boolean!
 }
 
 enum TtlUserRole {
