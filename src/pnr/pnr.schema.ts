@@ -219,10 +219,25 @@ export class CreatePnrOutput {
 
     warning?: WarningDto[];
 
-    @IsString()
-    pnrId?: string;
+    data?: TransactionOutput;
 
     message?: string;
+
+    ttlTime?: number;
+}
+
+@ObjectType()
+export class TransactionOutput {
+    @IsString()
+    transactionCurrency: string;
+    @IsNumber()
+    transactionAmount: number;
+    @IsString()
+    context:string;
+    @IsString()
+    contextId: string;
+    @IsString()
+    transactionType: string;
 }
 
 @ObjectType()

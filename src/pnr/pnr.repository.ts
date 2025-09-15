@@ -27,7 +27,7 @@ export class PnrRepository {
         response: PnrSuccessResponseDto,
         input: CreatePnrInput,
         user: UserTokenPayload
-    ): Promise<PnrEntity> {
+    ) {
         const queryRunner = this.dataSource.createQueryRunner();
 
         await queryRunner.connect();
@@ -194,7 +194,15 @@ export class PnrRepository {
 
             await queryRunner.commitTransaction();
 
-            return savedPnr;
+            return {
+                pnr: savedPnr,
+                passengers: passengerEntities,
+                contact,
+                flights: flightData,
+                baggage: baggageData,
+                taxes: structuredTaxDetails,
+                price: priceData,
+            };
         } catch (error) {
             await queryRunner.rollbackTransaction();
             this.logger.error('Error creating PNR from Sabre response:', error);

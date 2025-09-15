@@ -52,16 +52,22 @@ export class PnrService {
                     warning: pnrResponse.message,
                 };
             }
-            // make the ttl
-            // const ttl=await this.ttlService.getTtlByRoleAndAgency(decodedToken.role,decodedToken.id)
+            const pnr=await this.pnrRepository.createPnrFromSabreResponse(pnrResponse, input, decodedToken);
+            const ttl = await this.ttlService.aasignttl(decodedToken, pnrResponse.pnrId);
 
-            // check the ttl then asign the ttl
+            const transaction = {
+                transactionCurrency: input.price.currency || 'NPR',
+                transactionType: 'Booking',
+                transactionAmount: pnr.price.bookingPrice || 0,
+                context: 'PNR',
+                contextId: pnrResponse.pnrId,
+            };
 
-            await this.pnrRepository.createPnrFromSabreResponse(pnrResponse, input, decodedToken);
             return {
                 success: true,
                 message: 'PNR created successfully',
-                pnrId: pnrResponse.pnrId,
+                data: transaction,
+                ttlTime: ttl?.timeLimit,
             };
         } catch (error) {
             this.logger.error('Error in getSabrePnrBody:', error);
