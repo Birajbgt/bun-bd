@@ -219,21 +219,4 @@ export class AgencyResolver {
             agency: res,
         };
     }
-
-    @Mutation(() => CommonResponse)
-    @UseGuards(JwtAuthGuard)
-    async deleteMyProfile(@Context() { req }: { req: { user: { id: string } } }): Promise<CommonResponse> {
-        const userId = req.user.id;
-
-        const success = await this.service.deleteMyProfile(userId);
-        if (!success) {
-            this.logger.error(`Agency not found with id from token: ${userId}`);
-            throw new UnauthorizedException('Agency not found');
-        }
-
-        return {
-            success: true,
-            message: 'Agency deleted successfully',
-        };
-    }
 }

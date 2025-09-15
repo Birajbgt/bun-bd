@@ -119,23 +119,6 @@ export class UserResolver {
         };
     }
 
-    @Mutation(() => CommonResponse)
-    @UseGuards(JwtAuthGuard)
-    async deleteMyProfile(@Context() { req }: { req: { user: { id: string } } }): Promise<CommonResponse> {
-        const userId = req.user.id;
-
-        const success = await this.service.deleteMyProfile(userId);
-        if (!success) {
-            this.logger.error(`User not found with id from token: ${userId}`);
-            throw new UnauthorizedException('User not found');
-        }
-
-        return {
-            success: true,
-            message: 'User deleted successfully',
-        };
-    }
-
     @Mutation(() => BlockUserResponse)
     @UseGuards(JwtAuthGuard)
     async blockUser(@Args('input') input: BlockUserInput, @Context() context: any): Promise<BlockUserResponse> {

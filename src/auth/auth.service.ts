@@ -22,6 +22,7 @@ import { UserEntity } from '@/user/user.entity';
 import { AgentEntity } from '@/agent/agent.entity';
 import { ContactPerson, GuestUser } from '@/pnr/pnr.schema';
 import { PasswordUtil } from '@/common/utils/password-generator.util';
+import { bool, boolean } from 'joi';
 
 interface AuthDetails {
     id: string;
@@ -479,6 +480,45 @@ export class AuthService {
             return { accessToken, refreshToken };
         } catch (error) {
             this.logger.error('Error creating guest user:', error);
+            throw error;
+        }
+    }
+
+    async deleteMyProfile(req: any) {
+        const userId = req.user.id;
+        const userRole = req.user.role;
+
+        try {
+            let success: boolean;
+
+            switch (userRole) {
+                case UserRole.ADMIN:
+                    success = await this.adminService.deleteMyProfile(userId);
+                    break;
+                case UserRole.AGENT:
+                    success = await this.agentService.deleteMyProfile(userId);
+                    break;
+                case UserRole.AGENCY:
+                    success = await this.agencyService.deleteMyProfile(userId);
+                    break;
+                case UserRole.USER:
+                    success = await this.userService.deleteMyProfile(userId);
+                    break;
+                default:
+                    throw new Error('Unknown role type');
+            }
+
+            if (!success) {
+                this.logger.error(`User not found with id from token: ${userId}`);
+                throw new UnauthorizedException('User not found');
+            }
+
+            return {
+                success: true,
+                message: 'User deleted successfully',
+            };
+        } catch (error) {
+            this.logger.error(`Failed to delete user ${userId}: ${error.message}`, error.stack);
             throw error;
         }
     }

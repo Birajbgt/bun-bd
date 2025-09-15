@@ -144,23 +144,6 @@ export class AgentResolver {
         };
     }
 
-    @Mutation(() => CommonResponse)
-    @UseGuards(JwtAuthGuard)
-    async deleteMyProfile(@Context() { req }: { req: { user: { id: string } } }): Promise<CommonResponse> {
-        const userId = req.user.id;
-
-        const success = await this.service.deleteMyProfile(userId);
-        if (!success) {
-            this.logger.error(`Agent not found with id from token: ${userId}`);
-            throw new UnauthorizedException('Agent not found');
-        }
-
-        return {
-            success: true,
-            message: 'Agent deleted successfully',
-        };
-    }
-
     @Mutation(() => BlockAgentResponse)
     async blockAgent(@Args('input') input: BlockAgentInput, @Context() context: any): Promise<BlockAgentResponse> {
         const { req } = context;
