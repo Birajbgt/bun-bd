@@ -47,7 +47,7 @@ type AdminPnrResponseDto {
   isPaid: Boolean!
   passengers: [PassengerDto!]!
   pnrNumber: String!
-  price: AdminPriceDto!
+  price: AdminPriceDto
   status: String!
   taxes: [AdminTaxes!]!
   tickets: [TicketResponse!]
