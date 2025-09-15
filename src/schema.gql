@@ -1211,6 +1211,8 @@ input UpdateUserProfileInput {
   middleName: String
   nationality: String
   phone: String
+  travelDocument: String
+  travelDocumentExpireTimestamp: Float!
 }
 
 enum UserAccountType {
@@ -1244,6 +1246,8 @@ type UserEntity {
   phone: String
   secondaryEmail: String
   secondaryPhone: String
+  travelDocument: String!
+  travelDocumentExpireTimestamp: Float
   twoFactorEnabled: Boolean
 }
 

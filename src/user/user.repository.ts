@@ -42,6 +42,8 @@ export class UserRepository {
                     'address',
                     'dateOfBirth',
                     'gender',
+                    'travelDocument',
+                    'travelDocumentExpireTimestamp',
                     'createdAt',
                 ],
             });
@@ -80,6 +82,8 @@ export class UserRepository {
                     'address',
                     'dateOfBirth',
                     'gender',
+                    'travelDocument',
+                    'travelDocumentExpireTimestamp',
                     'createdAt',
                 ],
             });
