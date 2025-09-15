@@ -7,6 +7,6 @@ import { TtlRepository } from '@/ttl/ttl.repository';
 @Module({
     imports: [CommonModule],
     providers: [TtlResolver, TtlService, TtlRepository],
-    exports: [],
+    exports: [TtlService],
 })
 export class TtlModule {}
