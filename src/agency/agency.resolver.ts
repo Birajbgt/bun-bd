@@ -42,10 +42,24 @@ export class AgencyResolver {
     ): Promise<GetAllAgenciesResponse> {
         try {
             const res = await this.service.getAllAgencies(limit, offset);
+            const mappedAgencies = res.agency.map((agency) => {
+                let ttlTime: number | null = null;
+                if (agency.ttl && agency.ttl.length > 0) {
+                    const latestTTL = agency.ttl.reduce((prev, curr) =>
+                        Number(curr.createdAt) > Number(prev.createdAt) ? curr : prev
+                    );
+                    ttlTime = Number(latestTTL.timeLimit);
+                }
+
+                return {
+                    ...agency,
+                    ttlTime,
+                };
+            });
             return {
                 success: true,
                 message: 'Agencies fetched successfully',
-                agencies: res.agency,
+                agencies: mappedAgencies,
                 total: res.total,
             };
         } catch (error) {

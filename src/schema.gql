@@ -182,6 +182,7 @@ type AgencyWithAgentCount {
   phone: String
   secondaryEmail: String
   secondaryPhone: String
+  ttlTime: Float
   twoFactorEnabled: Boolean
 }
 

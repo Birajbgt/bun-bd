@@ -75,6 +75,8 @@ export class GetAllAgenciesResponse extends PaginationResponse {
 export class AgencyWithAgentCount extends AgencyEntity {
     @Field(() => Number)
     agentCount: number;
+    @Field(() => Number, { nullable: true })
+    ttlTime: number;
 }
 
 @ObjectType()

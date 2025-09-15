@@ -3,6 +3,7 @@ import { AgencyEntity } from '@/agency/agency.entity';
 import { DataSource } from 'typeorm';
 import { AgencyWithAgent, UpdateAgencyMarkupInput } from '@/agency/agency.schema';
 import { AgentEntity } from '@/agent/agent.entity';
+import { TtlEntity } from '@/ttl/ttl.entity';
 
 @Injectable()
 export class AgencyRepository {
@@ -25,10 +26,11 @@ export class AgencyRepository {
     async getAllAgencies(
         limit: number,
         offset: number
-    ): Promise<[(AgencyEntity & { agents: AgentEntity[] })[], number]> {
+    ): Promise<[(AgencyEntity & { agents: AgentEntity[]; ttl: TtlEntity[]; agentCount: number })[], number]> {
         try {
             const agencyRepo = this.dataSource.getRepository(AgencyEntity);
             const agentRepo = this.dataSource.getRepository(AgentEntity);
+            const ttlRepo = this.dataSource.getRepository(TtlEntity);
 
             const [agencies, total] = await agencyRepo.findAndCount({
                 skip: offset,
@@ -57,7 +59,12 @@ export class AgencyRepository {
                         where: { agencyId: agency.id },
                         select: ['id', 'firstName', 'middleName', 'lastName', 'email', 'nationality', 'phone'],
                     });
-                    return Object.assign(agency, { agents, agentCount });
+                    const ttl = await ttlRepo.find({
+                        where: { agencyId: agency.id },
+                        select: ['id', 'assignedTo', 'timeLimit', 'agencyId', 'createdAt'],
+                    });
+
+                    return Object.assign(agency, { agents, agentCount, ttl });
                 })
             );
             this.logger.log('agencies', agenciesWithAgents);
