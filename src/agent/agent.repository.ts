@@ -170,8 +170,7 @@ export class AgentRepository {
                 this.logger.warn(`Agent with ID ${id} not found`);
                 return null;
             }
-            Object.assign(agent, input);
-            await agentRepo.save(agent);
+            await agentRepo.update(id, input);
             return agent;
         } catch (error) {
             this.logger.error(`Error updating profile for agent ${id}:`, error);

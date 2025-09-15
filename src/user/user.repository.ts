@@ -170,8 +170,7 @@ export class UserRepository {
                 this.logger.warn(`User with ID ${id} not found`);
                 return null;
             }
-            Object.assign(user, input);
-            await userRepo.save(user);
+            await userRepo.update(id, input);
             return user;
         } catch (error) {
             this.logger.error(`Error updating profile for user ${id}:`, error);

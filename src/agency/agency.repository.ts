@@ -236,8 +236,7 @@ export class AgencyRepository {
                 this.logger.warn(`Agency with ID ${id} not found`);
                 return null;
             }
-            Object.assign(agency, input);
-            await agencyRepo.save(agency);
+            await agencyRepo.update(id, input);
             return agency;
         } catch (error) {
             this.logger.error(`Error updating profile for agency ${id}:`, error);

@@ -272,8 +272,7 @@ export class AdminRepository {
                 this.logger.warn(`Admin with ID ${id} not found`);
                 return null;
             }
-            Object.assign(admin, input);
-            await adminRepo.save(admin);
+            await adminRepo.update(id, input);
             return admin;
         } catch (error) {
             this.logger.error(`Error updating profile for admin ${id}:`, error);
