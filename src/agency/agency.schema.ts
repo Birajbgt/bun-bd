@@ -1,17 +1,20 @@
 import { Field, Float, ID, InputType, ObjectType } from '@nestjs/graphql';
 import {
     IsEmail,
+    IsEnum,
     IsNotEmpty,
     IsNumber,
     IsOptional,
     IsPhoneNumber,
     IsPositive,
+    IsString,
     MaxLength,
     MinLength,
 } from 'class-validator';
 import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
 import { AgencyEntity } from '@/agency/agency.entity';
 import { AgentEntity } from '@/agent/agent.entity';
+import { UserGender } from '@/common/enum/user.enum';
 
 @InputType()
 export class CreateAgencyRequest {
@@ -117,4 +120,89 @@ export class UpdateAgencyMarkupLimitInput {
     @Field(() => ID)
     @IsNotEmpty()
     agencyId: string;
+}
+
+@InputType()
+export class BlockAgencyInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    id: string;
+
+    @Field(() => Number)
+    @IsNotEmpty()
+    @IsNumber()
+    blockExpireTimestamp: number;
+}
+
+@InputType()
+export class UnblockAgencyInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    id: string;
+}
+
+@ObjectType()
+export class BlockAgencyResponse extends CommonResponse {}
+
+@ObjectType()
+export class UnblockAgencyResponse extends CommonResponse {}
+
+@InputType()
+export class UpdateAgencyProfileInput {
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @MinLength(2)
+    @MaxLength(50)
+    name?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @MinLength(2)
+    @MaxLength(50)
+    licenseNumber?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @MinLength(2)
+    @MaxLength(50)
+    contactPersonName?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @MinLength(10)
+    @MaxLength(50)
+    contactPersonNumber?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsPhoneNumber()
+    @MinLength(10)
+    @MaxLength(15)
+    phone?: string;
+
+    @Field(() => UserGender, { nullable: true })
+    @IsOptional()
+    @IsEnum(UserGender)
+    gender?: UserGender;
+
+    @Field(() => Number, { nullable: true })
+    @IsOptional()
+    @IsNumber({ allowInfinity: false, allowNaN: false, maxDecimalPlaces: 0 })
+    dateOfBirth?: number;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    @MinLength(2)
+    @MaxLength(100)
+    nationality?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    @MinLength(2)
+    @MaxLength(255)
+    address?: string;
 }

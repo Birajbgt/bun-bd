@@ -8,10 +8,16 @@ import {
     GetAllAgenciesResponse,
     UpdateAgencyMarkupInput,
     UpdateAgencyMarkupLimitInput,
+    BlockAgencyInput,
+    UnblockAgencyInput,
+    BlockAgencyResponse,
+    UnblockAgencyResponse,
+    UpdateAgencyProfileInput,
 } from '@/agency/agency.schema';
 import { InternalServerErrorException, Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
-import { AgencyEntity } from '@/agency/agency.entity';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
+import { CommonResponse } from '@/common/schemas/common.schema';
+import { AdminRole } from '@/common/enum/admin.enum';
 
 @Resolver()
 @UseGuards(JwtAuthGuard)
@@ -90,8 +96,7 @@ export class AgencyResolver {
 
     @Query(() => GetAgencyByIdResponse)
     @UseGuards(JwtAuthGuard)
-    async getAgency(@Context() context: { req: any }): Promise<GetAgencyByIdResponse> {
-        const { req } = context;
+    async getAgency(@Context() { req }: { req: { user: { id: string } } }): Promise<GetAgencyByIdResponse> {
         const userId = req.user.id;
 
         const res = await this.service.getAgencyById(userId);
@@ -107,34 +112,30 @@ export class AgencyResolver {
             agency: res,
         };
     }
+
     @Mutation(() => GetAgencyResponse)
     async updateAgencyMarkup(
         @Args('input') input: UpdateAgencyMarkupInput,
-        @Context() context: any
+        @Context() { req }: { req: { user: { id: string } } }
     ): Promise<GetAgencyResponse> {
-        const { req } = context;
         const agencyId = req.user?.id;
 
         if (!agencyId) {
             throw new InternalServerErrorException('Admin ID not found in request');
         }
-        try {
-            const agency = await this.service.updateAgencyMarkup(agencyId, input);
-            return {
-                success: true,
-                message: 'Markup Set Successfully',
-                agency: agency,
-            };
-        } catch (error) {
-            throw error;
-        }
+        const agency = await this.service.updateAgencyMarkup(agencyId, input);
+        return {
+            success: true,
+            message: 'Markup Set Successfully',
+            agency: agency,
+        };
     }
+
     @Mutation(() => GetAgencyResponse)
     async updateAgencyLimitMarkup(
         @Args('input') input: UpdateAgencyMarkupLimitInput,
-        @Context() context: any
+        @Context() { req }: { req: { user: { id: string } } }
     ): Promise<GetAgencyResponse | null> {
-        const { req } = context;
         const admin = req.user?.id;
 
         if (!admin) {
@@ -151,5 +152,88 @@ export class AgencyResolver {
             this.logger.error(`Error updating markups:`, error);
             throw error;
         }
+    }
+
+    @Mutation(() => BlockAgencyResponse)
+    async blockAgency(@Args('input') input: BlockAgencyInput, @Context() context: any): Promise<BlockAgencyResponse> {
+        const { req } = context;
+        const adminRole = req.user?.role;
+
+        if (adminRole !== AdminRole.SUPERADMIN) {
+            throw new UnauthorizedException('Only super admin can block agencies.');
+        }
+
+        try {
+            await this.service.blockAgency(input.id, input.blockExpireTimestamp);
+            return {
+                success: true,
+                message: 'Agency blocked successfully',
+            };
+        } catch (error) {
+            this.logger.error('Error blocking agency:', error);
+            throw new InternalServerErrorException('Could not block agency');
+        }
+    }
+
+    @Mutation(() => UnblockAgencyResponse)
+    async unblockAgency(
+        @Args('input') input: UnblockAgencyInput,
+        @Context() context: any
+    ): Promise<UnblockAgencyResponse> {
+        const { req } = context;
+        const adminRole = req.user?.role;
+
+        if (adminRole !== AdminRole.SUPERADMIN) {
+            throw new UnauthorizedException('Only super admin can unblock agencies.');
+        }
+
+        try {
+            await this.service.unblockAgency(input.id);
+            return {
+                success: true,
+                message: 'Agency unblocked successfully',
+            };
+        } catch (error) {
+            this.logger.error('Error unblocking agency:', error);
+            throw new InternalServerErrorException('Could not unblock agency');
+        }
+    }
+
+    @Mutation(() => GetAgencyResponse)
+    @UseGuards(JwtAuthGuard)
+    async updateAgencyProfile(
+        @Context() { req }: { req: { user: { id: string } } },
+        @Args('input') input: UpdateAgencyProfileInput
+    ): Promise<GetAgencyResponse> {
+        const userId = req.user.id;
+
+        const res = await this.service.updateAgencyProfile(userId, input);
+        if (!res) {
+            this.logger.error(`Agency not found with id from token: ${userId}`);
+            throw new UnauthorizedException('Agency not found');
+        }
+
+        return {
+            success: true,
+            message: 'Agency updated successfully',
+            agency: res,
+        };
+    }
+
+    @Mutation(() => CommonResponse)
+    @UseGuards(JwtAuthGuard)
+    async deleteMyProfile(@Context() { req }: { req: { user: { id: string } } }): Promise<CommonResponse> {
+        const userId = req.user.id;
+
+        const success = await this.service.deleteMyProfile(userId);
+        if (!success) {
+            this.logger.error(`Agency not found with id from token: ${userId}`);
+            throw new UnauthorizedException('Agency not found');
+        }
+
+        return {
+            success: true,
+            message: 'Agency deleted successfully',
+        };
     }
 }

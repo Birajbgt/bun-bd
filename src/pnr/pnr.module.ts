@@ -7,9 +7,10 @@ import { PnrEntity } from '@/pnr/pnr.entity';
 import { PnrRepository } from '@/pnr/pnr.repository';
 import { PnrPassengerEntity } from '@/pnr-passenger/pnr-passenger.entity';
 import { CommonModule } from '@/common/common.module';
+import { AuthModule } from '@/auth/auth.module';
 
 @Module({
-    imports: [AdapterModule, TypeOrmModule.forFeature([PnrEntity, PnrPassengerEntity]), CommonModule],
+    imports: [AdapterModule, TypeOrmModule.forFeature([PnrEntity, PnrPassengerEntity]), CommonModule, AuthModule],
     providers: [PnrResolver, PnrService, PnrRepository],
 })
 export class PnrModule {}

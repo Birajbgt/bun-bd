@@ -1,15 +1,29 @@
 import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { ForbiddenException, InternalServerErrorException, Logger, UseGuards } from '@nestjs/common';
+import {
+    ForbiddenException,
+    InternalServerErrorException,
+    Logger,
+    UnauthorizedException,
+    UseGuards,
+} from '@nestjs/common';
 import { AgentService } from '@/agent/agent.service';
 import {
     CreateAgentRequest,
     CreateAgentResponse,
     GetAgentByIdResponse,
     GetAllAgentsResponse,
+    UpdateAgentProfileInput,
+    BlockAgentInput,
+    UnblockAgentInput,
+    BlockAgentResponse,
+    UnblockAgentResponse,
 } from '@/agent/agent.schema';
 import { AgentEntity } from '@/agent/agent.entity';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { AgencyEntity } from '@/agency/agency.entity';
+import { AdminRole } from '@/common/enum/admin.enum';
+import { CommonResponse } from '@/common/schemas/common.schema';
+import { UserRole } from '@/common/enum/user.enum';
 
 @Resolver()
 @UseGuards(JwtAuthGuard)
@@ -21,10 +35,9 @@ export class AgentResolver {
     @Mutation(() => CreateAgentResponse)
     async createAgent(
         @Args('input') input: CreateAgentRequest,
-        @Context() context: { req: any }
+        @Context() { req }: { req: { user: { id: string; role: string } } }
     ): Promise<CreateAgentResponse> {
         this.logger.log('Creating agent...');
-        const { req } = context;
         const role = req.user?.role;
 
         if (!role) {
@@ -53,9 +66,8 @@ export class AgentResolver {
     async getAllAgents(
         @Args('limit') limit: number,
         @Args('offset') offset: number,
-        @Context() context: { req: any }
+        @Context() { req }: { req: { user: { id: string; role: UserRole; email: string } } }
     ): Promise<GetAllAgentsResponse> {
-        const { req } = context;
         const role = req.user?.role;
         if (!role) {
             throw new InternalServerErrorException('User role not found in request');
@@ -92,27 +104,105 @@ export class AgentResolver {
             throw error;
         }
     }
+
     @Query(() => GetAgentByIdResponse)
     @UseGuards(JwtAuthGuard)
-    async getAgent(@Context() context: { req: any }): Promise<GetAgentByIdResponse> {
-        const { req } = context;
+    async getAgent(@Context() { req }: { req: { user: { id: string } } }): Promise<GetAgentByIdResponse> {
         const userId = req.user?.id;
         if (!userId) {
             throw new InternalServerErrorException('User id not found in request');
         }
+        const agent = await this.service.getAgentById(userId);
+        if (!agent) {
+            throw new InternalServerErrorException('Agent not found in request');
+        }
+        return {
+            success: true,
+            message: 'Agent fetched successfully',
+            agent: agent,
+        };
+    }
+
+    @Mutation(() => GetAgentByIdResponse)
+    @UseGuards(JwtAuthGuard)
+    async updateAgentProfile(
+        @Context() { req }: { req: { user: { id: string } } },
+        @Args('input') input: UpdateAgentProfileInput
+    ): Promise<GetAgentByIdResponse> {
+        const userId = req.user.id;
+
+        const res = await this.service.updateAgentProfile(userId, input);
+        if (!res) {
+            this.logger.error(`Agent not found with id from token: ${userId}`);
+            throw new UnauthorizedException('Agent not found');
+        }
+
+        return {
+            success: true,
+            message: 'Agent updated successfully',
+            agent: res,
+        };
+    }
+
+    @Mutation(() => CommonResponse)
+    @UseGuards(JwtAuthGuard)
+    async deleteMyProfile(@Context() { req }: { req: { user: { id: string } } }): Promise<CommonResponse> {
+        const userId = req.user.id;
+
+        const success = await this.service.deleteMyProfile(userId);
+        if (!success) {
+            this.logger.error(`Agent not found with id from token: ${userId}`);
+            throw new UnauthorizedException('Agent not found');
+        }
+
+        return {
+            success: true,
+            message: 'Agent deleted successfully',
+        };
+    }
+
+    @Mutation(() => BlockAgentResponse)
+    async blockAgent(@Args('input') input: BlockAgentInput, @Context() context: any): Promise<BlockAgentResponse> {
+        const { req } = context;
+        const adminRole = req.user?.role;
+
+        if (adminRole !== AdminRole.SUPERADMIN) {
+            throw new UnauthorizedException('Only super admin can block agents.');
+        }
+
         try {
-            const agent = await this.service.getAgentById(userId);
-            if (!agent) {
-                throw new InternalServerErrorException('Agent not found in request');
-            }
+            await this.service.blockAgent(input.id, input.blockExpireTimestamp);
             return {
                 success: true,
-                message: 'Agent fetched successfully',
-                agent: agent,
+                message: 'Agent blocked successfully',
             };
         } catch (error) {
-            this.logger.error('Error fetching agency by id:', error);
-            throw error;
+            this.logger.error('Error blocking agent:', error);
+            throw new InternalServerErrorException('Could not block agent');
+        }
+    }
+
+    @Mutation(() => UnblockAgentResponse)
+    async unblockAgent(
+        @Args('input') input: UnblockAgentInput,
+        @Context() context: any
+    ): Promise<UnblockAgentResponse> {
+        const { req } = context;
+        const adminRole = req.user?.role;
+
+        if (adminRole !== AdminRole.SUPERADMIN) {
+            throw new UnauthorizedException('Only super admin can unblock agents.');
+        }
+
+        try {
+            await this.service.unblockAgent(input.id);
+            return {
+                success: true,
+                message: 'Agent unblocked successfully',
+            };
+        } catch (error) {
+            this.logger.error('Error unblocking agent:', error);
+            throw new InternalServerErrorException('Could not unblock agent');
         }
     }
 }

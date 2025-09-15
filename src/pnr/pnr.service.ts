@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import {
+    AdminPnrResponseDto,
     AgencyPnrResponseDto,
     AgentPnrResponseDto,
     CreatePnrInput,
@@ -12,6 +13,7 @@ import { PnrRepository } from '@/pnr/pnr.repository';
 import { UserTokenPayload } from '@/common/utils/token.util';
 import { DataSource } from 'typeorm';
 import { Commission } from '@/commission/commission.entity';
+import { checkDuplicatePnr } from '@/common/utils/duplicate-data.util';
 
 @Injectable()
 export class PnrService {
@@ -24,6 +26,26 @@ export class PnrService {
     ) {}
 
     async Pnr(input: CreatePnrInput, decodedToken: UserTokenPayload): Promise<CreatePnrOutput> {
+        const { isDuplicate, duplicateId } = await checkDuplicatePnr(this.dataSource, {
+            passengers: input.passengers.map((p) => ({
+                firstName: p.firstName,
+                lastName: p.lastName,
+                dateOfBirth: new Date(p.dob).getTime(),
+                passportNumber: p.passportNumber,
+            })),
+            flights: input.segments.map((f) => ({
+                flightNumber: f.flightNumber,
+                departureAirport: f.origin,
+                arrivalAirport: f.destination,
+                departureTime: new Date(f.departureDateTime).getTime(),
+            })),
+
+        });
+
+
+        if (isDuplicate) {
+            throw new Error(`Duplicate PNR found: ${duplicateId}`);
+        }
         try {
             const pnrResponse = await this.sabrePnrAdapterService.createPnr(input, decodedToken);
             if (!pnrResponse.success) {
@@ -67,22 +89,20 @@ export class PnrService {
         return await this.pnrRepository.getPnrByNumber(input.PNR_Id, user);
     }
 
-    async PnrDetailByUser(user: any, limit: number, offset: number, filter: any): Promise<UserPnrResponseDto[]> {
-        return await this.pnrRepository.getAllPnrByUser(user, limit, offset,filter);
+    async PnrDetailByUser(user: any, limit: number, offset: number, filter: any) {
+        return await this.pnrRepository.getAllPnrByUser(user, limit, offset, filter);
     }
 
-    async PnrDetailsByAgent(user: any, limit: number, offset: number , filter: any): Promise<AgentPnrResponseDto[]> {
-        const res: AgentPnrResponseDto[] = await this.pnrRepository.getAllPnrByUser(user, limit, offset,filter);
-        return res;
+    async PnrDetailsByAgent(user: any, limit: number, offset: number, filter: any) {
+        return await this.pnrRepository.getAllPnrByUser(user, limit, offset, filter);
     }
 
-    async PnrDetailsByAgency(user: any, limit: number, offset: number, filter: any): Promise<AgencyPnrResponseDto[]> {
-        const res = await this.pnrRepository.getAllPnrByAgency(limit, offset, user, filter);
-        return res;
+    async PnrDetailsByAgency(user: any, limit: number, offset: number, filter: any) {
+        return await this.pnrRepository.getAllPnrByAgency(limit, offset, user, filter);
     }
 
     async PnrDetailsByAdmin(isAdmin: boolean, limit: number, offset: number, user: any, filter: any) {
-        const res = await this.pnrRepository.getAllPnr(limit, offset, isAdmin, user, filter);
+        const res= await this.pnrRepository.getAllPnr(limit, offset, isAdmin, user, filter);
         return res;
     }
 

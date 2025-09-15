@@ -49,6 +49,16 @@ export class AdminRepository {
         }
     }
 
+    async findAllIds(): Promise<{ id: string }[]> {
+        try {
+            const adminRepo = this.dataSource.getRepository(AdminEntity);
+            return await adminRepo.find({ select: ['id'] });
+        } catch (error) {
+            this.logger.error('Error fetching all admin ids:', error);
+            throw error;
+        }
+    }
+
     async getSubAdminById(id: string): Promise<AdminEntity | null> {
         try {
             const adminRepo = this.dataSource.getRepository(AdminEntity);
@@ -72,6 +82,7 @@ export class AdminRepository {
             throw error;
         }
     }
+
     async getAllAdminById(id: string): Promise<AdminEntity | null> {
         try {
             const adminRepo = this.dataSource.getRepository(AdminEntity);
@@ -238,6 +249,7 @@ export class AdminRepository {
             throw error;
         }
     }
+
     async adminMarkup(): Promise<AdminEntity | null> {
         const adminRepo = this.dataSource.getRepository(AdminEntity);
         const admin = await adminRepo.findOne({
@@ -250,5 +262,54 @@ export class AdminRepository {
             return null;
         }
         return admin;
+    }
+
+    async updateProfile(id: string, input: Partial<AdminEntity>): Promise<AdminEntity | null> {
+        try {
+            const adminRepo = this.dataSource.getRepository(AdminEntity);
+            const admin = await adminRepo.findOne({ where: { id } });
+            if (!admin) {
+                this.logger.warn(`Admin with ID ${id} not found`);
+                return null;
+            }
+            await adminRepo.update(id, input);
+            return admin;
+        } catch (error) {
+            this.logger.error(`Error updating profile for admin ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async deleteAdmin(id: string): Promise<boolean> {
+        try {
+            const adminRepo = this.dataSource.getRepository(AdminEntity);
+            const result = await adminRepo.delete(id);
+            const affected = result?.affected ?? 0;
+
+            return affected > 0;
+        } catch (error) {
+            this.logger.error(`Error deleting admin ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async blockAdmin(id: string, blockExpireTimestamp: number): Promise<void> {
+        try {
+            const adminRepo = this.dataSource.getRepository(AdminEntity);
+            await adminRepo.update(id, { isBlocked: true, blockExpireTimestamp });
+        } catch (error) {
+            this.logger.error(`Error blocking admin ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async unblockAdmin(id: string): Promise<void> {
+        try {
+            const adminRepo = this.dataSource.getRepository(AdminEntity);
+            await adminRepo.update(id, { isBlocked: false, blockExpireTimestamp: undefined });
+        } catch (error) {
+            this.logger.error(`Error unblocking admin ${id}:`, error);
+            throw error;
+        }
     }
 }

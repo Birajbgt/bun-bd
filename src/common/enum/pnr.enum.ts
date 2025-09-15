@@ -4,6 +4,10 @@ export enum ValidPnrRole {
     AGENT = 'AGENT',
     USER = 'USER',
 }
+export enum TtlUserRole {
+    USER = 'USER',
+    AGENCY = 'AGENCY',
+}
 
 export enum PnrStatus {
     ACTIVE = 'active',
@@ -38,6 +42,7 @@ export enum PassengerType {
 }
 
 registerEnumType(PnrStatus, { name: 'PnrStatus' });
+registerEnumType(TtlUserRole, { name: 'TtlUserRole' });
 registerEnumType(TripType, { name: 'TripType' });
 registerEnumType(MarkupType, { name: 'MarkupType' });
 registerEnumType(AssignedType, { name: 'AssignedType' });

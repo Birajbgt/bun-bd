@@ -25,6 +25,7 @@ export class RevalidateResolver {
             throw error;
         }
     }
+
     @Query(() => GroupedItineraryResponseDto)
     getRevalidateBody(
         @Args('input') input: RevalidateFlightId,

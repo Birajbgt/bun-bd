@@ -15,8 +15,9 @@ import { Transform, Type } from 'class-transformer';
 import { PassengerType, PnrStatus, TripType } from '@/common/enum/pnr.enum';
 import { WarningDto } from '@/pnr/dtos/sabre-pnr-response.dto';
 import { NoDuplicatePassengers } from '@/common/validator/passenger.validator';
-import { CommonResponse } from '@/common/schemas/common.schema';
+import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
 import { GraphQLJSONObject } from 'graphql-type-json';
+import { TicketResponse } from '@/ticket/ticket.schema';
 
 @InputType()
 export class PassengerInput {
@@ -125,6 +126,52 @@ export class ContactPerson {
     @Field()
     @IsString()
     phone: string;
+}
+
+@InputType()
+export class GuestUser {
+    @Field()
+    @IsString()
+    firstName: string;
+
+    @Field({ nullable: true })
+    @IsString()
+    @IsOptional()
+    middleName?: string;
+
+    @Field()
+    @IsString()
+    lastName: string;
+
+    @Field()
+    @IsEmail()
+    email: string;
+}
+@ObjectType()
+export class CreatorDto {
+    @Field()
+    id: string;
+    @Field()
+    firstName: string;
+    @Field()
+    lastName: string;
+    @Field({ nullable: true })
+    middleName: string;
+    @Field({ nullable: true })
+    agencyId: string;
+    @Field({ nullable: true })
+    agencyName: string;
+}
+@ObjectType()
+export class UserCreatorDto {
+    @Field()
+    id: string;
+    @Field()
+    firstName: string;
+    @Field()
+    lastName: string;
+    @Field({ nullable: true })
+    middleName: string;
 }
 
 @ObjectType()
@@ -289,6 +336,9 @@ export class AdminPriceDto {
     agencyMarkupPrice: string;
 
     @Field()
+    pnrPrice: number;
+
+    @Field()
     discount: string;
 
     @Field()
@@ -350,6 +400,11 @@ export class UserPnrResponseDto {
 
     @Field(() => GraphQLJSONObject)
     baggageDetails: { [key: string]: { checkInBaggage: string; cabinBaggage: string } };
+    @Field(() => UserCreatorDto)
+    creator: UserCreatorDto;
+
+    @Field(() => [TicketResponse], { nullable: true })
+    tickets: TicketResponse[];
 }
 
 @ObjectType()
@@ -394,6 +449,12 @@ export class AgentPnrResponseDto {
     baggageDetails: { [key: string]: { checkInBaggage: string; cabinBaggage: string } };
     @Field(() => [Taxes])
     taxes: Taxes[];
+
+    @Field(() => CreatorDto)
+    creator: CreatorDto;
+
+    @Field(() => [TicketResponse], { nullable: true })
+    tickets: TicketResponse[];
 }
 
 @ObjectType()
@@ -470,19 +531,19 @@ export class CalculationDto {
 }
 
 @ObjectType()
-export class PnrResponseOutput extends CommonResponse {
+export class PnrResponseOutput extends PaginationResponse {
     @Field(() => [UserPnrResponseDto])
     pnr?: UserPnrResponseDto[];
 }
 
 @ObjectType()
-export class AgentPnrResponseOutput extends CommonResponse {
+export class AgentPnrResponseOutput extends PaginationResponse {
     @Field(() => [AgentPnrResponseDto])
     pnr?: AgentPnrResponseDto[];
 }
 
 @ObjectType()
-export class AgencyPnrResponseOutput extends CommonResponse {
+export class AgencyPnrResponseOutput extends PaginationResponse {
     @Field(() => [AgencyPnrResponseDto])
     pnr?: AgencyPnrResponseDto[];
 }
@@ -529,10 +590,21 @@ export class AgencyPnrResponseDto {
     baggageDetails: { [key: string]: { checkInBaggage: string; cabinBaggage: string } };
     @Field(() => [Taxes])
     taxes: Taxes[];
+
+    @Field(() => CreatorDto)
+    creator: CreatorDto;
+
+    @Field(() => [TicketResponse], { nullable: true })
+    tickets: TicketResponse[];
 }
 
 @ObjectType()
-export class AdminPnrResponseOutput extends CommonResponse {
+export class AdminPnrResponseOutput extends PaginationResponse {
+    @Field(() => [AdminPnrResponseDto])
+    pnr?: AdminPnrResponseDto[];
+}
+@ObjectType()
+export class AdminPnrResponseOutputById extends CommonResponse {
     @Field(() => [AdminPnrResponseDto])
     pnr?: AdminPnrResponseDto[];
 }
@@ -579,6 +651,12 @@ export class AdminPnrResponseDto {
     baggageDetails: { [key: string]: { checkInBaggage: string; cabinBaggage: string } };
     @Field(() => [AdminTaxes])
     taxes: AdminTaxes[];
+
+    @Field(() => CreatorDto)
+    creator: CreatorDto;
+
+    @Field(() => [TicketResponse], { nullable: true })
+    tickets: TicketResponse[];
 }
 
 @ObjectType()
