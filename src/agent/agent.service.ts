@@ -1,9 +1,9 @@
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
-import { plainToInstance } from 'class-transformer';
+import { plainToClass, plainToInstance } from 'class-transformer';
 import { AgentRepository } from '@/agent/agent.repository';
 import { AgentEntity } from '@/agent/agent.entity';
-import { CreateAgentRequest } from '@/agent/agent.schema';
+import { CreateAgentRequest, UpdateAgentProfileInput } from '@/agent/agent.schema';
 import { UserRole } from '@/common/enum/user.enum';
 import { UserTokenPayload } from '@/common/utils/token.util';
 
@@ -16,8 +16,7 @@ export class AgentService {
         private readonly bcryptUtil: BcryptUtil
     ) {}
 
-    async createAgent(input: CreateAgentRequest, agency: any): Promise<string> {
-        const agencyId = agency;
+    async createAgent(input: CreateAgentRequest, agencyId: string): Promise<string> {
         try {
             const hashedPassword = await this.bcryptUtil.hashPassword(input.password);
             const agency = plainToInstance(AgentEntity, {
@@ -72,7 +71,10 @@ export class AgentService {
 
     async getAgentIdAndPasswordHashByEmail(
         email: string
-    ): Promise<Pick<AgentEntity, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
+    ): Promise<Pick<
+        AgentEntity,
+        'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email' | 'isBlocked' | 'blockExpireTimestamp'
+    > | null> {
         try {
             const agent = await this.repo.getAgentIdAndPasswordHashByEmail(email);
             if (!agent) {
@@ -106,5 +108,42 @@ export class AgentService {
 
     async updateAgentPassword(userId: string, hashedPassword: string): Promise<void> {
         await this.repo.updatePassword(userId, hashedPassword);
+    }
+
+    async updateAgentProfile(id: string, input: UpdateAgentProfileInput): Promise<AgentEntity | null> {
+        try {
+            const newProfile: Partial<AgentEntity> = plainToClass(AgentEntity, input);
+            return await this.repo.updateProfile(id, newProfile);
+        } catch (error) {
+            this.logger.error(`Error updating profile for agent ${id}:`, error);
+            throw new InternalServerErrorException('Failed to update profile');
+        }
+    }
+
+    async deleteMyProfile(id: string): Promise<boolean> {
+        try {
+            return await this.repo.deleteAgent(id);
+        } catch (error) {
+            this.logger.error(`Error deleting agent ${id}:`, error);
+            throw new InternalServerErrorException('Failed to delete profile');
+        }
+    }
+
+    async blockAgent(id: string, blockExpireTimestamp: number): Promise<void> {
+        try {
+            await this.repo.blockAgent(id, blockExpireTimestamp);
+        } catch (error) {
+            this.logger.error(`Error blocking agent ${id}:`, error);
+            throw new InternalServerErrorException('Failed to block agent');
+        }
+    }
+
+    async unblockAgent(id: string): Promise<void> {
+        try {
+            await this.repo.unblockAgent(id);
+        } catch (error) {
+            this.logger.error(`Error unblocking agent ${id}:`, error);
+            throw new InternalServerErrorException('Failed to unblock agent');
+        }
     }
 }

@@ -9,8 +9,12 @@ export class UserRepository {
     constructor(private readonly dataSource: DataSource) {}
 
     async createUser(data: Partial<UserEntity>): Promise<UserEntity> {
+        const userRepo = this.dataSource.getRepository(UserEntity);
+        const ifExists = await userRepo.findOne({ where: { email: data.email } });
+        if (ifExists) {
+            throw new Error('User with this email already exists');
+        }
         try {
-            const userRepo = this.dataSource.getRepository(UserEntity);
             const user = userRepo.create(data);
             return await userRepo.save(user);
         } catch (error) {
@@ -38,6 +42,8 @@ export class UserRepository {
                     'address',
                     'dateOfBirth',
                     'gender',
+                    'travelDocument',
+                    'travelDocumentExpireTimestamp',
                     'createdAt',
                 ],
             });
@@ -76,6 +82,8 @@ export class UserRepository {
                     'address',
                     'dateOfBirth',
                     'gender',
+                    'travelDocument',
+                    'travelDocumentExpireTimestamp',
                     'createdAt',
                 ],
             });
@@ -104,7 +112,10 @@ export class UserRepository {
 
     async getUserIdAndHashedPasswordByEmail(
         email: string
-    ): Promise<Pick<UserEntity, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
+    ): Promise<Pick<
+        UserEntity,
+        'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email' | 'isBlocked' | 'blockExpireTimestamp'
+    > | null> {
         try {
             const userRepo = this.dataSource.getRepository(UserEntity);
             const user = await userRepo.findOne({
@@ -121,6 +132,7 @@ export class UserRepository {
             throw error;
         }
     }
+
     async findByEmail(email: string): Promise<UserEntity | null> {
         try {
             const userRepo = this.dataSource.getRepository(UserEntity);
@@ -133,6 +145,7 @@ export class UserRepository {
             throw error;
         }
     }
+
     async updatePassword(id: string, newPassword: string): Promise<UserEntity | null> {
         try {
             const userRepo = this.dataSource.getRepository(UserEntity);
@@ -149,6 +162,55 @@ export class UserRepository {
             return user;
         } catch (error) {
             this.logger.error(`Error updating password for admin ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async updateProfile(id: string, input: Partial<UserEntity>): Promise<UserEntity | null> {
+        try {
+            const userRepo = this.dataSource.getRepository(UserEntity);
+            const user = await userRepo.findOne({ where: { id } });
+            if (!user) {
+                this.logger.warn(`User with ID ${id} not found`);
+                return null;
+            }
+            await userRepo.update(id, input);
+            return user;
+        } catch (error) {
+            this.logger.error(`Error updating profile for user ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async deleteUser(id: string): Promise<boolean> {
+        try {
+            const userRepo = this.dataSource.getRepository(UserEntity);
+            const result = await userRepo.delete(id);
+            const affected = result?.affected ?? 0;
+
+            return affected > 0;
+        } catch (error) {
+            this.logger.error(`Error deleting user ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async blockUser(id: string, blockExpireTimestamp: number): Promise<void> {
+        try {
+            const userRepo = this.dataSource.getRepository(UserEntity);
+            await userRepo.update(id, { isBlocked: true, blockExpireTimestamp });
+        } catch (error) {
+            this.logger.error(`Error blocking user ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async unblockUser(id: string): Promise<void> {
+        try {
+            const userRepo = this.dataSource.getRepository(UserEntity);
+            await userRepo.update(id, { isBlocked: false, blockExpireTimestamp: undefined });
+        } catch (error) {
+            this.logger.error(`Error unblocking user ${id}:`, error);
             throw error;
         }
     }

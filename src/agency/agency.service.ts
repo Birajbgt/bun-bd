@@ -5,10 +5,11 @@ import {
     CreateAgencyRequest,
     UpdateAgencyMarkupInput,
     UpdateAgencyMarkupLimitInput,
+    UpdateAgencyProfileInput,
 } from '@/agency/agency.schema';
 import { AgencyRepository } from '@/agency/agency.repository';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
-import { plainToInstance } from 'class-transformer';
+import { plainToClass, plainToInstance } from 'class-transformer';
 import { AdminRepository } from '@/admin/admin.repository';
 
 @Injectable()
@@ -38,6 +39,7 @@ export class AgencyService {
     async getAllAgencies(limit: number, offset: number): Promise<{ agency: any; total: number }> {
         try {
             const [agencies, total] = await this.repo.getAllAgencies(limit, offset);
+            this.logger.log(`agencies ${agencies}`);
             return { agency: agencies, total };
         } catch (error) {
             this.logger.error('Error fetching agencies:', error);
@@ -61,7 +63,10 @@ export class AgencyService {
 
     async getAgencyIdAndHashedPasswordByEmail(
         email: string
-    ): Promise<Pick<AgencyEntity, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
+    ): Promise<Pick<
+        AgencyEntity,
+        'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email' | 'isBlocked' | 'blockExpireTimestamp'
+    > | null> {
         try {
             const agency = await this.repo.getAgencyIdAndHashedPasswordByEmail(email);
             if (!agency) {
@@ -90,13 +95,13 @@ export class AgencyService {
             throw new InternalServerErrorException('agency not found');
         }
 
-        if (agency.MarkupLimit === undefined || agency.MarkupLimit === null) {
+        if (agency.markupLimit === undefined || agency.markupLimit === null) {
             throw new InternalServerErrorException('Agency MarkupLimit not set');
         }
         // Check that the new markup does not exceed the limit
-        if (input.MarkupValue !== undefined && input.MarkupValue > agency.MarkupLimit) {
+        if (input.MarkupValue !== undefined && input.MarkupValue > agency.markupLimit) {
             throw new InternalServerErrorException(
-                `Markup value (${input.MarkupValue}) exceeds agency limit (${agency.MarkupLimit})`
+                `Markup value (${input.MarkupValue}) exceeds agency limit (${agency.markupLimit})`
             );
         }
 
@@ -115,6 +120,7 @@ export class AgencyService {
 
         return await this.repo.updateMarkupLimit(input.agencyId, input.MarkupValue);
     }
+
     async findAllIds(): Promise<{ id: string }[]> {
         try {
             return await this.repo.findAllIds();
@@ -126,5 +132,42 @@ export class AgencyService {
 
     async updateAgencyPassword(userId: string, hashedPassword: string): Promise<void> {
         await this.repo.updatePassword(userId, hashedPassword);
+    }
+
+    async updateAgencyProfile(id: string, input: UpdateAgencyProfileInput): Promise<AgencyEntity | null> {
+        try {
+            const newProfile: Partial<AgencyEntity> = plainToClass(AgencyEntity, input);
+            return await this.repo.updateProfile(id, newProfile);
+        } catch (error) {
+            this.logger.error(`Error updating profile for agency ${id}:`, error);
+            throw new InternalServerErrorException('Failed to update profile');
+        }
+    }
+
+    async deleteMyProfile(id: string): Promise<boolean> {
+        try {
+            return await this.repo.deleteAgency(id);
+        } catch (error) {
+            this.logger.error(`Error deleting agency ${id}:`, error);
+            throw new InternalServerErrorException('Failed to delete profile');
+        }
+    }
+
+    async blockAgency(id: string, blockExpireTimestamp: number): Promise<void> {
+        try {
+            await this.repo.blockAgency(id, blockExpireTimestamp);
+        } catch (error) {
+            this.logger.error(`Error blocking agency ${id}:`, error);
+            throw new InternalServerErrorException('Failed to block agency');
+        }
+    }
+
+    async unblockAgency(id: string): Promise<void> {
+        try {
+            await this.repo.unblockAgency(id);
+        } catch (error) {
+            this.logger.error(`Error unblocking agency ${id}:`, error);
+            throw new InternalServerErrorException('Failed to unblock agency');
+        }
     }
 }

@@ -25,10 +25,9 @@ export class NotificationResolver {
     @Mutation(() => CommonResponse)
     async sendTestPing(
         @Args('input') input: CreateNotificationInput,
-        @Context() context: ExecutionContext
+        @Context() context: { req: { user: UserTokenPayload } }
     ): Promise<CommonResponse> {
-        const gqlContext = GqlExecutionContext.create(context);
-        const user = gqlContext.getContext().req.user as UserTokenPayload;
+        const user = context.req.user;
 
         const testNotificationInput: CreateNotificationInput = {
             ...input,
@@ -47,17 +46,18 @@ export class NotificationResolver {
     @Query(() => PaginatedNotificationResponse)
     @UseGuards(JwtAuthGuard)
     async getMyNotifications(
-        @Context() context: ExecutionContext,
+        @Context() context: { req: { user: UserTokenPayload } },
         @Args('pagination') pagination: PaginationRequest
     ): Promise<PaginatedNotificationResponse> {
-        const gqlContext = GqlExecutionContext.create(context);
-        const user = gqlContext.getContext().req.user as UserTokenPayload;
+        const user = context.req.user;
+
         const [data, total] = await this.notificationService.getMyNotifications(
             user.id,
             user.role,
             pagination.limit,
             pagination.offset
         );
+
         return {
             success: true,
             message: 'Notifications fetched successfully.',

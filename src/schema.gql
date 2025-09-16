@@ -5,6 +5,7 @@
 type AdminEntity {
   address: String
   agencyMarkupValue: Float
+  blockExpireTimestamp: Float
   createdAt: Float!
   dateOfBirth: Float
   email: String
@@ -35,15 +36,68 @@ type AdminMarkupResponse {
   success: Boolean!
 }
 
+type AdminPnrResponseDto {
+  baggageDetails: JSONObject!
+  bookedById: String!
+  bookedByType: String!
+  contactDetails: ContactDetailsDto!
+  createdAt: String!
+  creator: CreatorDto!
+  flights: [FlightDto!]!
+  isPaid: Boolean!
+  passengers: [PassengerDto!]!
+  pnrNumber: String!
+  price: AdminPriceDto
+  status: String!
+  taxes: [AdminTaxes!]!
+  tickets: [TicketResponse!]
+  tripType: String!
+  updatedAt: String!
+}
+
+type AdminPnrResponseOutput {
+  errorCode: String
+  message: String!
+  pnr: [AdminPnrResponseDto!]!
+  success: Boolean!
+  total: Float!
+}
+
+type AdminPnrResponseOutputById {
+  errorCode: String
+  message: String!
+  pnr: [AdminPnrResponseDto!]!
+  success: Boolean!
+}
+
+type AdminPriceDto {
+  adminMarkupPrice: String!
+  agencyMarkupPrice: String!
+  bookingPrice: String!
+  currency: String!
+  discount: String!
+  pnrPrice: Float!
+}
+
 enum AdminRole {
   SUBADMIN
   SUPERADMIN
 }
 
+type AdminTaxes {
+  PassengerQuantity: String!
+  PassengerType: String!
+  Tax: TaxDto!
+  TaxBreakdownCode: [TaxBreakdownCodeDto!]!
+  TotalFare: TotalFareDto!
+  calculations: CalculationDto!
+  totalAdminMarkupForThisPaxType: Float!
+  totalAgencyMarkupForThisPaxType: Float!
+}
+
 type AgencyEntity {
-  MarkupLimit: Float
-  MarkupValue: Float
   address: String
+  blockExpireTimestamp: Float
   contactPersonName: String!
   contactPersonNumber: String!
   createdAt: Float!
@@ -55,6 +109,8 @@ type AgencyEntity {
   isEmailVerified: Boolean
   isPhoneVerified: Boolean
   licenseNumber: String
+  markupLimit: Float
+  markupValue: Float
   name: String!
   nationality: String
   phone: String
@@ -63,12 +119,44 @@ type AgencyEntity {
   twoFactorEnabled: Boolean
 }
 
+type AgencyPnrResponseDto {
+  baggageDetails: JSONObject!
+  bookedById: String!
+  bookedByType: String!
+  contactDetails: ContactDetailsDto!
+  createdAt: String!
+  creator: CreatorDto!
+  flights: [FlightDto!]!
+  isPaid: Boolean!
+  passengers: [PassengerDto!]!
+  pnrNumber: String!
+  price: AgencyPriceDto!
+  status: String!
+  taxes: [Taxes!]!
+  tickets: [TicketResponse!]
+  tripType: String!
+  updatedAt: String!
+}
+
+type AgencyPnrResponseOutput {
+  errorCode: String
+  message: String!
+  pnr: [AgencyPnrResponseDto!]!
+  success: Boolean!
+  total: Float!
+}
+
+type AgencyPriceDto {
+  agencyMarkupPrice: String!
+  bookingPrice: String!
+  currency: String!
+}
+
 type AgencyWithAgent {
-  MarkupLimit: Float
-  MarkupValue: Float
   address: String
   agentCount: Float!
   agents: [AgentEntity!]!
+  blockExpireTimestamp: Float
   contactPersonName: String!
   contactPersonNumber: String!
   createdAt: Float!
@@ -80,19 +168,21 @@ type AgencyWithAgent {
   isEmailVerified: Boolean
   isPhoneVerified: Boolean
   licenseNumber: String
+  markupLimit: Float
+  markupValue: Float
   name: String!
   nationality: String
   phone: String
   secondaryEmail: String
   secondaryPhone: String
+  ttlTime: Float
   twoFactorEnabled: Boolean
 }
 
 type AgencyWithAgentCount {
-  MarkupLimit: Float
-  MarkupValue: Float
   address: String
   agentCount: Float!
+  blockExpireTimestamp: Float
   contactPersonName: String!
   contactPersonNumber: String!
   createdAt: Float!
@@ -104,17 +194,21 @@ type AgencyWithAgentCount {
   isEmailVerified: Boolean
   isPhoneVerified: Boolean
   licenseNumber: String
+  markupLimit: Float
+  markupValue: Float
   name: String!
   nationality: String
   phone: String
   secondaryEmail: String
   secondaryPhone: String
+  ttlTime: Float
   twoFactorEnabled: Boolean
 }
 
 type AgentEntity {
   address: String
   agencyId: String
+  blockExpireTimestamp: Float
   createdAt: Float!
   dateOfBirth: Float
   email: String
@@ -131,6 +225,33 @@ type AgentEntity {
   secondaryEmail: String
   secondaryPhone: String
   twoFactorEnabled: Boolean
+}
+
+type AgentPnrResponseDto {
+  baggageDetails: JSONObject!
+  bookedById: String!
+  bookedByType: String!
+  contactDetails: ContactDetailsDto!
+  createdAt: String!
+  creator: CreatorDto!
+  flights: [FlightDto!]!
+  isPaid: Boolean!
+  passengers: [PassengerDto!]!
+  pnrNumber: String!
+  price: PriceDto!
+  status: String!
+  taxes: [Taxes!]!
+  tickets: [TicketResponse!]
+  tripType: String!
+  updatedAt: String!
+}
+
+type AgentPnrResponseOutput {
+  errorCode: String
+  message: String!
+  pnr: [AgentPnrResponseDto!]!
+  success: Boolean!
+  total: Float!
 }
 
 type Airlines {
@@ -156,22 +277,15 @@ type BFMResponse {
   hashKey: String
 }
 
-type BaggageDetailInnerDto {
-  baggageData: [String!]!
-}
-
-type BaggageDetailsDto {
-  createdAt: String!
-  detail: BaggageDetailInnerDto!
-  pnrId: String!
-  updatedAt: String!
-}
-
 type BaggageInfoDto {
   airlineCode: String!
   provisionType: String!
   unit: String!
   weight: Float
+}
+
+type BaseFareDto {
+  Amount: String!
 }
 
 input BfmFilterInput {
@@ -191,6 +305,65 @@ input BfmRequestInput {
   labour: Float = 0
   segments: [SegmentInput!]!
   student: Float = 0
+}
+
+input BlockAdminInput {
+  blockExpireTimestamp: Float!
+  id: String!
+}
+
+type BlockAdminResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+input BlockAgencyInput {
+  blockExpireTimestamp: Float!
+  id: String!
+}
+
+type BlockAgencyResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+input BlockAgentInput {
+  blockExpireTimestamp: Float!
+  id: String!
+}
+
+type BlockAgentResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+input BlockUserInput {
+  blockExpireTimestamp: Float!
+  id: String!
+}
+
+type BlockUserResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+type CalculationDto {
+  perPassengerTotal: Int!
+  perPassengerTotalWithMarkup: Int!
+}
+
+input ChangePasswordRequest {
+  newPassword: String!
+  oldPassword: String!
+}
+
+type ChangePasswordResponse {
+  message: String!
+  success: Boolean!
 }
 
 type Commission {
@@ -233,14 +406,11 @@ type ConnectIpsTransactionPayload {
 }
 
 type ContactDetailsDto {
-  createdAt: String!
   email: String!
   firstName: String!
   lastName: String!
   middleName: String
   phone: String!
-  pnrId: String!
-  updatedAt: String!
 }
 
 input ContactPerson {
@@ -348,6 +518,12 @@ type CreateSubAdminResponse {
   success: Boolean!
 }
 
+input CreateTtlInput {
+  agencyId: String
+  assignedTo: TtlUserRole!
+  timeLimit: Float!
+}
+
 input CreateUserInput {
   email: String!
   firstName: String!
@@ -361,6 +537,15 @@ type CreateUserResponse {
   id: String!
   message: String!
   success: Boolean!
+}
+
+type CreatorDto {
+  agencyId: String
+  agencyName: String
+  firstName: String!
+  id: String!
+  lastName: String!
+  middleName: String
 }
 
 type Discount {
@@ -378,11 +563,23 @@ type DiscountsUpdate {
   id: String!
 }
 
+type EquivFareDto {
+  Amount: String!
+}
+
 type FareDetailDto {
   baseFare: Float!
   currency: String!
   taxFare: Float!
   totalFare: Float!
+}
+
+input Filter {
+  createdAt: Float
+  departureDate: Float
+  paymentStatus: Boolean
+  pnrId: String
+  status: PnrStatus
 }
 
 input FlightDetailsDto {
@@ -403,7 +600,6 @@ type FlightDto {
   arrivalTime: String!
   bookingClass: String!
   cabinClass: String!
-  createdAt: String!
   departureAirport: String!
   departureTerminal: String!
   departureTime: String!
@@ -411,7 +607,6 @@ type FlightDto {
   duration: String!
   flightNumber: String!
   mealCode: String!
-  pnrId: String!
 }
 
 type GetAgencyByIdResponse {
@@ -453,6 +648,14 @@ type GetAllCommissionsResponse {
 
 type GetAllDiscountsResponse {
   discounts: [DiscountsUpdate!]!
+  errorCode: String
+  message: String!
+  success: Boolean!
+  total: Float!
+}
+
+type GetAllSubAdminsResponse {
+  admins: [AdminEntity!]!
   errorCode: String
   message: String!
   success: Boolean!
@@ -514,6 +717,13 @@ type GroupedItineraryResponseDto {
   statistics: Float!
 }
 
+input GuestUser {
+  email: String!
+  firstName: String!
+  lastName: String!
+  middleName: String
+}
+
 input InitiateConnectIpsPaymentInput {
   amount: Float!
   contextId: String!
@@ -546,6 +756,11 @@ The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://
 """
 scalar JSON
 
+"""
+The `JSONObject` scalar type represents JSON objects as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf).
+"""
+scalar JSONObject
+
 type LegDescriptionDto {
   ArrivalLocation: String!
   DepartureDate: String!
@@ -574,15 +789,24 @@ type MessageDto {
 }
 
 type Mutation {
+  blockAdmin(input: BlockAdminInput!): BlockAdminResponse!
+  blockAgency(input: BlockAgencyInput!): BlockAgencyResponse!
+  blockAgent(input: BlockAgentInput!): BlockAgentResponse!
+  blockUser(input: BlockUserInput!): BlockUserResponse!
+  changePassword(input: ChangePasswordRequest!): ChangePasswordResponse!
   clearAllNotifications: CommonResponse!
   createAgency(input: CreateAgencyRequest!): CreateAgencyResponse!
   createAgent(input: CreateAgentRequest!): CreateAgentResponse!
   createCommission(input: CreateCommissionRequest!): CreateCommissionResponse!
   createDiscount(input: CreateDiscountRequest!): CreateDiscountResponse!
+  createGuest(input: GuestUser!): LoginResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
+  createTtl(input: CreateTtlInput!): TtlOutputResponse!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
+  deleteMyProfile: CommonResponse!
   deleteNotification(id: String!): CommonResponse!
   deletePnr(input: Ticket!): String!
+  deleteTtl(id: String!): Boolean!
   enableTwoFactorAuth(input: TwoFactorAuthInput!): CommonResponse!
   getAirTicket(input: Ticket!): JSON!
   getSabrePnrBody(input: CreatePnrInput!): JSON!
@@ -595,10 +819,18 @@ type Mutation {
   refreshToken(input: RefreshTokenInput!): LoginResponse!
   resetPassword(input: ValidateForgotPasswordRequest!): String!
   sendTestPing(input: CreateNotificationInput!): CommonResponse!
+  unblockAdmin(input: UnblockAdminInput!): UnblockAdminResponse!
+  unblockAgency(input: UnblockAgencyInput!): UnblockAgencyResponse!
+  unblockAgent(input: UnblockAgentInput!): UnblockAgentResponse!
+  unblockUser(input: UnblockUserInput!): UnblockUserResponse!
   updateAdminMarkup(input: UpdateAdminMarkupInput!): CommonResponse!
+  updateAdminProfile(input: UpdateAdminProfileInput!): GetSubAdminByIdResponse!
   updateAgencyLimitMarkup(input: UpdateAgencyMarkupLimitInput!): GetAgencyResponse!
   updateAgencyMarkup(input: UpdateAgencyMarkupInput!): GetAgencyResponse!
+  updateAgencyProfile(input: UpdateAgencyProfileInput!): GetAgencyResponse!
+  updateAgentProfile(input: UpdateAgentProfileInput!): GetAgentByIdResponse!
   updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
+  updateUserProfile(input: UpdateUserProfileInput!): GetUserByIdResponse!
   validateConnectIpsPayment(input: ValidateConnectIpsPaymentInput!): ValidateConnectIpsPaymentResponse!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
 }
@@ -641,7 +873,6 @@ input PaginationRequest {
 }
 
 type PassengerDto {
-  createdAt: String!
   dateOfBirth: String!
   firstName: String!
   gender: String!
@@ -651,8 +882,6 @@ type PassengerDto {
   passengerType: String!
   passportExpire: String!
   passportNumber: String!
-  pnrId: String!
-  updatedAt: String!
 }
 
 type PassengerInfoDto {
@@ -691,27 +920,12 @@ enum PassengerType {
   STU
 }
 
-type PnrResponseDto {
-  baggageDetails: [BaggageDetailsDto!]!
-  bookedById: String!
-  bookedByType: String!
-  contactDetails: ContactDetailsDto!
-  createdAt: String!
-  flights: [FlightDto!]!
-  isPaid: Boolean!
-  passengers: [PassengerDto!]!
-  pnrNumber: String!
-  price: PriceDto!
-  status: String!
-  tripType: String!
-  updatedAt: String!
-}
-
 type PnrResponseOutput {
   errorCode: String
   message: String!
-  pnr: [PnrResponseDto!]!
+  pnr: [UserPnrResponseDto!]!
   success: Boolean!
+  total: Float!
 }
 
 input PnrSegmentInput {
@@ -725,51 +939,55 @@ input PnrSegmentInput {
   origin: String!
 }
 
+enum PnrStatus {
+  ACTIVE
+  BOOKED
+  CANCELLED
+  COMPLETED
+  PENDING
+}
+
 input Price {
   amount: Float!
   currency: String!
 }
 
 type PriceDto {
-  adminMarkupPrice: String!
-  agencyMarkupPrice: String!
   bookingPrice: String!
-  createdAt: String!
   currency: String!
-  discount: String!
-  pnrId: String!
-  pnrPrice: String!
-  updatedAt: String!
 }
 
 type Query {
   getAdmin: GetSubAdminByIdResponse!
   getAdminMarkup: AdminMarkupResponse!
+  getAdminPNRDetail(filter: Filter, limit: Float!, offset: Float!): AdminPnrResponseOutput!
   getAgency: GetAgencyByIdResponse!
   getAgencyById(id: String!): GetAgencyByIdResponse!
+  getAgencyPNRDetail(filter: Filter, limit: Float!, offset: Float!): AgencyPnrResponseOutput!
   getAgent: GetAgentByIdResponse!
   getAgentById(id: String!): AgencyEntity!
+  getAgentPNRDetail(filter: Filter, limit: Float!, offset: Float!): AgentPnrResponseOutput!
   getAirports(input: AirportInputDto!): PaginatedAirportsDto!
   getAllAgencies(limit: Float!, offset: Float!): GetAllAgenciesResponse!
   getAllAgents(limit: Float!, offset: Float!): [AgentEntity!]!
   getAllCommissions(limit: Float, offset: Float): GetAllCommissionsResponse!
   getAllDiscounts(limit: Float, offset: Float): GetAllDiscountsResponse!
-  getAllSubAdmins(limit: Float!, offset: Float!): [AdminEntity!]!
+  getAllSubAdmins(limit: Float!, offset: Float!): GetAllSubAdminsResponse!
   getAllUsers(limit: Float!, offset: Float!): GetAllUsersResponse!
   getCommissionById(id: String!): GetCommissionByIdResponse!
   getDiscountById(id: String!): GetDiscountByIdResponse!
   getMyNotifications(pagination: PaginationRequest!): PaginatedNotificationResponse!
-  getPNRDetail(limit: Float!, offset: Float!): PnrResponseOutput!
-  getPNRDetails: JSON!
-  getPNRDetailsByPnrId(input: Ticket!): JSON!
+  getPNRDetailsByPnrId(input: Ticket!): AdminPnrResponseOutputById!
   getPnrRetrievalBody(input: Ticket!): JSON!
   getRevalidateBody(input: RevalidateFlightId!): GroupedItineraryResponseDto!
   getSabreRevalidateBody(input: RevalidateDto!): GroupedItineraryResponseDto!
   getSubAdminById(id: String!): GetSubAdminByIdResponse!
   getTicketDetails(input: Ticket!): JSON!
+  getTtl(agencyId: String, assignedTo: String, id: String): TtlOutputResponse!
   getUnreadCount: UnreadCountResponse!
   getUser: GetUserByIdResponse!
   getUserById(id: String!): GetUserByIdResponse!
+  getUserPNRDetail(filter: Filter, limit: Float!, offset: Float!): PnrResponseOutput!
   searchFlights(input: BfmRequestInput!): BFMResponse!
 }
 
@@ -850,8 +1068,43 @@ type Subscription {
   notificationAdded: NotificationEntity!
 }
 
+type TaxBreakdownCodeDto {
+  TaxPaid: Boolean!
+  content: String!
+}
+
+type TaxDto {
+  Amount: String!
+  TaxCode: String
+}
+
+type Taxes {
+  PassengerQuantity: String!
+  PassengerType: String!
+  Tax: TaxDto!
+  TaxBreakdownCode: [TaxBreakdownCodeDto!]!
+}
+
 input Ticket {
   PNR_Id: String!
+}
+
+type TicketResponse {
+  firstName: String!
+  lastName: String!
+  middleName: String
+  ticketNumber: String!
+}
+
+type TotalFareAmountDto {
+  Amount: String!
+}
+
+type TotalFareDto {
+  BaseFare: BaseFareDto!
+  EquivFare: EquivFareDto!
+  Taxes: Taxes!
+  TotalFare: TotalFareAmountDto!
 }
 
 enum TransactionType {
@@ -870,10 +1123,68 @@ enum TripType {
   ROUND_TRIP
 }
 
+type TtlOutput {
+  agencyId: String
+  assignedTo: TtlUserRole!
+  timeLimit: Float!
+}
+
+type TtlOutputResponse {
+  data: TtlOutput!
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+enum TtlUserRole {
+  AGENCY
+  USER
+}
+
 input TwoFactorAuthInput {
   email: String!
   enable: Boolean!
   role: UserRole!
+}
+
+input UnblockAdminInput {
+  id: String!
+}
+
+type UnblockAdminResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+input UnblockAgencyInput {
+  id: String!
+}
+
+type UnblockAgencyResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+input UnblockAgentInput {
+  id: String!
+}
+
+type UnblockAgentResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+input UnblockUserInput {
+  id: String!
+}
+
+type UnblockUserResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
 }
 
 type UnreadCountResponse {
@@ -888,6 +1199,15 @@ input UpdateAdminMarkupInput {
   userMarkupValue: Float
 }
 
+input UpdateAdminProfileInput {
+  address: String
+  dateOfBirth: Float
+  gender: UserGender
+  name: String
+  nationality: String
+  phone: String
+}
+
 input UpdateAgencyMarkupInput {
   MarkupValue: Float
 }
@@ -895,6 +1215,29 @@ input UpdateAgencyMarkupInput {
 input UpdateAgencyMarkupLimitInput {
   MarkupValue: Float!
   agencyId: ID!
+}
+
+input UpdateAgencyProfileInput {
+  address: String
+  contactPersonName: String
+  contactPersonNumber: String
+  dateOfBirth: Float
+  gender: UserGender
+  licenseNumber: String
+  name: String
+  nationality: String
+  phone: String
+}
+
+input UpdateAgentProfileInput {
+  address: String
+  dateOfBirth: Float
+  firstName: String
+  gender: UserGender
+  lastName: String
+  middleName: String
+  nationality: String
+  phone: String
 }
 
 input UpdateCommissionRequest {
@@ -910,14 +1253,35 @@ type UpdateCommissionResponse {
   success: Boolean!
 }
 
+input UpdateUserProfileInput {
+  address: String
+  dateOfBirth: Float
+  firstName: String
+  gender: UserGender
+  lastName: String
+  middleName: String
+  nationality: String
+  phone: String
+  travelDocument: String
+  travelDocumentExpireTimestamp: Float!
+}
+
 enum UserAccountType {
   GOOGLE
   WEB
 }
 
+type UserCreatorDto {
+  firstName: String!
+  id: String!
+  lastName: String!
+  middleName: String
+}
+
 type UserEntity {
   accountType: UserAccountType!
   address: String
+  blockExpireTimestamp: Float
   createdAt: Float!
   dateOfBirth: Float
   email: String
@@ -933,6 +1297,8 @@ type UserEntity {
   phone: String
   secondaryEmail: String
   secondaryPhone: String
+  travelDocument: String!
+  travelDocumentExpireTimestamp: Float
   twoFactorEnabled: Boolean
 }
 
@@ -940,6 +1306,24 @@ enum UserGender {
   FEMALE
   MALE
   OTHER
+}
+
+type UserPnrResponseDto {
+  baggageDetails: JSONObject!
+  bookedById: String!
+  bookedByType: String!
+  contactDetails: ContactDetailsDto!
+  createdAt: String!
+  creator: UserCreatorDto!
+  flights: [FlightDto!]!
+  isPaid: Boolean!
+  passengers: [PassengerDto!]!
+  pnrNumber: String!
+  price: PriceDto!
+  status: String!
+  tickets: [TicketResponse!]
+  tripType: String!
+  updatedAt: String!
 }
 
 enum UserRole {

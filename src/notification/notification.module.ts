@@ -5,7 +5,7 @@ import { NotificationRepository } from '@/notification/notification.repository';
 import { NotificationService } from '@/notification/notification.service';
 import { NotificationResolver } from '@/notification/notification.resolver';
 import { CommonModule } from '@/common/common.module';
-import { PubSub  } from 'graphql-subscriptions';
+import { PubSub } from 'graphql-subscriptions';
 import { UserModule } from '@/user/user.module';
 import { AdminModule } from '@/admin/admin.module';
 import { AgencyModule } from '@/agency/agency.module';

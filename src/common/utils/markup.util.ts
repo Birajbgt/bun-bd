@@ -44,7 +44,7 @@ export class MarkupUtil {
             this.logger.error('Admin not found');
             return null;
         }
-        return { adminMarkup: admin.agencyMarkupValue, agencyMarkup: agency.MarkupValue };
+        return { adminMarkup: admin.agencyMarkupValue, agencyMarkup: agency.markupValue };
     }
 
     static addMarkupToFare(

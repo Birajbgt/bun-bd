@@ -83,6 +83,30 @@ export class NormalizePnrResponse {
             totalFare: totalPriceDetails?.TotalFare?.Amount,
         };
 
+        const lastTicketingDateStr =
+            sabreResponse?.CreatePassengerNameRecordRS?.AirPrice?.[0]?.PriceQuote?.MiscInformation
+                ?.HeaderInformation?.[0]?.LastTicketingDate;
+
+        let lastTicketingTimestamp: number = 0;
+
+        if (lastTicketingDateStr) {
+            try {
+                const [monthDay, time] = lastTicketingDateStr.split('T');
+                const [month, day] = monthDay.split('-');
+
+                const firstSegment = reservationItems[0]?.FlightSegment?.[0];
+                if (firstSegment && firstSegment.DepartureDateTime) {
+                    const departureDate = new Date(firstSegment.DepartureDateTime);
+                    const year = departureDate.getFullYear();
+
+                    const lastTicketingDate = new Date(`${year}-${month}-${day}T${time}:00Z`);
+
+                    lastTicketingTimestamp = Math.floor(lastTicketingDate.getTime() / 1000);
+                }
+            } catch (error) {
+                console.error('Error parsing last ticketing date:', error);
+            }
+        }
         return {
             success: true,
             data: sabreResponse.CreatePassengerNameRecordRS,
@@ -91,6 +115,7 @@ export class NormalizePnrResponse {
             baggageDetails: baggageProvisions,
             price: totalsArray,
             totalPrice: TotalFare,
+            lastTicketingDate: lastTicketingTimestamp,
         };
     }
 }

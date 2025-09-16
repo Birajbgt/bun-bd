@@ -1,9 +1,20 @@
 import { Resolver, Mutation, Args, Query, Context } from '@nestjs/graphql';
 import { InternalServerErrorException, Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
-import { CreateUserInput, CreateUserResponse, GetAllUsersResponse, GetUserByIdResponse } from '@/user/user.schema';
+import {
+    CreateUserInput,
+    CreateUserResponse,
+    GetAllUsersResponse,
+    GetUserByIdResponse,
+    UpdateUserProfileInput,
+    BlockUserInput,
+    UnblockUserInput,
+    BlockUserResponse,
+    UnblockUserResponse,
+} from '@/user/user.schema';
 import { UserService } from '@/user/user.service';
 import { UserEntity } from '@/user/user.entity';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
+import { AdminRole } from '@/common/enum/admin.enum';
 
 @Resolver(() => UserEntity)
 export class UserResolver {
@@ -70,8 +81,7 @@ export class UserResolver {
 
     @Query(() => GetUserByIdResponse)
     @UseGuards(JwtAuthGuard)
-    async getUser(@Context() context: { req: any }): Promise<GetUserByIdResponse> {
-        const { req } = context;
+    async getUser(@Context() { req }: { req: { user: { id: string } } }): Promise<GetUserByIdResponse> {
         const userId = req.user.id;
 
         const res = await this.service.getUserById(userId);
@@ -85,5 +95,70 @@ export class UserResolver {
             message: 'User fetched successfully',
             user: res,
         };
+    }
+
+    @Mutation(() => GetUserByIdResponse)
+    @UseGuards(JwtAuthGuard)
+    async updateUserProfile(
+        @Context() { req }: { req: { user: { id: string } } },
+        @Args('input') input: UpdateUserProfileInput
+    ): Promise<GetUserByIdResponse> {
+        const userId = req.user.id;
+
+        const res = await this.service.updateUserProfile(userId, input);
+        if (!res) {
+            this.logger.error(`User not found with id from token: ${userId}`);
+            throw new UnauthorizedException('User not found');
+        }
+
+        return {
+            success: true,
+            message: 'User updated successfully',
+            user: res,
+        };
+    }
+
+    @Mutation(() => BlockUserResponse)
+    @UseGuards(JwtAuthGuard)
+    async blockUser(@Args('input') input: BlockUserInput, @Context() context: any): Promise<BlockUserResponse> {
+        const { req } = context;
+        const adminRole = req.user?.role;
+
+        if (adminRole !== AdminRole.SUPERADMIN) {
+            throw new UnauthorizedException('Only super admin can block users.');
+        }
+
+        try {
+            await this.service.blockUser(input.id, input.blockExpireTimestamp);
+            return {
+                success: true,
+                message: 'User blocked successfully',
+            };
+        } catch (error) {
+            this.logger.error('Error blocking user:', error);
+            throw new InternalServerErrorException('Could not block user');
+        }
+    }
+
+    @Mutation(() => UnblockUserResponse)
+    @UseGuards(JwtAuthGuard)
+    async unblockUser(@Args('input') input: UnblockUserInput, @Context() context: any): Promise<UnblockUserResponse> {
+        const { req } = context;
+        const adminRole = req.user?.role;
+
+        if (adminRole !== AdminRole.SUPERADMIN) {
+            throw new UnauthorizedException('Only super admin can unblock users.');
+        }
+
+        try {
+            await this.service.unblockUser(input.id);
+            return {
+                success: true,
+                message: 'User unblocked successfully',
+            };
+        } catch (error) {
+            this.logger.error('Error unblocking user:', error);
+            throw new InternalServerErrorException('Could not unblock user');
+        }
     }
 }

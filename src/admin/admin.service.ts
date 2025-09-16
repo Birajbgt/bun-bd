@@ -1,7 +1,12 @@
 import { plainToInstance } from 'class-transformer';
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { AdminEntity } from '@/admin/admin.entity';
-import { AdminMarkup, CreateSubAdminRequest, UpdateAdminMarkupInput } from '@/admin/admin.schema';
+import {
+    AdminMarkup,
+    CreateSubAdminRequest,
+    UpdateAdminMarkupInput,
+    UpdateAdminProfileInput,
+} from '@/admin/admin.schema';
 import { AdminRole } from '@/common/enum/admin.enum';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
 import { AdminRepository } from '@/admin/admin.repository';
@@ -53,6 +58,7 @@ export class AdminService {
             throw new InternalServerErrorException('Failed to retrieve sub-admin');
         }
     }
+
     async getAdminById(id: string): Promise<AdminEntity | null> {
         try {
             const admin = await this.repo.getAllAdminById(id);
@@ -69,7 +75,10 @@ export class AdminService {
 
     async getAdminIdAndHashedPasswordByEmail(
         email: string
-    ): Promise<Pick<AdminEntity, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
+    ): Promise<Pick<
+        AdminEntity,
+        'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email' | 'isBlocked' | 'blockExpireTimestamp'
+    > | null> {
         try {
             const admin = await this.repo.getAdminIdAndHashedPasswordByEmail(email);
             if (!admin) {
@@ -131,5 +140,41 @@ export class AdminService {
             userMarkupValue: admin.userMarkupValue,
             agencyMarkupValue: admin.agencyMarkupValue,
         };
+    }
+
+    async updateAdminProfile(id: string, input: UpdateAdminProfileInput): Promise<AdminEntity | null> {
+        try {
+            return await this.repo.updateProfile(id, input);
+        } catch (error) {
+            this.logger.error(`Error updating profile for admin ${id}:`, error);
+            throw new InternalServerErrorException('Failed to update profile');
+        }
+    }
+
+    async deleteMyProfile(id: string): Promise<boolean> {
+        try {
+            return await this.repo.deleteAdmin(id);
+        } catch (error) {
+            this.logger.error(`Error deleting admin ${id}:`, error);
+            throw new InternalServerErrorException('Failed to delete profile');
+        }
+    }
+
+    async blockAdmin(id: string, blockExpireTimestamp: number): Promise<void> {
+        try {
+            await this.repo.blockAdmin(id, blockExpireTimestamp);
+        } catch (error) {
+            this.logger.error(`Error blocking admin ${id}:`, error);
+            throw new InternalServerErrorException('Failed to block admin');
+        }
+    }
+
+    async unblockAdmin(id: string): Promise<void> {
+        try {
+            await this.repo.unblockAdmin(id);
+        } catch (error) {
+            this.logger.error(`Error unblocking admin ${id}:`, error);
+            throw new InternalServerErrorException('Failed to unblock admin');
+        }
     }
 }
