@@ -39,6 +39,7 @@ export class AgencyService {
     async getAllAgencies(limit: number, offset: number): Promise<{ agency: any; total: number }> {
         try {
             const [agencies, total] = await this.repo.getAllAgencies(limit, offset);
+            this.logger.log(`agencies ${agencies}`);
             return { agency: agencies, total };
         } catch (error) {
             this.logger.error('Error fetching agencies:', error);

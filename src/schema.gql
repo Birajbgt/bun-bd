@@ -47,7 +47,7 @@ type AdminPnrResponseDto {
   isPaid: Boolean!
   passengers: [PassengerDto!]!
   pnrNumber: String!
-  price: AdminPriceDto!
+  price: AdminPriceDto
   status: String!
   taxes: [AdminTaxes!]!
   tickets: [TicketResponse!]
@@ -175,6 +175,7 @@ type AgencyWithAgent {
   phone: String
   secondaryEmail: String
   secondaryPhone: String
+  ttlTime: Float
   twoFactorEnabled: Boolean
 }
 
@@ -200,6 +201,7 @@ type AgencyWithAgentCount {
   phone: String
   secondaryEmail: String
   secondaryPhone: String
+  ttlTime: Float
   twoFactorEnabled: Boolean
 }
 
@@ -1224,6 +1226,8 @@ input UpdateUserProfileInput {
   middleName: String
   nationality: String
   phone: String
+  travelDocument: String
+  travelDocumentExpireTimestamp: Float!
 }
 
 enum UserAccountType {
@@ -1257,6 +1261,8 @@ type UserEntity {
   phone: String
   secondaryEmail: String
   secondaryPhone: String
+  travelDocument: String!
+  travelDocumentExpireTimestamp: Float
   twoFactorEnabled: Boolean
 }
 

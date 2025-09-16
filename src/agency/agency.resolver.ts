@@ -16,7 +16,6 @@ import {
 } from '@/agency/agency.schema';
 import { InternalServerErrorException, Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
-import { CommonResponse } from '@/common/schemas/common.schema';
 import { AdminRole } from '@/common/enum/admin.enum';
 
 @Resolver()
@@ -48,10 +47,24 @@ export class AgencyResolver {
     ): Promise<GetAllAgenciesResponse> {
         try {
             const res = await this.service.getAllAgencies(limit, offset);
+            const mappedAgencies = res.agency.map((agency) => {
+                let ttlTime: number | null = null;
+                if (agency.ttl && agency.ttl.length > 0) {
+                    const latestTTL = agency.ttl.reduce((prev, curr) =>
+                        Number(curr.createdAt) > Number(prev.createdAt) ? curr : prev
+                    );
+                    ttlTime = Number(latestTTL.timeLimit);
+                }
+
+                return {
+                    ...agency,
+                    ttlTime,
+                };
+            });
             return {
                 success: true,
                 message: 'Agencies fetched successfully',
-                agencies: res.agency,
+                agencies: mappedAgencies,
                 total: res.total,
             };
         } catch (error) {
@@ -203,23 +216,6 @@ export class AgencyResolver {
             success: true,
             message: 'Agency updated successfully',
             agency: res,
-        };
-    }
-
-    @Mutation(() => CommonResponse)
-    @UseGuards(JwtAuthGuard)
-    async deleteMyProfile(@Context() { req }: { req: { user: { id: string } } }): Promise<CommonResponse> {
-        const userId = req.user.id;
-
-        const success = await this.service.deleteMyProfile(userId);
-        if (!success) {
-            this.logger.error(`Agency not found with id from token: ${userId}`);
-            throw new UnauthorizedException('Agency not found');
-        }
-
-        return {
-            success: true,
-            message: 'Agency deleted successfully',
         };
     }
 }

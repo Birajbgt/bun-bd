@@ -147,23 +147,6 @@ export class AdminResolver {
         };
     }
 
-    @Mutation(() => CommonResponse)
-    @UseGuards(JwtAuthGuard)
-    async deleteMyProfile(@Context() { req }: { req: { user: { id: string } } }): Promise<CommonResponse> {
-        const userId = req.user.id;
-
-        const success = await this.service.deleteMyProfile(userId);
-        if (!success) {
-            this.logger.error(`Admin not found with id from token: ${userId}`);
-            throw new UnauthorizedException('Admin not found');
-        }
-
-        return {
-            success: true,
-            message: 'Admin deleted successfully',
-        };
-    }
-
     @Mutation(() => BlockAdminResponse)
     async blockAdmin(@Args('input') input: BlockAdminInput, @Context() context: any): Promise<BlockAdminResponse> {
         const { req } = context;

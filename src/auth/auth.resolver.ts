@@ -160,4 +160,15 @@ export class AuthResolver {
             throw new InternalServerErrorException('Failed to login');
         }
     }
+
+    @Mutation(() => CommonResponse)
+    @UseGuards(JwtAuthGuard)
+    async deleteMyProfile(@Context() context: { req: any }): Promise<CommonResponse> {
+        const { req } = context;
+        try {
+            return await this.authService.deleteMyProfile(req);
+        } catch (error) {
+            return error;
+        }
+    }
 }

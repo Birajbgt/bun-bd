@@ -1,5 +1,4 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
-import GraphQLJSON from 'graphql-type-json';
 import { TtlService } from '@/ttl/ttl.service';
 import { CreateTtlInput, TtlOutputResponse } from '@/ttl/ttl.schema';
 import { TtlUserRole } from '@/common/enum/pnr.enum';

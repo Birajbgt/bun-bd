@@ -14,7 +14,6 @@ import {
 import { UserService } from '@/user/user.service';
 import { UserEntity } from '@/user/user.entity';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
-import { CommonResponse } from '@/common/schemas/common.schema';
 import { AdminRole } from '@/common/enum/admin.enum';
 
 @Resolver(() => UserEntity)
@@ -116,23 +115,6 @@ export class UserResolver {
             success: true,
             message: 'User updated successfully',
             user: res,
-        };
-    }
-
-    @Mutation(() => CommonResponse)
-    @UseGuards(JwtAuthGuard)
-    async deleteMyProfile(@Context() { req }: { req: { user: { id: string } } }): Promise<CommonResponse> {
-        const userId = req.user.id;
-
-        const success = await this.service.deleteMyProfile(userId);
-        if (!success) {
-            this.logger.error(`User not found with id from token: ${userId}`);
-            throw new UnauthorizedException('User not found');
-        }
-
-        return {
-            success: true,
-            message: 'User deleted successfully',
         };
     }
 

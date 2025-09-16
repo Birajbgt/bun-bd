@@ -1,4 +1,4 @@
-import { forwardRef, Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { PnrResolver } from '@/pnr/pnr.resolver';
 import { PnrService } from '@/pnr/pnr.service';
 import { AdapterModule } from '@/adapters/adapter.module';
@@ -16,7 +16,7 @@ import { TtlModule } from '@/ttl/ttl.module';
         TypeOrmModule.forFeature([PnrEntity, PnrPassengerEntity]),
         CommonModule,
         AuthModule,
-        forwardRef(() => TtlModule),
+        TtlModule,
     ],
     providers: [PnrResolver, PnrService, PnrRepository],
     exports: [PnrService],

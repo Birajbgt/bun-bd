@@ -1,4 +1,4 @@
-import { InputType, Field, ObjectType, Int, GraphQLISODateTime } from '@nestjs/graphql';
+import { InputType, Field, ObjectType, Int } from '@nestjs/graphql';
 import {
     IsOptional,
     IsString,
@@ -233,7 +233,7 @@ export class TransactionOutput {
     @IsNumber()
     transactionAmount: number;
     @IsString()
-    context:string;
+    context: string;
     @IsString()
     contextId: string;
     @IsString()
@@ -376,7 +376,7 @@ export class AgencyPriceDto {
 }
 
 @ObjectType()
-export class UserPnrResponseDto {
+export class CommonPnrResponseDto {
     @Field()
     createdAt: string;
 
@@ -410,6 +410,12 @@ export class UserPnrResponseDto {
     @Field(() => ContactDetailsDto)
     contactDetails: ContactDetailsDto;
 
+    @Field(() => [TicketResponse], { nullable: true })
+    tickets: TicketResponse[];
+}
+
+@ObjectType()
+export class UserPnrResponseDto extends CommonPnrResponseDto {
     @Field(() => PriceDto)
     price: PriceDto;
 
@@ -417,46 +423,10 @@ export class UserPnrResponseDto {
     baggageDetails: { [key: string]: { checkInBaggage: string; cabinBaggage: string } };
     @Field(() => UserCreatorDto)
     creator: UserCreatorDto;
-
-    @Field(() => [TicketResponse], { nullable: true })
-    tickets: TicketResponse[];
 }
 
 @ObjectType()
-export class AgentPnrResponseDto {
-    @Field()
-    createdAt: string;
-
-    @Field()
-    updatedAt: string;
-
-    @Field()
-    bookedByType: string;
-
-    @Field()
-    bookedById: string;
-
-    @Field()
-    isPaid: boolean;
-
-    @Field()
-    status: string;
-
-    @Field()
-    pnrNumber: string;
-
-    @Field()
-    tripType: string;
-
-    @Field(() => [PassengerDto])
-    passengers: PassengerDto[];
-
-    @Field(() => [FlightDto])
-    flights: FlightDto[];
-
-    @Field(() => ContactDetailsDto)
-    contactDetails: ContactDetailsDto;
-
+export class AgentPnrResponseDto extends CommonPnrResponseDto {
     @Field(() => PriceDto)
     price: PriceDto;
 
@@ -467,9 +437,6 @@ export class AgentPnrResponseDto {
 
     @Field(() => CreatorDto)
     creator: CreatorDto;
-
-    @Field(() => [TicketResponse], { nullable: true })
-    tickets: TicketResponse[];
 }
 
 @ObjectType()
@@ -564,40 +531,7 @@ export class AgencyPnrResponseOutput extends PaginationResponse {
 }
 
 @ObjectType()
-export class AgencyPnrResponseDto {
-    @Field()
-    createdAt: string;
-
-    @Field()
-    updatedAt: string;
-
-    @Field()
-    bookedByType: string;
-
-    @Field()
-    bookedById: string;
-
-    @Field()
-    isPaid: boolean;
-
-    @Field()
-    status: string;
-
-    @Field()
-    pnrNumber: string;
-
-    @Field()
-    tripType: string;
-
-    @Field(() => [PassengerDto])
-    passengers: PassengerDto[];
-
-    @Field(() => [FlightDto])
-    flights: FlightDto[];
-
-    @Field(() => ContactDetailsDto)
-    contactDetails: ContactDetailsDto;
-
+export class AgencyPnrResponseDto extends CommonPnrResponseDto {
     @Field(() => AgencyPriceDto)
     price: AgencyPriceDto;
 
@@ -608,9 +542,6 @@ export class AgencyPnrResponseDto {
 
     @Field(() => CreatorDto)
     creator: CreatorDto;
-
-    @Field(() => [TicketResponse], { nullable: true })
-    tickets: TicketResponse[];
 }
 
 @ObjectType()
@@ -625,41 +556,8 @@ export class AdminPnrResponseOutputById extends CommonResponse {
 }
 
 @ObjectType()
-export class AdminPnrResponseDto {
-    @Field()
-    createdAt: string;
-
-    @Field()
-    updatedAt: string;
-
-    @Field()
-    bookedByType: string;
-
-    @Field()
-    bookedById: string;
-
-    @Field()
-    isPaid: boolean;
-
-    @Field()
-    status: string;
-
-    @Field()
-    pnrNumber: string;
-
-    @Field()
-    tripType: string;
-
-    @Field(() => [PassengerDto])
-    passengers: PassengerDto[];
-
-    @Field(() => [FlightDto])
-    flights: FlightDto[];
-
-    @Field(() => ContactDetailsDto)
-    contactDetails: ContactDetailsDto;
-
-    @Field(() => AdminPriceDto)
+export class AdminPnrResponseDto extends CommonPnrResponseDto {
+    @Field(() => AdminPriceDto, { nullable: true })
     price: AdminPriceDto;
 
     @Field(() => GraphQLJSONObject)
@@ -669,9 +567,6 @@ export class AdminPnrResponseDto {
 
     @Field(() => CreatorDto)
     creator: CreatorDto;
-
-    @Field(() => [TicketResponse], { nullable: true })
-    tickets: TicketResponse[];
 }
 
 @ObjectType()

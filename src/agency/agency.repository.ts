@@ -3,6 +3,7 @@ import { AgencyEntity } from '@/agency/agency.entity';
 import { DataSource } from 'typeorm';
 import { AgencyWithAgent, UpdateAgencyMarkupInput } from '@/agency/agency.schema';
 import { AgentEntity } from '@/agent/agent.entity';
+import { TtlEntity } from '@/ttl/ttl.entity';
 
 @Injectable()
 export class AgencyRepository {
@@ -35,10 +36,11 @@ export class AgencyRepository {
     async getAllAgencies(
         limit: number,
         offset: number
-    ): Promise<[(AgencyEntity & { agents: AgentEntity[] })[], number]> {
+    ): Promise<[(AgencyEntity & { agents: AgentEntity[]; ttl: TtlEntity[]; agentCount: number })[], number]> {
         try {
             const agencyRepo = this.dataSource.getRepository(AgencyEntity);
             const agentRepo = this.dataSource.getRepository(AgentEntity);
+            const ttlRepo = this.dataSource.getRepository(TtlEntity);
 
             const [agencies, total] = await agencyRepo.findAndCount({
                 skip: offset,
@@ -67,7 +69,12 @@ export class AgencyRepository {
                         where: { agencyId: agency.id },
                         select: ['id', 'firstName', 'middleName', 'lastName', 'email', 'nationality', 'phone'],
                     });
-                    return Object.assign(agency, { agents, agentCount });
+                    const ttl = await ttlRepo.find({
+                        where: { agencyId: agency.id },
+                        select: ['id', 'assignedTo', 'timeLimit', 'agencyId', 'createdAt'],
+                    });
+
+                    return Object.assign(agency, { agents, agentCount, ttl });
                 })
             );
             this.logger.log('agencies', agenciesWithAgents);
@@ -83,6 +90,7 @@ export class AgencyRepository {
         try {
             const agencyRepo = this.dataSource.getRepository(AgencyEntity);
             const agentRepo = this.dataSource.getRepository(AgentEntity);
+            const ttlRepo = this.dataSource.getRepository(TtlEntity);
 
             const agency = await agencyRepo.findOne({
                 where: { id },
@@ -123,11 +131,23 @@ export class AgencyRepository {
                     'agencyId',
                 ],
             });
+            const ttl = await ttlRepo.find({
+                where: { agencyId: agency.id },
+                select: ['id', 'assignedTo', 'timeLimit', 'agencyId', 'createdAt'],
+            });
+            let ttlTime: number | null = null;
+            if (ttl.length > 0) {
+                const latestTTL = ttl.reduce((prev, curr) =>
+                    Number(curr.createdAt) > Number(prev.createdAt) ? curr : prev
+                );
+                ttlTime = Number(latestTTL.timeLimit);
+            }
 
             const agencyWithAgent = new AgencyWithAgent();
             Object.assign(agencyWithAgent, agency);
             agencyWithAgent.agents = agents;
             agencyWithAgent.agentCount = agentCount;
+            agencyWithAgent.ttlTime = ttlTime;
 
             return agencyWithAgent;
         } catch (error) {
@@ -236,8 +256,7 @@ export class AgencyRepository {
                 this.logger.warn(`Agency with ID ${id} not found`);
                 return null;
             }
-            Object.assign(agency, input);
-            await agencyRepo.save(agency);
+            await agencyRepo.update(id, input);
             return agency;
         } catch (error) {
             this.logger.error(`Error updating profile for agency ${id}:`, error);
