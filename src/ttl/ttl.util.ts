@@ -88,18 +88,21 @@ export class TtlUtil {
 
         this.logger.log(`Starting TTL for ${task.id} with limit ${task.timeLimit}s`);
 
-        const timeoutId = setTimeout(async () => {
-            try {
-                this.logger.log(`TTL expired for ${task.id} ✅`);
-                if (task.callback) {
-                    await task.callback(task.data);
+        const timeoutId = setTimeout(
+            async () => {
+                try {
+                    this.logger.log(`TTL expired for ${task.id} ✅`);
+                    if (task.callback) {
+                        await task.callback(task.data);
+                    }
+                } catch (error) {
+                    this.logger.error(`Error executing TTL callback for ${task.id}:`, error);
+                } finally {
+                    this.ttlTimers.delete(task.id);
                 }
-            } catch (error) {
-                this.logger.error(`Error executing TTL callback for ${task.id}:`, error);
-            } finally {
-                this.ttlTimers.delete(task.id);
-            }
-        }, task.timeLimit * 1000);
+            },
+            task.timeLimit * 60 * 1000
+        );
 
         this.ttlTimers.set(task.id, timeoutId);
     }

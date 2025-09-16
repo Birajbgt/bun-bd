@@ -1,4 +1,11 @@
-import { BadRequestException, forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
+import {
+    BadRequestException,
+    forwardRef,
+    Inject,
+    Injectable,
+    InternalServerErrorException,
+    Logger,
+} from '@nestjs/common';
 import { CreatePnrInput, CreatePnrOutput } from '@/pnr/pnr.schema';
 import { Ticket } from '@/ticket/ticket.schema';
 import { SabrePnrAdapterService } from '@/adapters/sabre/pnr.adapter';
@@ -11,6 +18,7 @@ import { TtlService } from '@/ttl/ttl.service';
 import { PNRBookingsUtil } from '@/common/utils/pnr.util';
 import { PnrStatus } from '@/common/enum/pnr.enum';
 import { PnrEntity } from '@/pnr/pnr.entity';
+import { TransactionType } from '@/transaction/transaction.enums';
 
 @Injectable()
 export class PnrService {
@@ -43,21 +51,23 @@ export class PnrService {
         if (isDuplicate) {
             throw new Error(`Duplicate PNR found: ${duplicateId}`);
         }
-        try {
-            const pnrResponse = await this.sabrePnrAdapterService.createPnr(input, decodedToken);
+        const pnrResponse = await this.sabrePnrAdapterService.createPnr(input, decodedToken);
+        if (!pnrResponse.success) {
             if (!pnrResponse.success) {
-                return {
-                    success: false,
-                    message: pnrResponse.status,
-                    warning: pnrResponse.message,
-                };
+                throw new InternalServerErrorException({
+                    message: 'Failed to create PNR from Sabre',
+                    errorCode: 'INTERNAL_SERVER_ERROR',
+                    details: pnrResponse.message ?? null,
+                });
             }
-            const pnr=await this.pnrRepository.createPnrFromSabreResponse(pnrResponse, input, decodedToken);
+        }
+        try {
+            const pnr = await this.pnrRepository.createPnrFromSabreResponse(pnrResponse, input, decodedToken);
             const ttl = await this.ttlService.aasignttl(decodedToken, pnrResponse.pnrId);
 
             const transaction = {
                 transactionCurrency: input.price.currency || 'NPR',
-                transactionType: 'Booking',
+                transactionType: TransactionType.FLIGHT_BOOKING,
                 transactionAmount: pnr.price.bookingPrice || 0,
                 context: 'PNR',
                 contextId: pnrResponse.pnrId,

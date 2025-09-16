@@ -214,16 +214,19 @@ export class CreatePnrInput {
 
 @ObjectType()
 export class CreatePnrOutput {
-    @IsBoolean()
-    success: boolean;
+    success: boolean | null;
 
-    warning?: WarningDto[];
+    warning?: WarningDto[] | null;
 
-    data?: TransactionOutput;
+    data?: TransactionOutput | null;
 
-    message?: string;
+    message?: string | null;
 
-    ttlTime?: number;
+    ttlTime?: number | null;
+
+    accessToken?: string | null;
+
+    refreshToken?: string | null;
 }
 
 @ObjectType()
