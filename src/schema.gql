@@ -638,6 +638,14 @@ type GetAllAgenciesResponse {
   total: Float!
 }
 
+type GetAllAgentsResponse {
+  agents: [AgentEntity!]!
+  errorCode: String
+  message: String!
+  success: Boolean!
+  total: Float!
+}
+
 type GetAllCommissionsResponse {
   commissions: [CommissionUpdate!]!
   errorCode: String
@@ -969,7 +977,7 @@ type Query {
   getAgentPNRDetail(filter: Filter, limit: Float!, offset: Float!): AgentPnrResponseOutput!
   getAirports(input: AirportInputDto!): PaginatedAirportsDto!
   getAllAgencies(limit: Float!, offset: Float!): GetAllAgenciesResponse!
-  getAllAgents(limit: Float!, offset: Float!): [AgentEntity!]!
+  getAllAgents(limit: Float!, offset: Float!): GetAllAgentsResponse!
   getAllCommissions(limit: Float, offset: Float): GetAllCommissionsResponse!
   getAllDiscounts(limit: Float, offset: Float): GetAllDiscountsResponse!
   getAllSubAdmins(limit: Float!, offset: Float!): GetAllSubAdminsResponse!
