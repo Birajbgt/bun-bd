@@ -7,6 +7,6 @@ export class TermsPrivacyService {
     constructor(private readonly repository: TermsPrivacyRepository) {}
 
     async createTermsPrivacy(input: CreateTermAndPrivacyRequest) {
-        return this.repository.create(input);
+        return this.repository.createOrUpdate(input);
     }
 }

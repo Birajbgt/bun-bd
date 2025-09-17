@@ -7,12 +7,17 @@ import { TermsPrivacy } from './terms-privacy.entity';
 export class TermsPrivacyRepository {
     constructor(private readonly dataSource: DataSource) {}
 
-    async create(input: CreateTermAndPrivacyRequest) {
+    async createOrUpdate(input: CreateTermAndPrivacyRequest) {
         const repo = this.dataSource.getRepository(TermsPrivacy);
-        const termsPrivacy = repo.create({
-            assign: input.assign,
-            text: input.text,
-        });
+        let termsPrivacy = await repo.findOne({ where: { assign: input.assign } });
+        if (termsPrivacy) {
+            termsPrivacy.text = input.text;
+        } else {
+            termsPrivacy = repo.create({
+                assign: input.assign,
+                text: input.text,
+            });
+        }
         return await repo.save(termsPrivacy);
     }
 }
