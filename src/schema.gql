@@ -391,6 +391,11 @@ type CommonResponse {
   success: Boolean!
 }
 
+enum ConditionsEnum {
+  PRIVACY_POLICY
+  TERMSANDCONDITIONS
+}
+
 type ConnectIpsTransactionPayload {
   APPID: String!
   APPNAME: String!
@@ -516,6 +521,11 @@ type CreateSubAdminResponse {
   id: String!
   message: String!
   success: Boolean!
+}
+
+input CreateTermAndPrivacyRequest {
+  assign: ConditionsEnum!
+  text: String!
 }
 
 input CreateTtlInput {
@@ -809,6 +819,7 @@ type Mutation {
   createDiscount(input: CreateDiscountRequest!): CreateDiscountResponse!
   createGuest(input: GuestUser!): LoginResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
+  createTermAndPrivacy(input: CreateTermAndPrivacyRequest!): JSON!
   createTtl(input: CreateTtlInput!): TtlOutputResponse!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
   deleteMyProfile: CommonResponse!
