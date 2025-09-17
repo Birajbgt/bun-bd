@@ -26,6 +26,7 @@ RUN chown -R nestjs:nestjs /app
 COPY --from=builder --chown=nestjs:nestjs /app/dist ./dist
 COPY --from=deps --chown=nestjs:nestjs /app/node_modules ./node_modules
 COPY --from=builder --chown=nestjs:nestjs /app/package.json ./
+COPY --from=builder --chown=nestjs:nestjs /app/signatures ./
 
 EXPOSE 3000
 CMD ["node", "dist/src/main.js"]
