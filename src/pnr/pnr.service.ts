@@ -6,7 +6,7 @@ import {
     InternalServerErrorException,
     Logger,
 } from '@nestjs/common';
-import { CreatePnrInput, CreatePnrOutput } from '@/pnr/pnr.schema';
+import { CreatePnrInput, CreatePnrOutput, TransactionOutput } from '@/pnr/pnr.schema';
 import { Ticket } from '@/ticket/ticket.schema';
 import { SabrePnrAdapterService } from '@/adapters/sabre/pnr.adapter';
 import { PnrRepository } from '@/pnr/pnr.repository';
@@ -52,20 +52,26 @@ export class PnrService {
             throw new Error(`Duplicate PNR found: ${duplicateId}`);
         }
         const pnrResponse = await this.sabrePnrAdapterService.createPnr(input, decodedToken);
-        if (!pnrResponse.success) {
-            if (!pnrResponse.success) {
-                throw new InternalServerErrorException({
-                    message: 'Failed to create PNR from Sabre',
-                    errorCode: 'INTERNAL_SERVER_ERROR',
-                    details: pnrResponse.message ?? null,
-                });
-            }
-        }
+
         try {
+            if (!pnrResponse.success) {
+                if (!pnrResponse.success) {
+                    // throw new InternalServerErrorException({
+                    //     message: 'Failed to create PNR from Sabre',
+                    //     errorCode: 'INTERNAL_SERVER_ERROR',
+                    //     details: pnrResponse.message ?? null,
+                    // });
+                    return {
+                        success: false,
+                        message: pnrResponse.status,
+                        warning: pnrResponse.message,
+                    };
+                }
+            }
             const pnr = await this.pnrRepository.createPnrFromSabreResponse(pnrResponse, input, decodedToken);
             const ttl = await this.ttlService.aasignttl(decodedToken, pnrResponse.pnrId);
 
-            const transaction = {
+            const transaction: TransactionOutput = {
                 transactionCurrency: input.price.currency || 'NPR',
                 transactionType: TransactionType.FLIGHT_BOOKING,
                 transactionAmount: pnr.price.bookingPrice || 0,
@@ -76,7 +82,7 @@ export class PnrService {
             return {
                 success: true,
                 message: 'PNR created successfully',
-                data: transaction,
+                transaction: transaction,
                 ttlTime: ttl?.timeLimit,
             };
         } catch (error) {
@@ -100,23 +106,16 @@ export class PnrService {
             if (!pnr || pnr.count === 0 || !pnr.data || pnr.data.length === 0) {
                 throw new BadRequestException(`No PNR found for ${input.PNR_Id}`);
             }
-            const { success, rawXml } = await this.sabrePnrAdapterService.deletePnr(input);
+            const res = await this.sabrePnrAdapterService.deletePnr(input);
+
             const pnrRepo = this.dataSource.getRepository(PnrEntity);
             await PNRBookingsUtil(input.PNR_Id, pnrRepo, PnrStatus.CANCELLED);
 
-            if (success) {
-                return {
-                    success: true,
-                    message: 'PNR deleted from Sabre successfully',
-                    data: rawXml,
-                };
-            } else {
-                return {
-                    success: false,
-                    message: 'PNR not deleted from Sabre',
-                    data: rawXml,
-                };
-            }
+            return {
+                success: true,
+                message: 'PNR deleted from Sabre successfully',
+                data: res,
+            };
         } catch (error) {
             this.logger.error('Error deleting PNR:', error);
             throw error;

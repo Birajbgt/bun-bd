@@ -131,36 +131,7 @@ export class SabrePnrAdapterService {
                     Action: 'GetReservationRQ',
                 },
             });
-            const rawXml = response.data;
-            const parser = new XMLParser({
-                ignoreAttributes: false,
-                attributeNamePrefix: "@_",
-            });
-
-            const jsonRes = parser.parse(rawXml);
-
-            const appResults =
-                jsonRes['soap-env:Envelope']?.['soap-env:Body']?.['OTA_CancelRS']?.[
-                    'stl:ApplicationResults'
-                    ];
-
-            if (!appResults) {
-                throw new BadRequestException('Invalid Sabre response: ApplicationResults missing');
-            }
-
-            const status = appResults['@_status'];
-            if (status !== 'Complete') {
-                const message =
-                    appResults['stl:Error']?.['stl:SystemSpecificResults']?.['stl:Message'] ??
-                    'Sabre PNR delete failed';
-                throw new BadRequestException(message);
-            }
-
-            return {
-                success: true,
-                message: 'Sabre PNR deleted successfully',
-                data: appResults,
-            };
+            return response.data;
         } catch (e) {
             this.logger.error('Error during flight search:', e);
             throw new Error('Failed to search flights');
@@ -179,7 +150,6 @@ export class SabrePnrAdapterService {
         try {
             let deleteXmlPayload = await this.xmlFileReader.readXmlFile('/sabre/pnr-delete.xml');
             deleteXmlPayload = deleteXmlPayload.replace(/{{token}}/g, token.access_token);
-
             const deleteResponse = await axios.post(this.soapURL, deleteXmlPayload, {
                 headers: {
                     'Content-Type': 'text/xml',
@@ -187,17 +157,7 @@ export class SabrePnrAdapterService {
                     Action: 'EnhancedEndTransactionRQ',
                 },
             });
-
-            const rawXml= deleteResponse.data;
-            const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_' });
-            const jsonRes: any = parser.parse(rawXml);
-
-            const appResults =
-                jsonRes?.['soap-env:Envelope']?.['soap-env:Body']?.['OTA_CancelRS']?.['stl:ApplicationResults'];
-
-            const success = appResults?.['@_status'] === 'Complete';
-
-            return { success, rawXml };
+            return deleteResponse.data;
         } catch (error) {
             this.logger.error('Error deleting PNR:', error);
             throw error;

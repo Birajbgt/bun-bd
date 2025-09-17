@@ -218,7 +218,7 @@ export class CreatePnrOutput {
 
     warning?: WarningDto[] | null;
 
-    data?: TransactionOutput | null;
+    transaction?: TransactionOutput | null;
 
     message?: string | null;
 

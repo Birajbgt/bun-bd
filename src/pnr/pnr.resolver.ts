@@ -30,11 +30,8 @@ export class PnrResolver {
         private readonly authService: AuthService
     ) {}
 
-    @Mutation(() => CreatePnrOutput)
-    async getSabrePnrBody(
-        @Args('input') input: CreatePnrInput,
-        @Context() context: { req: any }
-    ): Promise<CreatePnrOutput> {
+    @Mutation(() => GraphQLJSON)
+    async getSabrePnrBody(@Args('input') input: CreatePnrInput, @Context() context: { req: any }): Promise<any> {
         const authHeader = context.req.headers['authorization'];
         if (!authHeader) {
             const user = await this.authService.createGuestUser(input.contactPerson);
