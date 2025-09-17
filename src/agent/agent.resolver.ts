@@ -61,7 +61,7 @@ export class AgentResolver {
         }
     }
 
-    @Query(() => [AgentEntity])
+    @Query(() => GetAllAgentsResponse)
     async getAllAgents(
         @Args('limit') limit: number,
         @Args('offset') offset: number,
@@ -73,6 +73,7 @@ export class AgentResolver {
         }
         try {
             const res = await this.service.getAllAgents(limit, offset, req.user);
+            this.logger.log('Retrieving all agents...',res);
             return {
                 success: true,
                 message: 'Agencies fetched successfully',
