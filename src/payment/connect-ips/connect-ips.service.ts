@@ -8,6 +8,11 @@ import { InitiateConnectIpsPaymentInput, ValidateConnectIpsPaymentInput } from '
 import { TransactionService } from '@/transaction/transaction.service';
 import { PaymentGateway, TransactionStatus } from '@/transaction/transaction.enums';
 import { UserRole } from '@/common/enum/user.enum';
+import { PnrEntity } from '@/pnr/pnr.entity';
+import { PNRBookingsUtil } from '@/common/utils/pnr.util';
+import { PnrStatus } from '@/common/enum/pnr.enum';
+import { DataSource } from 'typeorm';
+import { TicketService } from '@/ticket/ticket.service';
 
 @Injectable()
 export class ConnectIpsService {
@@ -23,7 +28,9 @@ export class ConnectIpsService {
         private readonly configService: ConfigService,
         private readonly httpService: HttpService,
         private readonly util: ConnectIpsUtil,
-        private readonly transactionService: TransactionService
+        private readonly transactionService: TransactionService,
+        private readonly dataSource: DataSource,
+        private readonly ticketService: TicketService
     ) {
         this.merchantId = this.getRequiredConfig('CIPS_MERCHANT_ID');
         this.appId = this.getRequiredConfig('CIPS_APP_ID');
@@ -142,27 +149,27 @@ export class ConnectIpsService {
             if (responseData.status === 'SUCCESS') {
                 await this.transactionService.updateStatus(transactionId, TransactionStatus.SUCCESS);
 
-                // TODO: Update PNR status here
+                const pnrRepo = this.dataSource.getRepository(PnrEntity);
+                await PNRBookingsUtil(transaction.contextId, pnrRepo, PnrStatus.PENDING);
 
-                // TODO: Create ticket
-                // if (!ticketResult.success) {
-                //     this.logger.error(`Ticketing failed for PNR ${transaction.contextId} after successful payment.`);
-                //     // The payment is successful, but ticketing failed. This requires manual intervention.
-                //     // For now, we return success but with a note about the ticketing failure.
-                //     return {
-                //         success: true,
-                //         message: 'Payment successful, but automated ticketing failed. Please contact support.',
-                //         status: responseData.status,
-                //         detail: responseData.statusDesc,
-                //     };
-                // }
+                try {
+                    await this.ticketService.ticket({ PNR_Id: transaction.contextId });
+                    return {
+                        success: true,
+                        message: 'Payment validated and ticket issued successfully.',
+                        status: responseData.status,
+                        detail: responseData.statusDesc,
+                    };
+                } catch (ticketError) {
+                    this.logger.error(`Ticketing failed for PNR ${transaction.contextId}:`, ticketError);
 
-                return {
-                    success: true,
-                    message: 'Payment validated and ticket issued successfully.',
-                    status: responseData.status,
-                    detail: responseData.statusDesc,
-                };
+                    return {
+                        success: true,
+                        message: 'Payment successful, but automated ticketing failed. Please contact support.',
+                        status: responseData.status,
+                        detail: responseData.statusDesc,
+                    };
+                }
             } else {
                 await this.transactionService.updateStatus(transactionId, TransactionStatus.FAILED);
                 return {

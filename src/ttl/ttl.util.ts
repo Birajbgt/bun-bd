@@ -99,7 +99,7 @@ export class TtlUtil {
             this.logger.log(`Cancelled previous TTL for ${task.id}`);
         }
 
-        this.logger.log(`Starting TTL for ${task.id} with limit ${task.timeLimit}s`);
+        this.logger.log(`Starting TTL for ${task.id} with limit ${task.timeLimit}m`);
 
         const timeoutId = setTimeout(
             async () => {

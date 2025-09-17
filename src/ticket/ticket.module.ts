@@ -8,5 +8,6 @@ import { TicketRepository } from '@/ticket/ticket.repository';
 @Module({
     imports: [AdapterModule, CommonModule],
     providers: [TicketResolver, TicketService, TicketRepository],
+    exports: [TicketService],
 })
 export class TicketModule {}
