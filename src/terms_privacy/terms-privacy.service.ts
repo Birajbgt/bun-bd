@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { TermsPrivacyRepository } from './terms-privacy.repository';
-import { CreateTermAndPrivacyRequest } from './term-privacy.schema';
+import { CreateTermAndPrivacyRequest, getTermPrivacyRequest } from './term-privacy.schema';
 
 @Injectable()
 export class TermsPrivacyService {
@@ -8,5 +8,9 @@ export class TermsPrivacyService {
 
     async createTermsPrivacy(input: CreateTermAndPrivacyRequest) {
         return this.repository.createOrUpdate(input);
+    }
+
+    async getTermsPrivacy(input: getTermPrivacyRequest) {
+        return this.repository.getTermPrivacy(input);
     }
 }
