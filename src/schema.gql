@@ -874,7 +874,7 @@ type Mutation {
   createGuest(input: GuestUser!): LoginResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
   createTermAndPrivacy(input: CreateTermAndPrivacyRequest!): CreateTermAndPrivacyResponse!
-  createTripQuery(input: TripQueryInput!): JSON!
+  createTripQuery(input: TripQueryInput!): TripQueryOutput!
   createTtl(input: CreateTtlInput!): TtlOutputResponse!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
   deleteMyProfile: CommonResponse!
