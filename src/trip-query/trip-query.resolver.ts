@@ -11,9 +11,9 @@ export class TripQueryResolver {
 
     constructor(private readonly service: TripQueryService) {}
 
-    @Mutation(() => GraphQLJSON)
+    @Mutation(() => TripQueryOutput)
     @UseGuards(JwtAuthGuard)
-    createTripQuery(@Args('input') input: TripQueryInput, @Context() context: { req: any }): Promise<any> {
+    createTripQuery(@Args('input') input: TripQueryInput, @Context() context: { req: any }): Promise<TripQueryOutput> {
         const { req } = context;
         const userId = req.user.id;
         const role = req.user.role;

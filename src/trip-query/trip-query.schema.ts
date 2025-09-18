@@ -1,5 +1,5 @@
 import { Field, InputType, Int, ObjectType } from '@nestjs/graphql';
-import { IsEmail, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsArray, IsEmail, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, Max, Min } from 'class-validator';
 import { TravelClass } from '@/common/enum/sabre.enum';
 import { TripQueryEntity } from '@/trip-query/trip-query.entity';
 import { CommonResponse } from '@/common/schemas/common.schema';
@@ -30,7 +30,9 @@ export class TripQueryInput {
     endingDate: number;
 
     @Field(() => [String])
-    @IsNotEmpty()
+    @IsArray()
+    @IsString({ each: true })
+    @IsNotEmpty({ each: true })
     airline: string[];
 
     @Field(() => String)
@@ -39,8 +41,9 @@ export class TripQueryInput {
     country: string;
 
     @Field(() => [String])
-    @IsString()
-    @IsNotEmpty()
+    @IsArray()
+    @IsString({ each: true })
+    @IsNotEmpty({ each: true })
     city: string[];
 
     @Field(() => TravelClass)

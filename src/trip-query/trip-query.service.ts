@@ -10,7 +10,12 @@ export class TripQueryService {
 
     createTripQuery(input: TripQueryInput, user: any): any {
         try {
-            return this.repo.createTripQuery(input, user);
+            const res = this.repo.createTripQuery(input, user);
+            return {
+                success: true,
+                message: 'Trip Query created successfully',
+                data: res,
+            };
         } catch (error) {
             this.logger.error(error);
             throw error;
