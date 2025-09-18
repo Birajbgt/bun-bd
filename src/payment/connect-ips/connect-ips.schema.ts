@@ -63,6 +63,12 @@ class ConnectIpsTransactionPayload {
 
     @Field()
     TOKEN: string;
+
+    @Field()
+    successUrl: string;
+
+    @Field()
+    failUrl: string;
 }
 
 @ObjectType()
@@ -72,14 +78,6 @@ export class InitiateConnectIpsPaymentResponse extends CommonResponse {
 
     @Field({ nullable: true })
     paymentUrl?: string;
-
-    @Field(() => String)
-    @IsNotEmpty()
-    successUrl: string;
-
-    @Field(() => String)
-    @IsNotEmpty()
-    failureUrl: string;
 }
 
 @ObjectType()

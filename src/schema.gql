@@ -403,6 +403,8 @@ type ConnectIpsTransactionPayload {
   TXNCRNCY: String!
   TXNDATE: String!
   TXNID: String!
+  failUrl: String!
+  successUrl: String!
 }
 
 type ContactDetailsDto {
@@ -733,12 +735,10 @@ input InitiateConnectIpsPaymentInput {
 
 type InitiateConnectIpsPaymentResponse {
   errorCode: String
-  failureUrl: String!
   message: String!
   payload: ConnectIpsTransactionPayload
   paymentUrl: String
   success: Boolean!
-  successUrl: String!
 }
 
 input InitiateForgotPasswordRequest {
