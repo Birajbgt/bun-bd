@@ -72,6 +72,14 @@ export class InitiateConnectIpsPaymentResponse extends CommonResponse {
 
     @Field({ nullable: true })
     paymentUrl?: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    successUrl: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    failureUrl: string;
 }
 
 @ObjectType()

@@ -89,9 +89,21 @@ export class ConnectIpsService {
 
             const finalPayload = { ...payload, TOKEN: token };
 
+            const successUrl =
+                userRole === UserRole.AGENT
+                    ? this.getRequiredConfig('CIPS_SUCCESS_URL')
+                    : this.getRequiredConfig('CIPS_LOGIN_URL');
+
+            const failureUrl =
+                userRole === UserRole.AGENT
+                    ? this.getRequiredConfig('CIPS_FAILURE_URL')
+                    : this.getRequiredConfig('CIPS_LOGIN_URL');
+
             return {
                 payload: finalPayload,
                 paymentUrl: this.loginUrl,
+                successUrl,
+                failureUrl,
             };
         } catch (error) {
             this.logger.error('Error initiating ConnectIPS payment:', error);

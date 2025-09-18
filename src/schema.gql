@@ -733,10 +733,12 @@ input InitiateConnectIpsPaymentInput {
 
 type InitiateConnectIpsPaymentResponse {
   errorCode: String
+  failureUrl: String!
   message: String!
   payload: ConnectIpsTransactionPayload
   paymentUrl: String
   success: Boolean!
+  successUrl: String!
 }
 
 input InitiateForgotPasswordRequest {
