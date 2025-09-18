@@ -408,6 +408,8 @@ type ConnectIpsTransactionPayload {
   TXNCRNCY: String!
   TXNDATE: String!
   TXNID: String!
+  failUrl: String!
+  successUrl: String!
 }
 
 type ContactDetailsDto {

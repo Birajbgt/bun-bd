@@ -63,6 +63,12 @@ class ConnectIpsTransactionPayload {
 
     @Field()
     TOKEN: string;
+
+    @Field()
+    successUrl: string;
+
+    @Field()
+    failUrl: string;
 }
 
 @ObjectType()

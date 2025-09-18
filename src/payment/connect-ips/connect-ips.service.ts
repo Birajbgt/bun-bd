@@ -71,6 +71,16 @@ export class ConnectIpsService {
                 .split('/')
                 .join('-');
 
+            const successUrl =
+                userRole === UserRole.AGENT
+                    ? this.getRequiredConfig('CIPS_AGENT_SUCCESS_URL')
+                    : this.getRequiredConfig('CIPS_USER_SUCCESS_URL');
+
+            const failUrl =
+                userRole === UserRole.AGENT
+                    ? this.getRequiredConfig('CIPS_AGENT_FAILURE_URL')
+                    : this.getRequiredConfig('CIPS_USER_FAILURE_URL');
+
             const payload = {
                 MERCHANTID: this.merchantId,
                 APPID: this.appId,
@@ -82,13 +92,14 @@ export class ConnectIpsService {
                 REFERENCEID: gatewayTransactionId,
                 REMARKS: `Payment for ${input.transactionType}`,
                 PARTICULARS: `PNR: ${input.contextId}`,
+                successUrl,
+                failUrl,
             };
 
             const message = this.util.buildMessage(payload);
             const token = this.util.generateSignature(message);
 
             const finalPayload = { ...payload, TOKEN: token };
-
             return {
                 payload: finalPayload,
                 paymentUrl: this.loginUrl,
