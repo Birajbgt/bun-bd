@@ -2,8 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { AgentEntity } from '@/agent/agent.entity';
 import { TripQueryEntity } from '@/trip-query/trip-query.entity';
-import { TripQueryInput, TripQueryListOutput, TripQueryOutput } from '@/trip-query/trip-query.schema';
-import { GroupQueryListOutput } from '@/group-query/group-query.schema';
+import { TripQueryInput, TripQueryListOutput } from '@/trip-query/trip-query.schema';
 
 @Injectable()
 export class TripQueryRepository {
@@ -21,7 +20,7 @@ export class TripQueryRepository {
     async createTripQuery(input: TripQueryInput, user: any) {
         try {
             const tripRepo = this.dataSource.getRepository(TripQueryEntity);
-            const trip = await tripRepo.save(
+            return await tripRepo.save(
                 tripRepo.create({
                     name: input.name,
                     email: input.email,
@@ -45,7 +44,6 @@ export class TripQueryRepository {
                     createdByRole: user.role,
                 })
             );
-            return trip;
         } catch (error) {
             Logger.error(error);
             throw error;

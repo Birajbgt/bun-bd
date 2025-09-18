@@ -19,8 +19,7 @@ export class GroupQueryRepository {
 
     async createGroupQuery(input: GroupQueryInput, user: any) {
         const groupRepo = this.dataSource.getRepository(GroupQuery);
-
-        const group = await groupRepo.save(
+        return await groupRepo.save(
             groupRepo.create({
                 name: input.name,
                 email: input.email,
@@ -36,8 +35,6 @@ export class GroupQueryRepository {
                 createdByRole: user.role,
             })
         );
-
-        return { ...group };
     }
     async getTripDestinationsByGroupId(groupId: string): Promise<GroupQuery | null> {
         const qb = this.dataSource
