@@ -883,11 +883,7 @@ type Mutation {
   deleteTtl(id: String!): Boolean!
   enableTwoFactorAuth(input: TwoFactorAuthInput!): CommonResponse!
   getAirTicket(input: Ticket!): JSON!
-  getAllGroupsQuery: GroupQueryListOutput!
-  getAllTripQuery: TripQueryListOutput!
-  getQuery(input: String!): GroupQueryOutput
   getSabrePnrBody(input: CreatePnrInput!): JSON!
-  getTripQueryByTripId(input: String!): TripQueryOutput
   initiateConnectIpsPayment(input: InitiateConnectIpsPaymentInput!): InitiateConnectIpsPaymentResponse!
   initiateForgetPassword(input: InitiateForgotPasswordRequest!): String!
   login(input: LoginInput!): LoginResponse!
@@ -1050,18 +1046,22 @@ type Query {
   getAllAgents(limit: Float!, offset: Float!): GetAllAgentsResponse!
   getAllCommissions(limit: Float, offset: Float): GetAllCommissionsResponse!
   getAllDiscounts(limit: Float, offset: Float): GetAllDiscountsResponse!
+  getAllGroupsQuery: GroupQueryListOutput!
   getAllSubAdmins(limit: Float!, offset: Float!): GetAllSubAdminsResponse!
+  getAllTripQuery: TripQueryListOutput!
   getAllUsers(limit: Float!, offset: Float!): GetAllUsersResponse!
   getCommissionById(id: String!): GetCommissionByIdResponse!
   getDiscountById(id: String!): GetDiscountByIdResponse!
   getMyNotifications(pagination: PaginationRequest!): PaginatedNotificationResponse!
   getPNRDetailsByPnrId(input: Ticket!): AdminPnrResponseOutputById!
   getPnrRetrievalBody(input: Ticket!): JSON!
+  getQuery(input: String!): GroupQueryOutput
   getRevalidateBody(input: RevalidateFlightId!): GroupedItineraryResponseDto!
   getSabreRevalidateBody(input: RevalidateDto!): GroupedItineraryResponseDto!
   getSubAdminById(id: String!): GetSubAdminByIdResponse!
   getTermsPrivacy(input: getTermPrivacyRequest!): CreateTermAndPrivacyResponse!
   getTicketDetails(input: Ticket!): JSON!
+  getTripQueryByTripId(input: String!): TripQueryOutput
   getTtl(agencyId: String, assignedTo: String, id: String): TtlOutputResponse!
   getUnreadCount: UnreadCountResponse!
   getUser: GetUserByIdResponse!

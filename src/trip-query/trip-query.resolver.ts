@@ -1,4 +1,4 @@
-import { Args, Context, Mutation, Resolver } from '@nestjs/graphql';
+import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { Logger, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { TripQueryService } from '@/trip-query/trip-query.service';
@@ -21,13 +21,13 @@ export class TripQueryResolver {
         return this.service.createTripQuery(input, user);
     }
 
-    @Mutation(() => TripQueryOutput, { nullable: true })
+    @Query(() => TripQueryOutput, { nullable: true })
     @UseGuards(JwtAuthGuard)
     getTripQueryByTripId(@Args('input') input: string): Promise<TripQueryOutput | null> {
         return this.service.getTripQuery(input);
     }
 
-    @Mutation(() => TripQueryListOutput)
+    @Query(() => TripQueryListOutput)
     @UseGuards(JwtAuthGuard)
     getAllTripQuery(@Context() context: { req: any }): Promise<TripQueryListOutput> {
         const { req } = context;

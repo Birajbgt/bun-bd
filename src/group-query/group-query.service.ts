@@ -11,19 +11,19 @@ export class GroupQueryService {
 
     createGroupQuery(input: GroupQueryInput, user: any): any {
         try {
-            const res=this.repo.createGroupQuery(input, user);
+            const res = this.repo.createGroupQuery(input, user);
             return {
                 success: true,
                 message: 'Group query created successfully.',
                 data: res,
-            }
+            };
         } catch (error) {
             this.logger.error(error);
             throw error;
         }
     }
 
-    getGroupQuery(input: string): Promise<GroupQuery|null> {
+    getGroupQuery(input: string): Promise<GroupQuery | null> {
         try {
             return this.repo.getTripDestinationsByGroupId(input);
         } catch (error) {
