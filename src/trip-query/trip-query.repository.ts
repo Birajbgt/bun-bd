@@ -2,7 +2,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { AgentEntity } from '@/agent/agent.entity';
 import { TripQueryEntity } from '@/trip-query/trip-query.entity';
-import { TripQueryInput } from '@/trip-query/trip-query.schema';
+import { TripQueryInput, TripQueryListOutput, TripQueryOutput } from '@/trip-query/trip-query.schema';
+import { GroupQueryListOutput } from '@/group-query/group-query.schema';
 
 @Injectable()
 export class TripQueryRepository {
@@ -54,32 +55,49 @@ export class TripQueryRepository {
             .getOne();
     }
 
-    async getAllTripQueries(limit = 10, offset = 0): Promise<TripQueryEntity[]> {
-        return this.dataSource
+    async getAllTripQueries(limit = 10, offset = 0): Promise<TripQueryListOutput> {
+        const qb = this.dataSource
             .getRepository(TripQueryEntity)
             .createQueryBuilder('gq')
             .orderBy('gq.createdAt', 'DESC')
             .take(limit)
-            .skip(offset)
-            .getMany();
+            .skip(offset);
+
+        const [data, total] = await qb.getManyAndCount();
+
+        return {
+            data: data,
+            total,
+        };
     }
 
-    async getTripQueryByUserId(userId: string): Promise<TripQueryEntity | null> {
-        return this.dataSource
+    async getTripQueryByUserId(userId: string): Promise<TripQueryListOutput> {
+        const qb = this.dataSource
             .getRepository(TripQueryEntity)
             .createQueryBuilder('gq')
-            .where('gq.createdBy = :userId', { userId })
-            .getOne();
+            .where('gq.createdBy = :userId', { userId });
+        const [items, total] = await qb.getManyAndCount();
+
+        return {
+            data: items,
+            total,
+        };
     }
 
-    async getTripQueriesByAgency(agencyId: string): Promise<TripQueryEntity[]> {
+    async getTripQueriesByAgency(agencyId: string): Promise<TripQueryListOutput> {
         const agentIds = await this.getAgentIdsByAgency(agencyId);
 
-        return this.dataSource
+        const qb = this.dataSource
             .getRepository(TripQueryEntity)
             .createQueryBuilder('gq')
             .where('gq.createdBy = :agencyId', { agencyId })
-            .orWhere('gq.createdBy IN (:...agentIds)', { agentIds })
-            .getMany();
+            .orWhere('gq.createdBy IN (:...agentIds)', { agentIds });
+
+        const [items, total] = await qb.getManyAndCount();
+
+        return {
+            data: items,
+            total,
+        };
     }
 }

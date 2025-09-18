@@ -1246,9 +1246,14 @@ input TripQueryInput {
   ticketCategory: TravelClass!
 }
 
+type TripQueryListOutput {
+  data: [TripQueryEntity!]!
+  total: Int!
+}
+
 type TripQueryListQueryOutput {
   errorCode: String
-  items: GroupQueryListOutput
+  items: TripQueryListOutput
   message: String!
   success: Boolean!
 }

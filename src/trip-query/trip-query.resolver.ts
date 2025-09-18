@@ -1,4 +1,4 @@
-import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Context, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { Logger, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { TripQueryService } from '@/trip-query/trip-query.service';
@@ -34,23 +34,50 @@ export class TripQueryResolver {
         return { success: true, message: 'GroupQuery fetched successfully', tripQuery: tripQuery };
     }
 
+    // @Query(() => TripQueryListQueryOutput)
+    // @UseGuards(JwtAuthGuard)
+    // async getAllTripQuery(@Context() context: { req: any }): Promise<TripQueryListQueryOutput> {
+    //     const { req } = context;
+    //     const tripQuery = await this.service.getAllTripsQuery(req.user);
+    //
+    //     if (!tripQuery ) {
+    //         return {
+    //             success: false,
+    //             message: 'No trip queries found',
+    //             items: null,
+    //         };
+    //     }
+    //     return {
+    //         success: true,
+    //         message: 'Trip queries fetched successfully',
+    //         items: tripQuery,
+    //     };
+    // }
     @Query(() => TripQueryListQueryOutput)
     @UseGuards(JwtAuthGuard)
-    async getAllTripQuery(@Context() context: { req: any }): Promise<TripQueryListQueryOutput> {
+    async getAllTripQuery(
+        @Context() context: { req: any },
+        // @Args('limit', { type: () => Int, nullable: true }) limit?: number,
+        // @Args('offset', { type: () => Int, nullable: true }) offset?: number
+    ): Promise<TripQueryListQueryOutput> {
         const { req } = context;
+
         const tripQuery = await this.service.getAllTripsQuery(req.user);
 
-        if (!tripQuery || tripQuery.length === 0) {
+        if (!tripQuery) {
             return {
                 success: false,
                 message: 'No trip queries found',
                 items: null,
             };
         }
+
         return {
             success: true,
             message: 'Trip queries fetched successfully',
             items: tripQuery,
         };
     }
+
+
 }

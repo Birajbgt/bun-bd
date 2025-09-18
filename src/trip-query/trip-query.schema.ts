@@ -101,8 +101,8 @@ export class TripQueryListOutput {
 
 @ObjectType()
 export class TripQueryListQueryOutput extends CommonResponse {
-    @Field(() => GroupQueryListOutput, { nullable: true })
-    items: GroupQueryListOutput[] | null;
+    @Field(() => TripQueryListOutput, { nullable: true })
+    items: TripQueryListOutput | null;
 }
 @ObjectType()
 export class TripQueryOutput extends CommonResponse {
