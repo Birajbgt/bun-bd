@@ -43,8 +43,8 @@ export class GroupQueryResolver {
         const { req } = context;
         const groupQuery = await this.service.getAllGroupsQuery(req.user, limit, offset);
         if (!groupQuery) {
-            return { success: false, message: 'GroupQuery not found', items: null };
+            return { success: false, message: 'GroupQuery not found', data: null };
         }
-        return { success: true, message: 'GroupQuery fetched successfully', items: groupQuery };
+        return { success: true, message: 'GroupQuery fetched successfully', data: groupQuery };
     }
 }

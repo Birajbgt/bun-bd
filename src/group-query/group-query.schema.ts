@@ -90,5 +90,5 @@ export class GroupQueryListOutput {
 @ObjectType()
 export class GroupQueryListQueryOutput extends CommonResponse {
     @Field(() => GroupQueryListOutput, { nullable: true })
-    items: GroupQueryListOutput | null;
+    data: GroupQueryListOutput | null;
 }
