@@ -6,8 +6,6 @@ import {
     CreateTermAndPrivacyResponse,
     getTermPrivacyRequest,
 } from '@/terms_privacy/term-privacy.schema';
-import GraphQLJSON from 'graphql-type-json';
-import { CommonResponse } from '@/common/schemas/common.schema';
 
 @Resolver()
 export class TermsPrivacyResolver {
