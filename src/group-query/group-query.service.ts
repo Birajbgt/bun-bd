@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { GroupQueryInput } from '@/group-query/group-query.schema';
+import { GroupQueryInput, GroupQueryListOutput } from '@/group-query/group-query.schema';
 import { GroupQueryRepository } from '@/group-query/group-query.repository';
 import { GroupQuery } from '@/group-query/group-query.entity';
 
@@ -31,7 +31,7 @@ export class GroupQueryService {
             throw error;
         }
     }
-    getAllGroupsQuery(user: any): any {
+    getAllGroupsQuery(user: any): Promise<GroupQueryListOutput> {
         if (user.role === 'ADMIN') {
             return this.repo.getAllGroupQueries();
         }

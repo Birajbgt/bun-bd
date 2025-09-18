@@ -2,8 +2,11 @@ import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { Logger, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { TripQueryService } from '@/trip-query/trip-query.service';
-import { TripQueryInput, TripQueryListOutput, TripQueryOutput } from '@/trip-query/trip-query.schema';
-import GraphQLJSON from 'graphql-type-json';
+import {
+    TripQueryInput,
+    TripQueryListQueryOutput,
+    TripQueryOutput,
+} from '@/trip-query/trip-query.schema';
 
 @Resolver()
 export class TripQueryResolver {
@@ -23,14 +26,31 @@ export class TripQueryResolver {
 
     @Query(() => TripQueryOutput, { nullable: true })
     @UseGuards(JwtAuthGuard)
-    getTripQueryByTripId(@Args('input') input: string): Promise<TripQueryOutput | null> {
-        return this.service.getTripQuery(input);
+    async getTripQueryByTripId(@Args('input') input: string): Promise<TripQueryOutput | null> {
+        const tripQuery = await this.service.getTripQuery(input);
+        if (!tripQuery) {
+            return { success: false, message: 'GroupQuery not found', tripQuery: null };
+        }
+        return { success: true, message: 'GroupQuery fetched successfully', tripQuery: tripQuery };
     }
 
-    @Query(() => TripQueryListOutput)
+    @Query(() => TripQueryListQueryOutput)
     @UseGuards(JwtAuthGuard)
-    getAllTripQuery(@Context() context: { req: any }): Promise<TripQueryListOutput> {
+    async getAllTripQuery(@Context() context: { req: any }): Promise<TripQueryListQueryOutput> {
         const { req } = context;
-        return this.service.getAllTripsQuery(req.user);
+        const tripQuery = await this.service.getAllTripsQuery(req.user);
+
+        if (!tripQuery || tripQuery.length === 0) {
+            return {
+                success: false,
+                message: 'No trip queries found',
+                items: null,
+            };
+        }
+        return {
+            success: true,
+            message: 'Trip queries fetched successfully',
+            items: tripQuery,
+        };
     }
 }

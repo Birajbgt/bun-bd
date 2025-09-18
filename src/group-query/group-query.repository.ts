@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { GroupQueryInput } from '@/group-query/group-query.schema';
+import { GroupQueryInput, GroupQueryListOutput } from '@/group-query/group-query.schema';
 import { GroupQuery } from '@/group-query/group-query.entity';
 import { AgentEntity } from '@/agent/agent.entity';
 
@@ -48,7 +48,7 @@ export class GroupQueryRepository {
         return await qb.getOne();
     }
 
-    async getAllGroupQueries(limit = 10, offset = 0) {
+    async getAllGroupQueries(limit = 10, offset = 0): Promise<GroupQueryListOutput> {
         const qb = this.dataSource
             .getRepository(GroupQuery)
             .createQueryBuilder('gq')
@@ -56,24 +56,44 @@ export class GroupQueryRepository {
             .take(limit)
             .skip(offset);
 
-        return await qb.getMany();
+        const [items, total] = await qb.getManyAndCount();
+
+        return {
+            items: items.length > 0 ? items : null,
+            total,
+        };
     }
-    async getGroupQueryByUserId(userId: string) {
+
+    async getGroupQueryByUserId(userId: string): Promise<GroupQueryListOutput> {
         const qb = this.dataSource
             .getRepository(GroupQuery)
             .createQueryBuilder('gq')
             .where('gq.createdBy = :userId', { userId });
 
-        return await qb.getOne();
+        const [items, total] = await qb.getManyAndCount();
+
+        return {
+            items: items.length > 0 ? items : null,
+            total,
+        };
     }
-    async getGroupQueriesByAgency(agencyId: string) {
+    async getGroupQueriesByAgency(agencyId: string): Promise<GroupQueryListOutput> {
         const qb = this.dataSource
             .getRepository(GroupQuery)
             .createQueryBuilder('gq')
             .where('gq.createdBy = :agencyId', { agencyId });
 
-        qb.orWhere('gq.createdBy IN (:...agentIds)', { agentIds: await this.getAgentIdsByAgency(agencyId) });
+        const agentIds = await this.getAgentIdsByAgency(agencyId);
 
-        return await qb.getMany();
+        if (agentIds.length > 0) {
+            qb.orWhere('gq.createdBy IN (:...agentIds)', { agentIds });
+        }
+
+        const [items, total] = await qb.getManyAndCount();
+
+        return {
+            items: items.length > 0 ? items : null,
+            total,
+        };
     }
 }

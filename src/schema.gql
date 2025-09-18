@@ -764,11 +764,15 @@ input GroupQueryInput {
 }
 
 type GroupQueryListOutput {
+  items: [GroupQuery!]
+  total: Int!
+}
+
+type GroupQueryListQueryOutput {
   errorCode: String
-  items: [GroupQuery!]!
+  items: GroupQueryListOutput
   message: String!
   success: Boolean!
-  total: Int!
 }
 
 type GroupQueryOutput {
@@ -1046,9 +1050,9 @@ type Query {
   getAllAgents(limit: Float!, offset: Float!): GetAllAgentsResponse!
   getAllCommissions(limit: Float, offset: Float): GetAllCommissionsResponse!
   getAllDiscounts(limit: Float, offset: Float): GetAllDiscountsResponse!
-  getAllGroupsQuery: GroupQueryListOutput!
+  getAllGroupsQuery: GroupQueryListQueryOutput!
   getAllSubAdmins(limit: Float!, offset: Float!): GetAllSubAdminsResponse!
-  getAllTripQuery: TripQueryListOutput!
+  getAllTripQuery: TripQueryListQueryOutput!
   getAllUsers(limit: Float!, offset: Float!): GetAllUsersResponse!
   getCommissionById(id: String!): GetCommissionByIdResponse!
   getDiscountById(id: String!): GetDiscountByIdResponse!
@@ -1242,12 +1246,11 @@ input TripQueryInput {
   ticketCategory: TravelClass!
 }
 
-type TripQueryListOutput {
-  data: [TripQueryEntity!]!
+type TripQueryListQueryOutput {
   errorCode: String
+  items: GroupQueryListOutput
   message: String!
   success: Boolean!
-  total: Int!
 }
 
 type TripQueryOutput {

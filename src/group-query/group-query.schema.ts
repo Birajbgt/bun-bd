@@ -79,10 +79,16 @@ export class GroupQueryOutput extends CommonResponse {
 }
 
 @ObjectType()
-export class GroupQueryListOutput extends CommonResponse {
-    @Field(() => [GroupQuery])
-    items: GroupQuery[];
+export class GroupQueryListOutput {
+    @Field(() => [GroupQuery], { nullable: true })
+    items: GroupQuery[] | null;
 
     @Field(() => Int)
     total: number;
+}
+
+@ObjectType()
+export class GroupQueryListQueryOutput extends CommonResponse {
+    @Field(() => GroupQueryListOutput, { nullable: true })
+    items: GroupQueryListOutput | null;
 }
