@@ -39,6 +39,8 @@ export class TripQueryResolver {
         const { req } = context;
 
         const tripQuery = await this.service.getAllTripsQuery(req.user, limit, offset);
+        this.logger.log(`TripQuery: ${JSON.stringify(tripQuery, null, 2)}`);
+
 
         if (!tripQuery || tripQuery.data.length === 0) {
             return {

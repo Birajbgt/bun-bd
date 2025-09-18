@@ -19,33 +19,37 @@ export class TripQueryRepository {
     }
 
     async createTripQuery(input: TripQueryInput, user: any) {
-        const tripRepo = this.dataSource.getRepository(TripQueryEntity);
-
-        const trip = await tripRepo.save(
-            tripRepo.create({
-                name: input.name,
-                email: input.email,
-                contactNumber: input.contactNumber,
-                startingDate: input.startingDate,
-                endingDate: input.endingDate,
-                country: input.country,
-                city: input.city,
-                airline: input.airline,
-                adultMale: input.adultMale,
-                adultFemale: input.adultFemale,
-                children: input.child,
-                numberOfRooms: input.numberOfRooms,
-                accommodations: input.accommodations,
-                foodIncluded: input.food,
-                guideRequired: input.guide,
-                privateTransport: input.privateTransport,
-                specialRequest: input.specialRequest,
-                createdBy: user.id,
-                createdByRole: user.role,
-            })
-        );
-
-        return trip;
+        try {
+            const tripRepo = this.dataSource.getRepository(TripQueryEntity);
+            const trip = await tripRepo.save(
+                tripRepo.create({
+                    name: input.name,
+                    email: input.email,
+                    contactNumber: input.contactNumber,
+                    startingDate: input.startingDate,
+                    endingDate: input.endingDate,
+                    country: input.country,
+                    city: input.city,
+                    airline: input.airline,
+                    adultMale: input.adultMale,
+                    adultFemale: input.adultFemale,
+                    children: input.child,
+                    numberOfRooms: input.numberOfRooms,
+                    accommodations: input.accommodations,
+                    ticketCategory: input.ticketCategory,
+                    foodIncluded: input.food,
+                    guideRequired: input.guide,
+                    privateTransport: input.privateTransport,
+                    specialRequest: input.specialRequest,
+                    createdBy: user.id,
+                    createdByRole: user.role,
+                })
+            );
+            return trip;
+        } catch (error) {
+            Logger.error(error);
+            throw error;
+        }
     }
     async getTripDestinationsByTripId(tripId: string): Promise<TripQueryEntity | null> {
         return this.dataSource

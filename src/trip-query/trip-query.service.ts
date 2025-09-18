@@ -8,9 +8,9 @@ export class TripQueryService {
 
     constructor(private readonly repo: TripQueryRepository) {}
 
-    createTripQuery(input: TripQueryInput, user: any): any {
+    async createTripQuery(input: TripQueryInput, user: any) {
         try {
-            const res = this.repo.createTripQuery(input, user);
+            const res = await this.repo.createTripQuery(input, user);
             return {
                 success: true,
                 message: 'Trip Query created successfully',
@@ -32,12 +32,18 @@ export class TripQueryService {
     }
     async getAllTripsQuery(user: any, limit: number, offset: number): Promise<TripQueryListOutput> {
         if (user.role === 'ADMIN') {
-            return this.repo.getAllTripQueries(limit, offset);
+            const res= this.repo.getAllTripQueries(limit, offset);
+            this.logger.log(`Trip Query: ${res}`);
+            return res;
         }
         if (user.role === 'AGENCY') {
-            return this.repo.getTripQueriesByAgency(user.id, limit, offset);
+            const res = this.repo.getTripQueriesByAgency(user.id, limit, offset);
+            this.logger.log(`Trip Query: ${res}`);
+            return res;
         } else {
-            return this.repo.getTripQueryByUserId(user.id, limit, offset);
+            const res= this.repo.getTripQueryByUserId(user.id, limit, offset);
+            this.logger.log(`Trip Query: ${res}`);
+            return res;
         }
     }
 }
