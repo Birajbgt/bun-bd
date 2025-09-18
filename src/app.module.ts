@@ -26,6 +26,7 @@ import { TransactionModule } from '@/transaction/transaction.module';
 import { ConnectIpsModule } from '@/payment/connect-ips/connect-ips.module';
 import { TtlModule } from '@/ttl/ttl.module';
 import { TermsPrivacyModule } from '@/terms_privacy/terms-privacy.module';
+import { GroupQueryModule } from '@/group-query/group-query.module';
 
 @Module({
     imports: [
@@ -50,6 +51,7 @@ import { TermsPrivacyModule } from '@/terms_privacy/terms-privacy.module';
         ConnectIpsModule,
         TtlModule,
         TermsPrivacyModule,
+        GroupQueryModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 // Database config
