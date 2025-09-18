@@ -566,11 +566,6 @@ type CreatorDto {
   middleName: String
 }
 
-"""
-A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
-"""
-scalar DateTime
-
 type Discount {
   airline: String!
   code: String!
@@ -738,34 +733,49 @@ type GoogleLoginResponse {
   user: UserTokenPayLoad!
 }
 
-input GroupQueryInput {
-  airline: String!
-  contactNumber: String!
+type GroupQuery {
+  airline: [String!]
+  city: [String!]!
+  contactNumber: String
+  country: String!
+  createdAt: Float!
+  createdBy: String!
+  createdByRole: UserRole!
   email: String!
+  endingDate: Float!
+  id: ID!
   name: String!
   numberOfPassengers: Float!
   specialRequest: String
-  tripDestination: [TripDestination!]!
+  startingDate: Float!
+}
+
+input GroupQueryInput {
+  airline: [String!]!
+  city: [String!]!
+  contactNumber: String!
+  country: String!
+  email: String!
+  endingDate: Float!
+  name: String!
+  numberOfPassengers: Float!
+  specialRequest: String
+  startingDate: Float!
 }
 
 type GroupQueryListOutput {
-  items: [GroupQueryOutput!]!
+  errorCode: String
+  items: [GroupQuery!]!
+  message: String!
+  success: Boolean!
   total: Int!
 }
 
 type GroupQueryOutput {
-  airline: String
-  contactNumber: String!
-  createdAt: DateTime!
-  createdBy: String!
-  createdByRole: String!
-  email: String!
-  id: String!
-  name: String!
-  numberOfPassengers: Int!
-  specialRequest: String
-  tripDestinations: [TripDestinationOutput!]!
-  updatedAt: DateTime
+  data: GroupQuery
+  errorCode: String
+  message: String!
+  success: Boolean!
 }
 
 type GroupedItineraryResponseDto {
@@ -1186,21 +1196,6 @@ enum TravelClass {
   Y
 }
 
-input TripDestination {
-  city: String!
-  country: String!
-  endingDate: Float!
-  startingDate: Float!
-}
-
-type TripDestinationOutput {
-  city: String!
-  country: String!
-  endingDate: Float!
-  id: String!
-  startingDate: Float!
-}
-
 type TripQueryEntity {
   accommodations: Float!
   adultFemale: Float!
@@ -1249,10 +1244,16 @@ input TripQueryInput {
 
 type TripQueryListOutput {
   data: [TripQueryEntity!]!
+  errorCode: String
+  message: String!
+  success: Boolean!
   total: Int!
 }
 
 type TripQueryOutput {
+  errorCode: String
+  message: String!
+  success: Boolean!
   tripQuery: TripQueryEntity
 }
 

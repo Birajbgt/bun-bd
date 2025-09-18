@@ -1,26 +1,7 @@
 import { Field, InputType, Int, ObjectType } from '@nestjs/graphql';
-import { IsEmail, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
-
-@InputType()
-export class TripDestination {
-    @Field(() => String)
-    @IsNotEmpty()
-    @IsString()
-    country: string;
-    @Field(() => String)
-    @IsString()
-    @IsNotEmpty()
-    city: string;
-
-    @Field(() => Number)
-    @IsNotEmpty()
-    @IsNumber({ allowInfinity: false, allowNaN: false, maxDecimalPlaces: 0 })
-    startingDate: number;
-    @Field(() => Number)
-    @IsNumber({ allowInfinity: false, allowNaN: false, maxDecimalPlaces: 0 })
-    @IsNotEmpty()
-    endingDate: number;
-}
+import { IsArray, IsEmail, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
+import { CommonResponse } from '@/common/schemas/common.schema';
+import { GroupQuery } from '@/group-query/group-query.entity';
 
 @InputType()
 export class GroupQueryInput {
@@ -38,13 +19,32 @@ export class GroupQueryInput {
     @IsNotEmpty()
     contactNumber: string;
 
-    @Field(() => [TripDestination])
+    @Field(() => Number)
     @IsNotEmpty()
-    tripDestination: TripDestination[];
+    @IsNumber({ allowInfinity: false, allowNaN: false, maxDecimalPlaces: 0 })
+    startingDate: number;
+
+    @Field(() => Number)
+    @IsNumber({ allowInfinity: false, allowNaN: false, maxDecimalPlaces: 0 })
+    @IsNotEmpty()
+    endingDate: number;
+
+    @Field(() => [String])
+    @IsArray()
+    @IsString({ each: true })
+    @IsNotEmpty({ each: true })
+    airline: string[];
 
     @Field(() => String)
     @IsNotEmpty()
-    airline: string;
+    @IsString()
+    country: string;
+
+    @Field(() => [String])
+    @IsArray()
+    @IsString({ each: true })
+    @IsNotEmpty({ each: true })
+    city: string[];
 
     @Field(() => Number)
     @IsNotEmpty()
@@ -73,48 +73,15 @@ export class TripDestinationOutput {
 }
 
 @ObjectType()
-export class GroupQueryOutput {
-    @Field(() => String)
-    id: string;
-
-    @Field()
-    name: string;
-
-    @Field()
-    email: string;
-
-    @Field()
-    contactNumber: string;
-
-    @Field({ nullable: true })
-    airline?: string;
-
-    @Field(() => Int)
-    numberOfPassengers: number;
-
-    @Field({ nullable: true })
-    specialRequest?: string;
-
-    @Field()
-    createdBy: string;
-
-    @Field()
-    createdByRole: string;
-
-    @Field()
-    createdAt: Date;
-
-    @Field({ nullable: true })
-    updatedAt?: Date;
-
-    @Field(() => [TripDestinationOutput])
-    tripDestinations: TripDestinationOutput[];
+export class GroupQueryOutput extends CommonResponse {
+    @Field(() => GroupQuery, { nullable: true })
+    data: GroupQuery | null;
 }
 
 @ObjectType()
-export class GroupQueryListOutput {
-    @Field(() => [GroupQueryOutput])
-    items: GroupQueryOutput[];
+export class GroupQueryListOutput extends CommonResponse {
+    @Field(() => [GroupQuery])
+    items: GroupQuery[];
 
     @Field(() => Int)
     total: number;

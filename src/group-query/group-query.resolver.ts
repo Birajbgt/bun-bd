@@ -12,7 +12,10 @@ export class GroupQueryResolver {
 
     @Mutation(() => GroupQueryOutput)
     @UseGuards(JwtAuthGuard)
-    createGroupQuery(@Args('input') input: GroupQueryInput, @Context() context: { req: any }): GroupQueryOutput {
+    createGroupQuery(
+        @Args('input') input: GroupQueryInput,
+        @Context() context: { req: any }
+    ): Promise<GroupQueryOutput> {
         const { req } = context;
         const userId = req.user.id;
         const role = req.user.role;
@@ -22,8 +25,12 @@ export class GroupQueryResolver {
 
     @Mutation(() => GroupQueryOutput, { nullable: true })
     @UseGuards(JwtAuthGuard)
-    getQuery(@Args('input') input: string): Promise<GroupQueryOutput | null> {
-        return this.service.getGroupQuery(input);
+    async getQuery(@Args('input') input: string): Promise<GroupQueryOutput | null> {
+        const groupQuery = await this.service.getGroupQuery(input);
+        if (!groupQuery) {
+            return { success: false, message: 'GroupQuery not found', data: null };
+        }
+        return { success: true, message: 'GroupQuery fetched successfully', data: groupQuery };
     }
 
     @Mutation(() => GroupQueryListOutput)

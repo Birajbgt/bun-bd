@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { GroupQueryInput } from '@/group-query/group-query.schema';
 import { GroupQueryRepository } from '@/group-query/group-query.repository';
+import { GroupQuery } from '@/group-query/group-query.entity';
 
 @Injectable()
 export class GroupQueryService {
@@ -10,14 +11,19 @@ export class GroupQueryService {
 
     createGroupQuery(input: GroupQueryInput, user: any): any {
         try {
-            return this.repo.createGroupQuery(input, user);
+            const res=this.repo.createGroupQuery(input, user);
+            return {
+                success: true,
+                message: 'Group query created successfully.',
+                data: res,
+            }
         } catch (error) {
             this.logger.error(error);
             throw error;
         }
     }
 
-    getGroupQuery(input: string): any {
+    getGroupQuery(input: string): Promise<GroupQuery|null> {
         try {
             return this.repo.getTripDestinationsByGroupId(input);
         } catch (error) {

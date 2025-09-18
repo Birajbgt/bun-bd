@@ -2,6 +2,7 @@ import { Field, InputType, Int, ObjectType } from '@nestjs/graphql';
 import { IsEmail, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, Max, Min } from 'class-validator';
 import { TravelClass } from '@/common/enum/sabre.enum';
 import { TripQueryEntity } from '@/trip-query/trip-query.entity';
+import { CommonResponse } from '@/common/schemas/common.schema';
 
 @InputType()
 export class TripQueryInput {
@@ -86,7 +87,7 @@ export class TripQueryInput {
 }
 
 @ObjectType()
-export class TripQueryListOutput {
+export class TripQueryListOutput extends CommonResponse {
     @Field(() => [TripQueryEntity])
     data: TripQueryEntity[];
 
@@ -94,7 +95,7 @@ export class TripQueryListOutput {
     total: number;
 }
 @ObjectType()
-export class TripQueryOutput {
+export class TripQueryOutput extends CommonResponse {
     @Field(() => TripQueryEntity, { nullable: true })
     tripQuery?: TripQueryEntity;
 }
