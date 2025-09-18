@@ -1,8 +1,7 @@
-import { Logger, UseGuards } from '@nestjs/common';
-import { Args, Mutation, Resolver } from '@nestjs/graphql';
+import { Logger } from '@nestjs/common';
+import { Args, Mutation, Resolver, Query } from '@nestjs/graphql';
 import { FaqService } from '@/faqs/faq.service';
-import { CreateFaqRequest, CreateFaqResponse } from '@/faqs/faq.schema';
-import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
+import { CreateFaqRequest, CreateFaqResponse, GetFaqsResponse } from '@/faqs/faq.schema';
 
 @Resolver()
 export class FaqResolver {
@@ -16,6 +15,21 @@ export class FaqResolver {
             return {
                 success: true,
                 message: 'Faq created successfully',
+            };
+        } catch (error) {
+            this.logger.error(error);
+            throw error;
+        }
+    }
+
+    @Query(() => GetFaqsResponse)
+    async getFaqs(): Promise<GetFaqsResponse> {
+        try {
+            const faqs = await this.service.getAllFaqs();
+            return {
+                success: true,
+                message: 'Faq created successfully',
+                faqs,
             };
         } catch (error) {
             this.logger.error(error);

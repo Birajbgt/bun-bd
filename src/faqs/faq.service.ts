@@ -8,4 +8,7 @@ export class FaqService {
     async createFaq(input: CreateFaqRequest) {
         return this.repo.createFaq(input);
     }
+    async getAllFaqs() {
+        return this.repo.getAllFaqs();
+    }
 }

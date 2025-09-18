@@ -596,6 +596,12 @@ type EquivFareDto {
   Amount: String!
 }
 
+type Faq {
+  answer: String!
+  id: String!
+  question: String!
+}
+
 type FareDetailDto {
   baseFare: Float!
   currency: String!
@@ -717,6 +723,13 @@ type GetCommissionByIdResponse {
 type GetDiscountByIdResponse {
   discount: Discount
   errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+type GetFaqsResponse {
+  errorCode: String
+  faqs: [Faq!]!
   message: String!
   success: Boolean!
 }
@@ -1064,6 +1077,7 @@ type Query {
   getAllUsers(limit: Float!, offset: Float!): GetAllUsersResponse!
   getCommissionById(id: String!): GetCommissionByIdResponse!
   getDiscountById(id: String!): GetDiscountByIdResponse!
+  getFaqs: GetFaqsResponse!
   getMyNotifications(pagination: PaginationRequest!): PaginatedNotificationResponse!
   getPNRDetailsByPnrId(input: Ticket!): AdminPnrResponseOutputById!
   getPnrRetrievalBody(input: Ticket!): JSON!

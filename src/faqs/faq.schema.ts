@@ -31,5 +31,6 @@ export class Faq {
 
 @ObjectType()
 export class GetFaqsResponse extends CommonResponse {
+    @Field(() => [Faq], { nullable: false })
     faqs: Faq[];
 }
