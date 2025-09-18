@@ -34,3 +34,6 @@ export class GetFaqsResponse extends CommonResponse {
     @Field(() => [Faq], { nullable: false })
     faqs: Faq[];
 }
+
+@ObjectType()
+export class DeleteFaqResponse extends CommonResponse {}

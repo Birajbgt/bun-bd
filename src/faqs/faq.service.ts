@@ -11,4 +11,7 @@ export class FaqService {
     async getAllFaqs() {
         return this.repo.getAllFaqs();
     }
+    async deleteFaq(id: string) {
+        return this.repo.deleteFaq(id);
+    }
 }

@@ -17,4 +17,9 @@ export class FaqRepository {
     async getAllFaqs() {
         return await this.repo.find();
     }
+    async deleteFaq(id: string) {
+        return await this.repo.delete({
+            id,
+        });
+    }
 }
