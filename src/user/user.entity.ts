@@ -1,6 +1,6 @@
 import { UserAccountType } from '@/common/enum/user.enum';
 import { Field, ObjectType } from '@nestjs/graphql';
-import { IsEnum, IsOptional, MaxLength, MinLength } from 'class-validator';
+import { IsEnum, IsNumber, IsOptional, MaxLength, MinLength } from 'class-validator';
 import { Column, Entity } from 'typeorm';
 import { CommonUserEntity } from '@/common/entities/common-user.entity';
 
@@ -30,4 +30,15 @@ export class UserEntity extends CommonUserEntity {
     @Column({ name: 'account_type', type: 'enum', enum: UserAccountType, default: UserAccountType.WEB })
     @IsEnum(UserAccountType)
     accountType: UserAccountType;
+
+    @Field(() => String)
+    @Column({ name: 'travel_document', type: 'varchar', nullable: true })
+    @IsOptional()
+    travelDocument: string;
+
+    @Field(() => Number, { nullable: true })
+    @Column({ name: 'travel_document_expire_timestamp', type: 'bigint', nullable: true })
+    @IsOptional()
+    @IsNumber()
+    travelDocumentExpireTimestamp?: number;
 }

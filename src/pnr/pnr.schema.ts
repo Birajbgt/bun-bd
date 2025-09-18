@@ -1,4 +1,4 @@
-import { InputType, Field, ObjectType, Int, GraphQLISODateTime } from '@nestjs/graphql';
+import { InputType, Field, ObjectType, Int } from '@nestjs/graphql';
 import {
     IsOptional,
     IsString,
@@ -15,8 +15,9 @@ import { Transform, Type } from 'class-transformer';
 import { PassengerType, PnrStatus, TripType } from '@/common/enum/pnr.enum';
 import { WarningDto } from '@/pnr/dtos/sabre-pnr-response.dto';
 import { NoDuplicatePassengers } from '@/common/validator/passenger.validator';
-import { CommonResponse } from '@/common/schemas/common.schema';
+import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
 import { GraphQLJSONObject } from 'graphql-type-json';
+import { TicketResponse } from '@/ticket/ticket.schema';
 
 @InputType()
 export class PassengerInput {
@@ -127,6 +128,52 @@ export class ContactPerson {
     phone: string;
 }
 
+@InputType()
+export class GuestUser {
+    @Field()
+    @IsString()
+    firstName: string;
+
+    @Field({ nullable: true })
+    @IsString()
+    @IsOptional()
+    middleName?: string;
+
+    @Field()
+    @IsString()
+    lastName: string;
+
+    @Field()
+    @IsEmail()
+    email: string;
+}
+@ObjectType()
+export class CreatorDto {
+    @Field()
+    id: string;
+    @Field()
+    firstName: string;
+    @Field()
+    lastName: string;
+    @Field({ nullable: true })
+    middleName: string;
+    @Field({ nullable: true })
+    agencyId: string;
+    @Field({ nullable: true })
+    agencyName: string;
+}
+@ObjectType()
+export class UserCreatorDto {
+    @Field()
+    id: string;
+    @Field()
+    firstName: string;
+    @Field()
+    lastName: string;
+    @Field({ nullable: true })
+    middleName: string;
+}
+
 @ObjectType()
 @InputType()
 export class Price {
@@ -172,10 +219,25 @@ export class CreatePnrOutput {
 
     warning?: WarningDto[];
 
-    @IsString()
-    pnrId?: string;
+    data?: TransactionOutput;
 
     message?: string;
+
+    ttlTime?: number;
+}
+
+@ObjectType()
+export class TransactionOutput {
+    @IsString()
+    transactionCurrency: string;
+    @IsNumber()
+    transactionAmount: number;
+    @IsString()
+    context: string;
+    @IsString()
+    contextId: string;
+    @IsString()
+    transactionType: string;
 }
 
 @ObjectType()
@@ -289,6 +351,9 @@ export class AdminPriceDto {
     agencyMarkupPrice: string;
 
     @Field()
+    pnrPrice: number;
+
+    @Field()
     discount: string;
 
     @Field()
@@ -311,7 +376,7 @@ export class AgencyPriceDto {
 }
 
 @ObjectType()
-export class UserPnrResponseDto {
+export class CommonPnrResponseDto {
     @Field()
     createdAt: string;
 
@@ -345,48 +410,23 @@ export class UserPnrResponseDto {
     @Field(() => ContactDetailsDto)
     contactDetails: ContactDetailsDto;
 
+    @Field(() => [TicketResponse], { nullable: true })
+    tickets: TicketResponse[];
+}
+
+@ObjectType()
+export class UserPnrResponseDto extends CommonPnrResponseDto {
     @Field(() => PriceDto)
     price: PriceDto;
 
     @Field(() => GraphQLJSONObject)
     baggageDetails: { [key: string]: { checkInBaggage: string; cabinBaggage: string } };
+    @Field(() => UserCreatorDto)
+    creator: UserCreatorDto;
 }
 
 @ObjectType()
-export class AgentPnrResponseDto {
-    @Field()
-    createdAt: string;
-
-    @Field()
-    updatedAt: string;
-
-    @Field()
-    bookedByType: string;
-
-    @Field()
-    bookedById: string;
-
-    @Field()
-    isPaid: boolean;
-
-    @Field()
-    status: string;
-
-    @Field()
-    pnrNumber: string;
-
-    @Field()
-    tripType: string;
-
-    @Field(() => [PassengerDto])
-    passengers: PassengerDto[];
-
-    @Field(() => [FlightDto])
-    flights: FlightDto[];
-
-    @Field(() => ContactDetailsDto)
-    contactDetails: ContactDetailsDto;
-
+export class AgentPnrResponseDto extends CommonPnrResponseDto {
     @Field(() => PriceDto)
     price: PriceDto;
 
@@ -394,6 +434,9 @@ export class AgentPnrResponseDto {
     baggageDetails: { [key: string]: { checkInBaggage: string; cabinBaggage: string } };
     @Field(() => [Taxes])
     taxes: Taxes[];
+
+    @Field(() => CreatorDto)
+    creator: CreatorDto;
 }
 
 @ObjectType()
@@ -470,58 +513,25 @@ export class CalculationDto {
 }
 
 @ObjectType()
-export class PnrResponseOutput extends CommonResponse {
+export class PnrResponseOutput extends PaginationResponse {
     @Field(() => [UserPnrResponseDto])
     pnr?: UserPnrResponseDto[];
 }
 
 @ObjectType()
-export class AgentPnrResponseOutput extends CommonResponse {
+export class AgentPnrResponseOutput extends PaginationResponse {
     @Field(() => [AgentPnrResponseDto])
     pnr?: AgentPnrResponseDto[];
 }
 
 @ObjectType()
-export class AgencyPnrResponseOutput extends CommonResponse {
+export class AgencyPnrResponseOutput extends PaginationResponse {
     @Field(() => [AgencyPnrResponseDto])
     pnr?: AgencyPnrResponseDto[];
 }
 
 @ObjectType()
-export class AgencyPnrResponseDto {
-    @Field()
-    createdAt: string;
-
-    @Field()
-    updatedAt: string;
-
-    @Field()
-    bookedByType: string;
-
-    @Field()
-    bookedById: string;
-
-    @Field()
-    isPaid: boolean;
-
-    @Field()
-    status: string;
-
-    @Field()
-    pnrNumber: string;
-
-    @Field()
-    tripType: string;
-
-    @Field(() => [PassengerDto])
-    passengers: PassengerDto[];
-
-    @Field(() => [FlightDto])
-    flights: FlightDto[];
-
-    @Field(() => ContactDetailsDto)
-    contactDetails: ContactDetailsDto;
-
+export class AgencyPnrResponseDto extends CommonPnrResponseDto {
     @Field(() => AgencyPriceDto)
     price: AgencyPriceDto;
 
@@ -529,56 +539,34 @@ export class AgencyPnrResponseDto {
     baggageDetails: { [key: string]: { checkInBaggage: string; cabinBaggage: string } };
     @Field(() => [Taxes])
     taxes: Taxes[];
+
+    @Field(() => CreatorDto)
+    creator: CreatorDto;
 }
 
 @ObjectType()
-export class AdminPnrResponseOutput extends CommonResponse {
+export class AdminPnrResponseOutput extends PaginationResponse {
+    @Field(() => [AdminPnrResponseDto])
+    pnr?: AdminPnrResponseDto[];
+}
+@ObjectType()
+export class AdminPnrResponseOutputById extends CommonResponse {
     @Field(() => [AdminPnrResponseDto])
     pnr?: AdminPnrResponseDto[];
 }
 
 @ObjectType()
-export class AdminPnrResponseDto {
-    @Field()
-    createdAt: string;
-
-    @Field()
-    updatedAt: string;
-
-    @Field()
-    bookedByType: string;
-
-    @Field()
-    bookedById: string;
-
-    @Field()
-    isPaid: boolean;
-
-    @Field()
-    status: string;
-
-    @Field()
-    pnrNumber: string;
-
-    @Field()
-    tripType: string;
-
-    @Field(() => [PassengerDto])
-    passengers: PassengerDto[];
-
-    @Field(() => [FlightDto])
-    flights: FlightDto[];
-
-    @Field(() => ContactDetailsDto)
-    contactDetails: ContactDetailsDto;
-
-    @Field(() => AdminPriceDto)
+export class AdminPnrResponseDto extends CommonPnrResponseDto {
+    @Field(() => AdminPriceDto, { nullable: true })
     price: AdminPriceDto;
 
     @Field(() => GraphQLJSONObject)
     baggageDetails: { [key: string]: { checkInBaggage: string; cabinBaggage: string } };
     @Field(() => [AdminTaxes])
     taxes: AdminTaxes[];
+
+    @Field(() => CreatorDto)
+    creator: CreatorDto;
 }
 
 @ObjectType()

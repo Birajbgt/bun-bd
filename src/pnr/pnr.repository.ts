@@ -10,7 +10,6 @@ import { CreatePnrInput } from '@/pnr/pnr.schema';
 import { PnrStatus } from '@/common/enum/pnr.enum';
 import { FlightDetailDto, PnrSuccessResponseDto } from '@/pnr/dtos/pnr-response.dto';
 import { PnrPriceEntity } from '@/pnr-price/pnr-price.entity';
-import { processBaggageDetails } from '@/common/utils/baggage.util';
 import { UserTokenPayload } from '@/common/utils/token.util';
 import { MarkupUtil } from '@/common/utils/markup.util';
 import { buildPnrQuery, cleanPnr } from '@/common/utils/pnr.util';
@@ -28,7 +27,7 @@ export class PnrRepository {
         response: PnrSuccessResponseDto,
         input: CreatePnrInput,
         user: UserTokenPayload
-    ): Promise<PnrEntity> {
+    ) {
         const queryRunner = this.dataSource.createQueryRunner();
 
         await queryRunner.connect();
@@ -52,6 +51,7 @@ export class PnrRepository {
                 status: PnrStatus.ACTIVE,
                 pnrNumber: response?.pnrId || 'ABCPDF',
                 tripType: input.tripType,
+                lastTicketingDate: response.lastTicketingDate,
             });
             const savedPnr = await pnrRepo.save(pnr);
 
@@ -194,7 +194,15 @@ export class PnrRepository {
 
             await queryRunner.commitTransaction();
 
-            return savedPnr;
+            return {
+                pnr: savedPnr,
+                passengers: passengerEntities,
+                contact,
+                flights: flightData,
+                baggage: baggageData,
+                taxes: structuredTaxDetails,
+                price: priceData,
+            };
         } catch (error) {
             await queryRunner.rollbackTransaction();
             this.logger.error('Error creating PNR from Sabre response:', error);
@@ -241,20 +249,18 @@ export class PnrRepository {
             throw new NotFoundException(`PNR with number "${pnrNumber}" not found.`);
         }
 
-        const passengers = await FlightRepo.find({ where: { pnrId: pnr.id } });
-
-        return passengers;
+        return await FlightRepo.find({ where: { pnrId: pnr.id } });
     }
 
     async getPnrByNumber(pnrNumber: string, user?: any): Promise<any> {
         const results = await buildPnrQuery(this.dataSource, { filters: { pnrId: pnrNumber } });
-        if (!results) return [];
+        if (!results || !results.data) return [];
+        const cleanedData = results.data.map((r: any) => cleanPnr(r, user));
 
-        if (Array.isArray(results)) {
-            return results.map((r) => cleanPnr(r, user));
-        }
-
-        return [cleanPnr(results, user)];
+        return {
+            data: cleanedData,
+            count: results.count,
+        };
     }
 
     async getAllPnr(limit: number, offset: number, isAdmin: boolean, user: any, filters: any) {
@@ -264,14 +270,19 @@ export class PnrRepository {
             isAdmin: isAdmin,
             filters,
         });
-        this.logger.log('Successfully retrieve PNRDetailsByAgency',results);
-        if (!results) return [];
-
-        if (Array.isArray(results)) {
-            return results.map((r) => cleanPnr(r, user));
+        this.logger.log('Successfully retrieve PNRDetailsByAgency', results);
+        if (!results || !results.data) {
+            return { data: [], count: 0 };
         }
+        if (!results || !results.data) {
+            return { data: [], count: 0 };
+        }
+        const cleanedData = results.data.map((r) => cleanPnr(r, user));
 
-        return [cleanPnr(results, user)];
+        return {
+            data: cleanedData,
+            count: results.count,
+        };
     }
 
     async getAllPnrByAgency(limit: number, offset: number, user?: any, filters?: any) {
@@ -286,24 +297,34 @@ export class PnrRepository {
             offset: offset,
             filters,
         });
-        if (!results) return [];
-
-        if (Array.isArray(results)) {
-            return results.map((r) => cleanPnr(r, user));
+        if (!results || !results.data) {
+            return { data: [], count: 0 };
         }
+        if (!results || !results.data) {
+            return { data: [], count: 0 };
+        }
+        const cleanedData = results.data.map((r) => cleanPnr(r, user));
 
-        return [cleanPnr(results, user)];
+        return {
+            data: cleanedData,
+            count: results.count,
+        };
     }
 
     async getAllPnrByUser(user: any, limit: number, offset: number, filters?: any) {
         const userId = user.id;
-        const results = await buildPnrQuery(this.dataSource, { userId: userId, limit: limit, offset: offset,filters });
-        if (!results) return [];
-
-        if (Array.isArray(results)) {
-            return results.map((r) => cleanPnr(r, user));
+        const results = await buildPnrQuery(this.dataSource, { userId: userId, limit: limit, offset: offset, filters });
+        if (!results || !results.data) {
+            return { data: [], count: 0 };
         }
+        if (!results || !results.data) {
+            return { data: [], count: 0 };
+        }
+        const cleanedData = results.data.map((r) => cleanPnr(r, user));
 
-        return [cleanPnr(results, user)];
+        return {
+            data: cleanedData,
+            count: results.count,
+        };
     }
 }

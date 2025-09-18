@@ -57,6 +57,12 @@ export abstract class CommonUserEntity extends CommonEntity {
     @IsOptional()
     isBlocked?: boolean;
 
+    @Field(() => Number, { nullable: true })
+    @Column({ name: 'block_expire_timestamp', type: 'bigint', nullable: true })
+    @IsOptional()
+    @IsNumber()
+    blockExpireTimestamp?: number;
+
     @Field(() => Boolean, { nullable: true })
     @Column({ name: 'is_phone_verified', type: 'boolean', nullable: false, default: false })
     @IsOptional()

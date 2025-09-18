@@ -83,6 +83,9 @@ export class SummaryDto {
     @Field()
     FirstName: string;
 
+    @Field({ nullable: true })
+    MiddleName: string;
+
     @Field()
     LastName: string;
 

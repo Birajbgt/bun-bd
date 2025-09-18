@@ -1,17 +1,16 @@
-import { Injectable, Logger } from '@nestjs/common';
-import {
-    AgencyPnrResponseDto,
-    AgentPnrResponseDto,
-    CreatePnrInput,
-    CreatePnrOutput,
-    UserPnrResponseDto,
-} from '@/pnr/pnr.schema';
+import { BadRequestException, forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
+import { CreatePnrInput, CreatePnrOutput } from '@/pnr/pnr.schema';
 import { Ticket } from '@/ticket/ticket.schema';
 import { SabrePnrAdapterService } from '@/adapters/sabre/pnr.adapter';
 import { PnrRepository } from '@/pnr/pnr.repository';
 import { UserTokenPayload } from '@/common/utils/token.util';
 import { DataSource } from 'typeorm';
 import { Commission } from '@/commission/commission.entity';
+import { checkDuplicatePnr } from '@/common/utils/duplicate-data.util';
+import { TtlService } from '@/ttl/ttl.service';
+import { PNRBookingsUtil } from '@/common/utils/pnr.util';
+import { PnrStatus } from '@/common/enum/pnr.enum';
+import { PnrEntity } from '@/pnr/pnr.entity';
 
 @Injectable()
 export class PnrService {
@@ -19,11 +18,31 @@ export class PnrService {
 
     constructor(
         private readonly sabrePnrAdapterService: SabrePnrAdapterService,
+        @Inject(forwardRef(() => TtlService))
+        private readonly ttlService: TtlService,
         private readonly pnrRepository: PnrRepository,
         private readonly dataSource: DataSource
     ) {}
 
     async Pnr(input: CreatePnrInput, decodedToken: UserTokenPayload): Promise<CreatePnrOutput> {
+        const { isDuplicate, duplicateId } = await checkDuplicatePnr(this.dataSource, {
+            passengers: input.passengers.map((p) => ({
+                firstName: p.firstName,
+                lastName: p.lastName,
+                dateOfBirth: new Date(p.dob).getTime(),
+                passportNumber: p.passportNumber,
+            })),
+            flights: input.segments.map((f) => ({
+                flightNumber: f.flightNumber,
+                departureAirport: f.origin,
+                arrivalAirport: f.destination,
+                departureTime: new Date(f.departureDateTime).getTime(),
+            })),
+        });
+
+        if (isDuplicate) {
+            throw new Error(`Duplicate PNR found: ${duplicateId}`);
+        }
         try {
             const pnrResponse = await this.sabrePnrAdapterService.createPnr(input, decodedToken);
             if (!pnrResponse.success) {
@@ -33,11 +52,22 @@ export class PnrService {
                     warning: pnrResponse.message,
                 };
             }
-            await this.pnrRepository.createPnrFromSabreResponse(pnrResponse, input, decodedToken);
+            const pnr=await this.pnrRepository.createPnrFromSabreResponse(pnrResponse, input, decodedToken);
+            const ttl = await this.ttlService.aasignttl(decodedToken, pnrResponse.pnrId);
+
+            const transaction = {
+                transactionCurrency: input.price.currency || 'NPR',
+                transactionType: 'Booking',
+                transactionAmount: pnr.price.bookingPrice || 0,
+                context: 'PNR',
+                contextId: pnrResponse.pnrId,
+            };
+
             return {
                 success: true,
                 message: 'PNR created successfully',
-                pnrId: pnrResponse.pnrId,
+                data: transaction,
+                ttlTime: ttl?.timeLimit,
             };
         } catch (error) {
             this.logger.error('Error in getSabrePnrBody:', error);
@@ -56,7 +86,27 @@ export class PnrService {
 
     async deletePnr(input: Ticket) {
         try {
-            return await this.sabrePnrAdapterService.deletePnr(input);
+            const pnr = await this.pnrRepository.getPnrByNumber(input.PNR_Id);
+            if (!pnr || pnr.count === 0 || !pnr.data || pnr.data.length === 0) {
+                throw new BadRequestException(`No PNR found for ${input.PNR_Id}`);
+            }
+            const { success, rawXml } = await this.sabrePnrAdapterService.deletePnr(input);
+            const pnrRepo = this.dataSource.getRepository(PnrEntity);
+            await PNRBookingsUtil(input.PNR_Id, pnrRepo, PnrStatus.CANCELLED);
+
+            if (success) {
+                return {
+                    success: true,
+                    message: 'PNR deleted from Sabre successfully',
+                    data: rawXml,
+                };
+            } else {
+                return {
+                    success: false,
+                    message: 'PNR not deleted from Sabre',
+                    data: rawXml,
+                };
+            }
         } catch (error) {
             this.logger.error('Error deleting PNR:', error);
             throw error;
@@ -67,18 +117,16 @@ export class PnrService {
         return await this.pnrRepository.getPnrByNumber(input.PNR_Id, user);
     }
 
-    async PnrDetailByUser(user: any, limit: number, offset: number, filter: any): Promise<UserPnrResponseDto[]> {
-        return await this.pnrRepository.getAllPnrByUser(user, limit, offset,filter);
+    async PnrDetailByUser(user: any, limit: number, offset: number, filter: any) {
+        return await this.pnrRepository.getAllPnrByUser(user, limit, offset, filter);
     }
 
-    async PnrDetailsByAgent(user: any, limit: number, offset: number , filter: any): Promise<AgentPnrResponseDto[]> {
-        const res: AgentPnrResponseDto[] = await this.pnrRepository.getAllPnrByUser(user, limit, offset,filter);
-        return res;
+    async PnrDetailsByAgent(user: any, limit: number, offset: number, filter: any) {
+        return await this.pnrRepository.getAllPnrByUser(user, limit, offset, filter);
     }
 
-    async PnrDetailsByAgency(user: any, limit: number, offset: number, filter: any): Promise<AgencyPnrResponseDto[]> {
-        const res = await this.pnrRepository.getAllPnrByAgency(limit, offset, user, filter);
-        return res;
+    async PnrDetailsByAgency(user: any, limit: number, offset: number, filter: any) {
+        return await this.pnrRepository.getAllPnrByAgency(limit, offset, user, filter);
     }
 
     async PnrDetailsByAdmin(isAdmin: boolean, limit: number, offset: number, user: any, filter: any) {

@@ -22,4 +22,7 @@ export class PnrEntity extends CommonEntity {
 
     @Column('enum', { enum: TripType, name: 'trip_type' })
     tripType: TripType;
+
+    @Column('bigint', { name: 'last_ticketing_date', nullable: true })
+    lastTicketingDate: number;
 }

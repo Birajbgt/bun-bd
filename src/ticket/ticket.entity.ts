@@ -15,6 +15,9 @@ export class TicketEntity extends CommonEntity {
     @Column('varchar', { name: 'first_name', length: 64 })
     firstName: string;
 
+    @Column('varchar', { name: 'middle_name', length: 64, nullable: true })
+    middleName: string | null;
+
     @Column('varchar', { name: 'last_name', length: 64 })
     lastName: string;
 
