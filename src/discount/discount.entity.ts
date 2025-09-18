@@ -15,7 +15,7 @@ export class Discount extends CommonEntity {
     code: string;
 
     @Field(() => Number)
-    @Column({ type: 'float', default: 0 })
+    @Column({ type: 'float', default: 0, name: 'discount_percentage' })
     @Min(0)
     @Max(100)
     discountPercentage: number;
