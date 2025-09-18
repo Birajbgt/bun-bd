@@ -490,6 +490,17 @@ type CreateDiscountResponse {
   success: Boolean!
 }
 
+input CreateFaqRequest {
+  answer: String!
+  question: String!
+}
+
+type CreateFaqResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
 input CreateNotificationInput {
   body: String!
   title: String!
@@ -870,6 +881,7 @@ type Mutation {
   createAgent(input: CreateAgentRequest!): CreateAgentResponse!
   createCommission(input: CreateCommissionRequest!): CreateCommissionResponse!
   createDiscount(input: CreateDiscountRequest!): CreateDiscountResponse!
+  createFaq(input: CreateFaqRequest!): CreateFaqResponse!
   createGroupQuery(input: GroupQueryInput!): GroupQueryOutput!
   createGuest(input: GuestUser!): LoginResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!

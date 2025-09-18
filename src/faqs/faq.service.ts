@@ -1,0 +1,11 @@
+import { Injectable } from '@nestjs/common';
+import { FaqRepository } from '@/faqs/faq.repository';
+import { CreateFaqRequest } from './faq.schema';
+
+@Injectable()
+export class FaqService {
+    constructor(private readonly repo: FaqRepository) {}
+    async createFaq(input: CreateFaqRequest) {
+        return this.repo.createFaq(input);
+    }
+}
