@@ -566,6 +566,11 @@ type CreatorDto {
   middleName: String
 }
 
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
 type Discount {
   airline: String!
   code: String!
@@ -733,6 +738,36 @@ type GoogleLoginResponse {
   user: UserTokenPayLoad!
 }
 
+input GroupQueryInput {
+  airline: String!
+  contactNumber: String!
+  email: String!
+  name: String!
+  numberOfPassengers: Float!
+  specialRequest: String
+  tripDestination: [TripDestination!]!
+}
+
+type GroupQueryListOutput {
+  items: [GroupQueryOutput!]!
+  total: Int!
+}
+
+type GroupQueryOutput {
+  airline: String
+  contactNumber: String!
+  createdAt: DateTime!
+  createdBy: String!
+  createdByRole: String!
+  email: String!
+  id: String!
+  name: String!
+  numberOfPassengers: Int!
+  specialRequest: String
+  tripDestinations: [TripDestinationOutput!]!
+  updatedAt: DateTime
+}
+
 type GroupedItineraryResponseDto {
   LegDescription: LegDescriptionDto!
   airlines: [Airlines!]
@@ -825,6 +860,7 @@ type Mutation {
   createAgent(input: CreateAgentRequest!): CreateAgentResponse!
   createCommission(input: CreateCommissionRequest!): CreateCommissionResponse!
   createDiscount(input: CreateDiscountRequest!): CreateDiscountResponse!
+  createGroupQuery(input: GroupQueryInput!): GroupQueryOutput!
   createGuest(input: GuestUser!): LoginResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
   createTermAndPrivacy(input: CreateTermAndPrivacyRequest!): CreateTermAndPrivacyResponse!
@@ -836,6 +872,8 @@ type Mutation {
   deleteTtl(id: String!): Boolean!
   enableTwoFactorAuth(input: TwoFactorAuthInput!): CommonResponse!
   getAirTicket(input: Ticket!): JSON!
+  getAllGroupsQuery: GroupQueryListOutput!
+  getQuery(input: String!): GroupQueryOutput
   getSabrePnrBody(input: CreatePnrInput!): JSON!
   initiateConnectIpsPayment(input: InitiateConnectIpsPaymentInput!): InitiateConnectIpsPaymentResponse!
   initiateForgetPassword(input: InitiateForgotPasswordRequest!): String!
@@ -1143,6 +1181,21 @@ enum TransactionType {
 enum TravelClass {
   C
   Y
+}
+
+input TripDestination {
+  city: String!
+  country: String!
+  endingDate: Float!
+  startingDate: Float!
+}
+
+type TripDestinationOutput {
+  city: String!
+  country: String!
+  endingDate: Float!
+  id: String!
+  startingDate: Float!
 }
 
 enum TripType {
