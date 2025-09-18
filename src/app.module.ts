@@ -25,6 +25,7 @@ import { NotificationModule } from '@/notification/notification.module';
 import { TransactionModule } from '@/transaction/transaction.module';
 import { ConnectIpsModule } from '@/payment/connect-ips/connect-ips.module';
 import { TtlModule } from '@/ttl/ttl.module';
+import { TermsPrivacyModule } from '@/terms_privacy/terms-privacy.module';
 
 @Module({
     imports: [
@@ -48,6 +49,7 @@ import { TtlModule } from '@/ttl/ttl.module';
         TransactionModule,
         ConnectIpsModule,
         TtlModule,
+        TermsPrivacyModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 // Database config
