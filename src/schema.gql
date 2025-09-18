@@ -864,6 +864,7 @@ type Mutation {
   createGuest(input: GuestUser!): LoginResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
   createTermAndPrivacy(input: CreateTermAndPrivacyRequest!): CreateTermAndPrivacyResponse!
+  createTripQuery(input: TripQueryInput!): JSON!
   createTtl(input: CreateTtlInput!): TtlOutputResponse!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
   deleteMyProfile: CommonResponse!
@@ -873,8 +874,10 @@ type Mutation {
   enableTwoFactorAuth(input: TwoFactorAuthInput!): CommonResponse!
   getAirTicket(input: Ticket!): JSON!
   getAllGroupsQuery: GroupQueryListOutput!
+  getAllTripQuery: TripQueryListOutput!
   getQuery(input: String!): GroupQueryOutput
   getSabrePnrBody(input: CreatePnrInput!): JSON!
+  getTripQueryByTripId(input: String!): TripQueryOutput
   initiateConnectIpsPayment(input: InitiateConnectIpsPaymentInput!): InitiateConnectIpsPaymentResponse!
   initiateForgetPassword(input: InitiateForgotPasswordRequest!): String!
   login(input: LoginInput!): LoginResponse!
@@ -1196,6 +1199,61 @@ type TripDestinationOutput {
   endingDate: Float!
   id: String!
   startingDate: Float!
+}
+
+type TripQueryEntity {
+  accommodations: Float!
+  adultFemale: Float!
+  adultMale: Float!
+  airline: [String!]
+  children: Float!
+  city: [String!]!
+  contactNumber: String
+  country: String!
+  createdAt: Float!
+  createdBy: String!
+  createdByRole: UserRole!
+  email: String!
+  endingDate: Float!
+  foodIncluded: Boolean!
+  guideRequired: Boolean!
+  id: ID!
+  name: String!
+  numberOfRooms: Float!
+  privateTransport: Boolean!
+  specialRequest: String
+  startingDate: Float!
+  ticketCategory: TravelClass!
+}
+
+input TripQueryInput {
+  accommodations: Float!
+  adultFemale: Float!
+  adultMale: Float!
+  airline: [String!]!
+  child: Float!
+  city: [String!]!
+  contactNumber: String!
+  country: String!
+  email: String!
+  endingDate: Float!
+  food: Boolean!
+  guide: Boolean!
+  name: String!
+  numberOfRooms: Float!
+  privateTransport: Boolean!
+  specialRequest: String
+  startingDate: Float!
+  ticketCategory: TravelClass!
+}
+
+type TripQueryListOutput {
+  data: [TripQueryEntity!]!
+  total: Int!
+}
+
+type TripQueryOutput {
+  tripQuery: TripQueryEntity
 }
 
 enum TripType {

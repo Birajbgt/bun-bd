@@ -27,6 +27,7 @@ import { ConnectIpsModule } from '@/payment/connect-ips/connect-ips.module';
 import { TtlModule } from '@/ttl/ttl.module';
 import { TermsPrivacyModule } from '@/terms_privacy/terms-privacy.module';
 import { GroupQueryModule } from '@/group-query/group-query.module';
+import { TripQueryModule } from '@/trip-query/trip-query.module';
 
 @Module({
     imports: [
@@ -52,6 +53,7 @@ import { GroupQueryModule } from '@/group-query/group-query.module';
         TtlModule,
         TermsPrivacyModule,
         GroupQueryModule,
+        TripQueryModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 // Database config

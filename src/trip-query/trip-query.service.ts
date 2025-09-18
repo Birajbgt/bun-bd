@@ -1,0 +1,38 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { TripQueryRepository } from '@/trip-query/trip-query.repository';
+import { TripQueryInput } from '@/trip-query/trip-query.schema';
+
+@Injectable()
+export class TripQueryService {
+    private logger = new Logger(TripQueryService.name);
+
+    constructor(private readonly repo: TripQueryRepository) {}
+
+    createTripQuery(input: TripQueryInput, user: any): any {
+        try {
+            return this.repo.createTripQuery(input, user);
+        } catch (error) {
+            this.logger.error(error);
+            throw error;
+        }
+    }
+
+    getTripQuery(input: string): any {
+        try {
+            return this.repo.getTripDestinationsByTripId(input);
+        } catch (error) {
+            this.logger.error(error);
+            throw error;
+        }
+    }
+    getAllTripsQuery(user: any): any {
+        if (user.role === 'ADMIN') {
+            return this.repo.getAllTripQueries();
+        }
+        if (user.role === 'AGENCY') {
+            return this.repo.getTripQueriesByAgency(user.id);
+        } else {
+            return this.repo.getTripQueryByUserId(user.id);
+        }
+    }
+}
