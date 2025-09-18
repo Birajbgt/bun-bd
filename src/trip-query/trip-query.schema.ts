@@ -101,8 +101,11 @@ export class TripQueryListOutput {
 
 @ObjectType()
 export class TripQueryListQueryOutput extends CommonResponse {
-    @Field(() => TripQueryListOutput, { nullable: true })
-    items: TripQueryListOutput | null;
+    @Field(() => [TripQueryEntity], { nullable: true })
+    items: TripQueryEntity[] | null;
+
+    @Field(() => Int)
+    total: number;
 }
 @ObjectType()
 export class TripQueryOutput extends CommonResponse {

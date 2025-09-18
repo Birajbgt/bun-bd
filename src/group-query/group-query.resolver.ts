@@ -1,4 +1,4 @@
-import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Context, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { Logger, UseGuards } from '@nestjs/common';
 import { GroupQueryInput, GroupQueryListQueryOutput, GroupQueryOutput } from '@/group-query/group-query.schema';
 import { GroupQueryService } from '@/group-query/group-query.service';
@@ -35,9 +35,13 @@ export class GroupQueryResolver {
 
     @Query(() => GroupQueryListQueryOutput)
     @UseGuards(JwtAuthGuard)
-    async getAllGroupsQuery(@Context() context: { req: any }): Promise<GroupQueryListQueryOutput> {
+    async getAllGroupsQuery(
+        @Context() context: { req: any },
+        @Args('limit', { type: () => Int, nullable: true }) limit = 10,
+        @Args('offset', { type: () => Int, nullable: true }) offset = 0
+    ): Promise<GroupQueryListQueryOutput> {
         const { req } = context;
-        const groupQuery = await this.service.getAllGroupsQuery(req.user);
+        const groupQuery = await this.service.getAllGroupsQuery(req.user, limit, offset);
         if (!groupQuery) {
             return { success: false, message: 'GroupQuery not found', items: null };
         }

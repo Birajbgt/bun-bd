@@ -31,14 +31,14 @@ export class GroupQueryService {
             throw error;
         }
     }
-    getAllGroupsQuery(user: any): Promise<GroupQueryListOutput> {
+    getAllGroupsQuery(user: any, limit: number, offset: number): Promise<GroupQueryListOutput> {
         if (user.role === 'ADMIN') {
-            return this.repo.getAllGroupQueries();
+            return this.repo.getAllGroupQueries(limit, offset);
         }
         if (user.role === 'AGENCY') {
-            return this.repo.getGroupQueriesByAgency(user.id);
+            return this.repo.getGroupQueriesByAgency(user.id, limit, offset);
         } else {
-            return this.repo.getGroupQueryByUserId(user.id);
+            return this.repo.getGroupQueryByUserId(user.id, limit, offset);
         }
     }
 }

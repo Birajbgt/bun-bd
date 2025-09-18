@@ -2,11 +2,7 @@ import { Args, Context, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { Logger, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { TripQueryService } from '@/trip-query/trip-query.service';
-import {
-    TripQueryInput,
-    TripQueryListQueryOutput,
-    TripQueryOutput,
-} from '@/trip-query/trip-query.schema';
+import { TripQueryInput, TripQueryListQueryOutput, TripQueryOutput } from '@/trip-query/trip-query.schema';
 
 @Resolver()
 export class TripQueryResolver {
@@ -33,51 +29,31 @@ export class TripQueryResolver {
         }
         return { success: true, message: 'GroupQuery fetched successfully', tripQuery: tripQuery };
     }
-
-    // @Query(() => TripQueryListQueryOutput)
-    // @UseGuards(JwtAuthGuard)
-    // async getAllTripQuery(@Context() context: { req: any }): Promise<TripQueryListQueryOutput> {
-    //     const { req } = context;
-    //     const tripQuery = await this.service.getAllTripsQuery(req.user);
-    //
-    //     if (!tripQuery ) {
-    //         return {
-    //             success: false,
-    //             message: 'No trip queries found',
-    //             items: null,
-    //         };
-    //     }
-    //     return {
-    //         success: true,
-    //         message: 'Trip queries fetched successfully',
-    //         items: tripQuery,
-    //     };
-    // }
     @Query(() => TripQueryListQueryOutput)
     @UseGuards(JwtAuthGuard)
     async getAllTripQuery(
         @Context() context: { req: any },
-        // @Args('limit', { type: () => Int, nullable: true }) limit?: number,
-        // @Args('offset', { type: () => Int, nullable: true }) offset?: number
+        @Args('limit', { type: () => Int, nullable: true }) limit = 10,
+        @Args('offset', { type: () => Int, nullable: true }) offset = 0
     ): Promise<TripQueryListQueryOutput> {
         const { req } = context;
 
-        const tripQuery = await this.service.getAllTripsQuery(req.user);
+        const tripQuery = await this.service.getAllTripsQuery(req.user, limit, offset);
 
-        if (!tripQuery) {
+        if (!tripQuery || tripQuery.data.length === 0) {
             return {
                 success: false,
                 message: 'No trip queries found',
-                items: null,
+                items: [],
+                total: 0,
             };
         }
 
         return {
             success: true,
             message: 'Trip queries fetched successfully',
-            items: tripQuery,
+            items: tripQuery.data,
+            total: tripQuery.total,
         };
     }
-
-
 }

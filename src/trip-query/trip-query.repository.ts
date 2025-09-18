@@ -55,49 +55,44 @@ export class TripQueryRepository {
             .getOne();
     }
 
-    async getAllTripQueries(limit = 10, offset = 0): Promise<TripQueryListOutput> {
-        const qb = this.dataSource
+    async getAllTripQueries(limit: number, offset: number): Promise<TripQueryListOutput> {
+        const [data, total] = await this.dataSource
             .getRepository(TripQueryEntity)
             .createQueryBuilder('gq')
             .orderBy('gq.createdAt', 'DESC')
             .take(limit)
-            .skip(offset);
+            .skip(offset)
+            .getManyAndCount();
 
-        const [data, total] = await qb.getManyAndCount();
-
-        return {
-            data: data,
-            total,
-        };
+        return { data, total };
     }
 
-    async getTripQueryByUserId(userId: string): Promise<TripQueryListOutput> {
-        const qb = this.dataSource
+    async getTripQueryByUserId(userId: string, limit = 10, offset = 0): Promise<TripQueryListOutput> {
+        const [data, total] = await this.dataSource
             .getRepository(TripQueryEntity)
             .createQueryBuilder('gq')
-            .where('gq.createdBy = :userId', { userId });
-        const [items, total] = await qb.getManyAndCount();
+            .where('gq.createdBy = :userId', { userId })
+            .orderBy('gq.createdAt', 'DESC')
+            .take(limit)
+            .skip(offset)
+            .getManyAndCount();
 
-        return {
-            data: items,
-            total,
-        };
+        return { data, total };
     }
 
-    async getTripQueriesByAgency(agencyId: string): Promise<TripQueryListOutput> {
+    async getTripQueriesByAgency(agencyId: string, limit = 10, offset = 0): Promise<TripQueryListOutput> {
         const agentIds = await this.getAgentIdsByAgency(agencyId);
 
-        const qb = this.dataSource
+        const [data, total] = await this.dataSource
             .getRepository(TripQueryEntity)
             .createQueryBuilder('gq')
             .where('gq.createdBy = :agencyId', { agencyId })
-            .orWhere('gq.createdBy IN (:...agentIds)', { agentIds });
+            .orWhere('gq.createdBy IN (:...agentIds)', { agentIds })
+            .orderBy('gq.createdAt', 'DESC')
+            .take(limit)
+            .skip(offset)
+            .getManyAndCount();
 
-        const [items, total] = await qb.getManyAndCount();
-
-        return {
-            data: items,
-            total,
-        };
+        return { data, total };
     }
 }

@@ -1,7 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { TripQueryRepository } from '@/trip-query/trip-query.repository';
 import { TripQueryInput, TripQueryListOutput } from '@/trip-query/trip-query.schema';
-import { GroupQueryListOutput } from '@/group-query/group-query.schema';
 
 @Injectable()
 export class TripQueryService {
@@ -31,14 +30,14 @@ export class TripQueryService {
             throw error;
         }
     }
-    async getAllTripsQuery(user: any): Promise<TripQueryListOutput | null> {
+    async getAllTripsQuery(user: any, limit: number, offset: number): Promise<TripQueryListOutput> {
         if (user.role === 'ADMIN') {
-            return this.repo.getAllTripQueries();
+            return this.repo.getAllTripQueries(limit, offset);
         }
         if (user.role === 'AGENCY') {
-            return await this.repo.getTripQueriesByAgency(user.id);
+            return this.repo.getTripQueriesByAgency(user.id, limit, offset);
         } else {
-            return await this.repo.getTripQueryByUserId(user.id);
+            return this.repo.getTripQueryByUserId(user.id, limit, offset);
         }
     }
 }

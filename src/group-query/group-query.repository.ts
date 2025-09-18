@@ -48,7 +48,7 @@ export class GroupQueryRepository {
         return await qb.getOne();
     }
 
-    async getAllGroupQueries(limit = 10, offset = 0): Promise<GroupQueryListOutput> {
+    async getAllGroupQueries(limit: number, offset: number): Promise<GroupQueryListOutput> {
         const qb = this.dataSource
             .getRepository(GroupQuery)
             .createQueryBuilder('gq')
@@ -64,11 +64,13 @@ export class GroupQueryRepository {
         };
     }
 
-    async getGroupQueryByUserId(userId: string): Promise<GroupQueryListOutput> {
+    async getGroupQueryByUserId(userId: string, limit: number, offset: number): Promise<GroupQueryListOutput> {
         const qb = this.dataSource
             .getRepository(GroupQuery)
             .createQueryBuilder('gq')
-            .where('gq.createdBy = :userId', { userId });
+            .where('gq.createdBy = :userId', { userId })
+            .take(limit)
+            .skip(offset);
 
         const [items, total] = await qb.getManyAndCount();
 
@@ -77,11 +79,13 @@ export class GroupQueryRepository {
             total,
         };
     }
-    async getGroupQueriesByAgency(agencyId: string): Promise<GroupQueryListOutput> {
+    async getGroupQueriesByAgency(agencyId: string, limit: number, offset: number): Promise<GroupQueryListOutput> {
         const qb = this.dataSource
             .getRepository(GroupQuery)
             .createQueryBuilder('gq')
-            .where('gq.createdBy = :agencyId', { agencyId });
+            .where('gq.createdBy = :agencyId', { agencyId })
+            .take(limit)
+            .skip(offset);
 
         const agentIds = await this.getAgentIdsByAgency(agencyId);
 
