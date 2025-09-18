@@ -492,6 +492,17 @@ type CreateDiscountResponse {
   success: Boolean!
 }
 
+input CreateFaqRequest {
+  answer: String!
+  question: String!
+}
+
+type CreateFaqResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
 input CreateNotificationInput {
   body: String!
   title: String!
@@ -568,6 +579,12 @@ type CreatorDto {
   middleName: String
 }
 
+type DeleteFaqResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
 type Discount {
   airline: String!
   code: String!
@@ -585,6 +602,12 @@ type DiscountsUpdate {
 
 type EquivFareDto {
   Amount: String!
+}
+
+type Faq {
+  answer: String!
+  id: String!
+  question: String!
 }
 
 type FareDetailDto {
@@ -708,6 +731,13 @@ type GetCommissionByIdResponse {
 type GetDiscountByIdResponse {
   discount: Discount
   errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+type GetFaqsResponse {
+  errorCode: String
+  faqs: [Faq!]!
   message: String!
   success: Boolean!
 }
@@ -876,6 +906,7 @@ type Mutation {
   createAgent(input: CreateAgentRequest!): CreateAgentResponse!
   createCommission(input: CreateCommissionRequest!): CreateCommissionResponse!
   createDiscount(input: CreateDiscountRequest!): CreateDiscountResponse!
+  createFaq(input: CreateFaqRequest!): CreateFaqResponse!
   createGroupQuery(input: GroupQueryInput!): GroupQueryOutput!
   createGuest(input: GuestUser!): LoginResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
@@ -883,6 +914,7 @@ type Mutation {
   createTripQuery(input: TripQueryInput!): TripQueryOutput!
   createTtl(input: CreateTtlInput!): TtlOutputResponse!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
+  deleteFaq(id: String!): DeleteFaqResponse!
   deleteMyProfile: CommonResponse!
   deleteNotification(id: String!): CommonResponse!
   deletePnr(input: Ticket!): String!
@@ -1058,6 +1090,7 @@ type Query {
   getAllUsers(limit: Float!, offset: Float!): GetAllUsersResponse!
   getCommissionById(id: String!): GetCommissionByIdResponse!
   getDiscountById(id: String!): GetDiscountByIdResponse!
+  getFaqs: GetFaqsResponse!
   getMyNotifications(pagination: PaginationRequest!): PaginatedNotificationResponse!
   getPNRDetailsByPnrId(input: Ticket!): AdminPnrResponseOutputById!
   getPnrRetrievalBody(input: Ticket!): JSON!
