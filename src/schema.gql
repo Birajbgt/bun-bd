@@ -771,8 +771,8 @@ type GroupQueryListOutput {
 }
 
 type GroupQueryListQueryOutput {
+  data: GroupQueryListOutput
   errorCode: String
-  items: GroupQueryListOutput
   message: String!
   success: Boolean!
 }

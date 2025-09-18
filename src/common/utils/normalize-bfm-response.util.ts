@@ -12,6 +12,7 @@ import {
 } from '@/bfm/dtos/sabre-bfm.dto';
 import { formatDescriptionToKgOnly, formatIfPieceCount } from '@/common/utils/baggage.util';
 import { MarkupUtil } from '@/common/utils/markup.util';
+import { getAirlineName } from '@/common/utils/airline.util';
 
 @Injectable()
 export class NormalizeResponse {
@@ -213,7 +214,7 @@ export class NormalizeResponse {
                         ticketTime: ticketTime || '',
                         totalStops: schedules.length - 1,
                         airlineCode: schedules[0]?.operatingCode || '',
-                        airlineName: schedules[0]?.marketingCode || '',
+                        airlineName: getAirlineName(schedules[0]?.marketingCode),
                         airlineLogo: schedules[0]?.operatingCode
                             ? `https://pics.avs.io/200/200/${schedules[0]?.operatingCode}@2x.png`
                             : `https://pics.avs.io/200/200/${schedules[0]?.marketingCode}@2x.png`,

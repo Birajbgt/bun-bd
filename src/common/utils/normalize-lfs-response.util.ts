@@ -14,6 +14,7 @@ import {
 import { formatDescriptionToKgOnly, formatIfPieceCount } from '@/common/utils/baggage.util';
 import { RevalidateDto } from '@/lfs/lfs.schema';
 import { MarkupUtil } from '@/common/utils/markup.util';
+import { getAirlineName } from '@/common/utils/airline.util';
 
 @Injectable()
 export class NormalizeLfsResponse {
@@ -220,7 +221,7 @@ export class NormalizeLfsResponse {
                         ticketTime,
                         totalStops: schedules.length - 1,
                         airlineCode: operatingCode,
-                        airlineName: firstSchedule.marketingCode,
+                        airlineName: getAirlineName(firstSchedule.marketingCode),
                         airlineLogo: `https://pics.avs.io/200/200/${operatingCode}@2x.png`,
                         nonRefundable: passengerInfos[0]?.nonRefundable ?? true,
                         totalSeats:
