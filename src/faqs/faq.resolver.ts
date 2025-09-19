@@ -1,5 +1,5 @@
-import { Logger, UseGuards } from '@nestjs/common';
-import { Args, Mutation, Resolver, Query } from '@nestjs/graphql';
+import { Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { Args, Mutation, Resolver, Query, Context } from '@nestjs/graphql';
 import { FaqService } from '@/faqs/faq.service';
 import {
     CreateFaqRequest,
@@ -9,6 +9,7 @@ import {
     GetFaqsResponse,
 } from '@/faqs/faq.schema';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
+import { UserRole } from '@/common/enum/user.enum';
 
 @Resolver()
 export class FaqResolver {
@@ -17,8 +18,15 @@ export class FaqResolver {
 
     @UseGuards(JwtAuthGuard)
     @Mutation(() => CreateFaqResponse)
-    async createFaq(@Args('input') input: CreateFaqRequest): Promise<CreateFaqResponse> {
+    async createFaq(
+        @Args('input') input: CreateFaqRequest,
+        @Context() { req }: { req: { user: { role: UserRole } } }
+    ): Promise<CreateFaqResponse> {
         try {
+            if (req.user.role !== UserRole.ADMIN) {
+                throw new UnauthorizedException();
+            }
+
             await this.service.createFaq(input);
             return {
                 success: true,
@@ -47,8 +55,14 @@ export class FaqResolver {
 
     @UseGuards(JwtAuthGuard)
     @Mutation(() => DeleteFaqResponse)
-    async deleteFaq(@Args('input') input: DeleteFaqRequest): Promise<DeleteFaqResponse> {
+    async deleteFaq(
+        @Args('input') input: DeleteFaqRequest,
+        @Context() { req }: { req: { user: { role: UserRole } } }
+    ): Promise<DeleteFaqResponse> {
         try {
+            if (req.user.role !== UserRole.ADMIN) {
+                throw new UnauthorizedException();
+            }
             await this.service.deleteFaq(input.id);
             return {
                 success: true,
