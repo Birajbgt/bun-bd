@@ -15,6 +15,7 @@ export class FaqResolver {
     private readonly logger = new Logger(FaqResolver.name);
     constructor(private readonly service: FaqService) {}
 
+    @UseGuards(JwtAuthGuard)
     @Mutation(() => CreateFaqResponse)
     async createFaq(@Args('input') input: CreateFaqRequest): Promise<CreateFaqResponse> {
         try {
@@ -44,6 +45,7 @@ export class FaqResolver {
         }
     }
 
+    @UseGuards(JwtAuthGuard)
     @Mutation(() => DeleteFaqResponse)
     async deleteFaq(@Args('input') input: DeleteFaqRequest): Promise<DeleteFaqResponse> {
         try {
