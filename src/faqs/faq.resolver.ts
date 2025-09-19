@@ -1,7 +1,14 @@
-import { Logger } from '@nestjs/common';
+import { Logger, UseGuards } from '@nestjs/common';
 import { Args, Mutation, Resolver, Query } from '@nestjs/graphql';
 import { FaqService } from '@/faqs/faq.service';
-import { CreateFaqRequest, CreateFaqResponse, DeleteFaqResponse, Faq, GetFaqsResponse } from '@/faqs/faq.schema';
+import {
+    CreateFaqRequest,
+    CreateFaqResponse,
+    DeleteFaqRequest,
+    DeleteFaqResponse,
+    GetFaqsResponse,
+} from '@/faqs/faq.schema';
+import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 
 @Resolver()
 export class FaqResolver {
@@ -38,12 +45,12 @@ export class FaqResolver {
     }
 
     @Mutation(() => DeleteFaqResponse)
-    async deleteFaq(@Args('id') id: string): Promise<DeleteFaqResponse> {
+    async deleteFaq(@Args('input') input: DeleteFaqRequest): Promise<DeleteFaqResponse> {
         try {
-            await this.service.deleteFaq(id);
+            await this.service.deleteFaq(input.id);
             return {
                 success: true,
-                message: 'Faq created successfully',
+                message: 'Faq deleted successfully',
             };
         } catch (error) {
             this.logger.error(error);

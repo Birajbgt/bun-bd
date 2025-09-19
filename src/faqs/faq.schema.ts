@@ -1,5 +1,5 @@
 import { CommonResponse } from '@/common/schemas/common.schema';
-import { Field, InputType, ObjectType } from '@nestjs/graphql';
+import { ArgsType, Field, InputType, ObjectType } from '@nestjs/graphql';
 import { IsNotEmpty, IsString } from 'class-validator';
 
 @InputType()
@@ -33,6 +33,14 @@ export class Faq {
 export class GetFaqsResponse extends CommonResponse {
     @Field(() => [Faq], { nullable: false })
     faqs: Faq[];
+}
+
+@InputType()
+export class DeleteFaqRequest {
+    @Field(() => String, { nullable: false })
+    @IsNotEmpty()
+    @IsString()
+    id: string;
 }
 
 @ObjectType()

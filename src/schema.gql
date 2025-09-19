@@ -579,6 +579,10 @@ type CreatorDto {
   middleName: String
 }
 
+input DeleteFaqRequest {
+  id: String!
+}
+
 type DeleteFaqResponse {
   errorCode: String
   message: String!
@@ -914,7 +918,7 @@ type Mutation {
   createTripQuery(input: TripQueryInput!): TripQueryOutput!
   createTtl(input: CreateTtlInput!): TtlOutputResponse!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
-  deleteFaq(id: String!): DeleteFaqResponse!
+  deleteFaq(input: DeleteFaqRequest!): DeleteFaqResponse!
   deleteMyProfile: CommonResponse!
   deleteNotification(id: String!): CommonResponse!
   deletePnr(input: Ticket!): String!
