@@ -1,5 +1,5 @@
 import { Field, InputType, ObjectType, Int } from '@nestjs/graphql';
-import { IsArray, IsEnum, IsNotEmpty, IsString, IsUUID } from 'class-validator';
+import { IsArray, IsEnum, IsNotEmpty, IsString } from 'class-validator';
 import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
 import { UserRole } from '@/common/enum/user.enum';
 import { NotificationEntity } from '@/notification/notification.entity';
@@ -18,7 +18,6 @@ export class CreateNotificationInput {
 
     @Field()
     @IsNotEmpty()
-    @IsUUID()
     userId: string;
 
     @Field(() => UserRole)

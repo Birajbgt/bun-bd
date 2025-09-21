@@ -16,6 +16,7 @@ import { GqlExecutionContext } from '@nestjs/graphql';
 import { UserTokenPayload } from '@/common/utils/token.util';
 
 @Resolver(() => NotificationEntity)
+@UseGuards(JwtAuthGuard)
 export class NotificationResolver {
     constructor(
         private readonly notificationService: NotificationService,
@@ -44,7 +45,6 @@ export class NotificationResolver {
     }
 
     @Query(() => PaginatedNotificationResponse)
-    @UseGuards(JwtAuthGuard)
     async getMyNotifications(
         @Context() context: { req: { user: UserTokenPayload } },
         @Args('pagination') pagination: PaginationRequest
@@ -67,7 +67,6 @@ export class NotificationResolver {
     }
 
     @Query(() => UnreadCountResponse)
-    @UseGuards(JwtAuthGuard)
     async getUnreadCount(@Context() context: ExecutionContext): Promise<UnreadCountResponse> {
         const gqlContext = GqlExecutionContext.create(context);
         const user = gqlContext.getContext().req.user as UserTokenPayload;
@@ -80,7 +79,6 @@ export class NotificationResolver {
     }
 
     @Mutation(() => NotificationResponse)
-    @UseGuards(JwtAuthGuard)
     async readNotification(
         @Args('id') id: string,
         @Context() context: ExecutionContext
@@ -96,7 +94,6 @@ export class NotificationResolver {
     }
 
     @Mutation(() => CommonResponse)
-    @UseGuards(JwtAuthGuard)
     async markAllAsRead(@Context() context: ExecutionContext): Promise<CommonResponse> {
         const gqlContext = GqlExecutionContext.create(context);
         const user = gqlContext.getContext().req.user as UserTokenPayload;
@@ -108,7 +105,6 @@ export class NotificationResolver {
     }
 
     @Mutation(() => CommonResponse)
-    @UseGuards(JwtAuthGuard)
     async deleteNotification(@Args('id') id: string, @Context() context: ExecutionContext): Promise<CommonResponse> {
         const gqlContext = GqlExecutionContext.create(context);
         const user = gqlContext.getContext().req.user as UserTokenPayload;
@@ -123,7 +119,6 @@ export class NotificationResolver {
     }
 
     @Mutation(() => CommonResponse)
-    @UseGuards(JwtAuthGuard)
     async clearAllNotifications(@Context() context: ExecutionContext): Promise<CommonResponse> {
         const gqlContext = GqlExecutionContext.create(context);
         const user = gqlContext.getContext().req.user as UserTokenPayload;
@@ -142,7 +137,6 @@ export class NotificationResolver {
         },
         resolve: (payload) => payload.notificationAdded,
     })
-    @UseGuards(JwtAuthGuard)
     notificationAdded() {
         return this.pubSub.asyncIterableIterator(NOTIFICATION_ADDED);
     }
