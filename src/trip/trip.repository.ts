@@ -32,12 +32,12 @@ export class TripRepository {
         }
     }
 
-    async findAll(skip: number = 0, take: number = 10): Promise<{ data: TripEntity[]; total: number }> {
+    async findAll(limit: number = 0, offset: number = 10): Promise<{ data: TripEntity[]; total: number }> {
         try {
             const tripRepo = this.dataSource.getRepository(TripEntity);
             const [data, total] = await tripRepo.findAndCount({
-                skip,
-                take,
+                skip: offset,
+                take: limit,
                 order: { createdAt: 'DESC' },
             });
 

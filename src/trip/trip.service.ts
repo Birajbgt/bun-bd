@@ -22,9 +22,9 @@ export class TripService {
         }
     }
 
-    async getAllTrips(skip: number = 0, take: number = 10) {
+    async getAllTrips(limit: number = 0, offset: number = 10) {
         try {
-            const result = await this.repo.findAll(skip, take);
+            const result = await this.repo.findAll(limit, offset);
 
             return {
                 success: true,

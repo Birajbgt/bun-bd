@@ -1113,7 +1113,7 @@ type Query {
   getAllGroupsQuery(limit: Int, offset: Int): GroupQueryListQueryOutput!
   getAllSubAdmins(limit: Float!, offset: Float!): GetAllSubAdminsResponse!
   getAllTripQuery(limit: Int, offset: Int): TripQueryListQueryOutput!
-  getAllTrips(skip: Int! = 0, take: Int! = 10): TripListQueryOutput!
+  getAllTrips(pagination: PaginationRequest!): TripListQueryOutput!
   getAllUsers(limit: Float!, offset: Float!): GetAllUsersResponse!
   getCommissionById(id: String!): GetCommissionByIdResponse!
   getDiscountById(id: String!): GetDiscountByIdResponse!

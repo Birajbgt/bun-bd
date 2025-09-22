@@ -4,7 +4,7 @@ import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { TripService } from '@/trip/trip.service';
 import { UserRole } from '@/common/enum/user.enum';
 import { TripInput, TripListQueryOutput, TripOutput, UpdateTripInput } from '@/trip/trip.schema';
-import { CommonResponse } from '@/common/schemas/common.schema';
+import { CommonResponse, PaginationRequest } from '@/common/schemas/common.schema';
 
 @Resolver()
 export class TripResolver {
@@ -25,11 +25,8 @@ export class TripResolver {
     }
 
     @Query(() => TripListQueryOutput)
-    async getAllTrips(
-        @Args('skip', { type: () => Int, defaultValue: 0 }) skip: number,
-        @Args('take', { type: () => Int, defaultValue: 10 }) take: number
-    ) {
-        return await this.service.getAllTrips(skip, take);
+    async getAllTrips(@Args('pagination') pagination: PaginationRequest) {
+        return await this.service.getAllTrips(pagination.limit, pagination.offset);
     }
 
     @Query(() => TripOutput)
@@ -43,15 +40,14 @@ export class TripResolver {
     }
 
     @Mutation(() => TripOutput)
-    // @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard)
     updateTripQuery(@Args('input') input: UpdateTripInput, @Context() context: { req: any }): Promise<TripOutput> {
-        // const { req } = context;
-        // const role = req.user.role;
-        // if (role !== UserRole.ADMIN) {
-        //     throw new Error('Only admins can create trips');
-        // }
+        const { req } = context;
+        const role = req.user.role;
+        if (role !== UserRole.ADMIN) {
+            throw new Error('Only admins can create trips');
+        }
 
         return this.service.updateTrip(input);
     }
-
 }
