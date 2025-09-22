@@ -1,0 +1,168 @@
+import { Field, InputType, Int, ObjectType } from '@nestjs/graphql';
+import { IsArray, IsBoolean, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
+import { CommonResponse } from '@/common/schemas/common.schema';
+import { TripEntity } from '@/trip/trip.entity';
+
+@InputType()
+export class ItineraryItemInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    title: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    description: string;
+}
+
+@InputType()
+export class FacilitiesItemInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    title: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    description: string;
+}
+
+@InputType()
+export class TripInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    title: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    description: string;
+
+    @Field(() => Number)
+    @IsNotEmpty()
+    @IsNumber()
+    price: number;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    currency: string;
+
+    @Field(() => Boolean, { nullable: true })
+    @IsOptional()
+    @IsBoolean()
+    freeCancellation?: boolean;
+
+    @Field(() => Boolean, { nullable: true })
+    @IsOptional()
+    @IsBoolean()
+    payLater?: boolean;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    destinationCity: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    destinationCountry: string;
+
+    @Field(() => [FacilitiesItemInput])
+    @IsArray()
+    facilities: FacilitiesItemInput[];
+
+    @Field(() => [ItineraryItemInput])
+    @IsArray()
+    itinerary: ItineraryItemInput[];
+
+    @Field(() => String)
+    @IsString()
+    images: string;
+}
+
+@InputType()
+export class UpdateTripInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    id: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    title: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    description: string;
+
+    @Field(() => Number)
+    @IsNotEmpty()
+    @IsNumber()
+    price: number;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    currency: string;
+
+    @Field(() => Boolean, { nullable: true })
+    @IsOptional()
+    @IsBoolean()
+    freeCancellation?: boolean;
+
+    @Field(() => Boolean, { nullable: true })
+    @IsOptional()
+    @IsBoolean()
+    payLater?: boolean;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    destinationCity: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    destinationCountry: string;
+
+    @Field(() => [FacilitiesItemInput])
+    @IsArray()
+    facilities: FacilitiesItemInput[];
+
+    @Field(() => [ItineraryItemInput])
+    @IsArray()
+    itinerary: ItineraryItemInput[];
+
+    @Field(() => String)
+    @IsString()
+    images: string;
+}
+
+@ObjectType()
+export class TripListOutput {
+    @Field(() => [TripEntity])
+    data: TripEntity[];
+
+    @Field(() => Int)
+    total: number;
+}
+
+@ObjectType()
+export class TripListQueryOutput extends CommonResponse {
+    @Field(() => [TripEntity], { nullable: true })
+    items: TripEntity[] | null;
+
+    @Field(() => Int)
+    total: number;
+}
+@ObjectType()
+export class TripOutput extends CommonResponse {
+    @Field(() => TripEntity, { nullable: true })
+    trip?: TripEntity | null;
+}

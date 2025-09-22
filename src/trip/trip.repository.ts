@@ -1,0 +1,99 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { DataSource } from 'typeorm';
+import { TripInput, UpdateTripInput } from '@/trip/trip.schema';
+import { TripEntity } from '@/trip/trip.entity';
+
+@Injectable()
+export class TripRepository {
+    private readonly logger = new Logger(TripRepository.name);
+    constructor(private readonly dataSource: DataSource) {}
+
+    async createTrip(input: TripInput): Promise<TripEntity> {
+        try {
+            const tripRepo = this.dataSource.getRepository(TripEntity);
+            return await tripRepo.save(
+                tripRepo.create({
+                    title: input.title,
+                    description: input.description,
+                    price: input.price,
+                    currency: input.currency,
+                    freeCancellation: input.freeCancellation || false,
+                    payLater: input.payLater || false,
+                    destinationCity: input.destinationCity,
+                    destinationCountry: input.destinationCountry,
+                    facilities: input.facilities || [],
+                    itinerary: input.itinerary || [],
+                    images: input.images,
+                })
+            );
+        } catch (error) {
+            this.logger.error('Error creating trip', error);
+            throw error;
+        }
+    }
+
+    async findAll(limit: number = 0, offset: number = 10): Promise<{ data: TripEntity[]; total: number }> {
+        try {
+            const tripRepo = this.dataSource.getRepository(TripEntity);
+            const [data, total] = await tripRepo.findAndCount({
+                skip: offset,
+                take: limit,
+                order: { createdAt: 'DESC' },
+            });
+
+            return { data, total };
+        } catch (error) {
+            this.logger.error('Error finding trips', error);
+            throw error;
+        }
+    }
+
+    async findOne(id: string): Promise<TripEntity | null> {
+        try {
+            const tripRepo = this.dataSource.getRepository(TripEntity);
+            return await tripRepo.findOne({ where: { id } });
+        } catch (error) {
+            this.logger.error('Error finding trip', error);
+            throw error;
+        }
+    }
+
+    async deleteTrip(id: string): Promise<boolean> {
+        try {
+            const tripRepo = this.dataSource.getRepository(TripEntity);
+            const result = await tripRepo.delete(id);
+            return (result.affected ?? 0) > 0;
+        } catch (error) {
+            this.logger.error('Error deleting trip', error);
+            throw error;
+        }
+    }
+
+    async updateTrip(input: UpdateTripInput): Promise<TripEntity> {
+        const tripRepo = this.dataSource.getRepository(TripEntity);
+        const existingTrip = await tripRepo.findOne({ where: { id: input.id } });
+        if (!existingTrip) {
+            throw new Error('Trip not found');
+        }
+        try {
+            const updatedTrip = tripRepo.merge(existingTrip, {
+                ...(input.title !== undefined && { title: input.title }),
+                ...(input.description !== undefined && { description: input.description }),
+                ...(input.price !== undefined && { price: input.price }),
+                ...(input.currency !== undefined && { currency: input.currency }),
+                ...(input.freeCancellation !== undefined && { freeCancellation: input.freeCancellation }),
+                ...(input.payLater !== undefined && { payLater: input.payLater }),
+                ...(input.destinationCity !== undefined && { destinationCity: input.destinationCity }),
+                ...(input.destinationCountry !== undefined && { destinationCountry: input.destinationCountry }),
+                ...(input.facilities !== undefined && { facilities: input.facilities }),
+                ...(input.itinerary !== undefined && { itinerary: input.itinerary }),
+                ...(input.images !== undefined && { images: input.images }),
+            });
+
+            return await tripRepo.save(updatedTrip);
+        } catch (error) {
+            this.logger.error('Error creating trip', error);
+            throw error;
+        }
+    }
+}

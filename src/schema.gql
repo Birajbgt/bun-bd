@@ -351,6 +351,33 @@ type BlockUserResponse {
   success: Boolean!
 }
 
+type BlogEntity {
+  blog: String!
+  category: String!
+  createdAt: Float!
+  description: String!
+  id: ID!
+  publish: Boolean
+  tag: String!
+  thumbnailImage: String!
+  title: String!
+}
+
+type BlogListOutput {
+  blogs: [BlogEntity!]
+  errorCode: String
+  message: String!
+  success: Boolean!
+  total: Int!
+}
+
+type BlogOutput {
+  blog: BlogEntity
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
 type CalculationDto {
   perPassengerTotal: Int!
   perPassengerTotalWithMarkup: Int!
@@ -463,6 +490,16 @@ type CreateAgentResponse {
   id: String!
   message: String!
   success: Boolean!
+}
+
+input CreateBlog {
+  blog: String!
+  category: String!
+  description: String!
+  publish: Boolean
+  tag: String!
+  thumbnailImage: String!
+  title: String!
 }
 
 input CreateCommissionRequest {
@@ -608,6 +645,16 @@ type EquivFareDto {
   Amount: String!
 }
 
+type FacilitiesItem {
+  description: String!
+  title: String!
+}
+
+input FacilitiesItemInput {
+  description: String!
+  title: String!
+}
+
 type Faq {
   answer: String!
   id: String!
@@ -723,6 +770,12 @@ type GetAllUsersResponse {
   success: Boolean!
   total: Float!
   users: [UserEntity!]!
+}
+
+input GetBlogsInput {
+  limit: Float!
+  offset: Float!
+  publish: Boolean
 }
 
 type GetCommissionByIdResponse {
@@ -855,6 +908,16 @@ input InitiateForgotPasswordRequest {
   role: UserRole!
 }
 
+type ItineraryItem {
+  description: String!
+  title: String!
+}
+
+input ItineraryItemInput {
+  description: String!
+  title: String!
+}
+
 type ItineraryLegDescDto {
   arrivalDateTime: String!
   arrivalLocation: String!
@@ -908,6 +971,7 @@ type Mutation {
   clearAllNotifications: CommonResponse!
   createAgency(input: CreateAgencyRequest!): CreateAgencyResponse!
   createAgent(input: CreateAgentRequest!): CreateAgentResponse!
+  createBlogs(input: CreateBlog!): BlogOutput!
   createCommission(input: CreateCommissionRequest!): CreateCommissionResponse!
   createDiscount(input: CreateDiscountRequest!): CreateDiscountResponse!
   createFaq(input: CreateFaqRequest!): CreateFaqResponse!
@@ -915,13 +979,15 @@ type Mutation {
   createGuest(input: GuestUser!): LoginResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
   createTermAndPrivacy(input: CreateTermAndPrivacyRequest!): CreateTermAndPrivacyResponse!
-  createTripQuery(input: TripQueryInput!): TripQueryOutput!
+  createTripQuery(input: TripInput!): TripOutput!
   createTtl(input: CreateTtlInput!): TtlOutputResponse!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
+  deleteBlog(id: String!): CommonResponse!
   deleteFaq(input: DeleteFaqRequest!): DeleteFaqResponse!
   deleteMyProfile: CommonResponse!
   deleteNotification(id: String!): CommonResponse!
   deletePnr(input: Ticket!): String!
+  deleteTrip(id: String!): CommonResponse!
   deleteTtl(id: String!): Boolean!
   enableTwoFactorAuth(input: TwoFactorAuthInput!): CommonResponse!
   getAirTicket(input: Ticket!): JSON!
@@ -945,7 +1011,9 @@ type Mutation {
   updateAgencyMarkup(input: UpdateAgencyMarkupInput!): GetAgencyResponse!
   updateAgencyProfile(input: UpdateAgencyProfileInput!): GetAgencyResponse!
   updateAgentProfile(input: UpdateAgentProfileInput!): GetAgentByIdResponse!
+  updateBlogs(input: UpdateBlog!): BlogOutput!
   updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
+  updateTripQuery(input: UpdateTripInput!): TripOutput!
   updateUserProfile(input: UpdateUserProfileInput!): GetUserByIdResponse!
   validateConnectIpsPayment(input: ValidateConnectIpsPaymentInput!): ValidateConnectIpsPaymentResponse!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
@@ -1086,12 +1154,15 @@ type Query {
   getAirports(input: AirportInputDto!): PaginatedAirportsDto!
   getAllAgencies(limit: Float!, offset: Float!): GetAllAgenciesResponse!
   getAllAgents(limit: Float!, offset: Float!): GetAllAgentsResponse!
+  getAllBlogs(input: GetBlogsInput!): BlogListOutput!
   getAllCommissions(limit: Float, offset: Float): GetAllCommissionsResponse!
   getAllDiscounts(limit: Float, offset: Float): GetAllDiscountsResponse!
   getAllGroupsQuery(limit: Int, offset: Int): GroupQueryListQueryOutput!
   getAllSubAdmins(limit: Float!, offset: Float!): GetAllSubAdminsResponse!
   getAllTripQuery(limit: Int, offset: Int): TripQueryListQueryOutput!
+  getAllTrips(pagination: PaginationRequest!): TripListQueryOutput!
   getAllUsers(limit: Float!, offset: Float!): GetAllUsersResponse!
+  getBlogById(id: String!): BlogOutput!
   getCommissionById(id: String!): GetCommissionByIdResponse!
   getDiscountById(id: String!): GetDiscountByIdResponse!
   getFaqs: GetFaqsResponse!
@@ -1104,6 +1175,7 @@ type Query {
   getSubAdminById(id: String!): GetSubAdminByIdResponse!
   getTermsPrivacy(input: getTermPrivacyRequest!): CreateTermAndPrivacyResponse!
   getTicketDetails(input: Ticket!): JSON!
+  getTripById(id: String!): TripOutput!
   getTripQueryByTripId(input: String!): TripQueryOutput
   getTtl(agencyId: String, assignedTo: String, id: String): TtlOutputResponse!
   getUnreadCount: UnreadCountResponse!
@@ -1239,6 +1311,51 @@ enum TravelClass {
   Y
 }
 
+type TripEntity {
+  createdAt: Float!
+  currency: String!
+  description: String!
+  destinationCity: String!
+  destinationCountry: String!
+  facilities: [FacilitiesItem!]!
+  freeCancellation: Boolean
+  id: ID!
+  images: String!
+  itinerary: [ItineraryItem!]!
+  payLater: Boolean
+  price: Float!
+  title: String!
+}
+
+input TripInput {
+  currency: String!
+  description: String!
+  destinationCity: String!
+  destinationCountry: String!
+  facilities: [FacilitiesItemInput!]!
+  freeCancellation: Boolean
+  images: String!
+  itinerary: [ItineraryItemInput!]!
+  payLater: Boolean
+  price: Float!
+  title: String!
+}
+
+type TripListQueryOutput {
+  errorCode: String
+  items: [TripEntity!]
+  message: String!
+  success: Boolean!
+  total: Int!
+}
+
+type TripOutput {
+  errorCode: String
+  message: String!
+  success: Boolean!
+  trip: TripEntity
+}
+
 type TripQueryEntity {
   accommodations: Float!
   adultFemale: Float!
@@ -1256,27 +1373,6 @@ type TripQueryEntity {
   foodIncluded: Boolean!
   guideRequired: Boolean!
   id: ID!
-  name: String!
-  numberOfRooms: Float!
-  privateTransport: Boolean!
-  specialRequest: String
-  startingDate: Float!
-  ticketCategory: TravelClass!
-}
-
-input TripQueryInput {
-  accommodations: Float!
-  adultFemale: Float!
-  adultMale: Float!
-  airline: [String!]!
-  child: Float!
-  city: [String!]!
-  contactNumber: String!
-  country: String!
-  email: String!
-  endingDate: Float!
-  food: Boolean!
-  guide: Boolean!
   name: String!
   numberOfRooms: Float!
   privateTransport: Boolean!
@@ -1423,6 +1519,17 @@ input UpdateAgentProfileInput {
   phone: String
 }
 
+input UpdateBlog {
+  blog: String
+  category: String
+  description: String
+  id: String!
+  publish: Boolean
+  tag: String
+  thumbnailImage: String
+  title: String
+}
+
 input UpdateCommissionRequest {
   commissionPercentage: Float
   id: String!
@@ -1434,6 +1541,21 @@ type UpdateCommissionResponse {
   id: String
   message: String!
   success: Boolean!
+}
+
+input UpdateTripInput {
+  currency: String!
+  description: String!
+  destinationCity: String!
+  destinationCountry: String!
+  facilities: [FacilitiesItemInput!]!
+  freeCancellation: Boolean
+  id: String!
+  images: String!
+  itinerary: [ItineraryItemInput!]!
+  payLater: Boolean
+  price: Float!
+  title: String!
 }
 
 input UpdateUserProfileInput {
