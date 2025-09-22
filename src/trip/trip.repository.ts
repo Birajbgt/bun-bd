@@ -1,6 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { AgentEntity } from '@/agent/agent.entity';
 import { TripInput } from '@/trip/trip.schema';
 import { TripEntity } from '@/trip/trip.entity';
 
@@ -12,7 +11,6 @@ export class TripRepository {
     async createTrip(input: TripInput): Promise<TripEntity> {
         try {
             const tripRepo = this.dataSource.getRepository(TripEntity);
-
             return await tripRepo.save(
                 tripRepo.create({
                     title: input.title,
@@ -30,6 +28,16 @@ export class TripRepository {
             );
         } catch (error) {
             this.logger.error('Error creating trip', error);
+            throw error;
+        }
+    }
+
+    async findOne(id: string): Promise<TripEntity | null> {
+        try {
+            const tripRepo = this.dataSource.getRepository(TripEntity);
+            return await tripRepo.findOne({ where: { id } });
+        } catch (error) {
+            this.logger.error('Error finding trip', error);
             throw error;
         }
     }

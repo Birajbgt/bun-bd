@@ -1124,6 +1124,7 @@ type Query {
   getSubAdminById(id: String!): GetSubAdminByIdResponse!
   getTermsPrivacy(input: getTermPrivacyRequest!): CreateTermAndPrivacyResponse!
   getTicketDetails(input: Ticket!): JSON!
+  getTripById(id: String!): TripOutput!
   getTripQueryByTripId(input: String!): TripQueryOutput
   getTtl(agencyId: String, assignedTo: String, id: String): TtlOutputResponse!
   getUnreadCount: UnreadCountResponse!

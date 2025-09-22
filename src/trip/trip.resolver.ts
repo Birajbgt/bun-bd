@@ -1,9 +1,9 @@
-import { Args, Context, Mutation, Resolver } from '@nestjs/graphql';
+import { Args, Context, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { Logger, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { TripService } from '@/trip/trip.service';
 import { UserRole } from '@/common/enum/user.enum';
-import { TripInput, TripOutput } from '@/trip/trip.schema';
+import { TripInput, TripListQueryOutput, TripOutput } from '@/trip/trip.schema';
 
 @Resolver()
 export class TripResolver {
@@ -21,5 +21,9 @@ export class TripResolver {
         }
 
         return this.service.createTrip(input);
+    }
+    @Query(() => TripOutput)
+    async getTripById(@Args('id') id: string) {
+        return await this.service.getTripById(id);
     }
 }

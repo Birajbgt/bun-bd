@@ -21,4 +21,30 @@ export class TripService {
             throw error;
         }
     }
+
+    async getTripById(id: string) {
+        try {
+            const trip = await this.repo.findOne(id);
+
+            if (!trip) {
+                return {
+                    success: false,
+                    message: 'Trip not found',
+                    trip: null,
+                };
+            }
+
+            return {
+                success: true,
+                message: 'Trip retrieved successfully',
+                trip: trip,
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error.message,
+                trip: null,
+            };
+        }
+    }
 }
