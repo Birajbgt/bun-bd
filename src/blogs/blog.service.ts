@@ -1,8 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { BlogsRepository } from '@/blogs/blogs.repository';
 import { CreateBlog } from '@/blogs/blog.schema';
-import { UserRole } from '@/common/enum/user.enum';
-import { BlogEntity } from '@/blogs/blog.entity';
 
 @Injectable()
 export class BlogService {
@@ -48,5 +46,28 @@ export class BlogService {
             message: 'Blog Fetched Successfully',
             blog,
         };
+    }
+
+    async deleteBlog(id: string) {
+        try {
+            const deleted = await this.repo.deleteBlog(id);
+
+            if (!deleted) {
+                return {
+                    success: false,
+                    message: 'Blog not found or could not be deleted',
+                };
+            }
+
+            return {
+                success: true,
+                message: 'Blog deleted successfully',
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error.message,
+            };
+        }
     }
 }

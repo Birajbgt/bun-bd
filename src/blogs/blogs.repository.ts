@@ -31,17 +31,15 @@ export class BlogsRepository {
         isAdmin: boolean,
         publish?: boolean,
         limit = 10,
-        offset = 0,
+        offset = 0
     ): Promise<{ data: BlogEntity[]; total: number }> {
         try {
             const blogRepo = this.dataSource.getRepository(BlogEntity);
 
             const where: any = {};
             if (!isAdmin) {
-                // non-admins can only see published blogs
                 where.publish = true;
             } else if (publish !== undefined) {
-                // admin with filter
                 where.publish = publish;
             }
 
@@ -66,5 +64,16 @@ export class BlogsRepository {
             where.publish = true;
         }
         return await repo.findOne({ where });
+    }
+
+    async deleteBlog(id: string): Promise<boolean> {
+        try {
+            const blogRepo = this.dataSource.getRepository(BlogEntity);
+            const result = await blogRepo.delete(id);
+            return (result.affected ?? 0) > 0;
+        } catch (error) {
+            this.logger.error('Error deleting blog', error);
+            throw error;
+        }
     }
 }
