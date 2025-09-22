@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { TripRepository } from '@/trip/trip.repository';
-import { TripInput } from '@/trip/trip.schema';
+import { TripInput, UpdateTripInput } from '@/trip/trip.schema';
 
 @Injectable()
 export class TripService {
@@ -88,6 +88,20 @@ export class TripService {
                 success: false,
                 message: error.message,
             };
+        }
+    }
+
+    async updateTrip(input: UpdateTripInput) {
+        try {
+            const res = await this.repo.updateTrip(input);
+            return {
+                success: true,
+                message: 'Trip updated successfully',
+                trip: res,
+            };
+        } catch (error) {
+            this.logger.error(error);
+            throw error;
         }
     }
 }

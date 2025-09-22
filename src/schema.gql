@@ -967,6 +967,7 @@ type Mutation {
   updateAgencyProfile(input: UpdateAgencyProfileInput!): GetAgencyResponse!
   updateAgentProfile(input: UpdateAgentProfileInput!): GetAgentByIdResponse!
   updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
+  updateTripQuery(input: UpdateTripInput!): TripOutput!
   updateUserProfile(input: UpdateUserProfileInput!): GetUserByIdResponse!
   validateConnectIpsPayment(input: ValidateConnectIpsPaymentInput!): ValidateConnectIpsPaymentResponse!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
@@ -1481,6 +1482,21 @@ type UpdateCommissionResponse {
   id: String
   message: String!
   success: Boolean!
+}
+
+input UpdateTripInput {
+  currency: String!
+  description: String!
+  destinationCity: String!
+  destinationCountry: String!
+  facilities: [FacilitiesItemInput!]!
+  freeCancellation: Boolean
+  id: String!
+  images: String!
+  itinerary: [ItineraryItemInput!]!
+  payLater: Boolean
+  price: Float!
+  title: String!
 }
 
 input UpdateUserProfileInput {

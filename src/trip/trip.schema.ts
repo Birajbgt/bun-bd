@@ -84,6 +84,66 @@ export class TripInput {
     images: string;
 }
 
+@InputType()
+export class UpdateTripInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    id: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    title: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    description: string;
+
+    @Field(() => Number)
+    @IsNotEmpty()
+    @IsNumber()
+    price: number;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    currency: string;
+
+    @Field(() => Boolean, { nullable: true })
+    @IsOptional()
+    @IsBoolean()
+    freeCancellation?: boolean;
+
+    @Field(() => Boolean, { nullable: true })
+    @IsOptional()
+    @IsBoolean()
+    payLater?: boolean;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    destinationCity: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    destinationCountry: string;
+
+    @Field(() => [FacilitiesItemInput])
+    @IsArray()
+    facilities: FacilitiesItemInput[];
+
+    @Field(() => [ItineraryItemInput])
+    @IsArray()
+    itinerary: ItineraryItemInput[];
+
+    @Field(() => String)
+    @IsString()
+    images: string;
+}
+
 @ObjectType()
 export class TripListOutput {
     @Field(() => [TripEntity])

@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { TripInput } from '@/trip/trip.schema';
+import { TripInput, UpdateTripInput } from '@/trip/trip.schema';
 import { TripEntity } from '@/trip/trip.entity';
 
 @Injectable()
@@ -65,6 +65,34 @@ export class TripRepository {
             return (result.affected ?? 0) > 0;
         } catch (error) {
             this.logger.error('Error deleting trip', error);
+            throw error;
+        }
+    }
+
+    async updateTrip(input: UpdateTripInput): Promise<TripEntity> {
+        const tripRepo = this.dataSource.getRepository(TripEntity);
+        const existingTrip = await tripRepo.findOne({ where: { id: input.id } });
+        if (!existingTrip) {
+            throw new Error('Trip not found');
+        }
+        try {
+            const updatedTrip = tripRepo.merge(existingTrip, {
+                ...(input.title !== undefined && { title: input.title }),
+                ...(input.description !== undefined && { description: input.description }),
+                ...(input.price !== undefined && { price: input.price }),
+                ...(input.currency !== undefined && { currency: input.currency }),
+                ...(input.freeCancellation !== undefined && { freeCancellation: input.freeCancellation }),
+                ...(input.payLater !== undefined && { payLater: input.payLater }),
+                ...(input.destinationCity !== undefined && { destinationCity: input.destinationCity }),
+                ...(input.destinationCountry !== undefined && { destinationCountry: input.destinationCountry }),
+                ...(input.facilities !== undefined && { facilities: input.facilities }),
+                ...(input.itinerary !== undefined && { itinerary: input.itinerary }),
+                ...(input.images !== undefined && { images: input.images }),
+            });
+
+            return await tripRepo.save(updatedTrip);
+        } catch (error) {
+            this.logger.error('Error creating trip', error);
             throw error;
         }
     }
