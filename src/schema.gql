@@ -982,6 +982,7 @@ type Mutation {
   createTripQuery(input: TripInput!): TripOutput!
   createTtl(input: CreateTtlInput!): TtlOutputResponse!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
+  deleteBlog(id: String!): CommonResponse!
   deleteFaq(input: DeleteFaqRequest!): DeleteFaqResponse!
   deleteMyProfile: CommonResponse!
   deleteNotification(id: String!): CommonResponse!
