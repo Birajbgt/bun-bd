@@ -58,4 +58,13 @@ export class BlogsRepository {
             throw error;
         }
     }
+
+    async findOneById(id: string, isAdmin: boolean): Promise<BlogEntity | null> {
+        const repo = this.dataSource.getRepository(BlogEntity);
+        const where: any = { id };
+        if (!isAdmin) {
+            where.publish = true;
+        }
+        return await repo.findOne({ where });
+    }
 }
