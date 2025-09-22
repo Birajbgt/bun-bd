@@ -942,6 +942,7 @@ type Mutation {
   deleteMyProfile: CommonResponse!
   deleteNotification(id: String!): CommonResponse!
   deletePnr(input: Ticket!): String!
+  deleteTrip(id: String!): CommonResponse!
   deleteTtl(id: String!): Boolean!
   enableTwoFactorAuth(input: TwoFactorAuthInput!): CommonResponse!
   getAirTicket(input: Ticket!): JSON!

@@ -32,11 +32,7 @@ export class TripRepository {
         }
     }
 
-
-    async findAll(
-        skip: number = 0,
-        take: number = 10
-    ): Promise<{ data: TripEntity[]; total: number }> {
+    async findAll(skip: number = 0, take: number = 10): Promise<{ data: TripEntity[]; total: number }> {
         try {
             const tripRepo = this.dataSource.getRepository(TripEntity);
             const [data, total] = await tripRepo.findAndCount({
@@ -58,6 +54,17 @@ export class TripRepository {
             return await tripRepo.findOne({ where: { id } });
         } catch (error) {
             this.logger.error('Error finding trip', error);
+            throw error;
+        }
+    }
+
+    async deleteTrip(id: string): Promise<boolean> {
+        try {
+            const tripRepo = this.dataSource.getRepository(TripEntity);
+            const result = await tripRepo.delete(id);
+            return (result.affected ?? 0) > 0;
+        } catch (error) {
+            this.logger.error('Error deleting trip', error);
             throw error;
         }
     }

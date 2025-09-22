@@ -4,6 +4,7 @@ import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { TripService } from '@/trip/trip.service';
 import { UserRole } from '@/common/enum/user.enum';
 import { TripInput, TripListQueryOutput, TripOutput } from '@/trip/trip.schema';
+import { CommonResponse } from '@/common/schemas/common.schema';
 
 @Resolver()
 export class TripResolver {
@@ -34,5 +35,10 @@ export class TripResolver {
     @Query(() => TripOutput)
     async getTripById(@Args('id') id: string) {
         return await this.service.getTripById(id);
+    }
+
+    @Mutation(() => CommonResponse)
+    async deleteTrip(@Args('id') id: string) {
+        return await this.service.deleteTrip(id);
     }
 }

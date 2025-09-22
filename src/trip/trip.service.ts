@@ -67,4 +67,27 @@ export class TripService {
             };
         }
     }
+
+    async deleteTrip(id: string) {
+        try {
+            const deleted = await this.repo.deleteTrip(id);
+
+            if (!deleted) {
+                return {
+                    success: false,
+                    message: 'Trip not found or could not be deleted',
+                };
+            }
+
+            return {
+                success: true,
+                message: 'Trip deleted successfully',
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error.message,
+            };
+        }
+    }
 }
