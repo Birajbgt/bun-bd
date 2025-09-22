@@ -979,7 +979,8 @@ type Mutation {
   createGuest(input: GuestUser!): LoginResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
   createTermAndPrivacy(input: CreateTermAndPrivacyRequest!): CreateTermAndPrivacyResponse!
-  createTripQuery(input: TripInput!): TripOutput!
+  createTrip(input: TripInput!): TripOutput!
+  createTripQuery(input: TripQueryInput!): TripQueryOutput!
   createTtl(input: CreateTtlInput!): TtlOutputResponse!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
   deleteBlog(id: String!): CommonResponse!
@@ -1013,7 +1014,7 @@ type Mutation {
   updateAgentProfile(input: UpdateAgentProfileInput!): GetAgentByIdResponse!
   updateBlogs(input: UpdateBlog!): BlogOutput!
   updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
-  updateTripQuery(input: UpdateTripInput!): TripOutput!
+  updateTrip(input: UpdateTripInput!): TripOutput!
   updateUserProfile(input: UpdateUserProfileInput!): GetUserByIdResponse!
   validateConnectIpsPayment(input: ValidateConnectIpsPaymentInput!): ValidateConnectIpsPaymentResponse!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
@@ -1373,6 +1374,27 @@ type TripQueryEntity {
   foodIncluded: Boolean!
   guideRequired: Boolean!
   id: ID!
+  name: String!
+  numberOfRooms: Float!
+  privateTransport: Boolean!
+  specialRequest: String
+  startingDate: Float!
+  ticketCategory: TravelClass!
+}
+
+input TripQueryInput {
+  accommodations: Float!
+  adultFemale: Float!
+  adultMale: Float!
+  airline: [String!]!
+  child: Float!
+  city: [String!]!
+  contactNumber: String!
+  country: String!
+  email: String!
+  endingDate: Float!
+  food: Boolean!
+  guide: Boolean!
   name: String!
   numberOfRooms: Float!
   privateTransport: Boolean!

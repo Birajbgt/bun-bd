@@ -14,7 +14,7 @@ export class TripResolver {
 
     @Mutation(() => TripOutput)
     @UseGuards(JwtAuthGuard)
-    createTripQuery(@Args('input') input: TripInput, @Context() context: { req: any }): Promise<TripOutput> {
+    createTrip(@Args('input') input: TripInput, @Context() context: { req: any }): Promise<TripOutput> {
         const { req } = context;
         const role = req.user.role;
         if (role !== UserRole.ADMIN) {
@@ -47,7 +47,7 @@ export class TripResolver {
 
     @Mutation(() => TripOutput)
     @UseGuards(JwtAuthGuard)
-    updateTripQuery(@Args('input') input: UpdateTripInput, @Context() context: { req: any }): Promise<TripOutput> {
+    updateTrip(@Args('input') input: UpdateTripInput, @Context() context: { req: any }): Promise<TripOutput> {
         const { req } = context;
         const role = req.user.role;
         if (role !== UserRole.ADMIN) {
