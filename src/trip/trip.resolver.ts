@@ -35,7 +35,13 @@ export class TripResolver {
     }
 
     @Mutation(() => CommonResponse)
-    async deleteTrip(@Args('id') id: string) {
+    @UseGuards(JwtAuthGuard)
+    async deleteTrip(@Args('id') id: string,@Context() context: { req: any }) {
+        const { req } = context;
+        const role = req.user.role;
+        if (role !== UserRole.ADMIN) {
+            throw new Error('Only admins can create trips');
+        }
         return await this.service.deleteTrip(id);
     }
 
