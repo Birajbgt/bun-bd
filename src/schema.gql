@@ -1111,6 +1111,7 @@ type Query {
   getAllGroupsQuery(limit: Int, offset: Int): GroupQueryListQueryOutput!
   getAllSubAdmins(limit: Float!, offset: Float!): GetAllSubAdminsResponse!
   getAllTripQuery(limit: Int, offset: Int): TripQueryListQueryOutput!
+  getAllTrips(skip: Int! = 0, take: Int! = 10): TripListQueryOutput!
   getAllUsers(limit: Float!, offset: Float!): GetAllUsersResponse!
   getCommissionById(id: String!): GetCommissionByIdResponse!
   getDiscountById(id: String!): GetDiscountByIdResponse!
@@ -1288,6 +1289,14 @@ input TripInput {
   payLater: Boolean
   price: Float!
   title: String!
+}
+
+type TripListQueryOutput {
+  errorCode: String
+  items: [TripEntity!]
+  message: String!
+  success: Boolean!
+  total: Int!
 }
 
 type TripOutput {
