@@ -64,3 +64,45 @@ export class BlogListOutput extends CommonResponse {
     @Field(() => Int)
     total: number;
 }
+@InputType()
+export class UpdateBlog {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    id: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    title: string;
+
+    @Field(() => String, { nullable: true })
+    @IsString()
+    @IsOptional()
+    description: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    tag: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    category: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    thumbnailImage: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    blog?: string;
+
+    @Field(() => Boolean, { nullable: true })
+    @IsOptional()
+    @IsBoolean()
+    publish?: boolean;
+}

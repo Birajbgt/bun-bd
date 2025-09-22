@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { BlogsRepository } from '@/blogs/blogs.repository';
-import { CreateBlog } from '@/blogs/blog.schema';
+import { CreateBlog, UpdateBlog } from '@/blogs/blog.schema';
 
 @Injectable()
 export class BlogService {
@@ -68,6 +68,19 @@ export class BlogService {
                 success: false,
                 message: error.message,
             };
+        }
+    }
+    async updateBlogs(input: UpdateBlog) {
+        try {
+            const res = await this.repo.updateBlogs(input);
+            console.log(res);
+            return {
+                success: true,
+                message: 'Blog updated successfully',
+                blog: res,
+            };
+        } catch (error) {
+            throw error;
         }
     }
 }

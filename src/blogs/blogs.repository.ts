@@ -1,6 +1,6 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { CreateBlog } from '@/blogs/blog.schema';
+import { CreateBlog, UpdateBlog } from '@/blogs/blog.schema';
 import { BlogEntity } from '@/blogs/blog.entity';
 
 @Injectable()
@@ -73,6 +73,26 @@ export class BlogsRepository {
             return (result.affected ?? 0) > 0;
         } catch (error) {
             this.logger.error('Error deleting blog', error);
+            throw error;
+        }
+    }
+
+    async updateBlogs(input: UpdateBlog): Promise<BlogEntity | null> {
+        const blogRepo = this.dataSource.getRepository(BlogEntity);
+
+        const existingBlog = await blogRepo.findOne({ where: { id: input.id } });
+        if (!existingBlog) {
+            throw new NotFoundException('Blog not found');
+        }
+        try {
+            const updatedBlog = {
+                ...existingBlog,
+                ...input,
+            };
+            const savedBlog = await blogRepo.save(updatedBlog);
+            return await blogRepo.findOne({ where: { id: savedBlog.id } });
+        } catch (error) {
+            this.logger.error('Error updating Blog', error);
             throw error;
         }
     }

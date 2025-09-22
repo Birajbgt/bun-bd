@@ -1011,6 +1011,7 @@ type Mutation {
   updateAgencyMarkup(input: UpdateAgencyMarkupInput!): GetAgencyResponse!
   updateAgencyProfile(input: UpdateAgencyProfileInput!): GetAgencyResponse!
   updateAgentProfile(input: UpdateAgentProfileInput!): GetAgentByIdResponse!
+  updateBlogs(input: UpdateBlog!): BlogOutput!
   updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
   updateTripQuery(input: UpdateTripInput!): TripOutput!
   updateUserProfile(input: UpdateUserProfileInput!): GetUserByIdResponse!
@@ -1516,6 +1517,17 @@ input UpdateAgentProfileInput {
   middleName: String
   nationality: String
   phone: String
+}
+
+input UpdateBlog {
+  blog: String
+  category: String
+  description: String
+  id: String!
+  publish: Boolean
+  tag: String
+  thumbnailImage: String
+  title: String
 }
 
 input UpdateCommissionRequest {

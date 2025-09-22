@@ -1,6 +1,6 @@
 import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { BlogService } from '@/blogs/blog.service';
-import { BlogListOutput, BlogOutput, CreateBlog, GetBlogsInput } from '@/blogs/blog.schema';
+import { BlogListOutput, BlogOutput, CreateBlog, GetBlogsInput, UpdateBlog } from '@/blogs/blog.schema';
 import { UnauthorizedException, UseGuards } from '@nestjs/common';
 import { TokenUtil } from '@/common/utils/token.util';
 import { UserRole } from '@/common/enum/user.enum';
@@ -67,6 +67,7 @@ export class BlogsResolver {
 
         return await this.service.getBlogById(id, isAdmin);
     }
+
     @Mutation(() => CommonResponse)
     @UseGuards(JwtAuthGuard)
     async deleteBlog(@Args('id') id: string, @Context() context: { req: any }) {
@@ -76,5 +77,16 @@ export class BlogsResolver {
             throw new Error('Only admins can create blog');
         }
         return await this.service.deleteBlog(id);
+    }
+
+    @Mutation(() => BlogOutput)
+    @UseGuards(JwtAuthGuard)
+    updateBlogs(@Args('input') input: UpdateBlog, @Context() context: { req: any }) {
+        const { req } = context;
+        const role = req.user.role;
+        if (role !== UserRole.ADMIN) {
+            throw new Error('Only admins can create blog');
+        }
+        return this.service.updateBlogs(input);
     }
 }
