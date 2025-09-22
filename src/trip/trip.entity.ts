@@ -1,0 +1,69 @@
+import { Entity, Column } from 'typeorm';
+import { ObjectType, Field } from '@nestjs/graphql';
+import { CommonEntity } from '@/common/entities/common.entity';
+
+@Entity('trips')
+@ObjectType()
+export class TripEntity extends CommonEntity {
+    @Column()
+    @Field(() => String)
+    title: string;
+
+    @Column({ type: 'text' })
+    @Field(() => String)
+    description: string;
+
+    @Column({ name: 'price', type: 'float' })
+    @Field(() => Number)
+    price: number;
+
+    @Column({ type: 'varchar', name: 'currency', length: 3 })
+    @Field(() => String)
+    currency: string;
+
+    @Column({ nullable: true, default: false, name: 'free_cancellation' })
+    @Field(() => Boolean, { nullable: true })
+    freeCancellation?: boolean;
+
+    @Column({ nullable: true, default: false, name: 'pay_later' })
+    @Field(() => Boolean, { nullable: true })
+    payLater?: boolean;
+
+    @Column({ name: 'destination_city' })
+    @Field(() => String)
+    destinationCity: string;
+
+    @Column({ name: 'destination_country' })
+    @Field(() => String)
+    destinationCountry: string;
+
+    @Column({ type: 'jsonb', default: [] })
+    @Field(() => [FacilitiesItem])
+    facilities: FacilitiesItem[];
+
+    @Column('jsonb', { default: [] })
+    @Field(() => [ItineraryItem])
+    itinerary: ItineraryItem[];
+
+    @Column({ name: 'images' })
+    @Field(() => String)
+    images: string;
+}
+
+@ObjectType()
+export class ItineraryItem {
+    @Field(() => String)
+    title: string;
+
+    @Field(() => String)
+    description: string;
+}
+
+@ObjectType()
+export class FacilitiesItem {
+    @Field(() => String)
+    title: string;
+
+    @Field(() => String)
+    description: string;
+}

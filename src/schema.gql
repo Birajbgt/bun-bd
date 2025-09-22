@@ -608,6 +608,16 @@ type EquivFareDto {
   Amount: String!
 }
 
+type FacilitiesItem {
+  description: String!
+  title: String!
+}
+
+input FacilitiesItemInput {
+  description: String!
+  title: String!
+}
+
 type Faq {
   answer: String!
   id: String!
@@ -855,6 +865,16 @@ input InitiateForgotPasswordRequest {
   role: UserRole!
 }
 
+type ItineraryItem {
+  description: String!
+  title: String!
+}
+
+input ItineraryItemInput {
+  description: String!
+  title: String!
+}
+
 type ItineraryLegDescDto {
   arrivalDateTime: String!
   arrivalLocation: String!
@@ -915,7 +935,7 @@ type Mutation {
   createGuest(input: GuestUser!): LoginResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
   createTermAndPrivacy(input: CreateTermAndPrivacyRequest!): CreateTermAndPrivacyResponse!
-  createTripQuery(input: TripQueryInput!): TripQueryOutput!
+  createTripQuery(input: TripInput!): TripOutput!
   createTtl(input: CreateTtlInput!): TtlOutputResponse!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
   deleteFaq(input: DeleteFaqRequest!): DeleteFaqResponse!
@@ -1239,6 +1259,43 @@ enum TravelClass {
   Y
 }
 
+type TripEntity {
+  createdAt: Float!
+  currency: String!
+  description: String!
+  destinationCity: String!
+  destinationCountry: String!
+  facilities: [FacilitiesItem!]!
+  freeCancellation: Boolean
+  id: ID!
+  images: String!
+  itinerary: [ItineraryItem!]!
+  payLater: Boolean
+  price: Float!
+  title: String!
+}
+
+input TripInput {
+  currency: String!
+  description: String!
+  destinationCity: String!
+  destinationCountry: String!
+  facilities: [FacilitiesItemInput!]!
+  freeCancellation: Boolean
+  images: String!
+  itinerary: [ItineraryItemInput!]!
+  payLater: Boolean
+  price: Float!
+  title: String!
+}
+
+type TripOutput {
+  errorCode: String
+  message: String!
+  success: Boolean!
+  trip: TripEntity
+}
+
 type TripQueryEntity {
   accommodations: Float!
   adultFemale: Float!
@@ -1256,27 +1313,6 @@ type TripQueryEntity {
   foodIncluded: Boolean!
   guideRequired: Boolean!
   id: ID!
-  name: String!
-  numberOfRooms: Float!
-  privateTransport: Boolean!
-  specialRequest: String
-  startingDate: Float!
-  ticketCategory: TravelClass!
-}
-
-input TripQueryInput {
-  accommodations: Float!
-  adultFemale: Float!
-  adultMale: Float!
-  airline: [String!]!
-  child: Float!
-  city: [String!]!
-  contactNumber: String!
-  country: String!
-  email: String!
-  endingDate: Float!
-  food: Boolean!
-  guide: Boolean!
   name: String!
   numberOfRooms: Float!
   privateTransport: Boolean!
