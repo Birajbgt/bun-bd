@@ -22,6 +22,15 @@ export class TripResolver {
 
         return this.service.createTrip(input);
     }
+
+    @Query(() => TripListQueryOutput)
+    async getAllTrips(
+        @Args('skip', { type: () => Int, defaultValue: 0 }) skip: number,
+        @Args('take', { type: () => Int, defaultValue: 10 }) take: number
+    ) {
+        return await this.service.getAllTrips(skip, take);
+    }
+
     @Query(() => TripOutput)
     async getTripById(@Args('id') id: string) {
         return await this.service.getTripById(id);

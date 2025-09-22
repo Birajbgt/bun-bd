@@ -22,6 +22,26 @@ export class TripService {
         }
     }
 
+    async getAllTrips(skip: number = 0, take: number = 10) {
+        try {
+            const result = await this.repo.findAll(skip, take);
+
+            return {
+                success: true,
+                message: 'Trips retrieved successfully',
+                items: result.data,
+                total: result.total,
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error.message,
+                items: null,
+                total: 0,
+            };
+        }
+    }
+
     async getTripById(id: string) {
         try {
             const trip = await this.repo.findOne(id);

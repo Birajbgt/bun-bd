@@ -32,6 +32,26 @@ export class TripRepository {
         }
     }
 
+
+    async findAll(
+        skip: number = 0,
+        take: number = 10
+    ): Promise<{ data: TripEntity[]; total: number }> {
+        try {
+            const tripRepo = this.dataSource.getRepository(TripEntity);
+            const [data, total] = await tripRepo.findAndCount({
+                skip,
+                take,
+                order: { createdAt: 'DESC' },
+            });
+
+            return { data, total };
+        } catch (error) {
+            this.logger.error('Error finding trips', error);
+            throw error;
+        }
+    }
+
     async findOne(id: string): Promise<TripEntity | null> {
         try {
             const tripRepo = this.dataSource.getRepository(TripEntity);
