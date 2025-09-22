@@ -351,6 +351,33 @@ type BlockUserResponse {
   success: Boolean!
 }
 
+type BlogEntity {
+  blog: String!
+  category: String!
+  createdAt: Float!
+  description: String!
+  id: ID!
+  publish: Boolean
+  tag: String!
+  thumbnailImage: String!
+  title: String!
+}
+
+type BlogListOutput {
+  blogs: [BlogEntity!]
+  errorCode: String
+  message: String!
+  success: Boolean!
+  total: Int!
+}
+
+type BlogOutput {
+  blog: BlogEntity
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
 type CalculationDto {
   perPassengerTotal: Int!
   perPassengerTotalWithMarkup: Int!
@@ -463,6 +490,16 @@ type CreateAgentResponse {
   id: String!
   message: String!
   success: Boolean!
+}
+
+input CreateBlog {
+  blog: String!
+  category: String!
+  description: String!
+  publish: Boolean
+  tag: String!
+  thumbnailImage: String!
+  title: String!
 }
 
 input CreateCommissionRequest {
@@ -735,6 +772,12 @@ type GetAllUsersResponse {
   users: [UserEntity!]!
 }
 
+input GetBlogsInput {
+  limit: Float!
+  offset: Float!
+  publish: Boolean
+}
+
 type GetCommissionByIdResponse {
   commission: Commission
   errorCode: String
@@ -928,6 +971,7 @@ type Mutation {
   clearAllNotifications: CommonResponse!
   createAgency(input: CreateAgencyRequest!): CreateAgencyResponse!
   createAgent(input: CreateAgentRequest!): CreateAgentResponse!
+  createBlogs(input: CreateBlog!): BlogOutput!
   createCommission(input: CreateCommissionRequest!): CreateCommissionResponse!
   createDiscount(input: CreateDiscountRequest!): CreateDiscountResponse!
   createFaq(input: CreateFaqRequest!): CreateFaqResponse!
@@ -1108,6 +1152,7 @@ type Query {
   getAirports(input: AirportInputDto!): PaginatedAirportsDto!
   getAllAgencies(limit: Float!, offset: Float!): GetAllAgenciesResponse!
   getAllAgents(limit: Float!, offset: Float!): GetAllAgentsResponse!
+  getAllBlogs(input: GetBlogsInput!): BlogListOutput!
   getAllCommissions(limit: Float, offset: Float): GetAllCommissionsResponse!
   getAllDiscounts(limit: Float, offset: Float): GetAllDiscountsResponse!
   getAllGroupsQuery(limit: Int, offset: Int): GroupQueryListQueryOutput!
