@@ -31,6 +31,7 @@ import { TripQueryModule } from '@/trip-query/trip-query.module';
 import { FaqModule } from '@/faqs/faq.module';
 import { TripModule } from '@/trip/trip.module';
 import { BlogsModule } from '@/blogs/blogs.module';
+import { HelpSupportModule } from '@/help-support/help-support.module';
 
 @Module({
     imports: [
@@ -60,6 +61,7 @@ import { BlogsModule } from '@/blogs/blogs.module';
         FaqModule,
         TripModule,
         BlogsModule,
+        HelpSupportModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 // Database config

@@ -540,6 +540,13 @@ type CreateFaqResponse {
   success: Boolean!
 }
 
+input CreateHelpSupport {
+  images: String!
+  priority: String!
+  specialRequest: String
+  title: String!
+}
+
 input CreateNotificationInput {
   body: String!
   title: String!
@@ -888,6 +895,24 @@ input GuestUser {
   middleName: String
 }
 
+type HelpSupportEntity {
+  createdAt: Float!
+  createdBy: String!
+  createdByRole: UserRole!
+  id: ID!
+  images: String!
+  priority: String!
+  status: StatusEnum!
+  title: String!
+}
+
+type HelpSupportOutput {
+  errorCode: String
+  helpSupport: HelpSupportEntity
+  message: String!
+  success: Boolean!
+}
+
 input InitiateConnectIpsPaymentInput {
   amount: Float!
   contextId: String!
@@ -977,6 +1002,7 @@ type Mutation {
   createFaq(input: CreateFaqRequest!): CreateFaqResponse!
   createGroupQuery(input: GroupQueryInput!): GroupQueryOutput!
   createGuest(input: GuestUser!): LoginResponse!
+  createHelpSupport(input: CreateHelpSupport!): HelpSupportOutput!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
   createTermAndPrivacy(input: CreateTermAndPrivacyRequest!): CreateTermAndPrivacyResponse!
   createTrip(input: TripInput!): TripOutput!
@@ -985,6 +1011,7 @@ type Mutation {
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
   deleteBlog(id: String!): CommonResponse!
   deleteFaq(input: DeleteFaqRequest!): DeleteFaqResponse!
+  deleteHelpSupport(id: String!): CommonResponse!
   deleteMyProfile: CommonResponse!
   deleteNotification(id: String!): CommonResponse!
   deletePnr(input: Ticket!): String!
@@ -1014,6 +1041,7 @@ type Mutation {
   updateAgentProfile(input: UpdateAgentProfileInput!): GetAgentByIdResponse!
   updateBlogs(input: UpdateBlog!): BlogOutput!
   updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
+  updateHelpSupportStatus(input: UpdateHelpSupportStatusInput!): HelpSupportOutput!
   updateTrip(input: UpdateTripInput!): TripOutput!
   updateUserProfile(input: UpdateUserProfileInput!): GetUserByIdResponse!
   validateConnectIpsPayment(input: ValidateConnectIpsPaymentInput!): ValidateConnectIpsPaymentResponse!
@@ -1042,6 +1070,13 @@ type PaginatedAirportsDto {
   page: Int!
   size: Int!
   total: Int!
+}
+
+type PaginatedHelpSupportOutput {
+  data: [HelpSupportEntity!]!
+  limit: Float!
+  page: Float!
+  total: Float!
 }
 
 type PaginatedNotificationResponse {
@@ -1159,6 +1194,7 @@ type Query {
   getAllCommissions(limit: Float, offset: Float): GetAllCommissionsResponse!
   getAllDiscounts(limit: Float, offset: Float): GetAllDiscountsResponse!
   getAllGroupsQuery(limit: Int, offset: Int): GroupQueryListQueryOutput!
+  getAllHelpSupports(pagination: PaginationRequest!): PaginatedHelpSupportOutput!
   getAllSubAdmins(limit: Float!, offset: Float!): GetAllSubAdminsResponse!
   getAllTripQuery(limit: Int, offset: Int): TripQueryListQueryOutput!
   getAllTrips(pagination: PaginationRequest!): TripListQueryOutput!
@@ -1167,6 +1203,7 @@ type Query {
   getCommissionById(id: String!): GetCommissionByIdResponse!
   getDiscountById(id: String!): GetDiscountByIdResponse!
   getFaqs: GetFaqsResponse!
+  getHelpSupportById(id: String!): HelpSupportOutput!
   getMyNotifications(pagination: PaginationRequest!): PaginatedNotificationResponse!
   getPNRDetailsByPnrId(input: Ticket!): AdminPnrResponseOutputById!
   getPnrRetrievalBody(input: Ticket!): JSON!
@@ -1257,6 +1294,14 @@ type SortedItineraryDto {
   ticketTime: String!
   totalSeats: Float!
   totalStops: Float!
+}
+
+enum StatusEnum {
+  IN_PROCESS
+  PENDING
+  REJECTED
+  RESOLVED
+  SOLVED
 }
 
 type Subscription {
@@ -1374,6 +1419,7 @@ type TripQueryEntity {
   foodIncluded: Boolean!
   guideRequired: Boolean!
   id: ID!
+  is_active: Boolean!
   name: String!
   numberOfRooms: Float!
   privateTransport: Boolean!
@@ -1563,6 +1609,11 @@ type UpdateCommissionResponse {
   id: String
   message: String!
   success: Boolean!
+}
+
+input UpdateHelpSupportStatusInput {
+  id: String!
+  status: StatusEnum!
 }
 
 input UpdateTripInput {

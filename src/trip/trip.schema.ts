@@ -1,5 +1,5 @@
 import { Field, InputType, Int, ObjectType } from '@nestjs/graphql';
-import { IsArray, IsBoolean, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsArray, IsBoolean, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { CommonResponse } from '@/common/schemas/common.schema';
 import { TripEntity } from '@/trip/trip.entity';
 
@@ -49,6 +49,8 @@ export class TripInput {
     @Field(() => String)
     @IsNotEmpty()
     @IsString()
+    @MaxLength(3)
+    @MinLength(3)
     currency: string;
 
     @Field(() => Boolean, { nullable: true })
