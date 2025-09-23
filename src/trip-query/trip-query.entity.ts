@@ -97,4 +97,8 @@ export class TripQueryEntity extends CommonEntity {
     @Field(() => String)
     @Column({ type: 'char', name: 'created_by', length: 32 })
     createdBy: string;
+
+    @Field(() => Boolean)
+    @Column({ type: 'boolean', name: 'is_active', default: false })
+    isActive: boolean;
 }

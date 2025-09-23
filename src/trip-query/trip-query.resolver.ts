@@ -1,8 +1,14 @@
 import { Args, Context, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { Logger, UseGuards } from '@nestjs/common';
+import { Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { TripQueryService } from '@/trip-query/trip-query.service';
-import { TripQueryInput, TripQueryListQueryOutput, TripQueryOutput } from '@/trip-query/trip-query.schema';
+import {
+    TripQueryInput,
+    TripQueryListQueryOutput,
+    TripQueryOutput,
+    UpdateTripQueryInput,
+} from '@/trip-query/trip-query.schema';
+import { UserRole } from '@/common/enum/user.enum';
 
 @Resolver()
 export class TripQueryResolver {
@@ -41,7 +47,6 @@ export class TripQueryResolver {
         const tripQuery = await this.service.getAllTripsQuery(req.user, limit, offset);
         this.logger.log(`TripQuery: ${JSON.stringify(tripQuery, null, 2)}`);
 
-
         if (!tripQuery || tripQuery.data.length === 0) {
             return {
                 success: false,
@@ -57,5 +62,19 @@ export class TripQueryResolver {
             items: tripQuery.data,
             total: tripQuery.total,
         };
+    }
+
+    @Mutation(() => TripQueryOutput)
+    @UseGuards(JwtAuthGuard)
+    async updateTripQuery(@Args('input') input: UpdateTripQueryInput, @Context() context: { req: any }) {
+        const { req } = context;
+        const userId = req.user.id;
+        const role = req.user.role;
+
+        if (role !== UserRole.ADMIN) {
+            throw new UnauthorizedException('Not authorized to update trip queries');
+        }
+
+        return this.service.updateActiveTripQuery(input.id, input.active);
     }
 }

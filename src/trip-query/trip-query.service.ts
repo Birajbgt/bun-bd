@@ -46,4 +46,18 @@ export class TripQueryService {
             return res;
         }
     }
+
+    async updateActiveTripQuery(tripId: string, isActive: boolean) {
+        try {
+            const res = await this.repo.updateTripQueryStatus(tripId, isActive);
+            return {
+                success: true,
+                message: 'Trip Query created successfully',
+                data: res,
+            };
+        } catch (error) {
+            this.logger.error(error);
+            throw error;
+        }
+    }
 }
