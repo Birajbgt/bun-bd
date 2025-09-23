@@ -130,14 +130,30 @@ export class NotificationResolver {
     }
 
     @Subscription(() => NotificationEntity, {
-        filter: (payload, variables, context) => {
-            const user = context.req.user as UserTokenPayload;
-            if (!user) return false;
-            return payload.notificationAdded.userId === user.id;
+        name: 'notificationAdded',
+        filter: (payload, _variables, context) => {
+            const user = (context.req?.user || context.user) as UserTokenPayload;
+
+            if (!user) {
+                return false;
+            }
+
+            if (!payload || !payload.notificationAdded) {
+                return false;
+            }
+
+            const matches = payload.notificationAdded.userId === user.id;
+            return matches;
         },
-        resolve: (payload) => payload.notificationAdded,
+        resolve: (payload) => {
+            if (!payload || !payload.notificationAdded) {
+                throw new Error('Invalid notification payload');
+            }
+
+            return payload.notificationAdded;
+        },
     })
-    notificationAdded() {
+    subscribeToNotification() {
         return this.pubSub.asyncIterableIterator(NOTIFICATION_ADDED);
     }
 }

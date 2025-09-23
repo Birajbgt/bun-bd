@@ -1,12 +1,11 @@
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { Module } from '@nestjs/common';
 import { GraphQLModule } from '@nestjs/graphql';
-import { JwtModule } from '@nestjs/jwt';
+import { JwtModule, JwtService } from '@nestjs/jwt';
 import { join } from 'path';
 import { ApolloServerPluginLandingPageLocalDefault } from '@apollo/server/plugin/landingPage/default';
 import { Request, Response } from 'express';
 import { GraphQLFormattedError } from 'graphql/error';
-import { JwtService } from '@nestjs/jwt';
 import { Context } from 'graphql-ws';
 
 export type GraphqlContext = {
@@ -15,35 +14,16 @@ export type GraphqlContext = {
     user?: any;
 };
 
-interface WebSocketContext {
-    user?: any;
-}
-
 @Module({
     imports: [
-        JwtModule,
         GraphQLModule.forRootAsync<ApolloDriverConfig>({
             driver: ApolloDriver,
+            imports: [JwtModule],
+            inject: [JwtService],
             useFactory: (jwtService: JwtService) => ({
-                context: ({
-                    req,
-                    res,
-                    connection,
-                }: {
-                    req?: Request;
-                    res?: Response;
-                    connection?: { context: WebSocketContext };
-                }): GraphqlContext => {
+                context: ({ req, res }: { req?: Request; res?: Response }): GraphqlContext => {
                     if (req && res) {
                         return { req, res };
-                    }
-
-                    if (connection?.context) {
-                        return {
-                            req: {} as Request,
-                            res: {} as Response,
-                            user: connection.context.user,
-                        };
                     }
 
                     return { req: {} as Request, res: {} as Response };
@@ -90,8 +70,9 @@ interface WebSocketContext {
                     'graphql-ws': {
                         onConnect: (
                             ctx: Context<Record<string, unknown> | undefined, unknown>
-                        ): Record<string, unknown> | void => {
+                        ): Record<string, unknown> => {
                             const connectionParams = ctx.connectionParams as Record<string, unknown> | undefined;
+                            console.log('ws connected - ', connectionParams);
 
                             if (!connectionParams) {
                                 throw new Error('Missing connection params');
@@ -106,15 +87,28 @@ interface WebSocketContext {
                             }
 
                             try {
-                                const cleanToken = token.replace('Bearer ', '').trim();
+                                const [tokenType, cleanToken] = token.split(' ');
+                                if (tokenType !== 'Bearer') {
+                                    throw new Error('Invalid authorization token');
+                                }
+
                                 const user = jwtService.verify(cleanToken, {
                                     secret: process.env.ACCESS_TOKEN_SECRET,
                                 });
 
+                                ctx['user'] = user || {};
+
                                 return { user };
-                            } catch {
+                            } catch (error) {
+                                console.error(error);
                                 throw new Error('Invalid authorization token');
                             }
+                        },
+                        context: (ctx: Record<string, unknown>) => {
+                            return {
+                                user: ctx.user,
+                                req: { user: ctx.user },
+                            };
                         },
                     },
                 },

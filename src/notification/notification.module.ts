@@ -25,7 +25,7 @@ import { PUB_SUB } from '@/notification/notification.constants';
         NotificationRepository,
         {
             provide: PUB_SUB,
-            useFactory: () => new PubSub(),
+            useValue: new PubSub(),
         },
         NotificationService,
         NotificationResolver,
