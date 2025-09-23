@@ -3,7 +3,6 @@ import { IsArray, IsEmail, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, M
 import { TravelClass } from '@/common/enum/sabre.enum';
 import { TripQueryEntity } from '@/trip-query/trip-query.entity';
 import { CommonResponse } from '@/common/schemas/common.schema';
-import { GroupQueryListOutput } from '@/group-query/group-query.schema';
 
 @InputType()
 export class TripQueryInput {
@@ -88,6 +87,18 @@ export class TripQueryInput {
     @Field(() => String, { nullable: true })
     @IsOptional()
     specialRequest?: string;
+}
+
+@InputType()
+export class UpdateTripQueryInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    id: string;
+
+    @Field(() => Boolean)
+    @IsNotEmpty()
+    active: boolean;
 }
 
 @ObjectType()

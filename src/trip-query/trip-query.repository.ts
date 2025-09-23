@@ -97,4 +97,21 @@ export class TripQueryRepository {
 
         return { data, total };
     }
+
+    async updateTripQueryStatus(tripId: string, isActive: boolean): Promise<TripQueryEntity> {
+        try {
+            const tripRepo = this.dataSource.getRepository(TripQueryEntity);
+
+            const trip = await tripRepo.findOne({ where: { id: tripId } });
+            if (!trip) {
+                throw new Error(`Trip query with ID ${tripId} not found`);
+            }
+
+            trip.isActive = isActive;
+            return await tripRepo.save(trip);
+        } catch (error) {
+            Logger.error(error);
+            throw error;
+        }
+    }
 }

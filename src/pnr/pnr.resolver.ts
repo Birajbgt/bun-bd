@@ -70,6 +70,11 @@ export class PnrResolver {
     deletePnr(@Args('input') input: Ticket): any {
         return this.pnrService.deletePnr(input);
     }
+
+    @Mutation(() => String)
+    fareDetail(@Args('input') input: Ticket): any {
+        return this.pnrService.fareDetails(input);
+    }
     @Query(() => AdminPnrResponseOutputById)
     async getPNRDetailsByPnrId(
         @Args('input') input: Ticket,

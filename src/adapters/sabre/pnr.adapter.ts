@@ -10,7 +10,6 @@ import { NormalizePnrResponse } from '@/common/utils/normalize-pnr-response.util
 import { SabrePnrResponseDto } from '@/pnr/dtos/sabre-pnr-response.dto';
 import { PnrErrorResponseDto, PnrSuccessResponseDto } from '@/pnr/dtos/pnr-response.dto';
 import { MarkupUtil } from '@/common/utils/markup.util';
-import { XMLParser } from 'fast-xml-parser';
 
 @Injectable()
 export class SabrePnrAdapterService {
@@ -158,6 +157,28 @@ export class SabrePnrAdapterService {
                 },
             });
             return deleteResponse.data;
+        } catch (error) {
+            this.logger.error('Error deleting PNR:', error);
+            throw error;
+        }
+    }
+    async getFare(input: Ticket) {
+        const token = await this.tokenService.getSoapToken();
+        if (!token) {
+            throw new Error('Sabre token missing');
+        }
+        this.logger.log('Sabre token ',token);
+        try {
+            let deleteXmlPayload = await this.xmlFileReader.readXmlFile('/sabre/fare-rules.xml');
+            deleteXmlPayload = deleteXmlPayload.replace(/{{token}}/g, token.access_token);
+            const fareResponse = await axios.post(this.soapURL, deleteXmlPayload, {
+                headers: {
+                    'Content-Type': 'text/xml',
+                    Accept: 'text/xml',
+                    Action: 'OTA_AirRulesLLSRQ',
+                },
+            });
+            return fareResponse.data;
         } catch (error) {
             this.logger.error('Error deleting PNR:', error);
             throw error;
