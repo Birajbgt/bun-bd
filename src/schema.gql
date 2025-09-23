@@ -1018,6 +1018,7 @@ type Mutation {
   deleteTrip(id: String!): CommonResponse!
   deleteTtl(id: String!): Boolean!
   enableTwoFactorAuth(input: TwoFactorAuthInput!): CommonResponse!
+  fareDetail(input: Ticket!): String!
   getAirTicket(input: Ticket!): JSON!
   getSabrePnrBody(input: CreatePnrInput!): JSON!
   initiateConnectIpsPayment(input: InitiateConnectIpsPaymentInput!): InitiateConnectIpsPaymentResponse!
@@ -1043,6 +1044,7 @@ type Mutation {
   updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
   updateHelpSupportStatus(input: UpdateHelpSupportStatusInput!): HelpSupportOutput!
   updateTrip(input: UpdateTripInput!): TripOutput!
+  updateTripQuery(input: UpdateTripQueryInput!): TripQueryOutput!
   updateUserProfile(input: UpdateUserProfileInput!): GetUserByIdResponse!
   validateConnectIpsPayment(input: ValidateConnectIpsPaymentInput!): ValidateConnectIpsPaymentResponse!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
@@ -1419,7 +1421,7 @@ type TripQueryEntity {
   foodIncluded: Boolean!
   guideRequired: Boolean!
   id: ID!
-  is_active: Boolean!
+  isActive: Boolean!
   name: String!
   numberOfRooms: Float!
   privateTransport: Boolean!
@@ -1629,6 +1631,11 @@ input UpdateTripInput {
   payLater: Boolean
   price: Float!
   title: String!
+}
+
+input UpdateTripQueryInput {
+  active: Boolean!
+  id: String!
 }
 
 input UpdateUserProfileInput {
