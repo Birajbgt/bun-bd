@@ -2,6 +2,13 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type AdminAnalyticsResponse {
+  analytics: AdminSummaryResponse!
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
 type AdminEntity {
   address: String
   agencyMarkupValue: Float
@@ -84,6 +91,18 @@ enum AdminRole {
   SUPERADMIN
 }
 
+type AdminSummaryResponse {
+  highestPerformingAgencies: [AgencyPerformance!]!
+  highestPerformingAgents: [AgentPerformance!]!
+  mostIssuedAirlines: [AirlineIssued!]!
+  totalAgencyCount: Int!
+  totalAgentCount: Int!
+  totalBookedPnr: Int!
+  totalIssuedTicketCount: Int!
+  totalSettlementRequests: Int!
+  totalUserCount: Int!
+}
+
 type AdminTaxes {
   PassengerQuantity: String!
   PassengerType: String!
@@ -117,6 +136,12 @@ type AgencyEntity {
   secondaryEmail: String
   secondaryPhone: String
   twoFactorEnabled: Boolean
+}
+
+type AgencyPerformance {
+  agencyId: String!
+  agencyName: String!
+  issuedTickets: Int!
 }
 
 type AgencyPnrResponseDto {
@@ -227,6 +252,12 @@ type AgentEntity {
   twoFactorEnabled: Boolean
 }
 
+type AgentPerformance {
+  agentId: String!
+  agentName: String!
+  issuedTickets: Int!
+}
+
 type AgentPnrResponseDto {
   baggageDetails: JSONObject!
   bookedById: String!
@@ -252,6 +283,11 @@ type AgentPnrResponseOutput {
   pnr: [AgentPnrResponseDto!]!
   success: Boolean!
   total: Float!
+}
+
+type AirlineIssued {
+  airlineCode: String!
+  issuedTickets: Int!
 }
 
 type Airlines {
@@ -1181,6 +1217,7 @@ type PriceDto {
 
 type Query {
   getAdmin: GetSubAdminByIdResponse!
+  getAdminAnalytics: AdminAnalyticsResponse!
   getAdminMarkup: AdminMarkupResponse!
   getAdminPNRDetail(filter: Filter, limit: Float!, offset: Float!): AdminPnrResponseOutput!
   getAgency: GetAgencyByIdResponse!
