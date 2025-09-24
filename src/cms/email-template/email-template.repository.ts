@@ -34,4 +34,14 @@ export class EmailTemplateRepository {
             order: { createdAt: 'DESC' },
         });
     }
+    async deleteTemplate(id: string): Promise<void> {
+        const templateRepo = this.dataSource.getRepository(EmailTemplateEntity);
+
+        const template = await templateRepo.findOne({ where: { id } });
+        if (!template) {
+            throw new Error('Email Template not found');
+        }
+
+        await templateRepo.delete({ id });
+    }
 }

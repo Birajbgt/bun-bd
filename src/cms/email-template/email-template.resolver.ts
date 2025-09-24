@@ -5,6 +5,7 @@ import { CreateEmailTemplateRequest, EmailTemplateResponse, EmailTemplatesRespon
 import { UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { UserRole } from '@/common/enum/user.enum';
+import { CommonResponse } from '@/common/schemas/common.schema';
 
 @Resolver(() => EmailTemplateEntity)
 export class EmailTemplateResolver {
@@ -50,5 +51,11 @@ export class EmailTemplateResolver {
             message: 'Templates fetched successfully',
             templates,
         };
+    }
+
+    @Mutation(() => CommonResponse)
+    @UseGuards(JwtAuthGuard)
+    async deleteTemplate(@Args('id') id: string): Promise<CommonResponse> {
+        return this.service.deleteTemplateById(id);
     }
 }
