@@ -28,15 +28,7 @@ export class NotificationResolver {
         @Args('input') input: CreateNotificationInput,
         @Context() context: { req: { user: UserTokenPayload } }
     ): Promise<CommonResponse> {
-        const user = context.req.user;
-
-        const testNotificationInput: CreateNotificationInput = {
-            ...input,
-            userId: user.id,
-            userType: user.role,
-        };
-
-        await this.notificationService.sendTestPingNotification(testNotificationInput);
+        await this.notificationService.sendTestPingNotification(input);
 
         return {
             success: true,
