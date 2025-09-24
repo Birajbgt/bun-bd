@@ -4,6 +4,7 @@ import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { UserRole } from '@/common/enum/user.enum';
 import { AnalyticsService } from '@/analytics/analytics.service';
 import { AdminAnalyticsResponse } from '@/analytics/analytics.schema';
+import GraphQLJSON from 'graphql-type-json';
 
 @Resolver()
 export class AnalyticsResolver {
@@ -20,5 +21,18 @@ export class AnalyticsResolver {
         const userId = req.user.id;
         const user = { userId: userId, role: role };
         return this.service.adminAnalytics(user);
+    }
+
+    @Query(() => GraphQLJSON)
+    @UseGuards(JwtAuthGuard)
+    getAgencyAnalytics(@Context() context: { req: any }) {
+        const { req } = context;
+        const role = req.user.role;
+        if (role !== UserRole.AGENCY) {
+            throw new Error('Only agency can View Analytics');
+        }
+        const userId = req.user.id;
+        const user = { userId: userId, role: role };
+        return this.service.agencyAnalytics(user);
     }
 }

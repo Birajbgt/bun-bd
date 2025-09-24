@@ -21,4 +21,18 @@ export class AnalyticsService {
             analytics: analyticsData,
         };
     }
+    async agencyAnalytics(user: { userId: string; role: UserRole }) {
+        if (user.role !== UserRole.AGENCY) {
+            throw new UnauthorizedException('You do not have permission to perform this action');
+        }
+
+        const analyticsData = await this.repo.agencyAnalytics(user.userId);
+        console.log(analyticsData);
+
+        return {
+            success: true,
+            message: 'Successfully logged in',
+            analytics: analyticsData,
+        };
+    }
 }
