@@ -1077,7 +1077,6 @@ type Mutation {
   deleteTrip(id: String!): CommonResponse!
   deleteTtl(id: String!): Boolean!
   enableTwoFactorAuth(input: TwoFactorAuthInput!): CommonResponse!
-  fareDetail(input: Ticket!): String!
   getAirTicket(input: Ticket!): JSON!
   getSabrePnrBody(input: CreatePnrInput!): JSON!
   initiateConnectIpsPayment(input: InitiateConnectIpsPaymentInput!): InitiateConnectIpsPaymentResponse!
@@ -1239,6 +1238,7 @@ type PriceDto {
 }
 
 type Query {
+  fareDetail(input: String!): String!
   getAdmin: GetSubAdminByIdResponse!
   getAdminAnalytics: AdminAnalyticsResponse!
   getAdminMarkup: AdminMarkupResponse!

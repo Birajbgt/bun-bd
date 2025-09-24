@@ -6,7 +6,6 @@ import {
     AgencyPnrResponseOutput,
     AgentPnrResponseOutput,
     CreatePnrInput,
-    CreatePnrOutput,
     Filter,
     PnrResponseOutput,
 } from '@/pnr/pnr.schema';
@@ -69,11 +68,6 @@ export class PnrResolver {
     @Mutation(() => String)
     deletePnr(@Args('input') input: Ticket): any {
         return this.pnrService.deletePnr(input);
-    }
-
-    @Mutation(() => String)
-    fareDetail(@Args('input') input: Ticket): any {
-        return this.pnrService.fareDetails(input);
     }
     @Query(() => AdminPnrResponseOutputById)
     async getPNRDetailsByPnrId(

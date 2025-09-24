@@ -115,20 +115,6 @@ export class PnrService {
         }
     }
 
-    async fareDetails(input: Ticket) {
-        try {
-            const res = await this.sabrePnrAdapterService.getFare(input);
-            return {
-                success: true,
-                message: 'fare details from Sabre successfully',
-                data: res,
-            };
-        } catch (error) {
-            this.logger.error('Error deleting PNR:', error);
-            throw error;
-        }
-    }
-
     async PnrDetail(input: Ticket, user?: any) {
         return await this.pnrRepository.getPnrByNumber(input.PNR_Id, user);
     }
