@@ -112,7 +112,6 @@ export class AnalyticsRepository {
             mostIssuedAirlines,
         };
     }
-
     async agencyAnalytics(agencyId: string) {
         const agentRepo = this.dataSource.getRepository(AgentEntity);
         const pnrRepo = this.dataSource.getRepository(PnrEntity);
@@ -189,6 +188,52 @@ export class AnalyticsRepository {
             totalBookedPnr: totalBookedPnrCount,
             totalAgentCount: agentCounts,
             highestPerformingAgents,
+            totalSettlementRequests: 20,
+            mostIssuedAirlines,
+        };
+    }
+    async agentAnalytics(agentId: string) {
+        const pnrRepo = this.dataSource.getRepository(PnrEntity);
+        const flightRepo = this.dataSource.getRepository(PnrFlightDetailEntity);
+
+        const totalIssuedTicketCount = await pnrRepo.count({
+            where: {
+                status: PnrStatus.BOOKED,
+                bookedByType: UserRole.AGENT,
+                bookedById: agentId,
+            },
+        });
+
+        const totalBookedPnrCount = await pnrRepo.count({
+            where: {
+                bookedByType: UserRole.AGENT,
+                status: PnrStatus.BOOKED,
+                bookedById: agentId,
+            },
+        });
+
+        const mostIssuedAirlinesRaw = await flightRepo
+            .createQueryBuilder('flight')
+            .innerJoin(PnrEntity, 'pnr', 'pnr.id = flight.pnrId AND pnr.status = :status', {
+                status: PnrStatus.BOOKED,
+            })
+            .where('pnr.booked_by_id = :agentId', { agentId })
+            .andWhere('pnr.booked_by_type = :role', { role: UserRole.AGENT })
+            .select('flight.airline', 'airline')
+            .addSelect('COUNT(flight.id)', 'bookingcount')
+            .groupBy('flight.airline')
+            .orderBy('bookingcount', 'DESC')
+            .limit(10)
+            .getRawMany();
+
+        const mostIssuedAirlines = mostIssuedAirlinesRaw.map((airline) => ({
+            airlineCode: airline.airline,
+            issuedTickets: Number(airline.bookingcount),
+        }));
+
+        return {
+            totalIssuedTicketCount,
+            totalBookedPnr: totalBookedPnrCount,
             totalSettlementRequests: 20,
             mostIssuedAirlines,
         };

@@ -77,6 +77,9 @@ export class AgencySummaryResponse extends SummaryResponse {
 }
 
 @ObjectType()
+export class AgentSummaryResponse extends SummaryResponse {}
+
+@ObjectType()
 export class AdminAnalyticsResponse extends CommonResponse {
     @Field(() => AdminSummaryResponse)
     analytics: AdminSummaryResponse;
@@ -87,3 +90,9 @@ export class AgencyAnalyticsResponse extends CommonResponse {
     @Field(() => AgencySummaryResponse)
     analytics: AgencySummaryResponse;
 }
+@ObjectType()
+export class AgentAnalyticsResponse extends CommonResponse {
+    @Field(() => AgentSummaryResponse)
+    analytics: AgentSummaryResponse;
+}
+

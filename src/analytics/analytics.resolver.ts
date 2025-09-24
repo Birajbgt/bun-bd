@@ -3,8 +3,7 @@ import { UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { UserRole } from '@/common/enum/user.enum';
 import { AnalyticsService } from '@/analytics/analytics.service';
-import { AdminAnalyticsResponse, AgencyAnalyticsResponse } from '@/analytics/analytics.schema';
-import GraphQLJSON from 'graphql-type-json';
+import { AdminAnalyticsResponse, AgencyAnalyticsResponse, AgentAnalyticsResponse } from '@/analytics/analytics.schema';
 
 @Resolver()
 export class AnalyticsResolver {
@@ -34,5 +33,17 @@ export class AnalyticsResolver {
         const userId = req.user.id;
         const user = { userId: userId, role: role };
         return this.service.agencyAnalytics(user);
+    }
+    @Query(() => AgencyAnalyticsResponse)
+    @UseGuards(JwtAuthGuard)
+    getAgentAnalytics(@Context() context: { req: any }): Promise<AgentAnalyticsResponse> {
+        const { req } = context;
+        const role = req.user.role;
+        if (role !== UserRole.AGENT) {
+            throw new Error('Only agent can View Analytics');
+        }
+        const userId = req.user.id;
+        const user = { userId: userId, role: role };
+        return this.service.agentAnalytics(user);
     }
 }

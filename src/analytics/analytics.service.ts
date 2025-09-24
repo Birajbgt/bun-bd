@@ -1,7 +1,7 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { AnalyticsRepository } from '@/analytics/analytics.repository';
 import { UserRole } from '@/common/enum/user.enum';
-import { AdminAnalyticsResponse } from '@/analytics/analytics.schema';
+import { AdminAnalyticsResponse, AgencyAnalyticsResponse, AgentAnalyticsResponse } from '@/analytics/analytics.schema';
 
 @Injectable()
 export class AnalyticsService {
@@ -17,11 +17,11 @@ export class AnalyticsService {
 
         return {
             success: true,
-            message: 'Successfully logged in',
+            message: 'Successfully fetched admin analytics data',
             analytics: analyticsData,
         };
     }
-    async agencyAnalytics(user: { userId: string; role: UserRole }) {
+    async agencyAnalytics(user: { userId: string; role: UserRole }): Promise<AgencyAnalyticsResponse> {
         if (user.role !== UserRole.AGENCY) {
             throw new UnauthorizedException('You do not have permission to perform this action');
         }
@@ -31,7 +31,21 @@ export class AnalyticsService {
 
         return {
             success: true,
-            message: 'Successfully logged in',
+            message: 'Successfully  fetched agency analytics',
+            analytics: analyticsData,
+        };
+    }
+    async agentAnalytics(user: { userId: string; role: UserRole }): Promise<AgentAnalyticsResponse> {
+        if (user.role !== UserRole.AGENT) {
+            throw new UnauthorizedException('You do not have permission to perform this action');
+        }
+
+        const analyticsData = await this.repo.agentAnalytics(user.userId);
+        console.log(analyticsData);
+
+        return {
+            success: true,
+            message: 'Successfully fetched agent analytics',
             analytics: analyticsData,
         };
     }
