@@ -33,6 +33,7 @@ import { TripModule } from '@/trip/trip.module';
 import { BlogsModule } from '@/blogs/blogs.module';
 import { HelpSupportModule } from '@/help-support/help-support.module';
 import { AnalyticsModule } from '@/analytics/analytics.module';
+import { EmailCategoryModule } from '@/cms/email-category/email-category.module';
 
 @Module({
     imports: [
@@ -65,6 +66,7 @@ import { AnalyticsModule } from '@/analytics/analytics.module';
         HelpSupportModule,
         AnalyticsModule,
         AnalyticsModule,
+        EmailCategoryModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 // Database config

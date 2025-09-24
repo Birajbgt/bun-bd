@@ -707,6 +707,27 @@ type DiscountsUpdate {
   id: String!
 }
 
+type EmailCategoryEntity {
+  createdAt: Float!
+  createdById: String!
+  createdByType: AdminRole!
+  description: String!
+  id: ID!
+  name: String!
+}
+
+input EmailCategoryRequest {
+  description: String!
+  name: String!
+}
+
+type EmailCategoryResponse {
+  category: EmailCategoryEntity!
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
 type EquivFareDto {
   Amount: String!
 }
@@ -1058,6 +1079,7 @@ type Mutation {
   createBlogs(input: CreateBlog!): BlogOutput!
   createCommission(input: CreateCommissionRequest!): CreateCommissionResponse!
   createDiscount(input: CreateDiscountRequest!): CreateDiscountResponse!
+  createEmailCategory(input: EmailCategoryRequest!): EmailCategoryResponse!
   createFaq(input: CreateFaqRequest!): CreateFaqResponse!
   createGroupQuery(input: GroupQueryInput!): GroupQueryOutput!
   createGuest(input: GuestUser!): LoginResponse!
