@@ -114,6 +114,13 @@ type AdminTaxes {
   totalAgencyMarkupForThisPaxType: Float!
 }
 
+type AgencyAnalyticsResponse {
+  analytics: AgencySummaryResponse!
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
 type AgencyEntity {
   address: String
   blockExpireTimestamp: Float
@@ -175,6 +182,15 @@ type AgencyPriceDto {
   agencyMarkupPrice: String!
   bookingPrice: String!
   currency: String!
+}
+
+type AgencySummaryResponse {
+  highestPerformingAgents: [AgentPerformance!]!
+  mostIssuedAirlines: [AirlineIssued!]!
+  totalAgentCount: Int!
+  totalBookedPnr: Int!
+  totalIssuedTicketCount: Int!
+  totalSettlementRequests: Int!
 }
 
 type AgencyWithAgent {
@@ -283,6 +299,13 @@ type AgentPnrResponseOutput {
   pnr: [AgentPnrResponseDto!]!
   success: Boolean!
   total: Float!
+}
+
+type AgentSummaryResponse {
+  mostIssuedAirlines: [AirlineIssued!]!
+  totalBookedPnr: Int!
+  totalIssuedTicketCount: Int!
+  totalSettlementRequests: Int!
 }
 
 type AirlineIssued {
@@ -1221,10 +1244,11 @@ type Query {
   getAdminMarkup: AdminMarkupResponse!
   getAdminPNRDetail(filter: Filter, limit: Float!, offset: Float!): AdminPnrResponseOutput!
   getAgency: GetAgencyByIdResponse!
-  getAgencyAnalytics: JSON!
+  getAgencyAnalytics: AgencyAnalyticsResponse!
   getAgencyById(id: String!): GetAgencyByIdResponse!
   getAgencyPNRDetail(filter: Filter, limit: Float!, offset: Float!): AgencyPnrResponseOutput!
   getAgent: GetAgentByIdResponse!
+  getAgentAnalytics: AgencyAnalyticsResponse!
   getAgentById(id: String!): AgencyEntity!
   getAgentPNRDetail(filter: Filter, limit: Float!, offset: Float!): AgentPnrResponseOutput!
   getAirports(input: AirportInputDto!): PaginatedAirportsDto!
