@@ -713,6 +713,13 @@ type DiscountsUpdate {
   id: String!
 }
 
+type EmailCategoriesResponse {
+  categories: [EmailCategoryWithTemplatesResponse!]
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
 type EmailCategoryEntity {
   createdAt: Float!
   createdById: String!
@@ -732,6 +739,24 @@ type EmailCategoryResponse {
   errorCode: String
   message: String!
   success: Boolean!
+}
+
+type EmailCategoryResponseById {
+  category: EmailCategoryWithTemplatesResponse
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+type EmailCategoryWithTemplatesResponse {
+  createdAt: Float!
+  createdById: String!
+  createdByType: AdminRole!
+  description: String!
+  id: ID!
+  name: String!
+  templates: [EmailTemplateEntity!]
+  templatesCount: Int
 }
 
 type EmailTemplateEntity {
@@ -1310,7 +1335,7 @@ type Query {
   getAllBlogs(input: GetBlogsInput!): BlogListOutput!
   getAllCommissions(limit: Float, offset: Float): GetAllCommissionsResponse!
   getAllDiscounts(limit: Float, offset: Float): GetAllDiscountsResponse!
-  getAllEmailCategories: [EmailCategoryEntity!]!
+  getAllEmailCategories: EmailCategoriesResponse!
   getAllEmailTemplates: [EmailTemplateEntity!]!
   getAllGroupsQuery(limit: Int, offset: Int): GroupQueryListQueryOutput!
   getAllHelpSupports(pagination: PaginationRequest!): PaginatedHelpSupportOutput!
@@ -1321,7 +1346,7 @@ type Query {
   getBlogById(id: String!): BlogOutput!
   getCommissionById(id: String!): GetCommissionByIdResponse!
   getDiscountById(id: String!): GetDiscountByIdResponse!
-  getEmailCategoryById(id: String!): EmailCategoryEntity!
+  getEmailCategoryById(id: String!): EmailCategoryResponseById!
   getEmailTemplateById(id: String!): EmailTemplateEntity
   getFaqs: GetFaqsResponse!
   getHelpSupportById(id: String!): HelpSupportOutput!

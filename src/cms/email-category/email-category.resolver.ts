@@ -2,7 +2,12 @@ import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { EmailCategoryService } from '@/cms/email-category/email-category.service';
 import { UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
-import { EmailCategoryRequest, EmailCategoryResponse } from '@/cms/email-category/email-category.schema';
+import {
+    EmailCategoriesResponse,
+    EmailCategoryRequest,
+    EmailCategoryResponse,
+    EmailCategoryResponseById,
+} from '@/cms/email-category/email-category.schema';
 import { EmailCategoryEntity } from '@/cms/email-category/email-category.entity';
 
 @Resolver()
@@ -24,15 +29,15 @@ export class EmailCategoryResolver {
             category: category,
         };
     }
-    @Query(() => [EmailCategoryEntity])
+    @Query(() => EmailCategoriesResponse)
     @UseGuards(JwtAuthGuard)
-    async getAllEmailCategories() {
+    async getAllEmailCategories(): Promise<EmailCategoriesResponse> {
         return this.service.getAllEmailCategories();
     }
 
-    @Query(() => EmailCategoryEntity)
+    @Query(() => EmailCategoryResponseById)
     @UseGuards(JwtAuthGuard)
-    async getEmailCategoryById(@Args('id') id: string) {
+    async getEmailCategoryById(@Args('id') id: string): Promise<EmailCategoryResponseById> {
         return this.service.getEmailCategoryById(id);
     }
 }

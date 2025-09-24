@@ -15,5 +15,5 @@ export class EmailTemplateEntity extends CommonEntity {
 
     @Field(() => String)
     @Column('char', { name: 'category_id', length: 32, nullable: true })
-    categoryId?: string;
+    categoryId: string;
 }

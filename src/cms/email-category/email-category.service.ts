@@ -1,7 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { EmailCategoryRepository } from '@/cms/email-category/email-category.repository';
 import { EmailCategoryEntity } from '@/cms/email-category/email-category.entity';
-import { EmailCategoryRequest } from '@/cms/email-category/email-category.schema';
+import {
+    EmailCategoriesResponse,
+    EmailCategoryRequest,
+    EmailCategoryResponseById,
+    EmailCategoryWithTemplatesResponse,
+} from '@/cms/email-category/email-category.schema';
 
 @Injectable()
 export class EmailCategoryService {
@@ -11,11 +16,21 @@ export class EmailCategoryService {
 
         return await this.repo.EmailCategory(input, adminId);
     }
-    async getAllEmailCategories(): Promise<EmailCategoryEntity[]> {
-        return this.repo.findAll();
+    async getAllEmailCategories(): Promise<EmailCategoriesResponse> {
+        const res = await this.repo.findAll();
+        return {
+            success: true,
+            message: 'fetched all category',
+            categories: res,
+        };
     }
 
-    async getEmailCategoryById(id: string): Promise<EmailCategoryEntity> {
-        return this.repo.findById(id);
+    async getEmailCategoryById(id: string): Promise<EmailCategoryResponseById> {
+        const res = await this.repo.findById(id);
+        return {
+            success: true,
+            message: 'fetched all category',
+            category: res,
+        };
     }
 }
