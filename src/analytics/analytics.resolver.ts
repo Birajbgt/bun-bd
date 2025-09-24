@@ -1,4 +1,4 @@
-import { Context, Query, Resolver } from '@nestjs/graphql';
+import { Args, Context, Query, Resolver } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { UserRole } from '@/common/enum/user.enum';
@@ -45,5 +45,26 @@ export class AnalyticsResolver {
         const userId = req.user.id;
         const user = { userId: userId, role: role };
         return this.service.agentAnalytics(user);
+    }
+
+    @Query(() => AgencyAnalyticsResponse)
+    @UseGuards(JwtAuthGuard)
+    getAgencyAnalyticsById(@Context() context: { req: any }, @Args('id') id: string): Promise<AgencyAnalyticsResponse> {
+        const { req } = context;
+        const role = req.user.role;
+        if (role !== UserRole.ADMIN) {
+            throw new Error('Only agency can View Analytics');
+        }
+        return this.service.agencyAnalyticsById(id);
+    }
+    @Query(() => AgencyAnalyticsResponse)
+    @UseGuards(JwtAuthGuard)
+    getAgentAnalyticsById(@Context() context: { req: any }, @Args('id') id: string): Promise<AgentAnalyticsResponse> {
+        const { req } = context;
+        const role = req.user.role;
+        if (role !== UserRole.ADMIN || role !== UserRole.AGENCY) {
+            throw new Error('Only agent can View Analytics');
+        }
+        return this.service.agentAnalyticsById(id);
     }
 }

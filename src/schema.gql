@@ -1245,10 +1245,12 @@ type Query {
   getAdminPNRDetail(filter: Filter, limit: Float!, offset: Float!): AdminPnrResponseOutput!
   getAgency: GetAgencyByIdResponse!
   getAgencyAnalytics: AgencyAnalyticsResponse!
+  getAgencyAnalyticsById(id: String!): AgencyAnalyticsResponse!
   getAgencyById(id: String!): GetAgencyByIdResponse!
   getAgencyPNRDetail(filter: Filter, limit: Float!, offset: Float!): AgencyPnrResponseOutput!
   getAgent: GetAgentByIdResponse!
   getAgentAnalytics: AgencyAnalyticsResponse!
+  getAgentAnalyticsById(id: String!): AgencyAnalyticsResponse!
   getAgentById(id: String!): AgencyEntity!
   getAgentPNRDetail(filter: Filter, limit: Float!, offset: Float!): AgentPnrResponseOutput!
   getAirports(input: AirportInputDto!): PaginatedAirportsDto!

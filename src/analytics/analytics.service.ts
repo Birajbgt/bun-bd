@@ -49,4 +49,25 @@ export class AnalyticsService {
             analytics: analyticsData,
         };
     }
+
+    async agencyAnalyticsById(agencyId: string): Promise<AgencyAnalyticsResponse> {
+        const analyticsData = await this.repo.agencyAnalytics(agencyId);
+        console.log(analyticsData);
+
+        return {
+            success: true,
+            message: 'Successfully  fetched agency analytics',
+            analytics: analyticsData,
+        };
+    }
+    async agentAnalyticsById(agentId: string): Promise<AgentAnalyticsResponse> {
+        const analyticsData = await this.repo.agentAnalytics(agentId);
+        console.log(analyticsData);
+
+        return {
+            success: true,
+            message: 'Successfully fetched agent analytics',
+            analytics: analyticsData,
+        };
+    }
 }
