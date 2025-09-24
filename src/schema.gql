@@ -1353,7 +1353,7 @@ type SortedItineraryDto {
   nonRefundable: Boolean!
   originCode: String!
   passengerInfos: [PassengerInfoDto!]!
-  schedules: [ScheduleDto!]!
+  schedules: [[ScheduleDto!]!]!
   ticketDate: String!
   ticketTime: String!
   totalSeats: Float!

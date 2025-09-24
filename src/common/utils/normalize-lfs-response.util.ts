@@ -43,11 +43,10 @@ export class NormalizeLfsResponse {
         legMap: Record<string, LegDescsDto>,
         scheduleMap: Record<string, ScheduleDescsDto>,
         group: itineraryGroupsDto
-    ): ScheduleDto[] {
-        const schedules: ScheduleDto[] = [];
-        if (!itinerary.legs) return schedules;
+    ): ScheduleDto[][] {
+        const schedules: ScheduleDto[][] = [];
 
-        for (let legIndex = 0; legIndex < itinerary.legs.length; legIndex++) {
+        for (let legIndex = 0; legIndex < (itinerary.legs || []).length; legIndex++) {
             const legRef = itinerary.legs[legIndex];
             const leg = legMap[legRef?.ref];
             if (!leg) continue;
@@ -57,6 +56,8 @@ export class NormalizeLfsResponse {
             if (!baseDepartureDate) continue;
 
             let previousArrivalDate = baseDepartureDate;
+            const legSchedules: ScheduleDto[] = [];
+
             for (const sRef of leg.schedules || []) {
                 const sched = scheduleMap[sRef?.ref];
                 if (!sched) continue;
@@ -64,7 +65,6 @@ export class NormalizeLfsResponse {
                 const currentDepartureDate = previousArrivalDate;
                 let arrivalDate = currentDepartureDate;
                 const dateAdjustment = Number(sched?.arrival?.dateAdjustment || 0);
-
                 if (dateAdjustment > 0) {
                     const depDateObj = new Date(currentDepartureDate);
                     depDateObj.setDate(depDateObj.getDate() + dateAdjustment);
@@ -72,8 +72,9 @@ export class NormalizeLfsResponse {
                 }
 
                 previousArrivalDate = arrivalDate;
-                schedules.push(<ScheduleDto>{
-                    ref: sched.id || '',
+
+                legSchedules.push({
+                    ref: String(sched.id || ''),
                     operatingCode: sched.carrier?.operating || '',
                     marketingCode: sched.carrier?.marketing || '',
                     flightNumber: parseInt(String(sched.carrier?.operatingFlightNumber || '0'), 10),
@@ -91,13 +92,15 @@ export class NormalizeLfsResponse {
                     arrivalTerminal: sched.arrival?.terminal || '',
                     elapsedTime: sched.elapsedTime || 0,
                     totalMiles: sched?.totalMilesFlown || 0,
-                    dateAdjustment: sched.arrival?.dateAdjustment || 0,
+                    dateAdjustment: Number(sched.arrival?.dateAdjustment || 0),
                 });
+            }
+            if (legSchedules.length > 0) {
+                schedules.push(legSchedules);
             }
         }
         return schedules;
     }
-
     private static buildPassengerInfos(
         itinerary: itinerariesDto,
         baggageAllowanceDescs: BaggageAllowanceDescDto[],
@@ -202,10 +205,12 @@ export class NormalizeLfsResponse {
                     sabreData.baggageAllowanceDescs || [],
                     markups || null
                 );
-
                 if (schedules.length > 0) {
-                    const firstSchedule = schedules[0];
-                    const lastSchedule = schedules[schedules.length - 1];
+                    const firstLeg = schedules[0];
+                    const lastLeg = schedules[schedules.length - 1];
+                    const firstSchedule = firstLeg[0];
+                    const lastSchedule = lastLeg[lastLeg.length - 1];
+
                     const operatingCode = firstSchedule.operatingCode || firstSchedule.marketingCode;
 
                     itineraries.push({
@@ -235,7 +240,7 @@ export class NormalizeLfsResponse {
                             taxFare: totalFare?.totalTaxAmount || 0,
                             totalFare: totalFare?.totalPrice || 0,
                         },
-                        itineraryLegDescs: schedules.map((s) => ({
+                        itineraryLegDescs: schedules.flat().map((s) => ({
                             departureLocation: s.departureAirport,
                             departureDateTime: `${s.departureDate}T${s.departureTime}`,
                             arrivalLocation: s.arrivalAirport,
@@ -243,6 +248,7 @@ export class NormalizeLfsResponse {
                         })),
                     });
                 }
+
             }
         }
         return itineraries;

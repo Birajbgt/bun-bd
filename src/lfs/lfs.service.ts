@@ -5,7 +5,6 @@ import { SabreLfsAdapterService } from '@/adapters/sabre/lfs.adapter';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import type { Cache } from 'cache-manager';
 import { GroupedItineraryResponseDto, PassengerInfoDto, ScheduleDto, SortedItineraryDto } from '@/bfm/dtos/bfm.dto';
-import { TokenUtil } from '@/common/utils/token.util';
 
 @Injectable()
 export class LfsService {
@@ -55,9 +54,11 @@ export class LfsService {
         }
     }
     private buildRevalidateDto(itinerary: SortedItineraryDto, countryCode: string): RevalidateDto {
-        const { schedules, passengerInfos } = itinerary;
+        const flatSchedules: ScheduleDto[] = itinerary.schedules.flat();
 
-        const query: FlightDetailsDto[] = schedules.map((s: ScheduleDto) => ({
+        const { passengerInfos } = itinerary;
+
+        const query: FlightDetailsDto[] = flatSchedules.map((s: ScheduleDto) => ({
             departureDateTime: `${s.departureDate}T${s.departureTime}`,
             arrivalDateTime: `${s.arrivalDate}T${s.arrivalTime}`,
             originLocation: s.departureAirport,
