@@ -1,8 +1,9 @@
-import { Args, Context, Mutation, Resolver } from '@nestjs/graphql';
+import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { EmailCategoryService } from '@/cms/email-category/email-category.service';
 import { UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { EmailCategoryRequest, EmailCategoryResponse } from '@/cms/email-category/email-category.schema';
+import { EmailCategoryEntity } from '@/cms/email-category/email-category.entity';
 
 @Resolver()
 export class EmailCategoryResolver {
@@ -22,5 +23,16 @@ export class EmailCategoryResolver {
             message: 'Email Category created successfully',
             category: category,
         };
+    }
+    @Query(() => [EmailCategoryEntity])
+    @UseGuards(JwtAuthGuard)
+    async getAllEmailCategories() {
+        return this.service.getAllEmailCategories();
+    }
+
+    @Query(() => EmailCategoryEntity)
+    @UseGuards(JwtAuthGuard)
+    async getEmailCategoryById(@Args('id') id: string) {
+        return this.service.getEmailCategoryById(id);
     }
 }

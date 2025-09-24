@@ -23,4 +23,16 @@ export class EmailCategoryRepository {
         });
         return await emailRepo.save(createdByType);
     }
+
+    async findAll(): Promise<EmailCategoryEntity[]> {
+        const emailRepo = this.dataSource.getRepository(EmailCategoryEntity);
+        return await emailRepo.find();
+    }
+
+    async findById(id: string): Promise<EmailCategoryEntity> {
+        const emailRepo = this.dataSource.getRepository(EmailCategoryEntity);
+        const category = await emailRepo.findOne({ where: { id } });
+        if (!category) throw new NotFoundException('Email Category not found');
+        return category;
+    }
 }
