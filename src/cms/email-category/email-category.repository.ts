@@ -61,4 +61,15 @@ export class EmailCategoryRepository {
 
         return categoryWithTemplates;
     }
+    async deleteCategory(id: string): Promise<void> {
+        const emailRepo = this.dataSource.getRepository(EmailCategoryEntity);
+        const templateRepo = this.dataSource.getRepository(EmailTemplateEntity);
+
+        const category = await emailRepo.findOne({ where: { id } });
+        if (!category) {
+            throw new NotFoundException('Email Category not found');
+        }
+        await templateRepo.delete({ categoryId: category.id });
+        await emailRepo.delete({ id: category.id });
+    }
 }

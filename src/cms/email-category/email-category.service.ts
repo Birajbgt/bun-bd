@@ -5,8 +5,8 @@ import {
     EmailCategoriesResponse,
     EmailCategoryRequest,
     EmailCategoryResponseById,
-    EmailCategoryWithTemplatesResponse,
 } from '@/cms/email-category/email-category.schema';
+import { CommonResponse } from '@/common/schemas/common.schema';
 
 @Injectable()
 export class EmailCategoryService {
@@ -33,4 +33,11 @@ export class EmailCategoryService {
             category: res,
         };
     }
+
+    async deleteCategoryById(id: string): Promise<CommonResponse> {
+        await this.repo.deleteCategory(id);
+        return { success: true, message: 'Category and its templates deleted successfully' };
+    }
+
+
 }

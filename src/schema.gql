@@ -1145,6 +1145,7 @@ type Mutation {
   createTtl(input: CreateTtlInput!): TtlOutputResponse!
   createUser(createUserInput: CreateUserInput!): CreateUserResponse!
   deleteBlog(id: String!): CommonResponse!
+  deleteCategory(id: String!): CommonResponse!
   deleteFaq(input: DeleteFaqRequest!): DeleteFaqResponse!
   deleteHelpSupport(id: String!): CommonResponse!
   deleteMyProfile: CommonResponse!

@@ -9,6 +9,7 @@ import {
     EmailCategoryResponseById,
 } from '@/cms/email-category/email-category.schema';
 import { EmailCategoryEntity } from '@/cms/email-category/email-category.entity';
+import { CommonResponse } from '@/common/schemas/common.schema';
 
 @Resolver()
 export class EmailCategoryResolver {
@@ -39,5 +40,11 @@ export class EmailCategoryResolver {
     @UseGuards(JwtAuthGuard)
     async getEmailCategoryById(@Args('id') id: string): Promise<EmailCategoryResponseById> {
         return this.service.getEmailCategoryById(id);
+    }
+
+    @Mutation(() => CommonResponse)
+    @UseGuards(JwtAuthGuard)
+    async deleteCategory(@Args('id') id: string): Promise<CommonResponse> {
+        return await this.service.deleteCategoryById(id);
     }
 }
