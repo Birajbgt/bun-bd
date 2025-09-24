@@ -70,7 +70,7 @@ export class NormalizeResponse {
             const itinerariesInGroup = group.itineraries || [];
 
             for (const itinerary of itinerariesInGroup) {
-                const schedules: ScheduleDto[] = [];
+                const schedules: ScheduleDto[][] = [];
                 const passengerInfos: PassengerInfoDto[] = [];
                 const ticketDate = itinerary?.pricingInformation?.[0]?.fare?.lastTicketDate || 'N/A';
                 const ticketTime = itinerary?.pricingInformation?.[0]?.fare?.lastTicketTime || 'N/A';
@@ -97,6 +97,7 @@ export class NormalizeResponse {
                         if (!baseDepartureDate) continue;
 
                         let previousArrivalDate = baseDepartureDate;
+                        const legSchedules: ScheduleDto[] = [];
 
                         if (leg?.schedules) {
                             for (const sRef of leg.schedules) {
@@ -116,8 +117,8 @@ export class NormalizeResponse {
 
                                 previousArrivalDate = arrivalDate;
 
-                                schedules.push(<ScheduleDto>{
-                                    ref: sched.id || '',
+                                legSchedules.push({
+                                    ref: String(sched.id) || '',
                                     operatingCode: sched.carrier?.operating || '',
                                     marketingCode: sched.carrier?.marketing || '',
                                     flightNumber: parseInt(String(sched.carrier?.operatingFlightNumber || '0'), 10),
@@ -135,13 +136,13 @@ export class NormalizeResponse {
                                     arrivalTerminal: sched.arrival?.terminal || '',
                                     elapsedTime: sched.elapsedTime || 0,
                                     totalMiles: sched?.totalMilesFlown || 0,
-                                    dateAdjustment: sched.arrival?.dateAdjustment || 0,
+                                    dateAdjustment: Number(sched.arrival?.dateAdjustment || 0),
                                 });
                             }
                         }
+                        schedules.push(legSchedules);
                     }
                 }
-
                 if (itinerary.pricingInformation?.length > 0) {
                     const firstPricing = itinerary.pricingInformation[0];
                     const passengerInfoList = firstPricing.fare?.passengerInfoList || [];
@@ -196,28 +197,29 @@ export class NormalizeResponse {
                         });
                     }
                 }
-
                 if (schedules.length > 0) {
-                    const departureTime = schedules[0]?.departureTime || '';
-                    const arrivalTime = schedules[schedules.length - 1]?.arrivalTime || '';
+                    const flatSchedules = schedules.flat();
+
+                    const departureTime = flatSchedules[0]?.departureTime || '';
+                    const arrivalTime = flatSchedules.at(-1)?.arrivalTime || '';
 
                     itineraries.push({
                         id: itineraries.length + 1,
                         gds: 'Sabre',
-                        originCode: schedules[0].departureAirport || '',
-                        destinationCode: schedules[schedules.length - 1].arrivalAirport || '',
-                        departureDate: schedules[0].departureDate || '',
-                        arrivalDate: schedules[schedules.length - 1].arrivalDate || '',
+                        originCode: flatSchedules[0]?.departureAirport || '',
+                        destinationCode: flatSchedules.at(-1)?.arrivalAirport || '',
+                        departureDate: flatSchedules[0]?.departureDate || '',
+                        arrivalDate: flatSchedules.at(-1)?.arrivalDate || '',
                         departureTime: departureTime,
                         arrivalTime: arrivalTime,
                         ticketDate: ticketDate || '',
                         ticketTime: ticketTime || '',
-                        totalStops: schedules.length - 1,
-                        airlineCode: schedules[0]?.operatingCode || '',
-                        airlineName: getAirlineName(schedules[0]?.marketingCode),
-                        airlineLogo: schedules[0]?.operatingCode
-                            ? `https://pics.avs.io/200/200/${schedules[0]?.operatingCode}@2x.png`
-                            : `https://pics.avs.io/200/200/${schedules[0]?.marketingCode}@2x.png`,
+                        totalStops: flatSchedules.length - 1,
+                        airlineCode: flatSchedules[0]?.operatingCode || '',
+                        airlineName: getAirlineName(flatSchedules[0]?.marketingCode),
+                        airlineLogo: flatSchedules[0]?.operatingCode
+                            ? `https://pics.avs.io/200/200/${flatSchedules[0]?.operatingCode}@2x.png`
+                            : `https://pics.avs.io/200/200/${flatSchedules[0]?.marketingCode}@2x.png`,
                         nonRefundable:
                             itinerary?.pricingInformation?.[0].fare.passengerInfoList?.[0].passengerInfo
                                 .nonRefundable || false,
@@ -232,7 +234,7 @@ export class NormalizeResponse {
                             taxFare: totalFare?.totalTaxAmount || 0,
                             totalFare: totalFare?.totalPrice || 0,
                         },
-                        itineraryLegDescs: schedules.map((s) => ({
+                        itineraryLegDescs: flatSchedules.map((s) => ({
                             departureLocation: s.departureAirport,
                             departureDateTime: `${s.departureDate}T${s.departureTime}`,
                             arrivalLocation: s.arrivalAirport,

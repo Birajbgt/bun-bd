@@ -100,8 +100,8 @@ export class SortedItineraryDto {
     @Field() nonRefundable: boolean;
     @Field() totalSeats: number;
 
-    @Field(() => [ScheduleDto])
-    schedules: ScheduleDto[];
+    @Field(() => [[ScheduleDto]])
+    schedules: ScheduleDto[][];
 
     @Field(() => [PassengerInfoDto])
     passengerInfos: PassengerInfoDto[];
