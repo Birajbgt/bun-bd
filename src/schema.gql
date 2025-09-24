@@ -588,6 +588,12 @@ type CreateDiscountResponse {
   success: Boolean!
 }
 
+input CreateEmailTemplateRequest {
+  body: String!
+  categoryId: String!
+  subject: String!
+}
+
 input CreateFaqRequest {
   answer: String!
   question: String!
@@ -726,6 +732,28 @@ type EmailCategoryResponse {
   errorCode: String
   message: String!
   success: Boolean!
+}
+
+type EmailTemplateEntity {
+  body: String!
+  categoryId: String!
+  createdAt: Float!
+  id: ID!
+  subject: String!
+}
+
+type EmailTemplateResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
+  template: EmailTemplateEntity
+}
+
+type EmailTemplatesResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
+  templates: [EmailTemplateEntity!]
 }
 
 type EquivFareDto {
@@ -1080,6 +1108,7 @@ type Mutation {
   createCommission(input: CreateCommissionRequest!): CreateCommissionResponse!
   createDiscount(input: CreateDiscountRequest!): CreateDiscountResponse!
   createEmailCategory(input: EmailCategoryRequest!): EmailCategoryResponse!
+  createEmailTemplate(input: CreateEmailTemplateRequest!): EmailTemplateResponse!
   createFaq(input: CreateFaqRequest!): CreateFaqResponse!
   createGroupQuery(input: GroupQueryInput!): GroupQueryOutput!
   createGuest(input: GuestUser!): LoginResponse!
@@ -1281,6 +1310,8 @@ type Query {
   getAllBlogs(input: GetBlogsInput!): BlogListOutput!
   getAllCommissions(limit: Float, offset: Float): GetAllCommissionsResponse!
   getAllDiscounts(limit: Float, offset: Float): GetAllDiscountsResponse!
+  getAllEmailCategories: [EmailCategoryEntity!]!
+  getAllEmailTemplates: [EmailTemplateEntity!]!
   getAllGroupsQuery(limit: Int, offset: Int): GroupQueryListQueryOutput!
   getAllHelpSupports(pagination: PaginationRequest!): PaginatedHelpSupportOutput!
   getAllSubAdmins(limit: Float!, offset: Float!): GetAllSubAdminsResponse!
@@ -1290,6 +1321,8 @@ type Query {
   getBlogById(id: String!): BlogOutput!
   getCommissionById(id: String!): GetCommissionByIdResponse!
   getDiscountById(id: String!): GetDiscountByIdResponse!
+  getEmailCategoryById(id: String!): EmailCategoryEntity!
+  getEmailTemplateById(id: String!): EmailTemplateEntity
   getFaqs: GetFaqsResponse!
   getHelpSupportById(id: String!): HelpSupportOutput!
   getMyNotifications(pagination: PaginationRequest!): PaginatedNotificationResponse!
@@ -1299,6 +1332,7 @@ type Query {
   getRevalidateBody(input: RevalidateFlightId!): GroupedItineraryResponseDto!
   getSabreRevalidateBody(input: RevalidateDto!): GroupedItineraryResponseDto!
   getSubAdminById(id: String!): GetSubAdminByIdResponse!
+  getTemplatesByCategory(categoryId: String!): EmailTemplatesResponse!
   getTermsPrivacy(input: getTermPrivacyRequest!): CreateTermAndPrivacyResponse!
   getTicketDetails(input: Ticket!): JSON!
   getTripById(id: String!): TripOutput!

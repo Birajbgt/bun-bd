@@ -87,7 +87,6 @@ export class TripQueryEntity extends CommonEntity {
     @Column({ name: 'special_request', type: 'varchar', nullable: true })
     @IsOptional()
     @IsString()
-    @MaxLength(100)
     specialRequest?: string;
 
     @Field(() => UserRole)

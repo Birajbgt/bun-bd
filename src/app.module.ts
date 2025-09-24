@@ -34,6 +34,8 @@ import { BlogsModule } from '@/blogs/blogs.module';
 import { HelpSupportModule } from '@/help-support/help-support.module';
 import { AnalyticsModule } from '@/analytics/analytics.module';
 import { EmailCategoryModule } from '@/cms/email-category/email-category.module';
+import { EmailTemplateResolver } from '@/cms/email-template/email-template.resolver';
+import { EmailTemplateModule } from '@/cms/email-template/email-template.module';
 
 @Module({
     imports: [
@@ -67,6 +69,7 @@ import { EmailCategoryModule } from '@/cms/email-category/email-category.module'
         AnalyticsModule,
         AnalyticsModule,
         EmailCategoryModule,
+        EmailTemplateModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 // Database config
