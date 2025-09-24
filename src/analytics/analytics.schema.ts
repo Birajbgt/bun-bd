@@ -35,21 +35,27 @@ export class AirlineIssued {
 }
 
 @ObjectType()
-export class AdminSummaryResponse {
+export class SummaryResponse {
     @Field(() => Int)
     totalIssuedTicketCount: number;
-
-    @Field(() => [AgencyPerformance])
-    highestPerformingAgencies: AgencyPerformance[];
-
-    @Field(() => [AgentPerformance])
-    highestPerformingAgents: AgentPerformance[];
 
     @Field(() => Int)
     totalBookedPnr: number;
 
     @Field(() => Int)
     totalSettlementRequests: number;
+
+    @Field(() => [AirlineIssued])
+    mostIssuedAirlines: AirlineIssued[];
+}
+
+@ObjectType()
+export class AdminSummaryResponse extends SummaryResponse {
+    @Field(() => [AgencyPerformance])
+    highestPerformingAgencies: AgencyPerformance[];
+
+    @Field(() => [AgentPerformance])
+    highestPerformingAgents: AgentPerformance[];
 
     @Field(() => Int)
     totalUserCount: number;
@@ -59,12 +65,25 @@ export class AdminSummaryResponse {
 
     @Field(() => Int)
     totalAgentCount: number;
-
-    @Field(() => [AirlineIssued])
-    mostIssuedAirlines: AirlineIssued[];
 }
+
+@ObjectType()
+export class AgencySummaryResponse extends SummaryResponse {
+    @Field(() => [AgentPerformance])
+    highestPerformingAgents: AgentPerformance[];
+
+    @Field(() => Int)
+    totalAgentCount: number;
+}
+
 @ObjectType()
 export class AdminAnalyticsResponse extends CommonResponse {
     @Field(() => AdminSummaryResponse)
     analytics: AdminSummaryResponse;
+}
+
+@ObjectType()
+export class AgencyAnalyticsResponse extends CommonResponse {
+    @Field(() => AgencySummaryResponse)
+    analytics: AgencySummaryResponse;
 }

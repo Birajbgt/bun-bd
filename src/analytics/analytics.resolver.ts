@@ -3,7 +3,7 @@ import { UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { UserRole } from '@/common/enum/user.enum';
 import { AnalyticsService } from '@/analytics/analytics.service';
-import { AdminAnalyticsResponse } from '@/analytics/analytics.schema';
+import { AdminAnalyticsResponse, AgencyAnalyticsResponse } from '@/analytics/analytics.schema';
 import GraphQLJSON from 'graphql-type-json';
 
 @Resolver()
@@ -23,9 +23,9 @@ export class AnalyticsResolver {
         return this.service.adminAnalytics(user);
     }
 
-    @Query(() => GraphQLJSON)
+    @Query(() => AgencyAnalyticsResponse)
     @UseGuards(JwtAuthGuard)
-    getAgencyAnalytics(@Context() context: { req: any }) {
+    getAgencyAnalytics(@Context() context: { req: any }): Promise<AgencyAnalyticsResponse> {
         const { req } = context;
         const role = req.user.role;
         if (role !== UserRole.AGENCY) {
