@@ -437,6 +437,12 @@ type BlogOutput {
   success: Boolean!
 }
 
+input BulkEmailByRoleInput {
+  body: String!
+  receiverRole: [UserRole!]!
+  subject: String!
+}
+
 type BulkEmailEntity {
   body: String!
   createdAt: Float!
@@ -1188,6 +1194,7 @@ type Mutation {
   readNotification(id: String!): NotificationResponse!
   refreshToken(input: RefreshTokenInput!): LoginResponse!
   resetPassword(input: ValidateForgotPasswordRequest!): String!
+  sendEmailByRole(input: BulkEmailByRoleInput!): BulkEmailResponse!
   sendTestPing(input: CreateNotificationInput!): CommonResponse!
   unblockAdmin(input: UnblockAdminInput!): UnblockAdminResponse!
   unblockAgency(input: UnblockAgencyInput!): UnblockAgencyResponse!
