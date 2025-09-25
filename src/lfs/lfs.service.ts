@@ -71,6 +71,11 @@ export class LfsService {
         const adults = passengerInfos.filter((p: PassengerInfoDto) => p.passengerType === 'ADT').length;
         const children = passengerInfos.filter((p: PassengerInfoDto) => p.passengerType === 'CNN').length;
         const infants = passengerInfos.filter((p: PassengerInfoDto) => p.passengerType === 'INF').length;
+        const labour = passengerInfos.filter((p: PassengerInfoDto) => p.passengerType === 'LBR').length;
+        const student = passengerInfos.filter((p: PassengerInfoDto) => p.passengerType === 'STU').length;
+        this.logger.log(
+            `adults for ${JSON.stringify(adults)} children for ${JSON.stringify(children)} infants for ${JSON.stringify(infants)}`
+        );
 
         const firstAdult = passengerInfos.find((p: PassengerInfoDto) => p.passengerType === 'ADT');
         const cabinCode = firstAdult?.cabinCode || '';
@@ -81,6 +86,8 @@ export class LfsService {
             adults,
             children,
             infants,
+            labour,
+            student,
             cabinCode,
             bookingCode,
             countryCode,
