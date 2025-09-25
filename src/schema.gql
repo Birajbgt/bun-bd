@@ -437,6 +437,28 @@ type BlogOutput {
   success: Boolean!
 }
 
+type BulkEmailEntity {
+  body: String!
+  createdAt: Float!
+  id: ID!
+  receiverEmails: [String!]!
+  senderEmail: String!
+  subject: String!
+}
+
+input BulkEmailInput {
+  body: String!
+  receiverEmails: [String!]!
+  subject: String!
+}
+
+type BulkEmailResponse {
+  errorCode: String
+  mail: BulkEmailEntity!
+  message: String!
+  success: Boolean!
+}
+
 type CalculationDto {
   perPassengerTotal: Int!
   perPassengerTotalWithMarkup: Int!
@@ -1130,6 +1152,7 @@ type Mutation {
   createAgency(input: CreateAgencyRequest!): CreateAgencyResponse!
   createAgent(input: CreateAgentRequest!): CreateAgentResponse!
   createBlogs(input: CreateBlog!): BlogOutput!
+  createBulkEmail(input: BulkEmailInput!): BulkEmailResponse!
   createCommission(input: CreateCommissionRequest!): CreateCommissionResponse!
   createDiscount(input: CreateDiscountRequest!): CreateDiscountResponse!
   createEmailCategory(input: EmailCategoryRequest!): EmailCategoryResponse!

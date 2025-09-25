@@ -36,6 +36,7 @@ import { AnalyticsModule } from '@/analytics/analytics.module';
 import { EmailCategoryModule } from '@/cms/email-category/email-category.module';
 import { EmailTemplateResolver } from '@/cms/email-template/email-template.resolver';
 import { EmailTemplateModule } from '@/cms/email-template/email-template.module';
+import { BulkEmailModule } from '@/cms/bulk-email/bulk-email.module';
 
 @Module({
     imports: [
@@ -70,6 +71,7 @@ import { EmailTemplateModule } from '@/cms/email-template/email-template.module'
         AnalyticsModule,
         EmailCategoryModule,
         EmailTemplateModule,
+        BulkEmailModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 // Database config
