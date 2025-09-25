@@ -34,10 +34,15 @@ export class PnrResolver {
         const authHeader = context.req.headers['authorization'];
         if (!authHeader) {
             const user = await this.authService.createGuestUser(input.contactPerson);
-            return user;
+            return {
+                success: true,
+                message: 'Login Success from Guest',
+                accessToken: user.accessToken,
+                refreshToken: user.refreshToken,
+            };
         }
 
-        const token = authHeader.split(' ')[1]; // Bearer <token>
+        const token = authHeader.split(' ')[1];
         const decoded = this.tokenUtil.decodeToken(token);
 
         if (!decoded || !decoded.role) {

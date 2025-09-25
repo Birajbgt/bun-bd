@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 import { Ticket } from '@/ticket/ticket.schema';
 import { SabreTicketAdapterService } from '@/adapters/sabre/ticket.adapter';
@@ -13,8 +13,11 @@ export class TicketService {
     ) {}
 
     async ticket(input: Ticket): Promise<any> {
+        const response = await this.sabreAirTicketAdapter.sabreAirTicket(input);
+        if (response.Response.AirTicketRS.ApplicationResults.status !== 'Complete') {
+            throw new Error('not completed');
+        }
         try {
-            const response = await this.sabreAirTicketAdapter.sabreAirTicket(input);
             await this.ticketRepository.createTicketsFromResponse(response);
             return response;
         } catch (error) {

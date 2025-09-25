@@ -17,6 +17,7 @@ import { PnrRepository } from '@/pnr/pnr.repository';
 import { AdminRepository } from '@/admin/admin.repository';
 import { AgencyRepository } from '@/agency/agency.repository';
 import { MarkupUtil } from '@/common/utils/markup.util';
+import { FareRulesService } from '@/common/utils/fare-rule.util';
 
 @Module({
     imports: [
@@ -44,6 +45,7 @@ import { MarkupUtil } from '@/common/utils/markup.util';
         MarkupUtil,
         AdminRepository,
         AgencyRepository,
+        FareRulesService,
     ],
     exports: [
         JwtModule,
@@ -62,6 +64,7 @@ import { MarkupUtil } from '@/common/utils/markup.util';
         MarkupUtil,
         AdminRepository,
         AgencyRepository,
+        FareRulesService,
     ],
 })
 export class CommonModule {}

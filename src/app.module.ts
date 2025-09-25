@@ -22,7 +22,21 @@ import { AirportsModule } from '@/airport/airport.module';
 import { CommissionModule } from '@/commission/commission.module';
 import { DiscountModule } from '@/discount/discount.module';
 import { NotificationModule } from '@/notification/notification.module';
+import { TransactionModule } from '@/transaction/transaction.module';
+import { ConnectIpsModule } from '@/payment/connect-ips/connect-ips.module';
 import { TtlModule } from '@/ttl/ttl.module';
+import { TermsPrivacyModule } from '@/terms_privacy/terms-privacy.module';
+import { GroupQueryModule } from '@/group-query/group-query.module';
+import { TripQueryModule } from '@/trip-query/trip-query.module';
+import { FaqModule } from '@/faqs/faq.module';
+import { TripModule } from '@/trip/trip.module';
+import { BlogsModule } from '@/blogs/blogs.module';
+import { HelpSupportModule } from '@/help-support/help-support.module';
+import { AnalyticsModule } from '@/analytics/analytics.module';
+import { EmailCategoryModule } from '@/cms/email-category/email-category.module';
+import { EmailTemplateResolver } from '@/cms/email-template/email-template.resolver';
+import { EmailTemplateModule } from '@/cms/email-template/email-template.module';
+import { BulkEmailModule } from '@/cms/bulk-email/bulk-email.module';
 
 @Module({
     imports: [
@@ -43,7 +57,21 @@ import { TtlModule } from '@/ttl/ttl.module';
         CommissionModule,
         DiscountModule,
         NotificationModule,
+        TransactionModule,
+        ConnectIpsModule,
         TtlModule,
+        TermsPrivacyModule,
+        GroupQueryModule,
+        TripQueryModule,
+        FaqModule,
+        TripModule,
+        BlogsModule,
+        HelpSupportModule,
+        AnalyticsModule,
+        AnalyticsModule,
+        EmailCategoryModule,
+        EmailTemplateModule,
+        BulkEmailModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 // Database config
@@ -73,6 +101,16 @@ import { TtlModule } from '@/ttl/ttl.module';
                 SABRE_REST_API_URL: joiInstance.string().required(),
                 SABRE_USERNAME: joiInstance.string().required(),
                 SABRE_ORG: joiInstance.string().required(),
+
+                // ConnectIPS config
+                CIPS_MERCHANT_ID: joiInstance.string().required(),
+                CIPS_APP_ID: joiInstance.string().required(),
+                CIPS_APP_NAME: joiInstance.string().required(),
+                CIPS_MERCHANT_PASSWORD: joiInstance.string().required(),
+                CIPS_LOGIN_URL: joiInstance.string().required(),
+                CIPS_VALIDATION_URL: joiInstance.string().required(),
+                CIPS_PFX_PATH: joiInstance.string().required(),
+                CIPS_PFX_PASSWORD: joiInstance.string().required(),
 
                 // RabbitMQ config
                 RMQ_URL: joiInstance.string().default('amqp://localhost:5672'),

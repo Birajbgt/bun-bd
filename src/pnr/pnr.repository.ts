@@ -23,11 +23,7 @@ export class PnrRepository {
         private readonly markupUtil: MarkupUtil
     ) {}
 
-    async createPnrFromSabreResponse(
-        response: PnrSuccessResponseDto,
-        input: CreatePnrInput,
-        user: UserTokenPayload
-    ) {
+    async createPnrFromSabreResponse(response: PnrSuccessResponseDto, input: CreatePnrInput, user: UserTokenPayload) {
         const queryRunner = this.dataSource.createQueryRunner();
 
         await queryRunner.connect();

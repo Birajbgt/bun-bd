@@ -10,9 +10,7 @@ FROM base AS builder
 WORKDIR /app
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
-
 COPY . .
-
 RUN pnpm run build
 
 FROM node:24-alpine AS runner
@@ -24,8 +22,11 @@ RUN addgroup --system --gid 1001 nestjs && \
 RUN chown -R nestjs:nestjs /app
 
 COPY --from=builder --chown=nestjs:nestjs /app/dist ./dist
+COPY --from=builder --chown=nestjs:nestjs /app/signatures ./dist/signatures
 COPY --from=deps --chown=nestjs:nestjs /app/node_modules ./node_modules
 COPY --from=builder --chown=nestjs:nestjs /app/package.json ./
+
+USER nestjs
 
 EXPOSE 3000
 CMD ["node", "dist/src/main.js"]

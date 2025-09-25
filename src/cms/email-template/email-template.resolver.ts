@@ -1,0 +1,61 @@
+import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { EmailTemplateService } from './email-template.service';
+import { EmailTemplateEntity } from './email-template.entity';
+import { CreateEmailTemplateRequest, EmailTemplateResponse, EmailTemplatesResponse } from './email-template.schema';
+import { UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
+import { UserRole } from '@/common/enum/user.enum';
+import { CommonResponse } from '@/common/schemas/common.schema';
+
+@Resolver(() => EmailTemplateEntity)
+export class EmailTemplateResolver {
+    constructor(private readonly service: EmailTemplateService) {}
+
+    @Mutation(() => EmailTemplateResponse)
+    @UseGuards(JwtAuthGuard)
+    async createEmailTemplate(
+        @Args('input') input: CreateEmailTemplateRequest,
+        @Context() context: { req: any }
+    ): Promise<EmailTemplateResponse> {
+        const { req } = context;
+        const role = req.user.role;
+        if (role !== UserRole.ADMIN) {
+            throw new Error('User already exists');
+        }
+
+        const template = await this.service.createEmailTemplate(input);
+
+        return {
+            success: true,
+            message: 'Email Template created successfully',
+            template: template,
+        };
+    }
+
+    @Query(() => [EmailTemplateEntity])
+    async getAllEmailTemplates(): Promise<EmailTemplateEntity[]> {
+        return await this.service.getAllTemplates();
+    }
+
+    @Query(() => EmailTemplateEntity, { nullable: true })
+    async getEmailTemplateById(@Args('id') id: string): Promise<EmailTemplateEntity | null> {
+        return await this.service.getTemplateById(id);
+    }
+
+    @Query(() => EmailTemplatesResponse)
+    @UseGuards(JwtAuthGuard)
+    async getTemplatesByCategory(@Args('categoryId') categoryId: string): Promise<EmailTemplatesResponse> {
+        const templates = await this.service.getTemplatesByCategoryId(categoryId);
+        return {
+            success: true,
+            message: 'Templates fetched successfully',
+            templates,
+        };
+    }
+
+    @Mutation(() => CommonResponse)
+    @UseGuards(JwtAuthGuard)
+    async deleteTemplate(@Args('id') id: string): Promise<CommonResponse> {
+        return this.service.deleteTemplateById(id);
+    }
+}

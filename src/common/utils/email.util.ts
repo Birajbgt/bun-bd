@@ -88,7 +88,12 @@ export class EmailUtil implements OnModuleInit {
         }
     }
 
-    async sendEmail(to: string | string[], template: string, context: Record<string, any> = {}) {
+    async sendEmail(
+        to: string | string[],
+        template: string,
+        context: Record<string, any> = {},
+        subjectOverride?: string
+    ) {
         const compiled = this.compiledTemplates.get(template);
         if (!compiled) {
             this.logger.error(`Template '${template}' not found`);
@@ -101,10 +106,11 @@ export class EmailUtil implements OnModuleInit {
             text: compiled.text ? compiled.text(context) : undefined,
         };
 
+        const subject = subjectOverride || rendered.subject;
         const mailOptions = {
             from: this.defaultFrom,
             to: Array.isArray(to) ? to.join(', ') : to,
-            subject: rendered.subject,
+            subject: subject,
             html: rendered.html,
             text: rendered.text,
         };

@@ -6,24 +6,32 @@ import { BfmRequestInput } from '@/bfm/bfm.schema';
 import { RequestDto } from '@/bfm/dtos/bfm-request.dto';
 import axios, { AxiosResponse } from 'axios';
 import { groupedItineraryResponseDto, SabreBfmRawResponseDto } from '@/bfm/dtos/sabre-bfm.dto';
+import { FareRulesService } from '@/common/utils/fare-rule.util';
 
 @Injectable()
 export class SabreAdapterService {
     private readonly logger = new Logger(SabreAdapterService.name);
 
     private readonly restURL: string;
+    private readonly soapURL: string;
     private headers: { 'Content-Type': string; Authorization: string };
 
     constructor(
         private readonly tokenService: SabreUtil,
         private configService: ConfigService,
-        private normalizeResponse: NormalizeResponse
+        private normalizeResponse: NormalizeResponse,
+        private readonly fareRulesService: FareRulesService
     ) {
         const sabreRestAPIUrl = this.configService.get<string>('SABRE_REST_API_URL');
         if (!sabreRestAPIUrl) {
             throw new Error('Failed to get SABRE_REST_API_URL from env');
         }
         this.restURL = sabreRestAPIUrl;
+        const soapAPIURL = this.configService.get<'string'>('SABRE_SOAP_API_URL');
+        if (!soapAPIURL) {
+            throw new Error('Failed to get SABRE_SOAP_API_URL from env');
+        }
+        this.soapURL = soapAPIURL;
     }
 
     async sabreBfm(input: BfmRequestInput, userToken: any): Promise<any> {
@@ -46,6 +54,31 @@ export class SabreAdapterService {
             return this.normalizeResponse.normalizeResponse(res, input, userToken);
         } catch (error) {
             this.logger.error('Error during flight search:', error);
+            throw error;
+        }
+    }
+    async getFare(input: any) {
+        const token = await this.tokenService.getSoapToken();
+        if (!token) {
+            throw new Error('Sabre token missing');
+        }
+        this.logger.log('Sabre token ', token);
+        try {
+            const soapXml = this.fareRulesService.generateFareRulesXml(
+                input.segments,
+                input.fareBasis,
+                token.access_token
+            );
+            const fareResponse = await axios.post(this.soapURL, soapXml, {
+                headers: {
+                    'Content-Type': 'text/xml',
+                    Accept: 'text/xml',
+                    Action: 'OTA_AirRulesLLSRQ',
+                },
+            });
+            return fareResponse.data;
+        } catch (error) {
+            this.logger.error('Error deleting PNR:', error);
             throw error;
         }
     }

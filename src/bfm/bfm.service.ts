@@ -111,4 +111,17 @@ export class BmfService {
         }
         return filtered;
     }
+    async fareDetails(input: any) {
+        try {
+            const res = await this.sabreAdapterService.getFare(input);
+            return {
+                success: true,
+                message: 'fare details from Sabre successfully',
+                data: res,
+            };
+        } catch (error) {
+            this.logger.error('Error deleting PNR:', error);
+            throw error;
+        }
+    }
 }

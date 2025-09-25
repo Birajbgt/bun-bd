@@ -22,12 +22,25 @@ export class TtlUtil {
         private readonly pnrService: PnrService
     ) {}
     async assignTtl(user: UserTokenPayload, ttlService: TtlService, pnrId?: string) {
-        let ttl = await ttlService.getTtlByUserToken(user);
+        let ttl;
 
+        try {
+            ttl = await ttlService.getTtlByUserToken(user);
+        } catch (error) {
+            this.logger.error(`Error fetching TTL for user ${user.id}:`, error);
+
+            ttl = {
+                assignedTo: TtlUserRole.USER,
+                timeLimit: 5,
+                id: pnrId || user.id,
+                createdAt: Date.now(),
+                updatedAt: Date.now(),
+            };
+        }
         if (!ttl) {
             ttl = {
                 assignedTo: TtlUserRole.USER,
-                timeLimit: 30,
+                timeLimit: 5,
                 id: pnrId || user.id,
                 createdAt: Date.now(),
                 updatedAt: Date.now(),
@@ -86,20 +99,23 @@ export class TtlUtil {
             this.logger.log(`Cancelled previous TTL for ${task.id}`);
         }
 
-        this.logger.log(`Starting TTL for ${task.id} with limit ${task.timeLimit}s`);
+        this.logger.log(`Starting TTL for ${task.id} with limit ${task.timeLimit}m`);
 
-        const timeoutId = setTimeout(async () => {
-            try {
-                this.logger.log(`TTL expired for ${task.id} ✅`);
-                if (task.callback) {
-                    await task.callback(task.data);
+        const timeoutId = setTimeout(
+            async () => {
+                try {
+                    this.logger.log(`TTL expired for ${task.id} ✅`);
+                    if (task.callback) {
+                        await task.callback(task.data);
+                    }
+                } catch (error) {
+                    this.logger.error(`Error executing TTL callback for ${task.id}:`, error);
+                } finally {
+                    this.ttlTimers.delete(task.id);
                 }
-            } catch (error) {
-                this.logger.error(`Error executing TTL callback for ${task.id}:`, error);
-            } finally {
-                this.ttlTimers.delete(task.id);
-            }
-        }, task.timeLimit * 1000);
+            },
+            task.timeLimit * 60 * 1000
+        );
 
         this.ttlTimers.set(task.id, timeoutId);
     }

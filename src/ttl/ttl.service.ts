@@ -26,7 +26,11 @@ export class TtlService {
 
             if (ttl.assignedTo === TtlUserRole.USER) {
                 const { agencyId, ...rest } = ttl as any;
-                return rest;
+                return {
+                    success: true,
+                    message: 'TTL created Successfully',
+                    data: rest,
+                };
             }
 
             return {
