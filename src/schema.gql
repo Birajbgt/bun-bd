@@ -70,13 +70,6 @@ type AdminPnrResponseOutput {
   total: Float!
 }
 
-type AdminPnrResponseOutputById {
-  errorCode: String
-  message: String!
-  pnr: [AdminPnrResponseDto!]!
-  success: Boolean!
-}
-
 type AdminPriceDto {
   adminMarkupPrice: String!
   agencyMarkupPrice: String!
@@ -1383,7 +1376,7 @@ type Query {
   getFaqs: GetFaqsResponse!
   getHelpSupportById(id: String!): HelpSupportOutput!
   getMyNotifications(pagination: PaginationRequest!): PaginatedNotificationResponse!
-  getPNRDetailsByPnrId(input: Ticket!): AdminPnrResponseOutputById!
+  getPNRDetailsByPnrId(input: Ticket!): JSON!
   getPnrRetrievalBody(input: Ticket!): JSON!
   getQuery(input: String!): GroupQueryOutput
   getRevalidateBody(input: RevalidateFlightId!): GroupedItineraryResponseDto!
@@ -1419,9 +1412,14 @@ input RevalidateDto {
 }
 
 input RevalidateFlightId {
+  adults: Float!
+  children: Float!
   countryCode: String!
   hashedKey: String!
   id: Float!
+  infants: Float!
+  labour: Float!
+  student: Float!
 }
 
 type ScheduleDto {
