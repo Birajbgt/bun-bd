@@ -7,7 +7,7 @@ import {
     UnreadCountResponse,
 } from '@/notification/notification.schema';
 import { PubSubEngine } from 'graphql-subscriptions';
-import { NOTIFICATION_ADDED, PUB_SUB } from '@/notification/notification.constants';
+import { NOTIFICATION, PUB_SUB } from '@/notification/notification.constants';
 import { UseGuards, ExecutionContext, Inject, BadRequestException } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { NotificationEntity } from '@/notification/notification.entity';
@@ -130,7 +130,7 @@ export class NotificationResolver {
     }
 
     @Subscription(() => NotificationEntity, {
-        name: 'notificationAdded',
+        name: 'notification',
         filter: (payload, _variables, context) => {
             const user = (context.req?.user || context.user) as UserTokenPayload;
 
@@ -138,22 +138,22 @@ export class NotificationResolver {
                 return false;
             }
 
-            if (!payload || !payload.notificationAdded) {
+            if (!payload || !payload.notification) {
                 return false;
             }
 
-            const matches = payload.notificationAdded.userId === user.id;
+            const matches = payload.notification.userId === user.id;
             return matches;
         },
         resolve: (payload) => {
-            if (!payload || !payload.notificationAdded) {
+            if (!payload || !payload.notification) {
                 throw new Error('Invalid notification payload');
             }
 
-            return payload.notificationAdded;
+            return payload.notification;
         },
     })
-    subscribeToNotification() {
-        return this.pubSub.asyncIterableIterator(NOTIFICATION_ADDED);
+    notification() {
+        return this.pubSub.asyncIterableIterator(NOTIFICATION);
     }
 }
