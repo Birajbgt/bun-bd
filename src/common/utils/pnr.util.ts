@@ -4,6 +4,8 @@ import { PnrStatus } from '@/common/enum/pnr.enum';
 import { processBaggageDetails } from '@/common/utils/baggage.util';
 import { processTaxesByRole } from '@/common/utils/taxes.util';
 import { processPriceByRole } from '@/common/utils/price.util';
+import { getAirlineName } from '@/common/utils/airline.util';
+import { getAirportName } from '@/common/utils/airport.util';
 
 export async function PnrUtil(pnrNumber: string, pnrRepository: Repository<PnrEntity>): Promise<string | null> {
     const pnr = await pnrRepository.findOne({
@@ -123,8 +125,21 @@ export function cleanPnr(results: any, user?: { role?: string }) {
         result.baggageDetails = processBaggageDetails(result.baggageDetails);
     }
 
+    // if (result.flights?.length) {
+    //     result.flights = result.flights.map(({ id, createdAt, updatedAt, pnrId, ...rest }) => rest);
+    // }
     if (result.flights?.length) {
-        result.flights = result.flights.map(({ id, createdAt, updatedAt, pnrId, ...rest }) => rest);
+        result.flights = result.flights.map(
+            ({ id, createdAt, updatedAt, pnrId, airline, departureAirport, arrivalAirport, ...rest }) => ({
+                ...rest,
+                airline,
+                airlineName: getAirlineName(airline) || airline,
+                departureAirport,
+                departureAirportName: getAirportName(departureAirport) || departureAirport,
+                arrivalAirport,
+                arrivalAirportName: getAirportName(arrivalAirport) || arrivalAirport,
+            })
+        );
     }
 
     if (result.passengers?.length) {

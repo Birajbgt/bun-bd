@@ -1402,9 +1402,14 @@ input RevalidateDto {
 }
 
 input RevalidateFlightId {
+  adults: Float!
+  children: Float!
   countryCode: String!
   hashedKey: String!
   id: Float!
+  infants: Float!
+  labour: Float!
+  student: Float!
 }
 
 type ScheduleDto {
