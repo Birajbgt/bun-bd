@@ -70,6 +70,13 @@ type AdminPnrResponseOutput {
   total: Float!
 }
 
+type AdminPnrResponseOutputById {
+  errorCode: String
+  message: String!
+  pnr: [AdminPnrResponseDto!]!
+  success: Boolean!
+}
+
 type AdminPriceDto {
   adminMarkupPrice: String!
   agencyMarkupPrice: String!
@@ -1236,7 +1243,6 @@ type PaginatedAirportsDto {
 type PaginatedHelpSupportOutput {
   data: [HelpSupportEntity!]!
   limit: Float!
-  page: Float!
   total: Float!
 }
 
@@ -1376,7 +1382,7 @@ type Query {
   getFaqs: GetFaqsResponse!
   getHelpSupportById(id: String!): HelpSupportOutput!
   getMyNotifications(pagination: PaginationRequest!): PaginatedNotificationResponse!
-  getPNRDetailsByPnrId(input: Ticket!): JSON!
+  getPNRDetailsByPnrId(input: Ticket!): AdminPnrResponseOutputById!
   getPnrRetrievalBody(input: Ticket!): JSON!
   getQuery(input: String!): GroupQueryOutput
   getRevalidateBody(input: RevalidateFlightId!): GroupedItineraryResponseDto!
