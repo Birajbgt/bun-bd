@@ -1492,6 +1492,30 @@ type Subscription {
   notification: NotificationEntity!
 }
 
+type SupportChatMessageEntity {
+  adminSender: AdminEntity
+  content: String!
+  createdAt: Float!
+  id: ID!
+  senderType: SupportMessageSenderType!
+  type: SupportMessageType!
+  userSender: UserEntity
+}
+
+"""The role of the message sender"""
+enum SupportMessageSenderType {
+  ADMIN
+  USER
+}
+
+"""The type of the chat message"""
+enum SupportMessageType {
+  ATTACHMENT
+  IMAGE
+  TEXT
+  VIDEO
+}
+
 type TaxBreakdownCodeDto {
   TaxPaid: Boolean!
   content: String!
