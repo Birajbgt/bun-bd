@@ -28,6 +28,7 @@ async function bootstrap() {
         logger.log('All microservices started successfully');
 
         const port = Number(configService.get<string>('PORT', '3000'));
+        logger.log(`Port ${port}`);
         await app.listen(port);
 
         logger.log(`Application successfully started on port ${port}`);

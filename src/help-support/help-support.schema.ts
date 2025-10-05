@@ -40,9 +40,6 @@ export class PaginatedHelpSupportOutput {
     total: number;
 
     @Field(() => Number)
-    page: number;
-
-    @Field(() => Number)
     limit: number;
 }
 

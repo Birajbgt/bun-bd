@@ -28,29 +28,25 @@ export class HelpSupportRepository {
         const repo = this.dataSource.getRepository(HelpSupportEntity);
         const skip = (offset - 1) * limit;
 
-        const query = repo
-            .createQueryBuilder('help_support')
-            .orderBy('help_support.createdAt', 'DESC')
-            .skip(skip)
-            .take(limit);
+        const query = repo.createQueryBuilder('help_support').orderBy('help_support.createdAt', 'DESC');
 
         if (role !== UserRole.ADMIN) {
             query.where('help_support.createdBy = :userId', { userId });
         }
 
+        if (limit > 0) {
+            query.skip(skip).take(limit);
+        }
+
         const [data, total] = await query.getManyAndCount();
 
-        return {
-            data,
-            total,
-            offset,
-            limit,
-        };
+        return { data, total, offset, limit };
     }
+
     async getById(id: string, userId: string, role: UserRole): Promise<HelpSupportEntity> {
         const repo = this.dataSource.getRepository(HelpSupportEntity);
 
-        let where: any = { id };
+        const where: any = { id };
         if (role !== UserRole.ADMIN) {
             where.createdBy = userId;
         }

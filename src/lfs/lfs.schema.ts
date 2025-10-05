@@ -94,4 +94,29 @@ export class RevalidateFlightId {
     @IsNotEmpty()
     @Transform(({ value }: { value: string }) => value?.toUpperCase())
     countryCode: string;
+
+    @Field()
+    @IsInt()
+    @Min(0)
+    adults?: number;
+
+    @Field()
+    @IsInt()
+    @Min(0)
+    children?: number;
+
+    @Field()
+    @IsInt()
+    @Min(0)
+    infants?: number;
+
+    @Field()
+    @IsInt()
+    @Min(0)
+    labour?: number;
+
+    @Field()
+    @IsInt()
+    @Min(0)
+    student?: number;
 }
