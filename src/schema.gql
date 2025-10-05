@@ -331,6 +331,11 @@ input AirportInputDto {
   size: Int! = 10
 }
 
+input AssignTicketInput {
+  assignedAdminId: ID!
+  ticketId: ID!
+}
+
 type BFMResponse {
   data: GroupedItineraryResponseDto
   hashKey: String
@@ -1131,6 +1136,7 @@ type MessageDto {
 }
 
 type Mutation {
+  assignTicket(input: AssignTicketInput!): SupportTicketResponse!
   blockAdmin(input: BlockAdminInput!): BlockAdminResponse!
   blockAgency(input: BlockAgencyInput!): BlockAgencyResponse!
   blockAgent(input: BlockAgentInput!): BlockAgentResponse!
@@ -1442,7 +1448,7 @@ input SegmentInput {
 
 input SendChatMessageInput {
   content: String!
-  ticketId: String!
+  ticketId: ID!
   type: SupportMessageType! = TEXT
 }
 
@@ -1479,9 +1485,10 @@ type SupportChatMessageEntity {
   content: String!
   createdAt: Float!
   id: ID!
+  senderRole: UserRole
   senderType: SupportMessageSenderType!
   type: SupportMessageType!
-  userSender: UserEntity
+  userSender: TicketOwner
 }
 
 type SupportChatMessageResponse {
@@ -1517,13 +1524,15 @@ enum SupportTicketCategory {
 }
 
 type SupportTicketEntity {
+  assignedAdmin: AdminEntity
   category: SupportTicketCategory!
   createdAt: Float!
   id: ID!
   messages: [SupportChatMessageEntity!]!
   status: SupportTicketStatus!
   title: String!
-  user: UserEntity!
+  user: TicketOwner!
+  userType: UserRole!
 }
 
 type SupportTicketResponse {
@@ -1535,6 +1544,7 @@ type SupportTicketResponse {
 
 """The status of the support ticket"""
 enum SupportTicketStatus {
+  ASSIGNED
   CLOSED
   IN_PROGRESS
   OPEN
@@ -1561,6 +1571,8 @@ type Taxes {
 input Ticket {
   PNR_Id: String!
 }
+
+union TicketOwner = AgentEntity | UserEntity
 
 type TicketResponse {
   firstName: String!
@@ -1846,7 +1858,7 @@ type UpdateCommissionResponse {
 
 input UpdateSupportTicketStatusInput {
   status: SupportTicketStatus!
-  ticketId: String!
+  ticketId: ID!
 }
 
 input UpdateTripInput {
@@ -1947,6 +1959,7 @@ enum UserRole {
   AGENCY
   AGENT
   GUEST
+  SUPERADMIN
   USER
 }
 

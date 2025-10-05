@@ -5,6 +5,7 @@ export enum SupportTicketStatus {
     IN_PROGRESS = 'IN_PROGRESS',
     RESOLVED = 'RESOLVED',
     CLOSED = 'CLOSED',
+    ASSIGNED = 'ASSIGNED',
 }
 
 export enum SupportTicketCategory {

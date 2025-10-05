@@ -10,12 +10,14 @@ import { PUB_SUB } from '@/support/support.constants';
 import { UserModule } from '@/user/user.module';
 import { AdminModule } from '@/admin/admin.module';
 import { CommonModule } from '@/common/common.module';
+import { AgentModule } from '@/agent/agent.module';
 
 @Module({
     imports: [
         TypeOrmModule.forFeature([SupportTicketEntity, SupportChatMessageEntity]),
         UserModule,
         AdminModule,
+        AgentModule,
         CommonModule,
     ],
     providers: [

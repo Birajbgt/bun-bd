@@ -5,6 +5,8 @@ import { SupportChatMessageEntity } from '@/support/entities/support-chat-messag
 import { UserEntity } from '@/user/user.entity';
 import { SupportMessageSenderType, SupportTicketStatus } from '@/common/enum/support.enum';
 import { CreateSupportTicketInput, SendChatMessageInput } from '@/support/support.schema';
+import { UserRole } from '@/common/enum/user.enum';
+import { AgentEntity } from '@/agent/agent.entity';
 
 @Injectable()
 export class SupportRepository {
@@ -19,7 +21,8 @@ export class SupportRepository {
 
     async createSupportTicket(
         input: CreateSupportTicketInput,
-        user: UserEntity,
+        user: UserEntity | AgentEntity,
+        userType: UserRole,
     ): Promise<SupportTicketEntity> {
         const queryRunner = this.dataSource.createQueryRunner();
         await queryRunner.connect();
@@ -30,6 +33,7 @@ export class SupportRepository {
                 title: input.title,
                 category: input.category,
                 userId: user.id,
+                userType: userType,
             });
             const savedTicket = await queryRunner.manager.save(ticket);
 
@@ -58,6 +62,7 @@ export class SupportRepository {
         input: SendChatMessageInput,
         senderId: string,
         senderType: SupportMessageSenderType,
+        senderRole?: UserRole,
     ): Promise<SupportChatMessageEntity> {
         try {
             const message = this.messageRepository.create({
@@ -66,6 +71,7 @@ export class SupportRepository {
                 type: input.type,
                 senderId: senderId,
                 senderType: senderType,
+                senderRole: senderRole,
             });
             return await this.messageRepository.save(message);
         } catch (error) {
@@ -89,11 +95,33 @@ export class SupportRepository {
         });
     }
 
+    async findTicketsByAssignedAdmin(adminId: string, limit: number, offset: number) {
+        return this.ticketRepository.findAndCount({
+            where: { assignedAdminId: adminId },
+            order: { createdAt: 'DESC' },
+            take: limit,
+            skip: offset,
+        });
+    }
+
+    async findTicketsAsSuperAdmin(limit: number, offset: number) {
+        return this.ticketRepository.findAndCount({
+            order: { createdAt: 'DESC' },
+            take: limit,
+            skip: offset,
+        });
+    }
+
     async updateTicketStatus(
         ticketId: string,
         status: SupportTicketStatus,
     ): Promise<SupportTicketEntity | null> {
         await this.ticketRepository.update(ticketId, { status });
+        return this.findTicketById(ticketId);
+    }
+
+    async assignTicket(ticketId: string, assignedAdminId: string): Promise<SupportTicketEntity | null> {
+        await this.ticketRepository.update(ticketId, { assignedAdminId, status: SupportTicketStatus.ASSIGNED });
         return this.findTicketById(ticketId);
     }
 }

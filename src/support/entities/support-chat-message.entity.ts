@@ -2,8 +2,11 @@ import { Column, Entity } from 'typeorm';
 import { Field, ObjectType } from '@nestjs/graphql';
 import { CommonEntity } from '@/common/entities/common.entity';
 import { SupportMessageSenderType, SupportMessageType } from '@/common/enum/support.enum';
-import { UserEntity } from '@/user/user.entity';
 import { AdminEntity } from '@/admin/admin.entity';
+import { TicketOwner } from '@/support/support.schema';
+import { UserEntity } from '@/user/user.entity';
+import { AgentEntity } from '@/agent/agent.entity';
+import { UserRole } from '@/common/enum/user.enum';
 
 @Entity('support_chat_messages')
 @ObjectType()
@@ -26,8 +29,12 @@ export class SupportChatMessageEntity extends CommonEntity {
     @Column({ name: 'ticket_id' })
     ticketId: string;
 
-    @Field(() => UserEntity, { nullable: true })
-    userSender?: UserEntity;
+    @Field(() => UserRole, { nullable: true })
+    @Column({ name: 'sender_role', type: 'enum', enum: UserRole, nullable: true })
+    senderRole?: UserRole;
+
+    @Field(() => TicketOwner, { nullable: true })
+    userSender?: UserEntity | AgentEntity;
 
     @Field(() => AdminEntity, { nullable: true })
     adminSender?: AdminEntity;
