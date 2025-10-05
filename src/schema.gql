@@ -1063,6 +1063,7 @@ type HelpSupportEntity {
   id: ID!
   images: String!
   priority: String!
+  specialRequest: String!
   status: StatusEnum!
   title: String!
 }

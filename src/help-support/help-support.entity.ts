@@ -26,6 +26,7 @@ export class HelpSupportEntity extends CommonEntity {
 
     @Column({ name: 'special_request', type: 'text', nullable: true })
     @IsString()
+    @Field(() => String)
     specialRequest?: string;
 
     @Field(() => UserRole)
