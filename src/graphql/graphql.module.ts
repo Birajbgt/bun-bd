@@ -1,5 +1,5 @@
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
-import { Module } from '@nestjs/common';
+import { InternalServerErrorException, Module } from '@nestjs/common';
 import { GraphQLModule } from '@nestjs/graphql';
 import { JwtModule, JwtService } from '@nestjs/jwt';
 import { join } from 'path';
@@ -20,6 +20,7 @@ export type GraphqlContext = {
             driver: ApolloDriver,
             imports: [JwtModule],
             inject: [JwtService],
+            
             useFactory: (jwtService: JwtService) => ({
                 context: ({ req, res }: { req?: Request; res?: Response }): GraphqlContext => {
                     if (req && res) {
@@ -76,7 +77,7 @@ export type GraphqlContext = {
 
                                 if (!connectionParams) {
                                     console.error('Missing connection params');
-                                    return false;
+                                    throw new Error('Missing connection params');
                                 }
 
                                 const token =
@@ -85,17 +86,18 @@ export type GraphqlContext = {
 
                                 if (!token) {
                                     console.error('Missing authorization token');
-                                    return false;
+                                    throw new Error('Missing authorization token');
                                 }
                                 const [tokenType, cleanToken] = token.split(' ');
                                 if (tokenType !== 'Bearer' || !cleanToken) {
                                     console.error('Invalid authorization token format');
-                                    return false;
+                                    throw new Error('Invalid authorization token format');
                                 }
 
                                 const user = jwtService.verify(cleanToken, {
                                     secret: process.env.ACCESS_TOKEN_SECRET,
                                 });
+
                                 ctx['user'] = user || {};
                                 return { user };
                             } catch (error) {
