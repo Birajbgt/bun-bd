@@ -64,7 +64,11 @@ export type GraphqlContext = {
                 path: '/graphql',
                 playground: false,
                 introspection: process.env.NAMESPACE !== 'production',
-                plugins: [ApolloServerPluginLandingPageLocalDefault()],
+                plugins: [ApolloServerPluginLandingPageLocalDefault({
+                    embed: {
+                        endpointIsEditable: true, 
+                    }
+                })],
                 persistedQueries: false,
                 fieldResolverEnhancers: ['interceptors', 'guards'],
                 subscriptions: {
