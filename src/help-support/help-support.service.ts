@@ -27,7 +27,7 @@ export class HelpSupportService {
         return {
             success: true,
             message: 'Help support fetched successfully',
-            result: res,
+            helpSupport: res,
         };
     }
 
