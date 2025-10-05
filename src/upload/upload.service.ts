@@ -24,19 +24,19 @@ export class UploadService implements OnModuleInit {
     }
 
     async onModuleInit(): Promise<void> {
-        // try {
-        //     const exists = await this.minioClient.bucketExists(this.bucketName);
-        //     if (!exists) {
-        //         await this.minioClient.makeBucket(this.bucketName, this.region);
-        //         this.logger.log(`Bucket "${this.bucketName}" created`);
-        //     }
-        // } catch (error: unknown) {
-        //     const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
-        //     this.logger.error(`Failed to initialize MinIO bucket: ${errorMessage}`);
+        try {
+            const exists = await this.minioClient.bucketExists(this.bucketName);
+            if (!exists) {
+                await this.minioClient.makeBucket(this.bucketName, this.region);
+                this.logger.log(`Bucket "${this.bucketName}" created`);
+            }
+        } catch (error: unknown) {
+            const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+            this.logger.error(`Failed to initialize MinIO bucket: ${errorMessage}`);
 
-        //     // Re-throw as a more specific error for initialization failures
-        //     throw new InternalServerErrorException(`MinIO bucket initialization failed: ${errorMessage}`);
-        // }
+            // Re-throw as a more specific error for initialization failures
+            throw new InternalServerErrorException(`MinIO bucket initialization failed: ${errorMessage}`);
+        }
     }
 
     async uploadFile(file: Express.Multer.File): Promise<string> {

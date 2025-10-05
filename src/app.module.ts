@@ -31,12 +31,12 @@ import { TripQueryModule } from '@/trip-query/trip-query.module';
 import { FaqModule } from '@/faqs/faq.module';
 import { TripModule } from '@/trip/trip.module';
 import { BlogsModule } from '@/blogs/blogs.module';
-import { HelpSupportModule } from '@/help-support/help-support.module';
 import { AnalyticsModule } from '@/analytics/analytics.module';
 import { EmailCategoryModule } from '@/cms/email-category/email-category.module';
 import { EmailTemplateResolver } from '@/cms/email-template/email-template.resolver';
 import { EmailTemplateModule } from '@/cms/email-template/email-template.module';
 import { BulkEmailModule } from '@/cms/bulk-email/bulk-email.module';
+import { SupportModule } from '@/support/support.module';
 
 @Module({
     imports: [
@@ -66,12 +66,12 @@ import { BulkEmailModule } from '@/cms/bulk-email/bulk-email.module';
         FaqModule,
         TripModule,
         BlogsModule,
-        HelpSupportModule,
         AnalyticsModule,
         AnalyticsModule,
         EmailCategoryModule,
         EmailTemplateModule,
         BulkEmailModule,
+        SupportModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 // Database config

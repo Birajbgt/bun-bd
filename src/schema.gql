@@ -633,13 +633,6 @@ type CreateFaqResponse {
   success: Boolean!
 }
 
-input CreateHelpSupport {
-  images: String!
-  priority: String!
-  specialRequest: String
-  title: String!
-}
-
 input CreateNotificationInput {
   body: String!
   title: String!
@@ -671,6 +664,13 @@ type CreateSubAdminResponse {
   id: String!
   message: String!
   success: Boolean!
+}
+
+input CreateSupportTicketInput {
+  category: SupportTicketCategory!
+  initialMessage: String!
+  initialMessageType: SupportMessageType! = TEXT
+  title: String!
 }
 
 input CreateTermAndPrivacyRequest {
@@ -1056,24 +1056,6 @@ input GuestUser {
   middleName: String
 }
 
-type HelpSupportEntity {
-  createdAt: Float!
-  createdBy: String!
-  createdByRole: UserRole!
-  id: ID!
-  images: String!
-  priority: String!
-  status: StatusEnum!
-  title: String!
-}
-
-type HelpSupportOutput {
-  errorCode: String
-  helpSupport: HelpSupportEntity
-  message: String!
-  success: Boolean!
-}
-
 input InitiateConnectIpsPaymentInput {
   amount: Float!
   contextId: String!
@@ -1166,8 +1148,8 @@ type Mutation {
   createFaq(input: CreateFaqRequest!): CreateFaqResponse!
   createGroupQuery(input: GroupQueryInput!): GroupQueryOutput!
   createGuest(input: GuestUser!): LoginResponse!
-  createHelpSupport(input: CreateHelpSupport!): HelpSupportOutput!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
+  createSupportTicket(input: CreateSupportTicketInput!): SupportTicketResponse!
   createTermAndPrivacy(input: CreateTermAndPrivacyRequest!): CreateTermAndPrivacyResponse!
   createTrip(input: TripInput!): TripOutput!
   createTripQuery(input: TripQueryInput!): TripQueryOutput!
@@ -1176,7 +1158,6 @@ type Mutation {
   deleteBlog(id: String!): CommonResponse!
   deleteCategory(id: String!): CommonResponse!
   deleteFaq(input: DeleteFaqRequest!): DeleteFaqResponse!
-  deleteHelpSupport(id: String!): CommonResponse!
   deleteMyProfile: CommonResponse!
   deleteNotification(id: String!): CommonResponse!
   deletePnr(input: Ticket!): String!
@@ -1194,6 +1175,7 @@ type Mutation {
   readNotification(id: String!): NotificationResponse!
   refreshToken(input: RefreshTokenInput!): LoginResponse!
   resetPassword(input: ValidateForgotPasswordRequest!): String!
+  sendChatMessage(input: SendChatMessageInput!): SupportChatMessageResponse!
   sendEmailByRole(input: BulkEmailByRoleInput!): BulkEmailResponse!
   sendTestPing(input: CreateNotificationInput!): CommonResponse!
   unblockAdmin(input: UnblockAdminInput!): UnblockAdminResponse!
@@ -1208,7 +1190,7 @@ type Mutation {
   updateAgentProfile(input: UpdateAgentProfileInput!): GetAgentByIdResponse!
   updateBlogs(input: UpdateBlog!): BlogOutput!
   updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
-  updateHelpSupportStatus(input: UpdateHelpSupportStatusInput!): HelpSupportOutput!
+  updateSupportTicketStatus(input: UpdateSupportTicketStatusInput!): SupportTicketResponse!
   updateTrip(input: UpdateTripInput!): TripOutput!
   updateTripQuery(input: UpdateTripQueryInput!): TripQueryOutput!
   updateUserProfile(input: UpdateUserProfileInput!): GetUserByIdResponse!
@@ -1240,15 +1222,16 @@ type PaginatedAirportsDto {
   total: Int!
 }
 
-type PaginatedHelpSupportOutput {
-  data: [HelpSupportEntity!]!
-  limit: Float!
-  page: Float!
+type PaginatedNotificationResponse {
+  data: [NotificationEntity!]
+  errorCode: String
+  message: String!
+  success: Boolean!
   total: Float!
 }
 
-type PaginatedNotificationResponse {
-  data: [NotificationEntity!]
+type PaginatedSupportTicketResponse {
+  data: [SupportTicketEntity!]
   errorCode: String
   message: String!
   success: Boolean!
@@ -1370,7 +1353,6 @@ type Query {
   getAllEmailCategories: EmailCategoriesResponse!
   getAllEmailTemplates: [EmailTemplateEntity!]!
   getAllGroupsQuery(limit: Int, offset: Int): GroupQueryListQueryOutput!
-  getAllHelpSupports(pagination: PaginationRequest!): PaginatedHelpSupportOutput!
   getAllSubAdmins(limit: Float!, offset: Float!): GetAllSubAdminsResponse!
   getAllTripQuery(limit: Int, offset: Int): TripQueryListQueryOutput!
   getAllTrips(pagination: PaginationRequest!): TripListQueryOutput!
@@ -1381,7 +1363,6 @@ type Query {
   getEmailCategoryById(id: String!): EmailCategoryResponseById!
   getEmailTemplateById(id: String!): EmailTemplateEntity
   getFaqs: GetFaqsResponse!
-  getHelpSupportById(id: String!): HelpSupportOutput!
   getMyNotifications(pagination: PaginationRequest!): PaginatedNotificationResponse!
   getPNRDetailsByPnrId(input: Ticket!): AdminPnrResponseOutputById!
   getPnrRetrievalBody(input: Ticket!): JSON!
@@ -1389,6 +1370,7 @@ type Query {
   getRevalidateBody(input: RevalidateFlightId!): GroupedItineraryResponseDto!
   getSabreRevalidateBody(input: RevalidateDto!): GroupedItineraryResponseDto!
   getSubAdminById(id: String!): GetSubAdminByIdResponse!
+  getSupportTicket(id: String!): SupportTicketResponse!
   getTemplatesByCategory(categoryId: String!): EmailTemplatesResponse!
   getTermsPrivacy(input: getTermPrivacyRequest!): CreateTermAndPrivacyResponse!
   getTicketDetails(input: Ticket!): JSON!
@@ -1399,6 +1381,7 @@ type Query {
   getUser: GetUserByIdResponse!
   getUserById(id: String!): GetUserByIdResponse!
   getUserPNRDetail(filter: Filter, limit: Float!, offset: Float!): PnrResponseOutput!
+  listMySupportTickets(pagination: PaginationRequest!): PaginatedSupportTicketResponse!
   searchFlights(input: BfmRequestInput!): BFMResponse!
 }
 
@@ -1452,6 +1435,12 @@ input SegmentInput {
   origin: String!
 }
 
+input SendChatMessageInput {
+  content: String!
+  ticketId: String!
+  type: SupportMessageType! = TEXT
+}
+
 type SortedItineraryDto {
   airlineCode: String!
   airlineLogo: String!
@@ -1475,16 +1464,76 @@ type SortedItineraryDto {
   totalStops: Float!
 }
 
-enum StatusEnum {
-  IN_PROCESS
-  PENDING
-  REJECTED
-  RESOLVED
-  SOLVED
-}
-
 type Subscription {
   notification: NotificationEntity!
+  onNewMessage(ticketId: String!): SupportChatMessageEntity!
+}
+
+type SupportChatMessageEntity {
+  adminSender: AdminEntity
+  content: String!
+  createdAt: Float!
+  id: ID!
+  senderType: SupportMessageSenderType!
+  type: SupportMessageType!
+  userSender: UserEntity
+}
+
+type SupportChatMessageResponse {
+  data: SupportChatMessageEntity
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+"""The role of the message sender"""
+enum SupportMessageSenderType {
+  ADMIN
+  USER
+}
+
+"""The type of the chat message"""
+enum SupportMessageType {
+  ATTACHMENT
+  IMAGE
+  TEXT
+  VIDEO
+}
+
+"""The category of the support ticket"""
+enum SupportTicketCategory {
+  BAGGAGE_ADDITION
+  CANCELLATION
+  DATE_CHANGE_REQUEST
+  MEAL_REQUEST
+  PAYMENT
+  TECHNICAL_SUPPORT
+  WHEEL_CHAIR_REQUEST
+}
+
+type SupportTicketEntity {
+  category: SupportTicketCategory!
+  createdAt: Float!
+  id: ID!
+  messages: [SupportChatMessageEntity!]!
+  status: SupportTicketStatus!
+  title: String!
+  user: UserEntity!
+}
+
+type SupportTicketResponse {
+  data: SupportTicketEntity
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+"""The status of the support ticket"""
+enum SupportTicketStatus {
+  CLOSED
+  IN_PROGRESS
+  OPEN
+  RESOLVED
 }
 
 type TaxBreakdownCodeDto {
@@ -1790,9 +1839,9 @@ type UpdateCommissionResponse {
   success: Boolean!
 }
 
-input UpdateHelpSupportStatusInput {
-  id: String!
-  status: StatusEnum!
+input UpdateSupportTicketStatusInput {
+  status: SupportTicketStatus!
+  ticketId: String!
 }
 
 input UpdateTripInput {
