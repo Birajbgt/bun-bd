@@ -25,7 +25,7 @@ import { NotificationModule } from '@/notification/notification.module';
 import { TransactionModule } from '@/transaction/transaction.module';
 import { ConnectIpsModule } from '@/payment/connect-ips/connect-ips.module';
 import { TtlModule } from '@/ttl/ttl.module';
-import { TermsPrivacyModule } from '@/term-privacy/terms-privacy.module';
+import { TermsPrivacyModule } from '@/terms-privacy/terms-privacy.module';
 import { GroupQueryModule } from '@/group-query/group-query.module';
 import { TripQueryModule } from '@/trip-query/trip-query.module';
 import { FaqModule } from '@/faqs/faq.module';
@@ -33,10 +33,8 @@ import { TripModule } from '@/trip/trip.module';
 import { BlogsModule } from '@/blogs/blogs.module';
 import { AnalyticsModule } from '@/analytics/analytics.module';
 import { EmailCategoryModule } from '@/cms/email-category/email-category.module';
-import { EmailTemplateResolver } from '@/cms/email-template/email-template.resolver';
 import { EmailTemplateModule } from '@/cms/email-template/email-template.module';
 import { BulkEmailModule } from '@/cms/bulk-email/bulk-email.module';
-import { SupportModule } from '@/support/support.module';
 
 @Module({
     imports: [
@@ -71,7 +69,6 @@ import { SupportModule } from '@/support/support.module';
         EmailCategoryModule,
         EmailTemplateModule,
         BulkEmailModule,
-        SupportModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 // Database config

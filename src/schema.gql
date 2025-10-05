@@ -331,11 +331,6 @@ input AirportInputDto {
   size: Int! = 10
 }
 
-input AssignTicketInput {
-  assignedAdminId: ID!
-  ticketId: ID!
-}
-
 type BFMResponse {
   data: GroupedItineraryResponseDto
   hashKey: String
@@ -669,13 +664,6 @@ type CreateSubAdminResponse {
   id: String!
   message: String!
   success: Boolean!
-}
-
-input CreateSupportTicketInput {
-  category: SupportTicketCategory!
-  initialMessage: String!
-  initialMessageType: SupportMessageType! = TEXT
-  title: String!
 }
 
 input CreateTermAndPrivacyRequest {
@@ -1136,7 +1124,6 @@ type MessageDto {
 }
 
 type Mutation {
-  assignTicket(input: AssignTicketInput!): SupportTicketResponse!
   blockAdmin(input: BlockAdminInput!): BlockAdminResponse!
   blockAgency(input: BlockAgencyInput!): BlockAgencyResponse!
   blockAgent(input: BlockAgentInput!): BlockAgentResponse!
@@ -1155,7 +1142,6 @@ type Mutation {
   createGroupQuery(input: GroupQueryInput!): GroupQueryOutput!
   createGuest(input: GuestUser!): LoginResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
-  createSupportTicket(input: CreateSupportTicketInput!): SupportTicketResponse!
   createTermAndPrivacy(input: CreateTermAndPrivacyRequest!): CreateTermAndPrivacyResponse!
   createTrip(input: TripInput!): TripOutput!
   createTripQuery(input: TripQueryInput!): TripQueryOutput!
@@ -1181,7 +1167,6 @@ type Mutation {
   readNotification(id: String!): NotificationResponse!
   refreshToken(input: RefreshTokenInput!): LoginResponse!
   resetPassword(input: ValidateForgotPasswordRequest!): String!
-  sendChatMessage(input: SendChatMessageInput!): SupportChatMessageResponse!
   sendEmailByRole(input: BulkEmailByRoleInput!): BulkEmailResponse!
   sendTestPing(input: CreateNotificationInput!): CommonResponse!
   unblockAdmin(input: UnblockAdminInput!): UnblockAdminResponse!
@@ -1196,7 +1181,6 @@ type Mutation {
   updateAgentProfile(input: UpdateAgentProfileInput!): GetAgentByIdResponse!
   updateBlogs(input: UpdateBlog!): BlogOutput!
   updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
-  updateSupportTicketStatus(input: UpdateSupportTicketStatusInput!): SupportTicketResponse!
   updateTrip(input: UpdateTripInput!): TripOutput!
   updateTripQuery(input: UpdateTripQueryInput!): TripQueryOutput!
   updateUserProfile(input: UpdateUserProfileInput!): GetUserByIdResponse!
@@ -1230,14 +1214,6 @@ type PaginatedAirportsDto {
 
 type PaginatedNotificationResponse {
   data: [NotificationEntity!]
-  errorCode: String
-  message: String!
-  success: Boolean!
-  total: Float!
-}
-
-type PaginatedSupportTicketResponse {
-  data: [SupportTicketEntity!]
   errorCode: String
   message: String!
   success: Boolean!
@@ -1376,7 +1352,6 @@ type Query {
   getRevalidateBody(input: RevalidateFlightId!): GroupedItineraryResponseDto!
   getSabreRevalidateBody(input: RevalidateDto!): GroupedItineraryResponseDto!
   getSubAdminById(id: String!): GetSubAdminByIdResponse!
-  getSupportTicket(id: String!): SupportTicketResponse!
   getTemplatesByCategory(categoryId: String!): EmailTemplatesResponse!
   getTermsPrivacy(input: getTermPrivacyRequest!): CreateTermAndPrivacyResponse!
   getTicketDetails(input: Ticket!): JSON!
@@ -1387,7 +1362,6 @@ type Query {
   getUser: GetUserByIdResponse!
   getUserById(id: String!): GetUserByIdResponse!
   getUserPNRDetail(filter: Filter, limit: Float!, offset: Float!): PnrResponseOutput!
-  listMySupportTickets(pagination: PaginationRequest!): PaginatedSupportTicketResponse!
   searchFlights(input: BfmRequestInput!): BFMResponse!
 }
 
@@ -1446,12 +1420,6 @@ input SegmentInput {
   origin: String!
 }
 
-input SendChatMessageInput {
-  content: String!
-  ticketId: ID!
-  type: SupportMessageType! = TEXT
-}
-
 type SortedItineraryDto {
   airlineCode: String!
   airlineLogo: String!
@@ -1477,7 +1445,6 @@ type SortedItineraryDto {
 
 type Subscription {
   notification: NotificationEntity!
-  onNewMessage(ticketId: String!): SupportChatMessageEntity!
 }
 
 type SupportChatMessageEntity {
@@ -1489,13 +1456,6 @@ type SupportChatMessageEntity {
   senderType: SupportMessageSenderType!
   type: SupportMessageType!
   userSender: TicketOwner
-}
-
-type SupportChatMessageResponse {
-  data: SupportChatMessageEntity
-  errorCode: String
-  message: String!
-  success: Boolean!
 }
 
 """The role of the message sender"""
@@ -1531,15 +1491,8 @@ type SupportTicketEntity {
   messages: [SupportChatMessageEntity!]!
   status: SupportTicketStatus!
   title: String!
-  user: TicketOwner!
+  user: TicketOwner
   userType: UserRole!
-}
-
-type SupportTicketResponse {
-  data: SupportTicketEntity
-  errorCode: String
-  message: String!
-  success: Boolean!
 }
 
 """The status of the support ticket"""
@@ -1854,11 +1807,6 @@ type UpdateCommissionResponse {
   id: String
   message: String!
   success: Boolean!
-}
-
-input UpdateSupportTicketStatusInput {
-  status: SupportTicketStatus!
-  ticketId: ID!
 }
 
 input UpdateTripInput {

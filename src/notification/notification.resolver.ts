@@ -144,7 +144,6 @@ export class NotificationResolver {
 
             const matches = payload.notification.userId === user.id;
             return matches;
-
         },
         resolve: (payload) => {
             if (!payload || !payload.notification) {

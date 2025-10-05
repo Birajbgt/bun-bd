@@ -1,11 +1,11 @@
 import { Resolver, Mutation, Args, Query } from '@nestjs/graphql';
 import { Logger } from '@nestjs/common';
-import { TermsPrivacyService } from '@/term-privacy/terms-privacy.service';
+import { TermsPrivacyService } from '@/terms-privacy/terms-privacy.service';
 import {
     CreateTermAndPrivacyRequest,
     CreateTermAndPrivacyResponse,
     getTermPrivacyRequest,
-} from '@/term-privacy/term-privacy.schema';
+} from '@/terms-privacy/term-privacy.schema';
 
 @Resolver()
 export class TermsPrivacyResolver {
