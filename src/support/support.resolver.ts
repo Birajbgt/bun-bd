@@ -36,13 +36,13 @@ export class SupportResolver {
         private readonly userService: UserService,
         private readonly agentService: AgentService,
         private readonly adminService: AdminService,
-        @Inject(PUB_SUB) private readonly pubSub: PubSubEngine,
+        @Inject(PUB_SUB) private readonly pubSub: PubSubEngine
     ) {}
 
     @Mutation(() => SupportTicketResponse)
     async createSupportTicket(
         @Args('input') input: CreateSupportTicketInput,
-        @Context() context: { req: { user: UserTokenPayload } },
+        @Context() context: { req: { user: UserTokenPayload } }
     ): Promise<SupportTicketResponse> {
         const ticket = await this.supportService.createTicket(input, context.req.user);
         return { success: true, message: 'Support ticket created successfully.', data: ticket };
@@ -51,7 +51,7 @@ export class SupportResolver {
     @Mutation(() => SupportChatMessageResponse)
     async sendChatMessage(
         @Args('input') input: SendChatMessageInput,
-        @Context() context: { req: { user: UserTokenPayload } },
+        @Context() context: { req: { user: UserTokenPayload } }
     ): Promise<SupportChatMessageResponse> {
         const message = await this.supportService.sendMessage(input, context.req.user);
         return { success: true, message: 'Message sent successfully.', data: message };
@@ -60,7 +60,7 @@ export class SupportResolver {
     @Mutation(() => SupportTicketResponse)
     async updateSupportTicketStatus(
         @Args('input') input: UpdateSupportTicketStatusInput,
-        @Context() context: { req: { user: UserTokenPayload } },
+        @Context() context: { req: { user: UserTokenPayload } }
     ): Promise<SupportTicketResponse> {
         const ticket = await this.supportService.updateTicketStatus(input, context.req.user);
         if (!ticket) return { success: false, message: 'Ticket not found or you do not have permission to update it.' };
@@ -70,7 +70,7 @@ export class SupportResolver {
     @Mutation(() => SupportTicketResponse)
     async assignTicket(
         @Args('input') input: AssignTicketInput,
-        @Context() context: { req: { user: UserTokenPayload } },
+        @Context() context: { req: { user: UserTokenPayload } }
     ): Promise<SupportTicketResponse> {
         const ticket = await this.supportService.assignTicket(input, context.req.user);
         if (!ticket) return { success: false, message: 'Ticket not found or you do not have permission to assign it.' };
@@ -80,7 +80,7 @@ export class SupportResolver {
     @Query(() => SupportTicketResponse)
     async getSupportTicket(
         @Args('id') id: string,
-        @Context() context: { req: { user: UserTokenPayload } },
+        @Context() context: { req: { user: UserTokenPayload } }
     ): Promise<SupportTicketResponse> {
         const ticket = await this.supportService.getTicketById(id, context.req.user);
         return { success: true, message: 'Ticket fetched successfully.', data: ticket };
@@ -89,9 +89,13 @@ export class SupportResolver {
     @Query(() => PaginatedSupportTicketResponse)
     async listMySupportTickets(
         @Context() context: { req: { user: UserTokenPayload } },
-        @Args('pagination') pagination: PaginationRequest,
+        @Args('pagination') pagination: PaginationRequest
     ): Promise<PaginatedSupportTicketResponse> {
-        const [data, total] = await this.supportService.listMyTickets(context.req.user, pagination.limit, pagination.offset);
+        const [data, total] = await this.supportService.listMyTickets(
+            context.req.user,
+            pagination.limit,
+            pagination.offset
+        );
         return { success: true, message: 'Support tickets fetched successfully.', data, total };
     }
 
@@ -129,7 +133,7 @@ export class SupportChatMessageResolver {
     constructor(
         private readonly userService: UserService,
         private readonly adminService: AdminService,
-        private readonly agentService: AgentService,
+        private readonly agentService: AgentService
     ) {}
 
     @ResolveField('userSender', () => TicketOwner, { nullable: true })
@@ -142,7 +146,8 @@ export class SupportChatMessageResolver {
 
     @ResolveField('adminSender', () => AdminEntity, { nullable: true })
     async getAdminSender(@Parent() message: SupportChatMessageEntity): Promise<AdminEntity | null> {
-        if (message.senderType === SupportMessageSenderType.ADMIN) return this.adminService.getAdminById(message.senderId);
+        if (message.senderType === SupportMessageSenderType.ADMIN)
+            return this.adminService.getAdminById(message.senderId);
         return null;
     }
 }
