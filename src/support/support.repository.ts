@@ -22,7 +22,7 @@ export class SupportRepository {
     async createSupportTicket(
         input: CreateSupportTicketInput,
         user: UserEntity | AgentEntity,
-        userType: UserRole,
+        userType: UserRole
     ): Promise<SupportTicketEntity> {
         const queryRunner = this.dataSource.createQueryRunner();
         await queryRunner.connect();
@@ -62,7 +62,7 @@ export class SupportRepository {
         input: SendChatMessageInput,
         senderId: string,
         senderType: SupportMessageSenderType,
-        senderRole?: UserRole,
+        senderRole?: UserRole
     ): Promise<SupportChatMessageEntity> {
         try {
             const message = this.messageRepository.create({
@@ -112,10 +112,7 @@ export class SupportRepository {
         });
     }
 
-    async updateTicketStatus(
-        ticketId: string,
-        status: SupportTicketStatus,
-    ): Promise<SupportTicketEntity | null> {
+    async updateTicketStatus(ticketId: string, status: SupportTicketStatus): Promise<SupportTicketEntity | null> {
         await this.ticketRepository.update(ticketId, { status });
         return this.findTicketById(ticketId);
     }
