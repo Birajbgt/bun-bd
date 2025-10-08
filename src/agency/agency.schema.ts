@@ -208,4 +208,9 @@ export class UpdateAgencyProfileInput {
     @MinLength(2)
     @MaxLength(255)
     address?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    logo?: string;
 }

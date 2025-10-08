@@ -135,6 +135,7 @@ type AgencyEntity {
   isEmailVerified: Boolean
   isPhoneVerified: Boolean
   licenseNumber: String
+  logoUrl: String
   markupLimit: Float
   markupValue: Float
   name: String!
@@ -209,6 +210,7 @@ type AgencyWithAgent {
   isEmailVerified: Boolean
   isPhoneVerified: Boolean
   licenseNumber: String
+  logoUrl: String
   markupLimit: Float
   markupValue: Float
   name: String!
@@ -235,6 +237,7 @@ type AgencyWithAgentCount {
   isEmailVerified: Boolean
   isPhoneVerified: Boolean
   licenseNumber: String
+  logoUrl: String
   markupLimit: Float
   markupValue: Float
   name: String!
@@ -1816,6 +1819,7 @@ input UpdateAgencyProfileInput {
   dateOfBirth: Float
   gender: UserGender
   licenseNumber: String
+  logo: String
   name: String
   nationality: String
   phone: String
