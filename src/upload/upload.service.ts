@@ -53,12 +53,15 @@ export class UploadService implements OnModuleInit {
             });
 
             this.logger.log(`File uploaded: ${objectName}`);
+            const url = await this.minioClient.presignedGetObject(this.bucketName, objectName);
+            return url;
 
-            const protocol = this.configService.get<string>('MINIO_USE_SSL') === 'true' ? 'https' : 'http';
-            const endpoint = this.configService.getOrThrow<string>('MINIO_ENDPOINT');
-            const port = this.configService.getOrThrow<string>('MINIO_PORT');
-
-            return `${protocol}://${endpoint}:${port}/${this.bucketName}/${objectName}`;
+            //WARN: this requires configuration to allow public access
+            // const protocol = this.configService.get<string>('MINIO_USE_SSL') === 'true' ? 'https' : 'http';
+            // const endpoint = this.configService.getOrThrow<string>('MINIO_ENDPOINT');
+            // const port = this.configService.getOrThrow<string>('MINIO_PORT');
+            //
+            // return `${protocol}://${endpoint}:${port}/${this.bucketName}/${objectName}`;
         } catch (error: unknown) {
             const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
             this.logger.error(`File upload failed: ${errorMessage}`);
