@@ -31,9 +31,7 @@ export class AgencyEntity extends CommonUserEntity {
     contactPersonNumber: string;
 
     @Field(() => String, { nullable: true })
-    @Column({ name: 'logo_url', type: 'varchar', nullable: false })
-    @MinLength(2)
-    @MaxLength(50)
+    @Column({ name: 'logo_url', type: 'varchar', nullable: false, default: '' })
     logoUrl: string;
 
     @Field(() => Number, { nullable: true })

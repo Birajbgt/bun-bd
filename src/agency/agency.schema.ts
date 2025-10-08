@@ -62,6 +62,7 @@ export class CreateAgencyRequest {
     licenseNumber: string;
 
     @Field(() => String)
+    @IsNotEmpty()
     logoUrl: string;
 }
 
