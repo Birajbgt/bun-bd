@@ -1348,7 +1348,7 @@ type Query {
   getAgent: GetAgentByIdResponse!
   getAgentAnalytics: AgencyAnalyticsResponse!
   getAgentAnalyticsById(id: String!): AgencyAnalyticsResponse!
-  getAgentById(id: String!): AgencyEntity!
+  getAgentById(id: String!): GetAgentByIdResponse!
   getAgentPNRDetail(filter: Filter, limit: Float!, offset: Float!): AgentPnrResponseOutput!
   getAirports(input: AirportInputDto!): PaginatedAirportsDto!
   getAllAgencies(limit: Float!, offset: Float!): GetAllAgenciesResponse!
@@ -1925,7 +1925,7 @@ type UserEntity {
   phone: String
   secondaryEmail: String
   secondaryPhone: String
-  travelDocument: String!
+  travelDocument: String
   travelDocumentExpireTimestamp: Float
   twoFactorEnabled: Boolean
 }
