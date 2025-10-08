@@ -555,6 +555,7 @@ input CreateAgencyRequest {
   contactPersonNumber: String!
   email: String!
   licenseNumber: String!
+  logoUrl: String!
   name: String!
   password: String!
   phone: String!

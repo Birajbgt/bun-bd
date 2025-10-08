@@ -60,6 +60,9 @@ export class CreateAgencyRequest {
     @MinLength(2)
     @MaxLength(50)
     licenseNumber: string;
+
+    @Field(() => String)
+    logoUrl: string;
 }
 
 @ObjectType()
