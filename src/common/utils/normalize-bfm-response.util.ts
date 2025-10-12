@@ -85,24 +85,43 @@ export class NormalizeResponse {
                     totalPassengersForFare || 1
                 );
 
-                if (itinerary?.legs) {
+                if (Array.isArray(itinerary?.legs)) {
                     for (let legIndex = 0; legIndex < itinerary.legs.length; legIndex++) {
                         const legRef = itinerary.legs[legIndex];
-                        const leg = legMap[legRef?.ref];
-                        if (!leg) continue;
+                        if (!legRef || !legRef.ref) {
+                            this.logger.warn(`Missing legRef or ref at legIndex ${legIndex}`);
+                            continue;
+                        }
+
+                        const leg = legMap[legRef.ref];
+                        if (!leg) {
+                            this.logger.warn(`Leg not found for ref ${legRef.ref}`);
+                            continue;
+                        }
 
                         const groupLegDesc = group?.groupDescription?.legDescriptions?.[legIndex];
                         const baseDepartureDate = groupLegDesc?.departureDate;
 
-                        if (!baseDepartureDate) continue;
+                        if (!baseDepartureDate) {
+                            this.logger.warn(` No departureDate for legIndex ${legIndex}`);
+                            continue;
+                        }
 
                         let previousArrivalDate = baseDepartureDate;
                         const legSchedules: ScheduleDto[] = [];
 
-                        if (leg?.schedules) {
+                        if (Array.isArray(leg?.schedules)) {
                             for (const sRef of leg.schedules) {
-                                const sched = scheduleMap[sRef?.ref];
-                                if (!sched) continue;
+                                if (!sRef || !sRef.ref) {
+                                    this.logger.warn(`️ Missing sRef or ref in schedules for legIndex ${legIndex}`);
+                                    continue;
+                                }
+
+                                const sched = scheduleMap[sRef.ref];
+                                if (!sched) {
+                                    this.logger.warn(`⚠️ Schedule not found for ref ${sRef.ref}`);
+                                    continue;
+                                }
 
                                 const currentDepartureDate = previousArrivalDate;
                                 let arrivalDate = currentDepartureDate;
@@ -140,7 +159,10 @@ export class NormalizeResponse {
                                 });
                             }
                         }
-                        schedules.push(legSchedules);
+
+                        if (legSchedules.length > 0) {
+                            schedules.push(legSchedules);
+                        }
                     }
                 }
                 if (itinerary.pricingInformation?.length > 0) {
@@ -171,19 +193,27 @@ export class NormalizeResponse {
                                 return { baseFare: adj.baseFare, taxFare: adj.taxFare, totalFare: adj.totalFare };
                             })(),
                             baggageInfo: (pax.baggageInformation || []).map((baggage: baggageInformationDto) => {
-                                const allowance = baggageAllowanceDescsMap[baggage.allowance.ref] || {};
-                                const defaultDescription = formatDescriptionToKgOnly(allowance?.description1 || '');
-                                const fallbackDescription = formatIfPieceCount(baggage.provisionType, allowance);
+                                const allowanceRef = baggage?.allowance?.ref;
+                                const allowance: BaggageAllowanceDescDto | {} =
+                                    allowanceRef && baggageAllowanceDescsMap[allowanceRef]
+                                        ? baggageAllowanceDescsMap[allowanceRef]
+                                        : {};
+
+                                const defaultDescription = formatDescriptionToKgOnly(
+                                    (allowance as BaggageAllowanceDescDto)?.description1 || ''
+                                );
+                                const fallbackDescription = formatIfPieceCount(baggage.provisionType, allowance as BaggageAllowanceDescDto);
 
                                 return {
                                     provisionType: baggage.provisionType || '',
                                     airlineCode: baggage.airlineCode || '',
-                                    weight: allowance?.weight,
-                                    unit: allowance?.unit || '',
+                                    weight: (allowance as BaggageAllowanceDescDto)?.weight,
+                                    unit: (allowance as BaggageAllowanceDescDto)?.unit || '',
                                     description: defaultDescription || fallbackDescription,
-                                    description1: allowance?.description2,
+                                    description1: (allowance as BaggageAllowanceDescDto)?.description2,
                                 };
                             }),
+
                             segmentDetails:
                                 pax?.fareComponents?.flatMap((fc: { segments: segmentDTO[] }) =>
                                     fc.segments.map((seg) => ({
