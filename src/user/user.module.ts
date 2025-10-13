@@ -9,6 +9,6 @@ import { UserRepository } from '@/user/user.repository';
 @Module({
     imports: [TypeOrmModule.forFeature([UserEntity]), CommonModule],
     providers: [UserResolver, UserService, UserRepository],
-    exports: [UserService],
+    exports: [UserService, UserRepository],
 })
 export class UserModule {}

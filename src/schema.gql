@@ -23,6 +23,7 @@ type AdminEntity {
   isPhoneVerified: Boolean
   name: String!
   nationality: String
+  permissions: [String!]
   phone: String
   role: AdminRole!
   secondaryEmail: String
@@ -140,6 +141,7 @@ type AgencyEntity {
   markupValue: Float
   name: String!
   nationality: String
+  permissions: [String!]
   phone: String
   secondaryEmail: String
   secondaryPhone: String
@@ -215,6 +217,7 @@ type AgencyWithAgent {
   markupValue: Float
   name: String!
   nationality: String
+  permissions: [String!]
   phone: String
   secondaryEmail: String
   secondaryPhone: String
@@ -242,6 +245,7 @@ type AgencyWithAgentCount {
   markupValue: Float
   name: String!
   nationality: String
+  permissions: [String!]
   phone: String
   secondaryEmail: String
   secondaryPhone: String
@@ -265,6 +269,7 @@ type AgentEntity {
   lastName: String!
   middleName: String
   nationality: String
+  permissions: [String!]
   phone: String
   secondaryEmail: String
   secondaryPhone: String
@@ -1212,6 +1217,7 @@ type Mutation {
   updateSupportTicketStatus(input: UpdateSupportTicketStatusInput!): SupportTicketResponse!
   updateTrip(input: UpdateTripInput!): TripOutput!
   updateTripQuery(input: UpdateTripQueryInput!): TripQueryOutput!
+  updateUserPermissions(permissions: [String!]!, role: UserRole!, userId: String!): CommonResponse!
   updateUserProfile(input: UpdateUserProfileInput!): GetUserByIdResponse!
   validateConnectIpsPayment(input: ValidateConnectIpsPaymentInput!): ValidateConnectIpsPaymentResponse!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
@@ -1965,6 +1971,7 @@ type UserEntity {
   lastName: String!
   middleName: String
   nationality: String
+  permissions: [String!]
   phone: String
   secondaryEmail: String
   secondaryPhone: String
