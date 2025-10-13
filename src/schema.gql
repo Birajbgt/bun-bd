@@ -657,6 +657,14 @@ input CreatePnrInput {
   tripType: TripType!
 }
 
+input CreateSettlementTicketInput {
+  category: SettlementTicketCategory!
+  initialMessage: String!
+  initialMessageType: SupportMessageType! = TEXT
+  pnrId: String!
+  title: String!
+}
+
 input CreateSubAdminRequest {
   address: String!
   dateOfBirth: Float!
@@ -1065,13 +1073,6 @@ input GuestUser {
   middleName: String
 }
 
-input InitiateConnectIpsPaymentInput {
-  amount: Float!
-  contextId: String!
-  currency: String!
-  transactionType: TransactionType!
-}
-
 type InitiateConnectIpsPaymentResponse {
   errorCode: String
   message: String!
@@ -1083,6 +1084,14 @@ type InitiateConnectIpsPaymentResponse {
 input InitiateForgotPasswordRequest {
   email: String!
   role: UserRole!
+}
+
+input InitiateManualPaymentInput {
+  amount: Float!
+  contextId: String!
+  currency: String!
+  screenshotURL: String!
+  transactionType: TransactionType!
 }
 
 type ItineraryItem {
@@ -1158,6 +1167,7 @@ type Mutation {
   createFaq(input: CreateFaqRequest!): CreateFaqResponse!
   createGroupQuery(input: GroupQueryInput!): GroupQueryOutput!
   createGuest(input: GuestUser!): LoginResponse!
+  createSettlementTicket(input: CreateSettlementTicketInput!): SettlementTicketResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
   createSupportTicket(input: CreateSupportTicketInput!): SupportTicketResponse!
   createTermAndPrivacy(input: CreateTermAndPrivacyRequest!): CreateTermAndPrivacyResponse!
@@ -1177,7 +1187,7 @@ type Mutation {
   enableTwoFactorAuth(input: TwoFactorAuthInput!): CommonResponse!
   getAirTicket(input: Ticket!): JSON!
   getSabrePnrBody(input: CreatePnrInput!): JSON!
-  initiateConnectIpsPayment(input: InitiateConnectIpsPaymentInput!): InitiateConnectIpsPaymentResponse!
+  initiateConnectIpsPayment(input: InitiateManualPaymentInput!): InitiateConnectIpsPaymentResponse!
   initiateForgetPassword(input: InitiateForgotPasswordRequest!): String!
   login(input: LoginInput!): LoginResponse!
   loginWithGoogle(token: String!): GoogleLoginResponse!
@@ -1454,6 +1464,35 @@ input SendChatMessageInput {
   content: String!
   ticketId: ID!
   type: SupportMessageType! = TEXT
+}
+
+type SettlementEntity {
+  assignedAdmin: AdminEntity
+  category: SettlementTicketCategory!
+  createdAt: Float!
+  id: ID!
+  messages: [SupportChatMessageEntity!]!
+  pnrId: String!
+  status: SupportTicketStatus!
+  title: String!
+  user: TicketOwner
+  userType: UserRole!
+}
+
+"""The support ticket category """
+enum SettlementTicketCategory {
+  BAGGAGE_ADDITION
+  CANCELLATION
+  DATE_CHANGE_REQUEST
+  MEAL_REQUEST
+  WHEEL_CHAIR_REQUEST
+}
+
+type SettlementTicketResponse {
+  data: SettlementEntity
+  errorCode: String
+  message: String!
+  success: Boolean!
 }
 
 type SortedItineraryDto {

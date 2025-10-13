@@ -1,0 +1,61 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { UserEntity } from '@/user/user.entity';
+import { AgentEntity } from '@/agent/agent.entity';
+import { UserRole } from '@/common/enum/user.enum';
+import { SupportMessageSenderType } from '@/common/enum/support.enum';
+import { DataSource, Repository } from 'typeorm';
+import { SupportChatMessageEntity } from '@/support/entities/support-chat-message.entity';
+import { SettlementEntity } from '@/settlement/settlement.entity';
+import { CreateSettlementTicketInput } from '@/settlement/settlement.schema';
+
+@Injectable()
+export class SettlementRepository {
+    private readonly logger = new Logger(SettlementRepository.name);
+    public readonly ticketRepository: Repository<SettlementEntity>;
+    public readonly messageRepository: Repository<SupportChatMessageEntity>;
+
+    constructor(private dataSource: DataSource) {
+        this.ticketRepository = this.dataSource.getRepository(SettlementEntity);
+        this.messageRepository = this.dataSource.getRepository(SupportChatMessageEntity);
+    }
+
+    async createSettlementTicket(
+        input: CreateSettlementTicketInput,
+        user: UserEntity | AgentEntity,
+        userType: UserRole
+    ) {
+        const queryRunner = this.dataSource.createQueryRunner();
+        await queryRunner.connect();
+        await queryRunner.startTransaction();
+
+        try {
+            const ticket = this.ticketRepository.create({
+                title: input.title,
+                category: input.category,
+                pnrId: input.pnrId,
+                userId: user.id,
+                userType: userType,
+            });
+            const savedTicket = await queryRunner.manager.save(ticket);
+
+            const message = this.messageRepository.create({
+                senderType: SupportMessageSenderType.USER,
+                senderId: user.id,
+                ticketId: savedTicket.id,
+                content: input.initialMessage,
+                type: input.initialMessageType,
+            });
+
+            await queryRunner.manager.save(message);
+            await queryRunner.commitTransaction();
+
+            return savedTicket;
+        } catch (error) {
+            await queryRunner.rollbackTransaction();
+            this.logger.error(`Error creating support ticket: ${error.message}`, error.stack);
+            throw error;
+        } finally {
+            await queryRunner.release();
+        }
+    }
+}

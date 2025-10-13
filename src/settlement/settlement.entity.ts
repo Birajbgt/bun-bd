@@ -1,7 +1,7 @@
 import { Column, Entity } from 'typeorm';
 import { Field, ObjectType } from '@nestjs/graphql';
 import { CommonEntity } from '@/common/entities/common.entity';
-import { SupportTicketStatus, SupportTicketCategory, SettlementTicketCategory } from '@/common/enum/support.enum';
+import { SupportTicketStatus, SettlementTicketCategory } from '@/common/enum/support.enum';
 import { SupportChatMessageEntity } from '@/support/entities/support-chat-message.entity';
 import { UserRole } from '@/common/enum/user.enum';
 import { TicketOwner } from '@/support/support.schema';

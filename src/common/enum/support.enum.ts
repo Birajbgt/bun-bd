@@ -1,5 +1,13 @@
 import { registerEnumType } from '@nestjs/graphql';
 
+export enum SettlementTicketCategory {
+    DATE_CHANGE_REQUEST = 'DATE_CHANGE_REQUEST',
+    CANCELLATION = 'CANCELLATION',
+    MEAL_REQUEST = 'MEAL_REQUEST',
+    WHEEL_CHAIR_REQUEST = 'WHEEL_CHAIR_REQUEST',
+    BAGGAGE_ADDITION = 'BAGGAGE_ADDITION',
+}
+
 export enum SupportTicketStatus {
     OPEN = 'OPEN',
     IN_PROGRESS = 'IN_PROGRESS',
@@ -34,6 +42,12 @@ registerEnumType(SupportTicketStatus, {
     name: 'SupportTicketStatus',
     description: 'The status of the support ticket',
 });
+
+registerEnumType(SettlementTicketCategory, {
+    name: 'SettlementTicketCategory',
+    description: 'The support ticket category ',
+});
+
 
 registerEnumType(SupportTicketCategory, {
     name: 'SupportTicketCategory',
