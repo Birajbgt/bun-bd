@@ -250,6 +250,16 @@ export class AgencyRepository {
         }
     }
 
+    async updatePermissions(id: string, permissions: string[]): Promise<AgencyEntity> {
+        const agencyRepo = this.dataSource.getRepository(AgencyEntity);
+        const agency = await agencyRepo.findOne({ where: { id } });
+        if (!agency) {
+            throw new Error(`Agency with ID ${id} not found`);
+        }
+        agency.permissions = permissions;
+        return agencyRepo.save(agency);
+    }
+
     async updateProfile(id: string, input: Partial<AgencyEntity>): Promise<AgencyEntity | null> {
         try {
             const agencyRepo = this.dataSource.getRepository(AgencyEntity);
