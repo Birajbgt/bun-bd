@@ -4,7 +4,10 @@ import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
 import { v7 as uuidv7 } from 'uuid';
 import { ConnectIpsUtil } from './connect-ips.util';
-import { InitiateConnectIpsPaymentInput, ValidateConnectIpsPaymentInput } from './connect-ips.schema';
+import {
+    InitiateConnectIpsPaymentInput,
+    ValidateConnectIpsPaymentInput,
+} from '@/payment/connect-ips/connect-ips.schema';
 import { TransactionService } from '@/transaction/transaction.service';
 import { PaymentGateway, TransactionStatus } from '@/transaction/transaction.enums';
 import { UserRole } from '@/common/enum/user.enum';
