@@ -37,6 +37,7 @@ import { EmailTemplateModule } from '@/cms/email-template/email-template.module'
 import { BulkEmailModule } from '@/cms/bulk-email/bulk-email.module';
 import { SupportModule } from '@/support/support.module';
 import { SettlementModule } from '@/settlement/settlement.module';
+import { PermissionsModule } from '@/permissions/permissions.module';
 
 @Module({
     imports: [
@@ -73,6 +74,9 @@ import { SettlementModule } from '@/settlement/settlement.module';
         BulkEmailModule,
         SupportModule,
         SettlementModule,
+        TransactionModule,
+        ConnectIpsModule,
+        PermissionsModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 // Database config
