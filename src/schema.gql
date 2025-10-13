@@ -1214,7 +1214,7 @@ type Mutation {
   updateTrip(input: UpdateTripInput!): TripOutput!
   updateTripQuery(input: UpdateTripQueryInput!): TripQueryOutput!
   updateUserProfile(input: UpdateUserProfileInput!): GetUserByIdResponse!
-  validateConnectIpsPayment(input: ValidateConnectIpsPaymentInput!): ValidateConnectIpsPaymentResponse!
+  validateConnectIpsPayment(input: ValidateManualPaymentInput!): ValidateConnectIpsPaymentResponse!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
 }
 
@@ -1635,6 +1635,13 @@ type TotalFareDto {
   TotalFare: TotalFareAmountDto!
 }
 
+enum TransactionStatus {
+  FAILED
+  INITIATED
+  PENDING
+  SUCCESS
+}
+
 enum TransactionType {
   FLIGHT_BOOKING
   WALLET_RECHARGE
@@ -2013,10 +2020,6 @@ type UserTokenPayLoad {
   role: UserRole!
 }
 
-input ValidateConnectIpsPaymentInput {
-  transactionId: String!
-}
-
 type ValidateConnectIpsPaymentResponse {
   detail: String
   errorCode: String
@@ -2028,6 +2031,11 @@ type ValidateConnectIpsPaymentResponse {
 input ValidateForgotPasswordRequest {
   password: String!
   token: String!
+}
+
+input ValidateManualPaymentInput {
+  transactionId: String!
+  transactionStatus: TransactionStatus!
 }
 
 input VerifyTwoFactorAuthInput {

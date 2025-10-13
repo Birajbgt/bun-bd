@@ -42,4 +42,8 @@ export class TransactionEntity extends CommonEntity {
     @Field(() => UserRole)
     @Column({ name: 'user_role', type: 'enum', enum: UserRole })
     userRole: UserRole;
+
+    @Field(() => String, { nullable: true })
+    @Column({ name: 'screen_shot_URL', type: 'varchar', nullable: true })
+    screenshotURL: string;
 }

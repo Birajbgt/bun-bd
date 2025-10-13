@@ -1,7 +1,12 @@
 import { Field, InputType, ObjectType, createUnionType, ID } from '@nestjs/graphql';
 import { IsEnum, IsNotEmpty, IsString, Length } from 'class-validator';
 import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
-import { SupportTicketCategory, SupportMessageType, SupportTicketStatus } from '@/common/enum/support.enum';
+import {
+    SupportTicketCategory,
+    SupportMessageType,
+    SupportTicketStatus,
+    SettlementTicketCategory,
+} from '@/common/enum/support.enum';
 import { SupportTicketEntity } from '@/support/entities/support-ticket.entity';
 import { SupportChatMessageEntity } from '@/support/entities/support-chat-message.entity';
 import { UserEntity } from '@/user/user.entity';
