@@ -1073,6 +1073,13 @@ input GuestUser {
   middleName: String
 }
 
+input InitiateConnectIpsPaymentInput {
+  amount: Float!
+  contextId: String!
+  currency: String!
+  transactionType: TransactionType!
+}
+
 type InitiateConnectIpsPaymentResponse {
   errorCode: String
   message: String!
@@ -1187,8 +1194,9 @@ type Mutation {
   enableTwoFactorAuth(input: TwoFactorAuthInput!): CommonResponse!
   getAirTicket(input: Ticket!): JSON!
   getSabrePnrBody(input: CreatePnrInput!): JSON!
-  initiateConnectIpsPayment(input: InitiateManualPaymentInput!): InitiateConnectIpsPaymentResponse!
+  initiateConnectIpsPayment(input: InitiateConnectIpsPaymentInput!): InitiateConnectIpsPaymentResponse!
   initiateForgetPassword(input: InitiateForgotPasswordRequest!): String!
+  initiateManualPayment(input: InitiateManualPaymentInput!): InitiateConnectIpsPaymentResponse!
   login(input: LoginInput!): LoginResponse!
   loginWithGoogle(token: String!): GoogleLoginResponse!
   markAllAsRead: CommonResponse!
@@ -1214,7 +1222,8 @@ type Mutation {
   updateTrip(input: UpdateTripInput!): TripOutput!
   updateTripQuery(input: UpdateTripQueryInput!): TripQueryOutput!
   updateUserProfile(input: UpdateUserProfileInput!): GetUserByIdResponse!
-  validateConnectIpsPayment(input: ValidateManualPaymentInput!): ValidateConnectIpsPaymentResponse!
+  validateConnectIpsPayment(input: ValidateConnectIpsPaymentInput!): ValidateConnectIpsPaymentResponse!
+  validateManualPayment(input: ValidateManualPaymentInput!): ValidateConnectIpsPaymentResponse!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
 }
 
@@ -2018,6 +2027,10 @@ type UserTokenPayLoad {
   email: String!
   id: String!
   role: UserRole!
+}
+
+input ValidateConnectIpsPaymentInput {
+  transactionId: String!
 }
 
 type ValidateConnectIpsPaymentResponse {
