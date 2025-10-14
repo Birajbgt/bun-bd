@@ -10,17 +10,33 @@ import { DataSource } from 'typeorm';
 import { TicketService } from '@/ticket/ticket.service';
 import { InitiateManualPaymentInput, ValidateManualPaymentInput } from '@/payment/manual/manual-payment.schema';
 import { EmailUtil } from '@/common/utils/email.util';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class ManualPaymentService {
     private readonly logger = new Logger(ManualPaymentService.name);
+    private readonly adminEmail: string;
+
 
     constructor(
+        private readonly configService: ConfigService,
         private readonly transactionService: TransactionService,
         private readonly dataSource: DataSource,
         private readonly ticketService: TicketService,
         private readonly emailUtil: EmailUtil
-    ) {}
+    ) {
+        this.adminEmail = this.getRequiredConfig('EMAIL_USER');
+
+    }
+
+    private getRequiredConfig(key: string): string {
+        const value = this.configService.get<string>(key);
+        if (!value) {
+            throw new Error(`Missing required config value for: ${key}`);
+        }
+        return value;
+    }
+
     async initiatePayment(userId: string, input: InitiateManualPaymentInput, userRole: UserRole) {
         const gatewayTransactionId = uuidv7();
         try {
@@ -44,7 +60,7 @@ export class ManualPaymentService {
                 screenshotURL: input.screenshotURL,
             });
             // sent email to the admin
-            await this.emailUtil.sendEmail('mazzakotrip@gmail.com', 'custom', { input }, 'Manual transaction Detail');
+            await this.emailUtil.sendEmail(this.adminEmail, 'custom', { input }, 'Manual transaction Detail');
 
             await PNRBookingsUtil(input.contextId, pnrRepo, PnrStatus.PENDING);
             return {
