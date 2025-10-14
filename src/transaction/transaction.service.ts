@@ -35,4 +35,13 @@ export class TransactionService {
             throw new InternalServerErrorException('Failed to update transaction status');
         }
     }
+    async findAll(filters: Record<string, any> = {}): Promise<TransactionEntity[]> {
+        try {
+            const transactions = await this.repo.findAll(filters);
+            return transactions;
+        } catch (error) {
+            this.logger.error('Failed to fetch transactions', error);
+            throw new InternalServerErrorException('Failed to fetch transactions');
+        }
+    }
 }

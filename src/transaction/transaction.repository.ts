@@ -40,4 +40,27 @@ export class TransactionRepository {
             throw error;
         }
     }
+    async findAll(filters: Record<string, any> = {}): Promise<TransactionEntity[]> {
+        try {
+            const transactionRepo = this.dataSource.getRepository(TransactionEntity);
+
+            const where: Record<string, any> = {};
+            for (const [key, value] of Object.entries(filters)) {
+                if (value !== undefined && value !== null && value !== '') {
+                    where[key] = value;
+                }
+            }
+
+            const transactions = await transactionRepo.find({
+                where,
+                order: { createdAt: 'DESC' },
+            });
+
+            return transactions;
+        } catch (error) {
+            this.logger.error('Error fetching transactions:', error);
+            throw Error('Failed to fetch transactions');
+        }
+    }
+
 }

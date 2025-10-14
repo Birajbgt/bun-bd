@@ -1326,6 +1326,12 @@ enum PassengerType {
   STU
 }
 
+enum PaymentGateway {
+  CONNECT_IPS
+  ESEWA
+  MANUAL
+}
+
 type PnrResponseOutput {
   errorCode: String
   message: String!
@@ -1417,6 +1423,7 @@ type Query {
   getUserById(id: String!): GetUserByIdResponse!
   getUserPNRDetail(filter: Filter, limit: Float!, offset: Float!): PnrResponseOutput!
   listMySupportTickets(pagination: PaginationRequest!): PaginatedSupportTicketResponse!
+  manualTransactions(filters: TransactionFilterInput): [TransactionEntity!]!
   searchFlights(input: BfmRequestInput!): BFMResponse!
 }
 
@@ -1648,6 +1655,25 @@ type TotalFareDto {
   EquivFare: EquivFareDto!
   Taxes: Taxes!
   TotalFare: TotalFareAmountDto!
+}
+
+type TransactionEntity {
+  amount: Float!
+  contextId: String!
+  createdAt: Float!
+  currency: String!
+  gateway: PaymentGateway!
+  id: ID!
+  screenshotURL: String
+  status: TransactionStatus!
+  transactionType: TransactionType!
+  userId: String!
+  userRole: UserRole!
+}
+
+input TransactionFilterInput {
+  gateway: PaymentGateway
+  status: TransactionStatus
 }
 
 enum TransactionStatus {

@@ -1,6 +1,6 @@
 import { Field, Float, InputType } from '@nestjs/graphql';
-import { IsNotEmpty, IsNumber } from 'class-validator';
-import { TransactionStatus, TransactionType } from '@/transaction/transaction.enums';
+import { IsEnum, IsNotEmpty, IsNumber, IsOptional } from 'class-validator';
+import { PaymentGateway, TransactionStatus, TransactionType } from '@/transaction/transaction.enums';
 
 @InputType()
 export class InitiateManualPaymentInput {
@@ -34,4 +34,18 @@ export class ValidateManualPaymentInput {
     @Field(() => TransactionStatus)
     @IsNotEmpty()
     transactionStatus: TransactionStatus;
+}
+
+
+@InputType()
+export class TransactionFilterInput {
+    @Field(() => TransactionStatus, { nullable: true })
+    @IsOptional()
+    @IsEnum(TransactionStatus)
+    status?: TransactionStatus;
+
+    @Field(() => PaymentGateway, { nullable: true })
+    @IsOptional()
+    @IsEnum(PaymentGateway)
+    gateway?: PaymentGateway;
 }
