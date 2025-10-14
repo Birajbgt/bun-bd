@@ -15,6 +15,7 @@ import { TransactionEntity } from '@/transaction/transaction.entity';
 import { PaymentGateway } from '@/transaction/transaction.enums';
 import { AppService } from '@/app.service';
 import { TransactionService } from '@/transaction/transaction.service';
+import { CommonResponse } from '@/common/schemas/common.schema';
 
 @Resolver()
 export class ManualPaymentResolver {
@@ -23,7 +24,7 @@ export class ManualPaymentResolver {
         private readonly transactionService: TransactionService
     ) {}
 
-    @Mutation(() => InitiateConnectIpsPaymentResponse)
+    @Mutation(() => CommonResponse)
     @UseGuards(JwtAuthGuard)
     async initiateManualPayment(@Args('input') input: InitiateManualPaymentInput, @Context() context: { req: any }) {
         const userId = context.req.user.id;
@@ -31,15 +32,13 @@ export class ManualPaymentResolver {
         await this.service.initiatePayment(userId, input, userRole);
         return {
             success: true,
-            message: 'ConnectIPS payment initiation payload created successfully.',
+            message: 'Manual payment initiation created successfully  wait for Admin Approval.',
         };
     }
 
-    @Mutation(() => ValidateConnectIpsPaymentResponse)
+    @Mutation(() => CommonResponse)
     @UseGuards(JwtAuthGuard)
-    async validateManualPayment(
-        @Args('input') input: ValidateManualPaymentInput
-    ): Promise<ValidateConnectIpsPaymentResponse> {
+    async validateManualPayment(@Args('input') input: ValidateManualPaymentInput): Promise<CommonResponse> {
         return this.service.validatePayment(input);
     }
     @Query(() => [TransactionEntity])

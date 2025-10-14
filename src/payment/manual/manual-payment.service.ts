@@ -11,6 +11,7 @@ import { TicketService } from '@/ticket/ticket.service';
 import { InitiateManualPaymentInput, ValidateManualPaymentInput } from '@/payment/manual/manual-payment.schema';
 import { EmailUtil } from '@/common/utils/email.util';
 import { ConfigService } from '@nestjs/config';
+import { CommonResponse } from '@/common/schemas/common.schema';
 
 @Injectable()
 export class ManualPaymentService {
@@ -74,7 +75,7 @@ export class ManualPaymentService {
         }
     }
 
-    async validatePayment(input: ValidateManualPaymentInput) {
+    async validatePayment(input: ValidateManualPaymentInput): Promise<CommonResponse> {
         const { transactionId } = input;
         const transaction = await this.transactionService.findById(transactionId);
 
