@@ -1201,7 +1201,7 @@ type Mutation {
   getSabrePnrBody(input: CreatePnrInput!): JSON!
   initiateConnectIpsPayment(input: InitiateConnectIpsPaymentInput!): InitiateConnectIpsPaymentResponse!
   initiateForgetPassword(input: InitiateForgotPasswordRequest!): String!
-  initiateManualPayment(input: InitiateManualPaymentInput!): InitiateConnectIpsPaymentResponse!
+  initiateManualPayment(input: InitiateManualPaymentInput!): CommonResponse!
   login(input: LoginInput!): LoginResponse!
   loginWithGoogle(token: String!): GoogleLoginResponse!
   markAllAsRead: CommonResponse!
@@ -1229,7 +1229,7 @@ type Mutation {
   updateUserPermissions(permissions: [String!]!, role: UserRole!, userId: String!): CommonResponse!
   updateUserProfile(input: UpdateUserProfileInput!): GetUserByIdResponse!
   validateConnectIpsPayment(input: ValidateConnectIpsPaymentInput!): ValidateConnectIpsPaymentResponse!
-  validateManualPayment(input: ValidateManualPaymentInput!): ValidateConnectIpsPaymentResponse!
+  validateManualPayment(input: ValidateManualPaymentInput!): CommonResponse!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
 }
 
