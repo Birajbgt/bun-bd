@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { CreateEmailTemplateRequest } from '@/cms/email-template/email-template.schema';
+import { CreateEmailTemplateRequest, UpdateEmailTemplateRequest } from '@/cms/email-template/email-template.schema';
 import { EmailTemplateEntity } from '@/cms/email-template/email-template.entity';
 
 @Injectable()
@@ -43,5 +43,16 @@ export class EmailTemplateRepository {
         }
 
         await templateRepo.delete({ id });
+    }
+    async updateEmailTemplate(input: UpdateEmailTemplateRequest): Promise<EmailTemplateEntity> {
+        const { id, subject, body } = input;
+
+        const existing = await this.repo.findOne({ where: { id } });
+        if (!existing) {
+            throw new Error('Email Template not found');
+        }
+        existing.subject = subject;
+        existing.body = body;
+        return await this.repo.save(existing);
     }
 }

@@ -1224,6 +1224,7 @@ type Mutation {
   updateBlogs(input: UpdateBlog!): BlogOutput!
   updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
   updateSupportTicketStatus(input: UpdateSupportTicketStatusInput!): SupportTicketResponse!
+  updateTemplate(input: UpdateEmailTemplateRequest!): EmailTemplateResponse!
   updateTrip(input: UpdateTripInput!): TripOutput!
   updateTripQuery(input: UpdateTripQueryInput!): TripQueryOutput!
   updateUserPermissions(permissions: [String!]!, role: UserRole!, userId: String!): CommonResponse!
@@ -1954,6 +1955,12 @@ type UpdateCommissionResponse {
   id: String
   message: String!
   success: Boolean!
+}
+
+input UpdateEmailTemplateRequest {
+  body: String!
+  id: String!
+  subject: String!
 }
 
 input UpdateSupportTicketStatusInput {

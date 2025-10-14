@@ -1,7 +1,12 @@
 import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { EmailTemplateService } from './email-template.service';
 import { EmailTemplateEntity } from './email-template.entity';
-import { CreateEmailTemplateRequest, EmailTemplateResponse, EmailTemplatesResponse } from './email-template.schema';
+import {
+    CreateEmailTemplateRequest,
+    EmailTemplateResponse,
+    EmailTemplatesResponse,
+    UpdateEmailTemplateRequest,
+} from './email-template.schema';
 import { UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { UserRole } from '@/common/enum/user.enum';
@@ -57,5 +62,16 @@ export class EmailTemplateResolver {
     @UseGuards(JwtAuthGuard)
     async deleteTemplate(@Args('id') id: string): Promise<CommonResponse> {
         return this.service.deleteTemplateById(id);
+    }
+
+    @Mutation(() => EmailTemplateResponse)
+    @UseGuards(JwtAuthGuard)
+    async updateTemplate(@Args('input') input: UpdateEmailTemplateRequest): Promise<EmailTemplateResponse> {
+        const template = await this.service.updateTemplateById(input);
+        return {
+            success: true,
+            message: 'Email Template updated successfully',
+            template: template,
+        };
     }
 }

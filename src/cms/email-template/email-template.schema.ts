@@ -30,3 +30,9 @@ export class EmailTemplatesResponse extends CommonResponse {
     @Field(() => [EmailTemplateEntity], { nullable: true })
     templates?: EmailTemplateEntity[];
 }
+@InputType()
+export class UpdateEmailTemplateRequest extends EmailTemplate {
+    @Field(() => String)
+    @IsNotEmpty()
+    id: string;
+}
