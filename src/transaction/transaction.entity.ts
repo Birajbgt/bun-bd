@@ -7,10 +7,6 @@ import { UserRole } from '@/common/enum/user.enum';
 @Entity('transactions')
 @ObjectType()
 export class TransactionEntity extends CommonEntity {
-    @Column({ name: 'gateway_transaction_id', type: 'varchar', unique: true })
-    @Field(() => String)
-    gatewayTransactionId: string;
-
     @Column({ type: 'enum', enum: TransactionStatus, default: TransactionStatus.INITIATED })
     @Field(() => TransactionStatus)
     status: TransactionStatus;

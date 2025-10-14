@@ -34,7 +34,6 @@ export class ManualPaymentService {
             }
             await this.transactionService.create({
                 userId,
-                gatewayTransactionId,
                 amount: input.amount,
                 currency: input.currency,
                 transactionType: input.transactionType,
@@ -61,7 +60,7 @@ export class ManualPaymentService {
 
     async validatePayment(input: ValidateManualPaymentInput) {
         const { transactionId } = input;
-        const transaction = await this.transactionService.findByGatewayTransactionId(transactionId);
+        const transaction = await this.transactionService.findById(transactionId);
 
         if (!transaction) {
             this.logger.error(`Transaction not found for gateway ID: ${transactionId}`);

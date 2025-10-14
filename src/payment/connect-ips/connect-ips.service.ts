@@ -51,20 +51,19 @@ export class ConnectIpsService {
     }
 
     async initiatePayment(userId: string, input: InitiateConnectIpsPaymentInput, userRole: UserRole) {
-        const gatewayTransactionId = uuidv7();
-        try {
-            await this.transactionService.create({
-                userId,
-                gatewayTransactionId,
-                amount: input.amount,
-                currency: input.currency,
-                transactionType: input.transactionType,
-                contextId: input.contextId,
-                gateway: PaymentGateway.CONNECT_IPS,
-                status: TransactionStatus.INITIATED,
-                userRole: userRole,
-            });
+        const transaction = await this.transactionService.create({
+            userId,
+            amount: input.amount,
+            currency: input.currency,
+            transactionType: input.transactionType,
+            contextId: input.contextId,
+            gateway: PaymentGateway.CONNECT_IPS,
+            status: TransactionStatus.INITIATED,
+            userRole: userRole,
+        });
+        const transactionId = transaction.id;
 
+        try {
             const transactionDate = new Date()
                 .toLocaleDateString('en-GB', {
                     day: '2-digit',
@@ -88,11 +87,11 @@ export class ConnectIpsService {
                 MERCHANTID: this.merchantId,
                 APPID: this.appId,
                 APPNAME: this.appName,
-                TXNID: gatewayTransactionId,
+                TXNID: transactionId,
                 TXNDATE: transactionDate,
                 TXNCRNCY: input.currency,
                 TXNAMT: String(input.amount * 100),
-                REFERENCEID: gatewayTransactionId,
+                REFERENCEID: transactionId,
                 REMARKS: `Payment for ${input.transactionType}`,
                 PARTICULARS: `PNR: ${input.contextId}`,
                 successUrl,
@@ -109,14 +108,14 @@ export class ConnectIpsService {
             };
         } catch (error) {
             this.logger.error('Error initiating ConnectIPS payment:', error);
-            await this.transactionService.updateStatus(gatewayTransactionId, TransactionStatus.FAILED);
+            await this.transactionService.updateStatus(transactionId, TransactionStatus.FAILED);
             throw new InternalServerErrorException('Failed to initiate payment');
         }
     }
 
     async validatePayment(input: ValidateConnectIpsPaymentInput) {
         const { transactionId } = input;
-        const transaction = await this.transactionService.findByGatewayTransactionId(transactionId);
+        const transaction = await this.transactionService.findById(transactionId);
 
         if (!transaction) {
             this.logger.error(`Transaction not found for gateway ID: ${transactionId}`);
