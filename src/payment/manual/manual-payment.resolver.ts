@@ -8,6 +8,7 @@ import {
 import {
     InitiateManualPaymentInput,
     TransactionFilterInput,
+    TransactionResponse,
     ValidateManualPaymentInput,
 } from '@/payment/manual/manual-payment.schema';
 import { ManualPaymentService } from '@/payment/manual/manual-payment.service';
@@ -41,12 +42,12 @@ export class ManualPaymentResolver {
     async validateManualPayment(@Args('input') input: ValidateManualPaymentInput): Promise<CommonResponse> {
         return this.service.validatePayment(input);
     }
-    @Query(() => [TransactionEntity])
+    @Query(() => TransactionResponse)
     @UseGuards(JwtAuthGuard)
-    async manualTransactions(
+    async getAllTransactions(
         @Args('filters', { type: () => TransactionFilterInput, nullable: true })
         filters?: TransactionFilterInput
-    ): Promise<TransactionEntity[]> {
+    ): Promise<TransactionResponse> {
         try {
             const effectiveFilters: Record<string, any> = {};
             if (filters) {
@@ -56,7 +57,14 @@ export class ManualPaymentResolver {
                     }
                 }
             }
-            return await this.transactionService.findAll(effectiveFilters);
+            const transactions = await this.transactionService.findAll(effectiveFilters);
+
+            return {
+                success: true,
+                message: 'Transactions fetched successfully',
+                transaction: transactions,
+                total: transactions.length,
+            };
         } catch (error) {
             throw Error('Failed to fetch manual transactions', error);
         }

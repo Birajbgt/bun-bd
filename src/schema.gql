@@ -1395,6 +1395,7 @@ type Query {
   getAllEmailTemplates: [EmailTemplateEntity!]!
   getAllGroupsQuery(limit: Int, offset: Int): GroupQueryListQueryOutput!
   getAllSubAdmins(limit: Float!, offset: Float!): GetAllSubAdminsResponse!
+  getAllTransactions(filters: TransactionFilterInput): TransactionResponse!
   getAllTripQuery(limit: Int, offset: Int): TripQueryListQueryOutput!
   getAllTrips(pagination: PaginationRequest!): TripListQueryOutput!
   getAllUsers(limit: Float!, offset: Float!): GetAllUsersResponse!
@@ -1423,7 +1424,6 @@ type Query {
   getUserById(id: String!): GetUserByIdResponse!
   getUserPNRDetail(filter: Filter, limit: Float!, offset: Float!): PnrResponseOutput!
   listMySupportTickets(pagination: PaginationRequest!): PaginatedSupportTicketResponse!
-  manualTransactions(filters: TransactionFilterInput): [TransactionEntity!]!
   searchFlights(input: BfmRequestInput!): BFMResponse!
 }
 
@@ -1674,6 +1674,14 @@ type TransactionEntity {
 input TransactionFilterInput {
   gateway: PaymentGateway
   status: TransactionStatus
+}
+
+type TransactionResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
+  total: Float
+  transaction: [TransactionEntity!]
 }
 
 enum TransactionStatus {
