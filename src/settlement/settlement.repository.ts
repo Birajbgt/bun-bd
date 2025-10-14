@@ -7,12 +7,15 @@ import { DataSource, Repository } from 'typeorm';
 import { SupportChatMessageEntity } from '@/support/entities/support-chat-message.entity';
 import { SettlementEntity } from '@/settlement/settlement.entity';
 import { CreateSettlementTicketInput } from '@/settlement/settlement.schema';
+import { PnrEntity } from '@/pnr/pnr.entity';
+import { PnrStatus } from '@/common/enum/pnr.enum';
 
 @Injectable()
 export class SettlementRepository {
     private readonly logger = new Logger(SettlementRepository.name);
     public readonly ticketRepository: Repository<SettlementEntity>;
     public readonly messageRepository: Repository<SupportChatMessageEntity>;
+    public readonly pnrRepository: Repository<PnrEntity>;
 
     constructor(private dataSource: DataSource) {
         this.ticketRepository = this.dataSource.getRepository(SettlementEntity);
@@ -27,6 +30,13 @@ export class SettlementRepository {
         const queryRunner = this.dataSource.createQueryRunner();
         await queryRunner.connect();
         await queryRunner.startTransaction();
+        const pnr = await this.pnrRepository.findOne({ where: { id: input.pnrId } });
+        if (!pnr) {
+            throw new Error('PNR not found');
+        }
+        if (pnr.status === PnrStatus.BOOKED) {
+            throw new Error('Cannot create settlement for booked PNR');
+        }
 
         try {
             const ticket = this.ticketRepository.create({
