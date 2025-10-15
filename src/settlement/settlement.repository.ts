@@ -2,13 +2,14 @@ import { Injectable, Logger } from '@nestjs/common';
 import { UserEntity } from '@/user/user.entity';
 import { AgentEntity } from '@/agent/agent.entity';
 import { UserRole } from '@/common/enum/user.enum';
-import { SupportMessageSenderType } from '@/common/enum/support.enum';
+import { SupportMessageSenderType, SupportTicketStatus } from '@/common/enum/support.enum';
 import { DataSource, Repository } from 'typeorm';
 import { SupportChatMessageEntity } from '@/support/entities/support-chat-message.entity';
 import { SettlementEntity } from '@/settlement/settlement.entity';
 import { CreateSettlementTicketInput } from '@/settlement/settlement.schema';
 import { PnrEntity } from '@/pnr/pnr.entity';
 import { PnrStatus } from '@/common/enum/pnr.enum';
+import { SupportTicketEntity } from '@/support/entities/support-ticket.entity';
 
 @Injectable()
 export class SettlementRepository {
@@ -67,5 +68,14 @@ export class SettlementRepository {
         } finally {
             await queryRunner.release();
         }
+    }
+    async findTicketById(id: string): Promise<SettlementEntity | null> {
+        return this.ticketRepository.findOne({
+            where: { id },
+        });
+    }
+    async updateTicketStatus(ticketId: string, status: SupportTicketStatus): Promise<SettlementEntity | null> {
+        await this.ticketRepository.update(ticketId, { status });
+        return this.findTicketById(ticketId);
     }
 }

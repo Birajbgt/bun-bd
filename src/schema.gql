@@ -1223,6 +1223,7 @@ type Mutation {
   updateAgentProfile(input: UpdateAgentProfileInput!): GetAgentByIdResponse!
   updateBlogs(input: UpdateBlog!): BlogOutput!
   updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
+  updateSettlementTicketStatus(input: UpdateSettlementTicketStatusInput!): SettlementTicketResponse!
   updateSupportTicketStatus(input: UpdateSupportTicketStatusInput!): SupportTicketResponse!
   updateTemplate(input: UpdateEmailTemplateRequest!): EmailTemplateResponse!
   updateTrip(input: UpdateTripInput!): TripOutput!
@@ -1961,6 +1962,11 @@ input UpdateEmailTemplateRequest {
   body: String!
   id: String!
   subject: String!
+}
+
+input UpdateSettlementTicketStatusInput {
+  status: SupportTicketStatus!
+  ticketId: ID!
 }
 
 input UpdateSupportTicketStatusInput {

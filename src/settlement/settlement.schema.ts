@@ -1,6 +1,6 @@
-import { Field, InputType, ObjectType } from '@nestjs/graphql';
-import { IsEnum, IsNotEmpty, IsString } from 'class-validator';
-import { SettlementTicketCategory, SupportMessageType } from '@/common/enum/support.enum';
+import { Field, ID, InputType, ObjectType } from '@nestjs/graphql';
+import { IsEnum, IsNotEmpty, IsString, Length } from 'class-validator';
+import { SettlementTicketCategory, SupportMessageType, SupportTicketStatus } from '@/common/enum/support.enum';
 import { CommonResponse } from '@/common/schemas/common.schema';
 import { SettlementEntity } from '@/settlement/settlement.entity';
 
@@ -29,6 +29,19 @@ export class CreateSettlementTicketInput {
     @Field(() => SupportMessageType, { defaultValue: SupportMessageType.TEXT })
     @IsEnum(SupportMessageType)
     initialMessageType: SupportMessageType;
+}
+@InputType()
+export class UpdateSettlementTicketStatusInput {
+    @Field(() => ID)
+    @IsNotEmpty()
+    @IsString()
+    @Length(32, 32)
+    ticketId: string;
+
+    @Field(() => SupportTicketStatus)
+    @IsNotEmpty()
+    @IsEnum(SupportTicketStatus)
+    status: SupportTicketStatus;
 }
 
 @ObjectType()
