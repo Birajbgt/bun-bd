@@ -1433,7 +1433,8 @@ type Query {
   getUser: GetUserByIdResponse!
   getUserById(id: String!): GetUserByIdResponse!
   getUserPNRDetail(filter: Filter, limit: Float!, offset: Float!): PnrResponseOutput!
-  listMySupportTickets(pagination: PaginationRequest!): PaginatedSettlementTicketResponse!
+  listMySettlementTickets(pagination: PaginationRequest!): PaginatedSettlementTicketResponse!
+  listMySupportTickets(pagination: PaginationRequest!): PaginatedSupportTicketResponse!
   searchFlights(input: BfmRequestInput!): BFMResponse!
 }
 

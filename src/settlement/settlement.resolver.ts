@@ -7,7 +7,6 @@ import {
     UpdateSettlementTicketStatusInput,
 } from '@/settlement/settlement.schema';
 import { SettlementService } from '@/settlement/settlement.service';
-import { PaginatedSupportTicketResponse } from '@/support/support.schema';
 import { PaginationRequest } from '@/common/schemas/common.schema';
 
 @Resolver()
@@ -32,7 +31,7 @@ export class SettlementResolver {
         return { success: true, message: 'Settlement ticket status updated successfully.', data: ticket };
     }
     @Query(() => PaginatedSettlementTicketResponse)
-    async listMySupportTickets(
+    async listMySettlementTickets(
         @Context() context: { req: { user: UserTokenPayload } },
         @Args('pagination') pagination: PaginationRequest
     ): Promise<PaginatedSettlementTicketResponse> {
