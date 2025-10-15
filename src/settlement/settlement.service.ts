@@ -60,4 +60,16 @@ export class SettlementService {
         return this.settlementRepository.updateTicketStatus(input.ticketId, input.status);
     }
 
+    async listMyTickets(user: UserTokenPayload, limit: number, offset: number) {
+        if (user.role === UserRole.ADMIN) {
+            const admin = await this.adminService.getAdminById(user.id);
+            if (admin?.role === AdminRole.SUPERADMIN) {
+                return this.settlementRepository.findTicketsAsSuperAdmin(limit, offset);
+            } else {
+                return this.settlementRepository.findTicketsByAssignedAdmin(user.id, limit, offset);
+            }
+        } else {
+            return this.settlementRepository.findTicketsByUserId(user.id, limit, offset);
+        }
+    }
 }

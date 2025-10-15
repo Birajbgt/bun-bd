@@ -78,4 +78,28 @@ export class SettlementRepository {
         await this.ticketRepository.update(ticketId, { status });
         return this.findTicketById(ticketId);
     }
+    async findTicketsByUserId(userId: string, limit: number, offset: number) {
+        return this.ticketRepository.findAndCount({
+            where: { userId },
+            order: { createdAt: 'DESC' },
+            take: limit,
+            skip: offset,
+        });
+    }
+    async findTicketsByAssignedAdmin(adminId: string, limit: number, offset: number) {
+        return this.ticketRepository.findAndCount({
+            where: { assignedAdminId: adminId },
+            order: { createdAt: 'DESC' },
+            take: limit,
+            skip: offset,
+        });
+    }
+
+    async findTicketsAsSuperAdmin(limit: number, offset: number) {
+        return this.ticketRepository.findAndCount({
+            order: { createdAt: 'DESC' },
+            take: limit,
+            skip: offset,
+        });
+    }
 }

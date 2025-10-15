@@ -1267,6 +1267,14 @@ type PaginatedNotificationResponse {
   total: Float!
 }
 
+type PaginatedSettlementTicketResponse {
+  data: [SettlementEntity!]
+  errorCode: String
+  message: String!
+  success: Boolean!
+  total: Float!
+}
+
 type PaginatedSupportTicketResponse {
   data: [SupportTicketEntity!]
   errorCode: String
@@ -1425,7 +1433,7 @@ type Query {
   getUser: GetUserByIdResponse!
   getUserById(id: String!): GetUserByIdResponse!
   getUserPNRDetail(filter: Filter, limit: Float!, offset: Float!): PnrResponseOutput!
-  listMySupportTickets(pagination: PaginationRequest!): PaginatedSupportTicketResponse!
+  listMySupportTickets(pagination: PaginationRequest!): PaginatedSettlementTicketResponse!
   searchFlights(input: BfmRequestInput!): BFMResponse!
 }
 
