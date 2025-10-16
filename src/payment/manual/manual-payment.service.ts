@@ -18,7 +18,6 @@ export class ManualPaymentService {
     private readonly logger = new Logger(ManualPaymentService.name);
     private readonly adminEmail: string;
 
-
     constructor(
         private readonly configService: ConfigService,
         private readonly transactionService: TransactionService,
@@ -27,7 +26,6 @@ export class ManualPaymentService {
         private readonly emailUtil: EmailUtil
     ) {
         this.adminEmail = this.getRequiredConfig('EMAIL_USER');
-
     }
 
     private getRequiredConfig(key: string): string {
