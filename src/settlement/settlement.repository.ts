@@ -9,7 +9,6 @@ import { SettlementEntity } from '@/settlement/settlement.entity';
 import { CreateSettlementTicketInput } from '@/settlement/settlement.schema';
 import { PnrEntity } from '@/pnr/pnr.entity';
 import { PnrStatus } from '@/common/enum/pnr.enum';
-import { SupportTicketEntity } from '@/support/entities/support-ticket.entity';
 
 @Injectable()
 export class SettlementRepository {
@@ -21,6 +20,7 @@ export class SettlementRepository {
     constructor(private dataSource: DataSource) {
         this.ticketRepository = this.dataSource.getRepository(SettlementEntity);
         this.messageRepository = this.dataSource.getRepository(SupportChatMessageEntity);
+        this.pnrRepository = this.dataSource.getRepository(PnrEntity);
     }
 
     async createSettlementTicket(
@@ -31,12 +31,12 @@ export class SettlementRepository {
         const queryRunner = this.dataSource.createQueryRunner();
         await queryRunner.connect();
         await queryRunner.startTransaction();
-        const pnr = await this.pnrRepository.findOne({ where: { id: input.pnrId } });
+        const pnr = await this.pnrRepository.findOne({ where: { pnrNumber: input.pnrId } });
         if (!pnr) {
             throw new Error('PNR not found');
         }
-        if (pnr.status === PnrStatus.BOOKED) {
-            throw new Error('Cannot create settlement for booked PNR');
+        if (pnr.status !== PnrStatus.BOOKED) {
+            throw new Error('Settlement request can be made for booked PNR only');
         }
 
         try {

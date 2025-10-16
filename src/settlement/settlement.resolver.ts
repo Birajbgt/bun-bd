@@ -8,8 +8,11 @@ import {
 } from '@/settlement/settlement.schema';
 import { SettlementService } from '@/settlement/settlement.service';
 import { PaginationRequest } from '@/common/schemas/common.schema';
+import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
+import { UseGuards } from '@nestjs/common';
 
 @Resolver()
+@UseGuards(JwtAuthGuard)
 export class SettlementResolver {
     constructor(private readonly settlementService: SettlementService) {}
     @Mutation(() => SettlementTicketResponse)
