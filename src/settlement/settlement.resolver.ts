@@ -1,4 +1,4 @@
-import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Context, Mutation, Query, Resolver, ResolveField, Parent } from '@nestjs/graphql';
 import { UserTokenPayload } from '@/common/utils/token.util';
 import {
     CreateSettlementTicketInput,
@@ -10,11 +10,26 @@ import { SettlementService } from '@/settlement/settlement.service';
 import { PaginationRequest } from '@/common/schemas/common.schema';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { UseGuards } from '@nestjs/common';
+import { SettlementEntity } from '@/settlement/settlement.entity';
+import { SettlementRepository } from '@/settlement/settlement.repository';
+import { SupportChatMessageEntity } from '@/support/entities/support-chat-message.entity';
+import { TicketOwner } from '@/support/support.schema';
+import { UserRole } from '@/common/enum/user.enum';
+import { UserService } from '@/user/user.service';
+import { AgentService } from '@/agent/agent.service';
+import { AdminService } from '@/admin/admin.service';
+import { AdminEntity } from '@/admin/admin.entity';
 
-@Resolver()
+@Resolver(() => SettlementEntity)
 @UseGuards(JwtAuthGuard)
 export class SettlementResolver {
-    constructor(private readonly settlementService: SettlementService) {}
+    constructor(
+        private readonly settlementService: SettlementService,
+        private readonly settlementRepository: SettlementRepository,
+        private readonly userService: UserService,
+        private readonly agentService: AgentService,
+        private readonly adminService: AdminService
+    ) {}
     @Mutation(() => SettlementTicketResponse)
     async createSettlementTicket(
         @Args('input') input: CreateSettlementTicketInput,
@@ -44,5 +59,22 @@ export class SettlementResolver {
             pagination.offset
         );
         return { success: true, message: 'Support tickets fetched successfully.', data, total };
+    }
+
+    @ResolveField('messages', () => [SupportChatMessageEntity])
+    async getMessages(@Parent() ticket: SettlementEntity): Promise<SupportChatMessageEntity[]> {
+        return this.settlementRepository.messageRepository.find({ where: { ticketId: ticket.id } });
+    }
+
+    @ResolveField('user', () => TicketOwner, { nullable: true })
+    async getUser(@Parent() ticket: SettlementEntity) {
+        if (ticket.userType === UserRole.AGENT) return this.agentService.getAgentById(ticket.userId);
+        return this.userService.getUserById(ticket.userId);
+    }
+
+    @ResolveField('assignedAdmin', () => AdminEntity, { nullable: true })
+    async getAssignedAdmin(@Parent() ticket: SettlementEntity): Promise<AdminEntity | null> {
+        if (!ticket.assignedAdminId) return null;
+        return this.adminService.getAdminById(ticket.assignedAdminId);
     }
 }
