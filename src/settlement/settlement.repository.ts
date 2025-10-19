@@ -92,9 +92,9 @@ export class SettlementRepository {
             skip: offset,
         });
     }
-    async findTicketsByPnrId(id: string) {
+    async findTicketsById(id: string) {
         return this.ticketRepository.findOne({
-            where: { pnrId: id },
+            where: { id },
         });
     }
 

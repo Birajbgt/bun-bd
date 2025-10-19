@@ -1424,7 +1424,7 @@ type Query {
   getQuery(input: String!): GroupQueryOutput
   getRevalidateBody(input: RevalidateFlightId!): GroupedItineraryResponseDto!
   getSabreRevalidateBody(input: RevalidateDto!): GroupedItineraryResponseDto!
-  getSettlementByPnrId(id: String!): SettlementTicketResponse!
+  getSettlementById(id: String!): SettlementTicketResponse!
   getSubAdminById(id: String!): GetSubAdminByIdResponse!
   getSupportTicket(id: String!): SupportTicketResponse!
   getTemplatesByCategory(categoryId: String!): EmailTemplatesResponse!

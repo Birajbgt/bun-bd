@@ -63,17 +63,17 @@ export class SettlementResolver {
     }
 
     @Query(() => SettlementTicketResponse)
-    async getSettlementByPnrId(
+    async getSettlementById(
         @Context() context: { req: { user: UserTokenPayload } },
         @Args('id') id: string
     ): Promise<SettlementTicketResponse> {
-        const data = await this.settlementService.getSettlementByPnrId(context.req.user, id);
+        const data = await this.settlementService.getSettlementById(context.req.user, id);
 
         if (!data) {
             throw new Error(`Settlement ticket not found for PNR ID: ${id}`);
         }
 
-        return { success: true, message: 'Support tickets fetched successfully.',data };
+        return { success: true, message: 'Support tickets fetched successfully.', data };
     }
 
     @ResolveField('messages', () => [SupportChatMessageEntity])

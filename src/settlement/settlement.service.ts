@@ -73,7 +73,7 @@ export class SettlementService {
             return this.settlementRepository.findTicketsByUserId(user.id, limit, offset);
         }
     }
-    async getSettlementByPnrId(user: UserTokenPayload, id: string) {
-        return this.settlementRepository.findTicketsByPnrId(id);
+    async getSettlementById(user: UserTokenPayload, id: string) {
+        return this.settlementRepository.findTicketsById(id);
     }
 }
