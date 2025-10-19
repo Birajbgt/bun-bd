@@ -32,6 +32,30 @@ export async function PNRBookingsUtil(
     return pnr;
 }
 
+type PaymentUpdates = {
+    status: PnrStatus;
+    isPaid: boolean;
+};
+
+export async function PNRUpdateUtil(
+    pnrNumber: string,
+    pnrRepository: Repository<PnrEntity>,
+    updates: Partial<PaymentUpdates>
+) {
+    const pnr = await pnrRepository.findOne({ where: { pnrNumber } });
+
+    if (!pnr) {
+        throw new Error(`PNR not found for number: ${pnrNumber}`);
+    }
+
+    Object.entries(updates).forEach(([key, value]) => {
+        pnr[key] = value;
+    });
+
+    await pnrRepository.save(pnr);
+    return pnr;
+}
+
 export function cleanArray<T extends { id?: any; createdAt?: any; updatedAt?: any; pnrId?: any }>(
     arr: T[]
 ): Omit<T, 'id' | 'createdAt' | 'updatedAt' | 'pnrId'>[] {

@@ -3,7 +3,7 @@ import { DataSource } from 'typeorm';
 import { TicketEntity } from '@/ticket/ticket.entity';
 import { SummaryDto } from '@/ticket/dtos/sabre-ticket-response.dto';
 import { PnrEntity } from '@/pnr/pnr.entity';
-import { cleanArray, PNRBookingsUtil, PnrUtil } from '@/common/utils/pnr.util';
+import { cleanArray, PNRBookingsUtil, PNRUpdateUtil, PnrUtil } from '@/common/utils/pnr.util';
 import { PnrStatus } from '@/common/enum/pnr.enum';
 import { PnrFlightDetailEntity } from '@/pnr-flight-details/pnr-flight-details.entity';
 import { PnrPassengerEntity } from '@/pnr-passenger/pnr-passenger.entity';
@@ -56,7 +56,7 @@ export class TicketRepository {
                 })
             );
             const ticket = await ticketRepo.save(ticketEntities);
-            await PNRBookingsUtil(pnrNumber, pnrRepo, PnrStatus.BOOKED);
+            await PNRUpdateUtil(pnrNumber, pnrRepo, { status: PnrStatus.BOOKED, isPaid: true });
             return ticket;
         } catch (error) {
             this.logger.error('Error creating tickets from response:', error);
@@ -268,7 +268,7 @@ export class TicketRepository {
                 flightDetails: flightDetails.length ? cleanArray(flightDetails) : null,
                 baggage,
                 contactDetails: contactDetails.length ? cleanArray(contactDetails) : null,
-                agencyDetails
+                agencyDetails,
             };
         } catch (error) {
             this.logger.error('Error getting ticket details from response:', error);
