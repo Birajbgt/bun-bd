@@ -8,8 +8,8 @@ export class UploadController {
 
     @Post()
     @UseInterceptors(FileInterceptor('file'))
-    uploadFile(@UploadedFile() file: Express.Multer.File) {
-        const url = this.service.uploadFile(file);
+    async uploadFile(@UploadedFile() file: Express.Multer.File) {
+        const url = await this.service.uploadFile(file);
         return { message: 'File uploaded successfully', filename: file.originalname, fileURL: url };
     }
 }

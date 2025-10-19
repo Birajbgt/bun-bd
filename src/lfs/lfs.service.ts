@@ -30,19 +30,18 @@ export class LfsService {
     }
     async RevalidateFlightId(input: RevalidateFlightId, token: any): Promise<GroupedItineraryResponseDto | null> {
         try {
-            const { hashedKey, id, countryCode } = input;
-            const cachedData = await this.cacheManager.get<any>(hashedKey);
+            const cachedData = await this.cacheManager.get<any>(input.hashedKey);
             if (!cachedData) {
-                this.logger.warn(`No cached data found for key: ${hashedKey}`);
+                this.logger.warn(`No cached data found for key: ${input.hashedKey}`);
                 return null;
             }
             const filteredItinerary = cachedData?.sortedItineraries?.find(
-                (itinerary: SortedItineraryDto) => itinerary.id === id
+                (itinerary: SortedItineraryDto) => itinerary.id === input.id
             );
             if (!filteredItinerary) {
-                this.logger.error(`No itinerary found with ID: ${id}`);
+                this.logger.error(`No itinerary found with ID: ${input.id}`);
             }
-            const revalidateDto = this.buildRevalidateDto(filteredItinerary, countryCode);
+            const revalidateDto = this.buildRevalidateDto(filteredItinerary, input);
             return await this.sabreAdapterService.sabreLfs(revalidateDto, token);
         } catch (error) {
             if (axios.isAxiosError(error)) {
@@ -53,7 +52,7 @@ export class LfsService {
             return null;
         }
     }
-    private buildRevalidateDto(itinerary: SortedItineraryDto, countryCode: string): RevalidateDto {
+    private buildRevalidateDto(itinerary: SortedItineraryDto, input: RevalidateFlightId): RevalidateDto {
         const flatSchedules: ScheduleDto[] = itinerary.schedules.flat();
 
         const { passengerInfos } = itinerary;
@@ -68,19 +67,27 @@ export class LfsService {
             flightNumber: s.flightNumber.toString(),
         }));
 
-        const adults = passengerInfos.filter((p: PassengerInfoDto) => p.passengerType === 'ADT').length;
-        const children = passengerInfos.filter((p: PassengerInfoDto) => p.passengerType === 'CNN').length;
-        const infants = passengerInfos.filter((p: PassengerInfoDto) => p.passengerType === 'INF').length;
+        const adults = input.adults;
+        const children = input.children;
+        const infants = input.infants;
+        const labour = input.labour;
+        const student = input.student;
+        this.logger.log(
+            `adults for ${JSON.stringify(adults)} children for ${JSON.stringify(children)} infants for ${JSON.stringify(infants)}`
+        );
 
         const firstAdult = passengerInfos.find((p: PassengerInfoDto) => p.passengerType === 'ADT');
         const cabinCode = firstAdult?.cabinCode || '';
         const bookingCode = firstAdult?.bookingCode || '';
+        const countryCode = input.countryCode;
 
         return {
             query,
             adults,
             children,
             infants,
+            labour,
+            student,
             cabinCode,
             bookingCode,
             countryCode,

@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { BulkEmailRepository } from '@/cms/bulk-email/bulk-email.repository';
 import { BulkEmailByRoleInput, BulkEmailInput, BulkEmailResponse } from '@/cms/bulk-email/bulk-email.schema';
 import { EmailUtil } from '@/common/utils/email.util';
-import { In } from 'typeorm';
 
 @Injectable()
 export class BulkEmailService {
@@ -14,9 +13,11 @@ export class BulkEmailService {
         const body = input.body;
         const subject = input.subject;
 
-        for (const receiver of input.receiverEmails) {
-            await this.emailUtil.sendEmail(receiver, 'custom', { body }, subject);
-        }
+        const promises = input.receiverEmails.map((receiver) => {
+            return this.emailUtil.sendEmail(receiver, 'custom', { body }, subject);
+        });
+
+        await Promise.all(promises);
         const saveMail = await this.repo.createBulkEmail(input, email);
         return { success: true, message: 'mail sent successfully', mail: saveMail };
     }
@@ -26,14 +27,15 @@ export class BulkEmailService {
         const subject = input.subject;
 
         const receiverEmails = await this.repo.findEmailsByRole(input.receiverRole);
-
         if (!receiverEmails.length) {
             throw new Error(`NO  emails`);
         }
 
-        for (const receiver of receiverEmails) {
-            await this.emailUtil.sendEmail(receiver, 'custom', { body }, subject);
-        }
+        const promises = receiverEmails.map((receiver) => {
+            return this.emailUtil.sendEmail(receiver, 'custom', { body }, subject);
+        });
+
+        await Promise.all(promises);
 
         (input as any).receiverEmails = receiverEmails;
 

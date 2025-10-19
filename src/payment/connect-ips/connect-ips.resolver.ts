@@ -1,7 +1,7 @@
 import { Args, Context, Mutation, Resolver } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
-import { ConnectIpsService } from './connect-ips.service';
+import { ConnectIpsService } from '@/payment/connect-ips/connect-ips.service';
 import {
     InitiateConnectIpsPaymentInput,
     InitiateConnectIpsPaymentResponse,

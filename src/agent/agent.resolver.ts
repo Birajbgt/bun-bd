@@ -86,7 +86,7 @@ export class AgentResolver {
         }
     }
 
-    @Query(() => AgencyEntity)
+    @Query(() => GetAgentByIdResponse)
     async getAgentById(@Args('id') id: string): Promise<GetAgentByIdResponse | null> {
         try {
             const res = await this.service.getAgentById(id);

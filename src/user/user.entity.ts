@@ -31,7 +31,7 @@ export class UserEntity extends CommonUserEntity {
     @IsEnum(UserAccountType)
     accountType: UserAccountType;
 
-    @Field(() => String)
+    @Field(() => String, { nullable: true })
     @Column({ name: 'travel_document', type: 'varchar', nullable: true })
     @IsOptional()
     travelDocument: string;

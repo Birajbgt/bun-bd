@@ -25,18 +25,20 @@ import { NotificationModule } from '@/notification/notification.module';
 import { TransactionModule } from '@/transaction/transaction.module';
 import { ConnectIpsModule } from '@/payment/connect-ips/connect-ips.module';
 import { TtlModule } from '@/ttl/ttl.module';
-import { TermsPrivacyModule } from '@/terms_privacy/terms-privacy.module';
+import { TermsPrivacyModule } from '@/terms-privacy/terms-privacy.module';
 import { GroupQueryModule } from '@/group-query/group-query.module';
 import { TripQueryModule } from '@/trip-query/trip-query.module';
 import { FaqModule } from '@/faqs/faq.module';
 import { TripModule } from '@/trip/trip.module';
 import { BlogsModule } from '@/blogs/blogs.module';
-import { HelpSupportModule } from '@/help-support/help-support.module';
 import { AnalyticsModule } from '@/analytics/analytics.module';
 import { EmailCategoryModule } from '@/cms/email-category/email-category.module';
-import { EmailTemplateResolver } from '@/cms/email-template/email-template.resolver';
 import { EmailTemplateModule } from '@/cms/email-template/email-template.module';
 import { BulkEmailModule } from '@/cms/bulk-email/bulk-email.module';
+import { SupportModule } from '@/support/support.module';
+import { SettlementModule } from '@/settlement/settlement.module';
+import { ManualPaymentModule } from '@/payment/manual/manual-payment.module';
+import { PermissionsModule } from '@/permissions/permissions.module';
 
 @Module({
     imports: [
@@ -66,12 +68,17 @@ import { BulkEmailModule } from '@/cms/bulk-email/bulk-email.module';
         FaqModule,
         TripModule,
         BlogsModule,
-        HelpSupportModule,
         AnalyticsModule,
         AnalyticsModule,
         EmailCategoryModule,
         EmailTemplateModule,
         BulkEmailModule,
+        SupportModule,
+        SettlementModule,
+        ManualPaymentModule,
+        TransactionModule,
+        ConnectIpsModule,
+        PermissionsModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 // Database config

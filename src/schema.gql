@@ -23,6 +23,7 @@ type AdminEntity {
   isPhoneVerified: Boolean
   name: String!
   nationality: String
+  permissions: [String!]
   phone: String
   role: AdminRole!
   secondaryEmail: String
@@ -55,6 +56,7 @@ type AdminPnrResponseDto {
   passengers: [PassengerDto!]!
   pnrNumber: String!
   price: AdminPriceDto
+  settlement: SettlementEntity
   status: String!
   taxes: [AdminTaxes!]!
   tickets: [TicketResponse!]
@@ -135,10 +137,12 @@ type AgencyEntity {
   isEmailVerified: Boolean
   isPhoneVerified: Boolean
   licenseNumber: String
+  logoUrl: String
   markupLimit: Float
   markupValue: Float
   name: String!
   nationality: String
+  permissions: [String!]
   phone: String
   secondaryEmail: String
   secondaryPhone: String
@@ -163,6 +167,7 @@ type AgencyPnrResponseDto {
   passengers: [PassengerDto!]!
   pnrNumber: String!
   price: AgencyPriceDto!
+  settlement: SettlementEntity
   status: String!
   taxes: [Taxes!]!
   tickets: [TicketResponse!]
@@ -209,10 +214,12 @@ type AgencyWithAgent {
   isEmailVerified: Boolean
   isPhoneVerified: Boolean
   licenseNumber: String
+  logoUrl: String
   markupLimit: Float
   markupValue: Float
   name: String!
   nationality: String
+  permissions: [String!]
   phone: String
   secondaryEmail: String
   secondaryPhone: String
@@ -235,10 +242,12 @@ type AgencyWithAgentCount {
   isEmailVerified: Boolean
   isPhoneVerified: Boolean
   licenseNumber: String
+  logoUrl: String
   markupLimit: Float
   markupValue: Float
   name: String!
   nationality: String
+  permissions: [String!]
   phone: String
   secondaryEmail: String
   secondaryPhone: String
@@ -262,6 +271,7 @@ type AgentEntity {
   lastName: String!
   middleName: String
   nationality: String
+  permissions: [String!]
   phone: String
   secondaryEmail: String
   secondaryPhone: String
@@ -286,6 +296,7 @@ type AgentPnrResponseDto {
   passengers: [PassengerDto!]!
   pnrNumber: String!
   price: PriceDto!
+  settlement: SettlementEntity
   status: String!
   taxes: [Taxes!]!
   tickets: [TicketResponse!]
@@ -329,6 +340,11 @@ input AirportInputDto {
   page: Int! = 0
   searchQuery: String
   size: Int! = 10
+}
+
+input AssignTicketInput {
+  assignedAdminId: ID!
+  ticketId: ID!
 }
 
 type BFMResponse {
@@ -480,6 +496,12 @@ type ChangePasswordResponse {
   success: Boolean!
 }
 
+"""Types of chat"""
+enum ChatType {
+  SETTLEMENT
+  SUPPORT
+}
+
 type Commission {
   airline: String!
   code: String!
@@ -547,6 +569,7 @@ input CreateAgencyRequest {
   contactPersonNumber: String!
   email: String!
   licenseNumber: String!
+  logoUrl: String!
   name: String!
   password: String!
   phone: String!
@@ -633,13 +656,6 @@ type CreateFaqResponse {
   success: Boolean!
 }
 
-input CreateHelpSupport {
-  images: String!
-  priority: String!
-  specialRequest: String
-  title: String!
-}
-
 input CreateNotificationInput {
   body: String!
   title: String!
@@ -653,6 +669,14 @@ input CreatePnrInput {
   price: Price!
   segments: [PnrSegmentInput!]!
   tripType: TripType!
+}
+
+input CreateSettlementTicketInput {
+  category: SettlementTicketCategory!
+  initialMessage: String!
+  initialMessageType: SupportMessageType! = TEXT
+  pnrId: String!
+  title: String!
 }
 
 input CreateSubAdminRequest {
@@ -671,6 +695,13 @@ type CreateSubAdminResponse {
   id: String!
   message: String!
   success: Boolean!
+}
+
+input CreateSupportTicketInput {
+  category: SupportTicketCategory!
+  initialMessage: String!
+  initialMessageType: SupportMessageType! = TEXT
+  title: String!
 }
 
 input CreateTermAndPrivacyRequest {
@@ -1056,24 +1087,6 @@ input GuestUser {
   middleName: String
 }
 
-type HelpSupportEntity {
-  createdAt: Float!
-  createdBy: String!
-  createdByRole: UserRole!
-  id: ID!
-  images: String!
-  priority: String!
-  status: StatusEnum!
-  title: String!
-}
-
-type HelpSupportOutput {
-  errorCode: String
-  helpSupport: HelpSupportEntity
-  message: String!
-  success: Boolean!
-}
-
 input InitiateConnectIpsPaymentInput {
   amount: Float!
   contextId: String!
@@ -1092,6 +1105,14 @@ type InitiateConnectIpsPaymentResponse {
 input InitiateForgotPasswordRequest {
   email: String!
   role: UserRole!
+}
+
+input InitiateManualPaymentInput {
+  amount: Float!
+  contextId: String!
+  currency: String!
+  screenshotURL: String!
+  transactionType: TransactionType!
 }
 
 type ItineraryItem {
@@ -1149,6 +1170,7 @@ type MessageDto {
 }
 
 type Mutation {
+  assignTicket(input: AssignTicketInput!): SupportTicketResponse!
   blockAdmin(input: BlockAdminInput!): BlockAdminResponse!
   blockAgency(input: BlockAgencyInput!): BlockAgencyResponse!
   blockAgent(input: BlockAgentInput!): BlockAgentResponse!
@@ -1166,8 +1188,9 @@ type Mutation {
   createFaq(input: CreateFaqRequest!): CreateFaqResponse!
   createGroupQuery(input: GroupQueryInput!): GroupQueryOutput!
   createGuest(input: GuestUser!): LoginResponse!
-  createHelpSupport(input: CreateHelpSupport!): HelpSupportOutput!
+  createSettlementTicket(input: CreateSettlementTicketInput!): SettlementTicketResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
+  createSupportTicket(input: CreateSupportTicketInput!): SupportTicketResponse!
   createTermAndPrivacy(input: CreateTermAndPrivacyRequest!): CreateTermAndPrivacyResponse!
   createTrip(input: TripInput!): TripOutput!
   createTripQuery(input: TripQueryInput!): TripQueryOutput!
@@ -1176,7 +1199,6 @@ type Mutation {
   deleteBlog(id: String!): CommonResponse!
   deleteCategory(id: String!): CommonResponse!
   deleteFaq(input: DeleteFaqRequest!): DeleteFaqResponse!
-  deleteHelpSupport(id: String!): CommonResponse!
   deleteMyProfile: CommonResponse!
   deleteNotification(id: String!): CommonResponse!
   deletePnr(input: Ticket!): String!
@@ -1188,12 +1210,14 @@ type Mutation {
   getSabrePnrBody(input: CreatePnrInput!): JSON!
   initiateConnectIpsPayment(input: InitiateConnectIpsPaymentInput!): InitiateConnectIpsPaymentResponse!
   initiateForgetPassword(input: InitiateForgotPasswordRequest!): String!
+  initiateManualPayment(input: InitiateManualPaymentInput!): CommonResponse!
   login(input: LoginInput!): LoginResponse!
   loginWithGoogle(token: String!): GoogleLoginResponse!
   markAllAsRead: CommonResponse!
   readNotification(id: String!): NotificationResponse!
   refreshToken(input: RefreshTokenInput!): LoginResponse!
   resetPassword(input: ValidateForgotPasswordRequest!): String!
+  sendChatMessage(input: SendChatMessageInput!): SupportChatMessageResponse!
   sendEmailByRole(input: BulkEmailByRoleInput!): BulkEmailResponse!
   sendTestPing(input: CreateNotificationInput!): CommonResponse!
   unblockAdmin(input: UnblockAdminInput!): UnblockAdminResponse!
@@ -1208,11 +1232,15 @@ type Mutation {
   updateAgentProfile(input: UpdateAgentProfileInput!): GetAgentByIdResponse!
   updateBlogs(input: UpdateBlog!): BlogOutput!
   updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
-  updateHelpSupportStatus(input: UpdateHelpSupportStatusInput!): HelpSupportOutput!
+  updateSettlementTicketStatus(input: UpdateSettlementTicketStatusInput!): SettlementTicketResponse!
+  updateSupportTicketStatus(input: UpdateSupportTicketStatusInput!): SupportTicketResponse!
+  updateTemplate(input: UpdateEmailTemplateRequest!): EmailTemplateResponse!
   updateTrip(input: UpdateTripInput!): TripOutput!
   updateTripQuery(input: UpdateTripQueryInput!): TripQueryOutput!
+  updateUserPermissions(permissions: [String!]!, role: UserRole!, userId: String!): CommonResponse!
   updateUserProfile(input: UpdateUserProfileInput!): GetUserByIdResponse!
   validateConnectIpsPayment(input: ValidateConnectIpsPaymentInput!): ValidateConnectIpsPaymentResponse!
+  validateManualPayment(input: ValidateManualPaymentInput!): CommonResponse!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
 }
 
@@ -1240,15 +1268,24 @@ type PaginatedAirportsDto {
   total: Int!
 }
 
-type PaginatedHelpSupportOutput {
-  data: [HelpSupportEntity!]!
-  limit: Float!
-  page: Float!
+type PaginatedNotificationResponse {
+  data: [NotificationEntity!]
+  errorCode: String
+  message: String!
+  success: Boolean!
   total: Float!
 }
 
-type PaginatedNotificationResponse {
-  data: [NotificationEntity!]
+type PaginatedSettlementTicketResponse {
+  data: [SettlementEntity!]
+  errorCode: String
+  message: String!
+  success: Boolean!
+  total: Float!
+}
+
+type PaginatedSupportTicketResponse {
+  data: [SupportTicketEntity!]
   errorCode: String
   message: String!
   success: Boolean!
@@ -1308,6 +1345,12 @@ enum PassengerType {
   STU
 }
 
+enum PaymentGateway {
+  CONNECT_IPS
+  ESEWA
+  MANUAL
+}
+
 type PnrResponseOutput {
   errorCode: String
   message: String!
@@ -1359,7 +1402,7 @@ type Query {
   getAgent: GetAgentByIdResponse!
   getAgentAnalytics: AgencyAnalyticsResponse!
   getAgentAnalyticsById(id: String!): AgencyAnalyticsResponse!
-  getAgentById(id: String!): AgencyEntity!
+  getAgentById(id: String!): GetAgentByIdResponse!
   getAgentPNRDetail(filter: Filter, limit: Float!, offset: Float!): AgentPnrResponseOutput!
   getAirports(input: AirportInputDto!): PaginatedAirportsDto!
   getAllAgencies(limit: Float!, offset: Float!): GetAllAgenciesResponse!
@@ -1370,8 +1413,8 @@ type Query {
   getAllEmailCategories: EmailCategoriesResponse!
   getAllEmailTemplates: [EmailTemplateEntity!]!
   getAllGroupsQuery(limit: Int, offset: Int): GroupQueryListQueryOutput!
-  getAllHelpSupports(pagination: PaginationRequest!): PaginatedHelpSupportOutput!
   getAllSubAdmins(limit: Float!, offset: Float!): GetAllSubAdminsResponse!
+  getAllTransactions(filters: TransactionFilterInput): TransactionResponse!
   getAllTripQuery(limit: Int, offset: Int): TripQueryListQueryOutput!
   getAllTrips(pagination: PaginationRequest!): TripListQueryOutput!
   getAllUsers(limit: Float!, offset: Float!): GetAllUsersResponse!
@@ -1381,14 +1424,15 @@ type Query {
   getEmailCategoryById(id: String!): EmailCategoryResponseById!
   getEmailTemplateById(id: String!): EmailTemplateEntity
   getFaqs: GetFaqsResponse!
-  getHelpSupportById(id: String!): HelpSupportOutput!
   getMyNotifications(pagination: PaginationRequest!): PaginatedNotificationResponse!
   getPNRDetailsByPnrId(input: Ticket!): AdminPnrResponseOutputById!
   getPnrRetrievalBody(input: Ticket!): JSON!
   getQuery(input: String!): GroupQueryOutput
   getRevalidateBody(input: RevalidateFlightId!): GroupedItineraryResponseDto!
   getSabreRevalidateBody(input: RevalidateDto!): GroupedItineraryResponseDto!
+  getSettlementById(id: String!): SettlementTicketResponse!
   getSubAdminById(id: String!): GetSubAdminByIdResponse!
+  getSupportTicket(id: String!): SupportTicketResponse!
   getTemplatesByCategory(categoryId: String!): EmailTemplatesResponse!
   getTermsPrivacy(input: getTermPrivacyRequest!): CreateTermAndPrivacyResponse!
   getTicketDetails(input: Ticket!): JSON!
@@ -1399,6 +1443,8 @@ type Query {
   getUser: GetUserByIdResponse!
   getUserById(id: String!): GetUserByIdResponse!
   getUserPNRDetail(filter: Filter, limit: Float!, offset: Float!): PnrResponseOutput!
+  listMySettlementTickets(pagination: PaginationRequest!): PaginatedSettlementTicketResponse!
+  listMySupportTickets(pagination: PaginationRequest!): PaginatedSupportTicketResponse!
   searchFlights(input: BfmRequestInput!): BFMResponse!
 }
 
@@ -1419,9 +1465,14 @@ input RevalidateDto {
 }
 
 input RevalidateFlightId {
+  adults: Float!
+  children: Float!
   countryCode: String!
   hashedKey: String!
   id: Float!
+  infants: Float!
+  labour: Float!
+  student: Float!
 }
 
 type ScheduleDto {
@@ -1452,6 +1503,42 @@ input SegmentInput {
   origin: String!
 }
 
+input SendChatMessageInput {
+  chatType: ChatType! = SUPPORT
+  content: String!
+  ticketId: ID!
+  type: SupportMessageType! = TEXT
+}
+
+type SettlementEntity {
+  assignedAdmin: AdminEntity
+  category: SettlementTicketCategory!
+  createdAt: Float!
+  id: ID!
+  messages: [SupportChatMessageEntity!]!
+  pnrId: String!
+  status: SupportTicketStatus!
+  title: String!
+  user: TicketOwner
+  userType: UserRole!
+}
+
+"""The support ticket category """
+enum SettlementTicketCategory {
+  BAGGAGE_ADDITION
+  CANCELLATION
+  DATE_CHANGE_REQUEST
+  MEAL_REQUEST
+  WHEEL_CHAIR_REQUEST
+}
+
+type SettlementTicketResponse {
+  data: SettlementEntity
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
 type SortedItineraryDto {
   airlineCode: String!
   airlineLogo: String!
@@ -1475,16 +1562,80 @@ type SortedItineraryDto {
   totalStops: Float!
 }
 
-enum StatusEnum {
-  IN_PROCESS
-  PENDING
-  REJECTED
-  RESOLVED
-  SOLVED
+type Subscription {
+  notification: NotificationEntity!
+  onNewMessage(ticketId: String!): SupportChatMessageEntity!
 }
 
-type Subscription {
-  notificationAdded: NotificationEntity!
+type SupportChatMessageEntity {
+  adminSender: AdminEntity
+  content: String!
+  createdAt: Float!
+  id: ID!
+  senderRole: UserRole
+  senderType: SupportMessageSenderType!
+  type: SupportMessageType!
+  userSender: TicketOwner
+}
+
+type SupportChatMessageResponse {
+  data: SupportChatMessageEntity
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+"""The role of the message sender"""
+enum SupportMessageSenderType {
+  ADMIN
+  USER
+}
+
+"""The type of the chat message"""
+enum SupportMessageType {
+  ATTACHMENT
+  IMAGE
+  TEXT
+  VIDEO
+}
+
+"""The category of the support ticket"""
+enum SupportTicketCategory {
+  BAGGAGE_ADDITION
+  CANCELLATION
+  DATE_CHANGE_REQUEST
+  MEAL_REQUEST
+  PAYMENT
+  TECHNICAL_SUPPORT
+  WHEEL_CHAIR_REQUEST
+}
+
+type SupportTicketEntity {
+  assignedAdmin: AdminEntity
+  category: SupportTicketCategory!
+  createdAt: Float!
+  id: ID!
+  messages: [SupportChatMessageEntity!]!
+  status: SupportTicketStatus!
+  title: String!
+  user: TicketOwner!
+  userType: UserRole!
+}
+
+type SupportTicketResponse {
+  data: SupportTicketEntity
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+"""The status of the support ticket"""
+enum SupportTicketStatus {
+  ASSIGNED
+  CLOSED
+  IN_PROGRESS
+  OPEN
+  RESOLVED
 }
 
 type TaxBreakdownCodeDto {
@@ -1508,6 +1659,8 @@ input Ticket {
   PNR_Id: String!
 }
 
+union TicketOwner = AgentEntity | UserEntity
+
 type TicketResponse {
   firstName: String!
   lastName: String!
@@ -1524,6 +1677,40 @@ type TotalFareDto {
   EquivFare: EquivFareDto!
   Taxes: Taxes!
   TotalFare: TotalFareAmountDto!
+}
+
+type TransactionEntity {
+  amount: Float!
+  contextId: String!
+  createdAt: Float!
+  currency: String!
+  gateway: PaymentGateway!
+  id: ID!
+  screenshotURL: String
+  status: TransactionStatus!
+  transactionType: TransactionType!
+  userId: String!
+  userRole: UserRole!
+}
+
+input TransactionFilterInput {
+  gateway: PaymentGateway
+  status: TransactionStatus
+}
+
+type TransactionResponse {
+  errorCode: String
+  message: String!
+  success: Boolean!
+  total: Float
+  transaction: [TransactionEntity!]
+}
+
+enum TransactionStatus {
+  FAILED
+  INITIATED
+  PENDING
+  SUCCESS
 }
 
 enum TransactionType {
@@ -1750,6 +1937,7 @@ input UpdateAgencyProfileInput {
   dateOfBirth: Float
   gender: UserGender
   licenseNumber: String
+  logo: String
   name: String
   nationality: String
   phone: String
@@ -1790,9 +1978,20 @@ type UpdateCommissionResponse {
   success: Boolean!
 }
 
-input UpdateHelpSupportStatusInput {
+input UpdateEmailTemplateRequest {
+  body: String!
   id: String!
-  status: StatusEnum!
+  subject: String!
+}
+
+input UpdateSettlementTicketStatusInput {
+  status: SupportTicketStatus!
+  ticketId: ID!
+}
+
+input UpdateSupportTicketStatusInput {
+  status: SupportTicketStatus!
+  ticketId: ID!
 }
 
 input UpdateTripInput {
@@ -1856,10 +2055,11 @@ type UserEntity {
   lastName: String!
   middleName: String
   nationality: String
+  permissions: [String!]
   phone: String
   secondaryEmail: String
   secondaryPhone: String
-  travelDocument: String!
+  travelDocument: String
   travelDocumentExpireTimestamp: Float
   twoFactorEnabled: Boolean
 }
@@ -1882,6 +2082,7 @@ type UserPnrResponseDto {
   passengers: [PassengerDto!]!
   pnrNumber: String!
   price: PriceDto!
+  settlement: SettlementEntity
   status: String!
   tickets: [TicketResponse!]
   tripType: String!
@@ -1893,6 +2094,7 @@ enum UserRole {
   AGENCY
   AGENT
   GUEST
+  SUPERADMIN
   USER
 }
 
@@ -1917,6 +2119,11 @@ type ValidateConnectIpsPaymentResponse {
 input ValidateForgotPasswordRequest {
   password: String!
   token: String!
+}
+
+input ValidateManualPaymentInput {
+  transactionId: String!
+  transactionStatus: TransactionStatus!
 }
 
 input VerifyTwoFactorAuthInput {

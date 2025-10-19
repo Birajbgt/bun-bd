@@ -214,4 +214,14 @@ export class UserRepository {
             throw error;
         }
     }
+
+    async updatePermissions(id: string, permissions: string[]): Promise<UserEntity> {
+        const userRepo = this.dataSource.getRepository(UserEntity);
+        const user = await userRepo.findOne({ where: { id } });
+        if (!user) {
+            throw new Error(`User with ID ${id} not found`);
+        }
+        user.permissions = permissions;
+        return userRepo.save(user);
+    }
 }

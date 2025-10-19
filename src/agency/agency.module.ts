@@ -10,6 +10,6 @@ import { AdminModule } from '@/admin/admin.module';
 @Module({
     imports: [TypeOrmModule.forFeature([AgencyEntity]), CommonModule, AdminModule],
     providers: [AgencyResolver, AgencyService, AgencyRepository],
-    exports: [AgencyResolver, AgencyService],
+    exports: [AgencyResolver, AgencyService, AgencyRepository],
 })
 export class AgencyModule {}

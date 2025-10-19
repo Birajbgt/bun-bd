@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { EmailTemplateEntity } from '@/cms/email-template/email-template.entity';
 import { EmailTemplateRepository } from '@/cms/email-template/email-template.repository';
-import { CreateEmailTemplateRequest } from '@/cms/email-template/email-template.schema';
+import { CreateEmailTemplateRequest, UpdateEmailTemplateRequest } from '@/cms/email-template/email-template.schema';
 import { CommonResponse } from '@/common/schemas/common.schema';
 
 @Injectable()
@@ -26,5 +26,8 @@ export class EmailTemplateService {
     async deleteTemplateById(id: string): Promise<CommonResponse> {
         await this.repo.deleteTemplate(id);
         return { success: true, message: 'Template deleted successfully' };
+    }
+    async updateTemplateById(input: UpdateEmailTemplateRequest): Promise<EmailTemplateEntity> {
+        return await this.repo.updateEmailTemplate(input);
     }
 }

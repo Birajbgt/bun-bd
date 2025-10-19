@@ -18,21 +18,30 @@ export class TransactionService {
         }
     }
 
-    async findByGatewayTransactionId(gatewayTransactionId: string): Promise<TransactionEntity | null> {
+    async findById(id: string): Promise<TransactionEntity | null> {
         try {
-            return await this.repo.findByGatewayTransactionId(gatewayTransactionId);
+            return await this.repo.findById(id);
         } catch (error) {
             this.logger.error('Failed to find transaction', error);
             throw new InternalServerErrorException('Failed to find transaction');
         }
     }
 
-    async updateStatus(gatewayTransactionId: string, status: TransactionStatus): Promise<void> {
+    async updateStatus(TransactionId: string, status: TransactionStatus): Promise<void> {
         try {
-            await this.repo.updateStatus(gatewayTransactionId, status);
+            await this.repo.updateStatus(TransactionId, status);
         } catch (error) {
             this.logger.error('Failed to update transaction status', error);
             throw new InternalServerErrorException('Failed to update transaction status');
+        }
+    }
+    async findAll(filters: Record<string, any> = {}): Promise<TransactionEntity[]> {
+        try {
+            const transactions = await this.repo.findAll(filters);
+            return transactions;
+        } catch (error) {
+            this.logger.error('Failed to fetch transactions', error);
+            throw new InternalServerErrorException('Failed to fetch transactions');
         }
     }
 }

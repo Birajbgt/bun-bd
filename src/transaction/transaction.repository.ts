@@ -21,23 +21,46 @@ export class TransactionRepository {
         }
     }
 
-    async findByGatewayTransactionId(gatewayTransactionId: string): Promise<TransactionEntity | null> {
+    async findById(id: string): Promise<TransactionEntity | null> {
         try {
             const transactionRepo = this.dataSource.getRepository(TransactionEntity);
-            return await transactionRepo.findOne({ where: { gatewayTransactionId } });
+            return await transactionRepo.findOne({ where: { id: id } });
         } catch (error) {
             this.logger.error('Error finding transaction by gateway ID:', error);
             throw error;
         }
     }
 
-    async updateStatus(gatewayTransactionId: string, status: TransactionStatus): Promise<void> {
+    async updateStatus(TransactionId: string, status: TransactionStatus): Promise<void> {
         try {
             const transactionRepo = this.dataSource.getRepository(TransactionEntity);
-            await transactionRepo.update({ gatewayTransactionId }, { status });
+            await transactionRepo.update({ id: TransactionId }, { status });
         } catch (error) {
             this.logger.error('Error updating transaction status:', error);
             throw error;
         }
     }
+    async findAll(filters: Record<string, any> = {}): Promise<TransactionEntity[]> {
+        try {
+            const transactionRepo = this.dataSource.getRepository(TransactionEntity);
+
+            const where: Record<string, any> = {};
+            for (const [key, value] of Object.entries(filters)) {
+                if (value !== undefined && value !== null && value !== '') {
+                    where[key] = value;
+                }
+            }
+
+            const transactions = await transactionRepo.find({
+                where,
+                order: { createdAt: 'DESC' },
+            });
+
+            return transactions;
+        } catch (error) {
+            this.logger.error('Error fetching transactions:', error);
+            throw Error('Failed to fetch transactions');
+        }
+    }
+
 }

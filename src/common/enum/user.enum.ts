@@ -1,6 +1,7 @@
 import { registerEnumType } from '@nestjs/graphql';
 
 export enum UserRole {
+    SUPERADMIN = 'SUPERADMIN',
     ADMIN = 'ADMIN',
     AGENT = 'AGENT',
     AGENCY = 'AGENCY',

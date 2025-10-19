@@ -1,0 +1,79 @@
+import { ForbiddenException, Injectable, Logger, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { UserTokenPayload } from '@/common/utils/token.util';
+import { UserRole } from '@/common/enum/user.enum';
+import { UserService } from '@/user/user.service';
+import { AgentService } from '@/agent/agent.service';
+import { SettlementRepository } from '@/settlement/settlement.repository';
+import { CreateSettlementTicketInput } from '@/settlement/settlement.schema';
+import { UpdateSupportTicketStatusInput } from '@/support/support.schema';
+import { AdminRole } from '@/common/enum/admin.enum';
+import { AdminService } from '@/admin/admin.service';
+
+@Injectable()
+export class SettlementService {
+    private readonly logger = new Logger(SettlementService.name);
+    constructor(
+        private readonly settlementRepository: SettlementRepository,
+        private readonly userService: UserService,
+        private readonly agentService: AgentService,
+        private readonly adminService: AdminService
+    ) {}
+
+    async createTicket(input: CreateSettlementTicketInput, userPayload: UserTokenPayload) {
+        this.logger.log(`User ${userPayload.id} creating support ticket with title "${input.title}".`);
+        let user;
+        if (userPayload.role === UserRole.USER) {
+            user = await this.userService.getUserById(userPayload.id);
+        } else if (userPayload.role === UserRole.AGENT) {
+            user = await this.agentService.getAgentById(userPayload.id);
+        } else {
+            throw new ForbiddenException('You are not allowed to create support tickets.');
+        }
+
+        if (!user) {
+            throw new NotFoundException('User not found.');
+        }
+        this.logger.log(`User ${userPayload.id} creating ticket`);
+
+        return this.settlementRepository.createSettlementTicket(input, user, userPayload.role);
+    }
+    async updateTicketStatus(input: UpdateSupportTicketStatusInput, user: UserTokenPayload) {
+        const ticket = await this.settlementRepository.findTicketById(input.ticketId);
+        if (!ticket) {
+            throw new NotFoundException('Support ticket not found.');
+        }
+
+        const isAssignedAdmin = ticket.assignedAdminId === user.id;
+
+        if (user.role === UserRole.ADMIN) {
+            const admin = await this.adminService.getAdminById(user.id);
+            if (admin?.role === AdminRole.SUPERADMIN) {
+                this.logger.log(`Super Admin ${user.id} updating ticket ${ticket.id} status to ${input.status}.`);
+                return this.settlementRepository.updateTicketStatus(input.ticketId, input.status);
+            }
+        }
+
+        if (!isAssignedAdmin) {
+            throw new UnauthorizedException('You do not have permission to perform this action.');
+        }
+
+        this.logger.log(`Admin ${user.id} updating ticket ${ticket.id} status to ${input.status}.`);
+        return this.settlementRepository.updateTicketStatus(input.ticketId, input.status);
+    }
+
+    async listMyTickets(user: UserTokenPayload, limit: number, offset: number) {
+        if (user.role === UserRole.ADMIN) {
+            const admin = await this.adminService.getAdminById(user.id);
+            if (admin?.role === AdminRole.SUPERADMIN) {
+                return this.settlementRepository.findTicketsAsSuperAdmin(limit, offset);
+            } else {
+                return this.settlementRepository.findTicketsByAssignedAdmin(user.id, limit, offset);
+            }
+        } else {
+            return this.settlementRepository.findTicketsByUserId(user.id, limit, offset);
+        }
+    }
+    async getSettlementById(user: UserTokenPayload, id: string) {
+        return this.settlementRepository.findTicketsById(id);
+    }
+}

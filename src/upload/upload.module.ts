@@ -4,7 +4,8 @@ import { UploadController } from '@/upload/upload.controller';
 
 @Module({
     imports: [],
-    providers: [UploadController, UploadService],
-    exports: [UploadController],
+    controllers: [UploadController],
+    providers: [UploadService],
+    exports: [UploadService],
 })
 export class UploadModule {}

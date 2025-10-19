@@ -234,6 +234,7 @@ export class AuthService {
         > | null;
 
         switch (role) {
+            case UserRole.SUPERADMIN:
             case UserRole.ADMIN:
                 user = await this.adminService.getAdminIdAndHashedPasswordByEmail(email);
                 break;

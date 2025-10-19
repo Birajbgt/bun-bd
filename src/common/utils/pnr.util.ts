@@ -4,6 +4,8 @@ import { PnrStatus } from '@/common/enum/pnr.enum';
 import { processBaggageDetails } from '@/common/utils/baggage.util';
 import { processTaxesByRole } from '@/common/utils/taxes.util';
 import { processPriceByRole } from '@/common/utils/price.util';
+import { getAirlineName } from '@/common/utils/airline.util';
+import { getAirportName } from '@/common/utils/airport.util';
 
 export async function PnrUtil(pnrNumber: string, pnrRepository: Repository<PnrEntity>): Promise<string | null> {
     const pnr = await pnrRepository.findOne({
@@ -26,6 +28,30 @@ export async function PNRBookingsUtil(
     }
 
     pnr.status = status;
+    await pnrRepository.save(pnr);
+    return pnr;
+}
+
+type PaymentUpdates = {
+    status: PnrStatus;
+    isPaid: boolean;
+};
+
+export async function PNRUpdateUtil(
+    pnrNumber: string,
+    pnrRepository: Repository<PnrEntity>,
+    updates: Partial<PaymentUpdates>
+) {
+    const pnr = await pnrRepository.findOne({ where: { pnrNumber } });
+
+    if (!pnr) {
+        throw new Error(`PNR not found for number: ${pnrNumber}`);
+    }
+
+    Object.entries(updates).forEach(([key, value]) => {
+        pnr[key] = value;
+    });
+
     await pnrRepository.save(pnr);
     return pnr;
 }
@@ -77,6 +103,7 @@ export async function buildPnrQuery(
         .leftJoinAndMapMany('pnr.baggageDetails', 'pnr_baggage_details', 'baggage', 'baggage.pnr_id = pnr.id')
         .leftJoinAndMapMany('pnr.taxes', 'pnr_taxes', 'taxes', 'taxes.pnr_id = pnr.id')
         .leftJoinAndMapMany('pnr.tickets', 'ticket', 'pnr_ticket', 'pnr_ticket.pnr_id = pnr.id')
+        .leftJoinAndMapOne('pnr.settlement', 'settlement_tickets', 'settlement', 'settlement.pnr_id = pnr.id')
         .take(limit)
         .skip(offset)
         .orderBy('pnr.createdAt', 'DESC');
@@ -122,9 +149,18 @@ export function cleanPnr(results: any, user?: { role?: string }) {
     if (result.baggageDetails) {
         result.baggageDetails = processBaggageDetails(result.baggageDetails);
     }
-
     if (result.flights?.length) {
-        result.flights = result.flights.map(({ id, createdAt, updatedAt, pnrId, ...rest }) => rest);
+        result.flights = result.flights.map(
+            ({ id, createdAt, updatedAt, pnrId, airline, departureAirport, arrivalAirport, ...rest }) => ({
+                ...rest,
+                airline,
+                airlineName: getAirlineName(airline) || airline,
+                departureAirport,
+                departureAirportName: getAirportName(departureAirport) || departureAirport,
+                arrivalAirport,
+                arrivalAirportName: getAirportName(arrivalAirport) || arrivalAirport,
+            })
+        );
     }
 
     if (result.passengers?.length) {

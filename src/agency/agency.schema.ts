@@ -60,6 +60,10 @@ export class CreateAgencyRequest {
     @MinLength(2)
     @MaxLength(50)
     licenseNumber: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    logoUrl: string;
 }
 
 @ObjectType()
@@ -208,4 +212,9 @@ export class UpdateAgencyProfileInput {
     @MinLength(2)
     @MaxLength(255)
     address?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    logo?: string;
 }

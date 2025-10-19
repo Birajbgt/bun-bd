@@ -63,46 +63,52 @@ export type GraphqlContext = {
                 path: '/graphql',
                 playground: false,
                 introspection: process.env.NAMESPACE !== 'production',
-                plugins: [ApolloServerPluginLandingPageLocalDefault()],
+                plugins: [ApolloServerPluginLandingPageLocalDefault({
+                    embed: {
+                        endpointIsEditable: true, 
+                    }
+                })],
                 persistedQueries: false,
                 fieldResolverEnhancers: ['interceptors', 'guards'],
                 subscriptions: {
                     'graphql-ws': {
                         onConnect: (
-                            ctx: Context<Record<string, unknown> | undefined, unknown>
-                        ): Record<string, unknown> => {
-                            const connectionParams = ctx.connectionParams as Record<string, unknown> | undefined;
-                            console.log('ws connected - ', connectionParams);
-
-                            if (!connectionParams) {
-                                throw new Error('Missing connection params');
-                            }
-
-                            const token =
-                                (connectionParams.authorization as string) ||
-                                (connectionParams.Authorization as string);
-
-                            if (!token) {
-                                throw new Error('Missing authorization token');
-                            }
-
+                            ctx: Context<Record<string, unknown> | undefined, unknown>,
+                        ): boolean | { user: any } => {
                             try {
+                                const connectionParams = ctx.connectionParams as Record<string, unknown> | undefined;
+
+                                if (!connectionParams) {
+                                    console.error('Missing connection params');
+                                    return false;
+                                }
+
+                                const token =
+                                    (connectionParams.authorization as string) ||
+                                    (connectionParams.Authorization as string);
+
+                                if (!token) {
+                                    console.error('Missing authorization token');
+                                    return false;
+                                }
                                 const [tokenType, cleanToken] = token.split(' ');
-                                if (tokenType !== 'Bearer') {
-                                    throw new Error('Invalid authorization token');
+                                if (tokenType !== 'Bearer' || !cleanToken) {
+                                    console.error('Invalid authorization token format');
+                                    return false;
                                 }
 
                                 const user = jwtService.verify(cleanToken, {
                                     secret: process.env.ACCESS_TOKEN_SECRET,
                                 });
-
                                 ctx['user'] = user || {};
-
                                 return { user };
                             } catch (error) {
-                                console.error(error);
-                                throw new Error('Invalid authorization token');
+                                console.error('Token verification failed:', error.message);
+                                return false;
                             }
+                        },
+                        onDisconnect: () => {
+                            console.log('ws disconnected');
                         },
                         context: (ctx: Record<string, unknown>) => {
                             return {

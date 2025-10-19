@@ -49,6 +49,7 @@ export class AgencyRepository {
                     'id',
                     'name',
                     'email',
+                    'logoUrl',
                     'nationality',
                     'phone',
                     'contactPersonName',
@@ -100,6 +101,7 @@ export class AgencyRepository {
                     'email',
                     'phone',
                     'nationality',
+                    'logoUrl',
                     'contactPersonName',
                     'contactPersonNumber',
                     'address',
@@ -246,6 +248,16 @@ export class AgencyRepository {
             this.logger.error(`Error updating password for admin ${id}:`, error);
             throw error;
         }
+    }
+
+    async updatePermissions(id: string, permissions: string[]): Promise<AgencyEntity> {
+        const agencyRepo = this.dataSource.getRepository(AgencyEntity);
+        const agency = await agencyRepo.findOne({ where: { id } });
+        if (!agency) {
+            throw new Error(`Agency with ID ${id} not found`);
+        }
+        agency.permissions = permissions;
+        return agencyRepo.save(agency);
     }
 
     async updateProfile(id: string, input: Partial<AgencyEntity>): Promise<AgencyEntity | null> {

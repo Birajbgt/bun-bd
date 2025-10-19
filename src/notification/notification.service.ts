@@ -2,7 +2,7 @@ import { Injectable, Logger, BadRequestException, Inject } from '@nestjs/common'
 import { NotificationRepository } from '@/notification/notification.repository';
 import { CreateNotificationInput, BroadcastNotificationInput } from '@/notification/notification.schema';
 import { PubSubEngine } from 'graphql-subscriptions';
-import { NOTIFICATION_ADDED, PUB_SUB } from '@/notification/notification.constants';
+import { NOTIFICATION, PUB_SUB } from '@/notification/notification.constants';
 import { UserRole } from '@/common/enum/user.enum';
 import { NotificationEntity } from '@/notification/notification.entity';
 import { UserService } from '@/user/user.service';
@@ -27,8 +27,8 @@ export class NotificationService {
         this.logger.log(`Sending notification to ${input.userType} ${input.userId}`);
         try {
             const notification = await this.notificationRepository.createNotification(input);
-            await this.pubSub.publish(NOTIFICATION_ADDED, {
-                notificationAdded: notification,
+            await this.pubSub.publish(NOTIFICATION, {
+                notification: notification,
             });
             this.logger.log(`Notification sent to ${input.userType} ${input.userId}`);
             return notification;
@@ -69,8 +69,8 @@ export class NotificationService {
             const notifications = await this.notificationRepository.createManyNotifications(notificationInputs);
 
             for (const notification of notifications) {
-                await this.pubSub.publish(NOTIFICATION_ADDED, {
-                    notificationAdded: notification,
+                await this.pubSub.publish(NOTIFICATION, {
+                    notification: notification,
                 });
             }
         } catch (error) {
