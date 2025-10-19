@@ -33,6 +33,7 @@ export class SettlementService {
         if (!user) {
             throw new NotFoundException('User not found.');
         }
+        this.logger.log(`User ${userPayload.id} creating ticket`);
 
         return this.settlementRepository.createSettlementTicket(input, user, userPayload.role);
     }
