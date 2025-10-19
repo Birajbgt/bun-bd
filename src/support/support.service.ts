@@ -1,10 +1,22 @@
-import { Injectable, Logger, Inject, UnauthorizedException, NotFoundException, ForbiddenException } from '@nestjs/common';
+import {
+    ForbiddenException,
+    Inject,
+    Injectable,
+    Logger,
+    NotFoundException,
+    UnauthorizedException,
+} from '@nestjs/common';
 import { PubSubEngine } from 'graphql-subscriptions';
 import { SupportRepository } from '@/support/support.repository';
-import { CreateSupportTicketInput, SendChatMessageInput, UpdateSupportTicketStatusInput, AssignTicketInput } from '@/support/support.schema';
+import {
+    AssignTicketInput,
+    CreateSupportTicketInput,
+    SendChatMessageInput,
+    UpdateSupportTicketStatusInput,
+} from '@/support/support.schema';
 import { NEW_SUPPORT_MESSAGE, PUB_SUB } from '@/support/support.constants';
 import { UserTokenPayload } from '@/common/utils/token.util';
-import { SupportMessageSenderType } from '@/common/enum/support.enum';
+import { ChatType, SupportMessageSenderType } from '@/common/enum/support.enum';
 import { UserRole } from '@/common/enum/user.enum';
 import { AdminService } from '@/admin/admin.service';
 import { UserService } from '@/user/user.service';
@@ -17,10 +29,11 @@ export class SupportService {
 
     constructor(
         private readonly supportRepository: SupportRepository,
+        private readonly settlementRepository: SupportRepository,
         private readonly adminService: AdminService,
         private readonly userService: UserService,
         private readonly agentService: AgentService,
-        @Inject(PUB_SUB) private readonly pubSub: PubSubEngine,
+        @Inject(PUB_SUB) private readonly pubSub: PubSubEngine
     ) {}
 
     async createTicket(input: CreateSupportTicketInput, userPayload: UserTokenPayload) {
@@ -42,7 +55,12 @@ export class SupportService {
     }
 
     async sendMessage(input: SendChatMessageInput, user: UserTokenPayload) {
-        const ticket = await this.supportRepository.findTicketById(input.ticketId);
+        let ticket;
+        if (input.chatType == ChatType.SETTLEMENT) {
+            ticket = await this.settlementRepository.findTicketById(input.ticketId);
+        } else {
+            ticket = await this.supportRepository.findTicketById(input.ticketId);
+        }
         if (!ticket) {
             throw new NotFoundException('Support ticket not found.');
         }

@@ -33,6 +33,11 @@ export enum SupportMessageType {
     ATTACHMENT = 'ATTACHMENT',
 }
 
+export enum ChatType {
+    SUPPORT = 'SUPPORT',
+    SETTLEMENT = 'SETTLEMENT',
+}
+
 export enum SupportMessageSenderType {
     USER = 'USER',
     ADMIN = 'ADMIN',
@@ -48,7 +53,6 @@ registerEnumType(SettlementTicketCategory, {
     description: 'The support ticket category ',
 });
 
-
 registerEnumType(SupportTicketCategory, {
     name: 'SupportTicketCategory',
     description: 'The category of the support ticket',
@@ -62,4 +66,8 @@ registerEnumType(SupportMessageType, {
 registerEnumType(SupportMessageSenderType, {
     name: 'SupportMessageSenderType',
     description: 'The role of the message sender',
+});
+registerEnumType(ChatType, {
+    name: 'ChatType',
+    description: 'Types of chat',
 });

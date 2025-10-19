@@ -496,6 +496,12 @@ type ChangePasswordResponse {
   success: Boolean!
 }
 
+"""Types of chat"""
+enum ChatType {
+  SETTLEMENT
+  SUPPORT
+}
+
 type Commission {
   airline: String!
   code: String!
@@ -1498,6 +1504,7 @@ input SegmentInput {
 }
 
 input SendChatMessageInput {
+  chatType: ChatType! = SUPPORT
   content: String!
   ticketId: ID!
   type: SupportMessageType! = TEXT
