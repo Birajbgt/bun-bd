@@ -21,6 +21,7 @@ export class SettlementRepository {
     constructor(private dataSource: DataSource) {
         this.ticketRepository = this.dataSource.getRepository(SettlementEntity);
         this.messageRepository = this.dataSource.getRepository(SupportChatMessageEntity);
+        this.pnrRepository = this.dataSource.getRepository(PnrEntity);
     }
 
     async createSettlementTicket(
