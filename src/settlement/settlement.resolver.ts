@@ -8,8 +8,6 @@ import {
 } from '@/settlement/settlement.schema';
 import { SettlementService } from '@/settlement/settlement.service';
 import { PaginationRequest } from '@/common/schemas/common.schema';
-import { UseGuards } from '@nestjs/common';
-import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { UseGuards } from '@nestjs/common';
 import { SettlementEntity } from '@/settlement/settlement.entity';
