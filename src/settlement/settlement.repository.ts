@@ -38,7 +38,13 @@ export class SettlementRepository {
         if (pnr.status !== PnrStatus.BOOKED) {
             throw new Error('Settlement request can be made for booked PNR only');
         }
+        const existingSettlement = await this.ticketRepository.findOne({
+            where: { pnrId: input.pnrId },
+        });
 
+        if (existingSettlement) {
+            throw new Error('A settlement ticket already exists for this PNR');
+        }
         try {
             const ticket = this.ticketRepository.create({
                 title: input.title,
