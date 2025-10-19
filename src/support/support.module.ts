@@ -11,6 +11,7 @@ import { UserModule } from '@/user/user.module';
 import { AdminModule } from '@/admin/admin.module';
 import { CommonModule } from '@/common/common.module';
 import { AgentModule } from '@/agent/agent.module';
+import { SettlementModule } from '@/settlement/settlement.module';
 
 @Module({
     imports: [
@@ -19,6 +20,7 @@ import { AgentModule } from '@/agent/agent.module';
         AdminModule,
         AgentModule,
         CommonModule,
+        SettlementModule,
     ],
     providers: [
         SupportRepository,

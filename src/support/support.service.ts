@@ -22,6 +22,7 @@ import { AdminService } from '@/admin/admin.service';
 import { UserService } from '@/user/user.service';
 import { AgentService } from '@/agent/agent.service';
 import { AdminRole } from '@/common/enum/admin.enum';
+import { SettlementRepository } from '@/settlement/settlement.repository';
 
 @Injectable()
 export class SupportService {
@@ -29,7 +30,7 @@ export class SupportService {
 
     constructor(
         private readonly supportRepository: SupportRepository,
-        private readonly settlementRepository: SupportRepository,
+        private readonly settlementRepository: SettlementRepository,
         private readonly adminService: AdminService,
         private readonly userService: UserService,
         private readonly agentService: AgentService,
@@ -58,6 +59,7 @@ export class SupportService {
         let ticket;
         if (input.chatType == ChatType.SETTLEMENT) {
             ticket = await this.settlementRepository.findTicketById(input.ticketId);
+            this.logger.log('ticket', ticket);
         } else {
             ticket = await this.supportRepository.findTicketById(input.ticketId);
         }

@@ -19,6 +19,6 @@ import { SettlementEntity } from '@/settlement/settlement.entity';
         CommonModule,
     ],
     providers: [SettlementResolver, SettlementService, SettlementRepository],
-    exports: [],
+    exports: [SettlementRepository],
 })
 export class SettlementModule {}

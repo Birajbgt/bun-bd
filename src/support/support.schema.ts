@@ -61,7 +61,8 @@ export class SendChatMessageInput {
     type: SupportMessageType;
 
     @Field(() => ChatType, { defaultValue: ChatType.SUPPORT })
-    chatType: ChatType;
+    @IsEnum(ChatType)
+    chatType?: ChatType;
 }
 
 @InputType()
