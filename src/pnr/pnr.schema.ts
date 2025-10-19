@@ -8,7 +8,6 @@ import {
     IsNumber,
     IsNotEmpty,
     IsEnum,
-    IsBoolean,
     ValidateNested,
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
@@ -18,6 +17,7 @@ import { NoDuplicatePassengers } from '@/common/validator/passenger.validator';
 import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
 import { GraphQLJSONObject } from 'graphql-type-json';
 import { TicketResponse } from '@/ticket/ticket.schema';
+import { SettlementEntity } from '@/settlement/settlement.entity';
 
 @InputType()
 export class PassengerInput {
@@ -415,6 +415,9 @@ export class CommonPnrResponseDto {
 
     @Field(() => [TicketResponse], { nullable: true })
     tickets: TicketResponse[];
+
+    @Field(() => SettlementEntity, { nullable: true })
+    settlement: SettlementEntity;
 }
 
 @ObjectType()

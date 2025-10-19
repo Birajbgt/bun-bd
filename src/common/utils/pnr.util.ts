@@ -103,6 +103,7 @@ export async function buildPnrQuery(
         .leftJoinAndMapMany('pnr.baggageDetails', 'pnr_baggage_details', 'baggage', 'baggage.pnr_id = pnr.id')
         .leftJoinAndMapMany('pnr.taxes', 'pnr_taxes', 'taxes', 'taxes.pnr_id = pnr.id')
         .leftJoinAndMapMany('pnr.tickets', 'ticket', 'pnr_ticket', 'pnr_ticket.pnr_id = pnr.id')
+        .leftJoinAndMapOne('pnr.settlement', 'settlement_tickets', 'settlement', 'settlement.pnr_id = pnr.id')
         .take(limit)
         .skip(offset)
         .orderBy('pnr.createdAt', 'DESC');
@@ -148,10 +149,6 @@ export function cleanPnr(results: any, user?: { role?: string }) {
     if (result.baggageDetails) {
         result.baggageDetails = processBaggageDetails(result.baggageDetails);
     }
-
-    // if (result.flights?.length) {
-    //     result.flights = result.flights.map(({ id, createdAt, updatedAt, pnrId, ...rest }) => rest);
-    // }
     if (result.flights?.length) {
         result.flights = result.flights.map(
             ({ id, createdAt, updatedAt, pnrId, airline, departureAirport, arrivalAirport, ...rest }) => ({
