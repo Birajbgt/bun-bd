@@ -62,6 +62,20 @@ export class SettlementResolver {
         return { success: true, message: 'Support tickets fetched successfully.', data, total };
     }
 
+    @Query(() => SettlementTicketResponse)
+    async getSettlementByPnrId(
+        @Context() context: { req: { user: UserTokenPayload } },
+        @Args('id') id: string
+    ): Promise<SettlementTicketResponse> {
+        const data = await this.settlementService.getSettlementByPnrId(context.req.user, id);
+
+        if (!data) {
+            throw new Error(`Settlement ticket not found for PNR ID: ${id}`);
+        }
+
+        return { success: true, message: 'Support tickets fetched successfully.',data };
+    }
+
     @ResolveField('messages', () => [SupportChatMessageEntity])
     async getMessages(@Parent() ticket: SettlementEntity): Promise<SupportChatMessageEntity[]> {
         return this.settlementRepository.messageRepository.find({ where: { ticketId: ticket.id } });

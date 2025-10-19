@@ -65,7 +65,6 @@ export class SettlementRepository {
 
             await queryRunner.manager.save(message);
             await queryRunner.commitTransaction();
-            this.logger.log("output",savedTicket)
 
             return savedTicket;
         } catch (error) {
@@ -93,6 +92,12 @@ export class SettlementRepository {
             skip: offset,
         });
     }
+    async findTicketsByPnrId(id: string) {
+        return this.ticketRepository.findOne({
+            where: { pnrId: id },
+        });
+    }
+
     async findTicketsByAssignedAdmin(adminId: string, limit: number, offset: number) {
         return this.ticketRepository.findAndCount({
             where: { assignedAdminId: adminId },
