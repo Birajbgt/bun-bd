@@ -626,6 +626,20 @@ type CreateCommissionResponse {
   success: Boolean!
 }
 
+input CreateContactRequest {
+  email: String!
+  message: String!
+  name: String!
+  phone: String!
+}
+
+type CreateContactResponse {
+  errorCode: String
+  id: String!
+  message: String!
+  success: Boolean!
+}
+
 input CreateDiscountRequest {
   airline: String!
   code: String!
@@ -1182,6 +1196,7 @@ type Mutation {
   createBlogs(input: CreateBlog!): BlogOutput!
   createBulkEmail(input: BulkEmailInput!): BulkEmailResponse!
   createCommission(input: CreateCommissionRequest!): CreateCommissionResponse!
+  createContact(input: CreateContactRequest!): CreateContactResponse!
   createDiscount(input: CreateDiscountRequest!): CreateDiscountResponse!
   createEmailCategory(input: EmailCategoryRequest!): EmailCategoryResponse!
   createEmailTemplate(input: CreateEmailTemplateRequest!): EmailTemplateResponse!
