@@ -1,6 +1,7 @@
 import { Field, InputType, ObjectType } from '@nestjs/graphql';
 import { CommonResponse } from '@/common/schemas/common.schema';
 import { IsEmail, IsNotEmpty, IsOptional, IsPhoneNumber, IsString, MaxLength, MinLength } from 'class-validator';
+import { Contact } from '@/contact/contact.entity';
 
 @InputType()
 export class CreateContactRequest {
@@ -31,4 +32,17 @@ export class CreateContactRequest {
 export class CreateContactResponse extends CommonResponse {
     @Field(() => String)
     id: string;
+}
+@ObjectType()
+export class GetContactByIdResponse extends CommonResponse {
+    @Field(() => Contact, { nullable: true })
+    contact?: Contact;
+}
+
+@ObjectType()
+export class GetAllContactResponse extends CommonResponse {
+    @Field(() => [Contact])
+    contact: Contact[];
+    @Field(() => Number)
+    total: number;
 }

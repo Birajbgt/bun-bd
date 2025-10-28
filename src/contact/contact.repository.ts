@@ -19,4 +19,20 @@ export class ContactRepository {
 
         return await repo.save(contact);
     }
+
+    async getById(id: string): Promise<Contact | null> {
+        const repo = this.dataSource.getRepository(Contact);
+
+        return await repo.findOneBy({ id });
+    }
+
+    async getAll(limit: number, offset: number): Promise<{ contact: Contact[]; total: number }> {
+        const repo = this.dataSource.getRepository(Contact);
+        const [contact, total] = await repo.findAndCount({
+            skip: offset,
+            take: limit,
+            order: { createdAt: 'DESC' },
+        });
+        return { contact, total };
+    }
 }

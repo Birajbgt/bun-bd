@@ -548,6 +548,15 @@ type ConnectIpsTransactionPayload {
   successUrl: String!
 }
 
+type Contact {
+  createdAt: Float!
+  email: String
+  id: ID!
+  message: String!
+  name: String!
+  phone: String
+}
+
 type ContactDetailsDto {
   email: String!
   firstName: String!
@@ -961,6 +970,14 @@ type GetAllCommissionsResponse {
   total: Float!
 }
 
+type GetAllContactResponse {
+  contact: [Contact!]!
+  errorCode: String
+  message: String!
+  success: Boolean!
+  total: Float!
+}
+
 type GetAllDiscountsResponse {
   discounts: [DiscountsUpdate!]!
   errorCode: String
@@ -993,6 +1010,13 @@ input GetBlogsInput {
 
 type GetCommissionByIdResponse {
   commission: Commission
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
+type GetContactByIdResponse {
+  contact: Contact
   errorCode: String
   message: String!
   success: Boolean!
@@ -1424,6 +1448,7 @@ type Query {
   getAllAgents(limit: Float!, offset: Float!): GetAllAgentsResponse!
   getAllBlogs(input: GetBlogsInput!): BlogListOutput!
   getAllCommissions(limit: Float, offset: Float): GetAllCommissionsResponse!
+  getAllContact(limit: Float, offset: Float): GetAllContactResponse!
   getAllDiscounts(limit: Float, offset: Float): GetAllDiscountsResponse!
   getAllEmailCategories: EmailCategoriesResponse!
   getAllEmailTemplates: [EmailTemplateEntity!]!
@@ -1435,6 +1460,7 @@ type Query {
   getAllUsers(limit: Float!, offset: Float!): GetAllUsersResponse!
   getBlogById(id: String!): BlogOutput!
   getCommissionById(id: String!): GetCommissionByIdResponse!
+  getContactById(id: String!): GetContactByIdResponse!
   getDiscountById(id: String!): GetDiscountByIdResponse!
   getEmailCategoryById(id: String!): EmailCategoryResponseById!
   getEmailTemplateById(id: String!): EmailTemplateEntity
