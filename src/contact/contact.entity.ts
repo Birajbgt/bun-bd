@@ -7,11 +7,11 @@ import { Column, Entity, Index } from 'typeorm';
 @ObjectType()
 export class Contact extends CommonEntity {
     @Field(() => String)
-    @Column({ type: 'varchar', unique: true })
+    @Column({ type: 'varchar' })
     name: string;
 
     @Field(() => String, { nullable: true })
-    @Column({ name: 'email', type: 'varchar', nullable: false, unique: true })
+    @Column({ name: 'email', type: 'varchar', nullable: false })
     @IsEmail()
     @MinLength(5)
     @MaxLength(255)

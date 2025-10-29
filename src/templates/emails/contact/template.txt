@@ -1,0 +1,10 @@
+New Contact Inquiry
+
+Name: {{contact.name}}
+Email: {{contact.email}}
+Phone: {{contact.phone}}
+
+Message:
+{{contact.message}}
+
+Received at: {{contact.createdAt}}
