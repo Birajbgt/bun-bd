@@ -1,7 +1,6 @@
 import { Field, InputType, ObjectType } from '@nestjs/graphql';
 import { IsNotEmpty, IsString, IsNumber, IsArray, IsDateString, IsOptional } from 'class-validator';
 import { CommonResponse } from '@/common/schemas/common.schema';
-import { Contact } from '@/contact/contact.entity';
 import { HeliPackage } from '@/heli/heli.entity';
 
 @InputType()

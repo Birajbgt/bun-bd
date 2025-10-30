@@ -4,7 +4,6 @@ import { CommonResponse } from '@/common/schemas/common.schema';
 import { CreateHeliPackageRequest, GetAllHeliPackageResponse, GetHeliPackageByIdResponse } from '@/heli/heli.schema';
 import { HeliService } from '@/heli/heli.service';
 
-
 @Resolver()
 export class HeliResolver {
     private readonly logger = new Logger(HeliResolver.name);
