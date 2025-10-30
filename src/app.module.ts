@@ -40,6 +40,7 @@ import { SettlementModule } from '@/settlement/settlement.module';
 import { ManualPaymentModule } from '@/payment/manual/manual-payment.module';
 import { PermissionsModule } from '@/permissions/permissions.module';
 import { ContactModule } from '@/contact/contact.module';
+import { HeliModule } from '@/heli/heli.module';
 
 @Module({
     imports: [
@@ -81,6 +82,7 @@ import { ContactModule } from '@/contact/contact.module';
         ConnectIpsModule,
         PermissionsModule,
         ContactModule,
+        HeliModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 // Database config
