@@ -679,6 +679,16 @@ type CreateFaqResponse {
   success: Boolean!
 }
 
+input CreateHeliPackageRequest {
+  currency: String!
+  dates: [String!]!
+  description: String!
+  numberOfPerson: Float!
+  packageType: String
+  price: Float!
+  title: String!
+}
+
 input CreateNotificationInput {
   body: String!
   title: String!
@@ -1227,6 +1237,7 @@ type Mutation {
   createFaq(input: CreateFaqRequest!): CreateFaqResponse!
   createGroupQuery(input: GroupQueryInput!): GroupQueryOutput!
   createGuest(input: GuestUser!): LoginResponse!
+  createHeliPackage(input: CreateHeliPackageRequest!): CommonResponse!
   createSettlementTicket(input: CreateSettlementTicketInput!): SettlementTicketResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
   createSupportTicket(input: CreateSupportTicketInput!): SupportTicketResponse!
