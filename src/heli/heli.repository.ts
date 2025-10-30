@@ -33,4 +33,19 @@ export class HeliRepository {
         await this.emailUtil.sendEmail(superAdmin.email, 'contact', { heliPackage }, 'helicopter data');
         return heliPackage;
     }
+    async getById(id: string): Promise<HeliPackage | null> {
+        const repo = this.dataSource.getRepository(HeliPackage);
+
+        return await repo.findOneBy({ id });
+    }
+
+    async getAll(limit: number, offset: number): Promise<{ packages: HeliPackage[]; total: number }> {
+        const repo = this.dataSource.getRepository(HeliPackage);
+        const [packages, total] = await repo.findAndCount({
+            skip: offset,
+            take: limit,
+            order: { createdAt: 'DESC' },
+        });
+        return { packages, total };
+    }
 }

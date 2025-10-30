@@ -996,6 +996,14 @@ type GetAllDiscountsResponse {
   total: Float!
 }
 
+type GetAllHeliPackageResponse {
+  errorCode: String
+  message: String!
+  packages: [HeliPackage!]!
+  success: Boolean!
+  total: Float!
+}
+
 type GetAllSubAdminsResponse {
   admins: [AdminEntity!]!
   errorCode: String
@@ -1043,6 +1051,13 @@ type GetFaqsResponse {
   errorCode: String
   faqs: [Faq!]!
   message: String!
+  success: Boolean!
+}
+
+type GetHeliPackageByIdResponse {
+  errorCode: String
+  message: String!
+  package: HeliPackage
   success: Boolean!
 }
 
@@ -1133,6 +1148,18 @@ input GuestUser {
   firstName: String!
   lastName: String!
   middleName: String
+}
+
+type HeliPackage {
+  createdAt: Float!
+  currency: String!
+  dates: [String!]!
+  description: String!
+  id: ID!
+  numberOfPerson: Float!
+  packageType: String
+  price: Float!
+  title: String!
 }
 
 input InitiateConnectIpsPaymentInput {
@@ -1459,7 +1486,7 @@ type Query {
   getAllAgents(limit: Float!, offset: Float!): GetAllAgentsResponse!
   getAllBlogs(input: GetBlogsInput!): BlogListOutput!
   getAllCommissions(limit: Float, offset: Float): GetAllCommissionsResponse!
-  getAllContact(limit: Float, offset: Float): GetAllContactResponse!
+  getAllContact(limit: Float, offset: Float): GetAllHeliPackageResponse!
   getAllDiscounts(limit: Float, offset: Float): GetAllDiscountsResponse!
   getAllEmailCategories: EmailCategoriesResponse!
   getAllEmailTemplates: [EmailTemplateEntity!]!
@@ -1471,7 +1498,7 @@ type Query {
   getAllUsers(limit: Float!, offset: Float!): GetAllUsersResponse!
   getBlogById(id: String!): BlogOutput!
   getCommissionById(id: String!): GetCommissionByIdResponse!
-  getContactById(id: String!): GetContactByIdResponse!
+  getContactById(id: String!): GetHeliPackageByIdResponse!
   getDiscountById(id: String!): GetDiscountByIdResponse!
   getEmailCategoryById(id: String!): EmailCategoryResponseById!
   getEmailTemplateById(id: String!): EmailTemplateEntity

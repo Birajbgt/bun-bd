@@ -1,5 +1,8 @@
-import { Field, InputType } from '@nestjs/graphql';
+import { Field, InputType, ObjectType } from '@nestjs/graphql';
 import { IsNotEmpty, IsString, IsNumber, IsArray, IsDateString, IsOptional } from 'class-validator';
+import { CommonResponse } from '@/common/schemas/common.schema';
+import { Contact } from '@/contact/contact.entity';
+import { HeliPackage } from '@/heli/heli.entity';
 
 @InputType()
 export class CreateHeliPackageRequest {
@@ -34,4 +37,18 @@ export class CreateHeliPackageRequest {
     @Field(() => Number)
     @IsNumber()
     numberOfPerson: number;
+}
+
+@ObjectType()
+export class GetHeliPackageByIdResponse extends CommonResponse {
+    @Field(() => HeliPackage, { nullable: true })
+    package?: HeliPackage;
+}
+
+@ObjectType()
+export class GetAllHeliPackageResponse extends CommonResponse {
+    @Field(() => [HeliPackage])
+    packages: HeliPackage[];
+    @Field(() => Number)
+    total: number;
 }
