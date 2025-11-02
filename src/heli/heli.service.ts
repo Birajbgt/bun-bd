@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { CreateHeliPackageRequest } from '@/heli/heli.schema';
 import { HeliRepository } from '@/heli/heli.repository';
 import { Contact } from '@/contact/contact.entity';
-import { HeliPackage } from '@/heli/heli.entity';
+import { HeliPackage } from '@/heli/entity/heli.entity';
 
 @Injectable()
 export class HeliService {

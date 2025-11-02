@@ -4,7 +4,7 @@ import { EmailUtil } from '@/common/utils/email.util';
 import { AdminEntity } from '@/admin/admin.entity';
 import { AdminRole } from '@/common/enum/admin.enum';
 import { CreateHeliPackageRequest } from '@/heli/heli.schema';
-import { HeliPackage } from '@/heli/heli.entity';
+import { HeliPackage } from '@/heli/entity/heli.entity';
 
 @Injectable()
 export class HeliRepository {

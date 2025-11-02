@@ -1,7 +1,7 @@
 import { Field, InputType, ObjectType } from '@nestjs/graphql';
 import { IsNotEmpty, IsString, IsNumber, IsArray, IsDateString, IsOptional } from 'class-validator';
 import { CommonResponse } from '@/common/schemas/common.schema';
-import { HeliPackage } from '@/heli/heli.entity';
+import { HeliPackage } from '@/heli/entity/heli.entity';
 
 @InputType()
 export class CreateHeliPackageRequest {
