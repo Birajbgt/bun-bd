@@ -1245,7 +1245,7 @@ type MessageDto {
 }
 
 type Mutation {
-  assignTicket(input: AssignTicketInput!): SupportTicketResponse!
+  assignTicket(input: AssignTicketInput!): SettlementTicketResponse!
   blockAdmin(input: BlockAdminInput!): BlockAdminResponse!
   blockAgency(input: BlockAgencyInput!): BlockAgencyResponse!
   blockAgent(input: BlockAgentInput!): BlockAgentResponse!

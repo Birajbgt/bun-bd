@@ -114,4 +114,8 @@ export class SettlementRepository {
             skip: offset,
         });
     }
+    async assignTicket(ticketId: string, assignedAdminId: string): Promise<SettlementEntity | null> {
+        await this.ticketRepository.update(ticketId, { assignedAdminId, status: SupportTicketStatus.ASSIGNED });
+        return this.findTicketById(ticketId);
+    }
 }

@@ -5,7 +5,7 @@ import { UserService } from '@/user/user.service';
 import { AgentService } from '@/agent/agent.service';
 import { SettlementRepository } from '@/settlement/settlement.repository';
 import { CreateSettlementTicketInput } from '@/settlement/settlement.schema';
-import { UpdateSupportTicketStatusInput } from '@/support/support.schema';
+import { AssignTicketInput, UpdateSupportTicketStatusInput } from '@/support/support.schema';
 import { AdminRole } from '@/common/enum/admin.enum';
 import { AdminService } from '@/admin/admin.service';
 
@@ -75,5 +75,23 @@ export class SettlementService {
     }
     async getSettlementById(user: UserTokenPayload, id: string) {
         return this.settlementRepository.findTicketsById(id);
+    }
+    async assignTicket(input: AssignTicketInput, user: UserTokenPayload) {
+        const ticket = await this.settlementRepository.findTicketById(input.ticketId);
+        if (!ticket) {
+            throw new NotFoundException('Support ticket not found.');
+        }
+
+        const isAssignedAdmin = ticket.assignedAdminId === user.id;
+
+        if (user.role === UserRole.ADMIN || user.role === UserRole.SUPERADMIN) {
+            const admin = await this.adminService.getAdminById(user.id);
+            if (admin?.role === AdminRole.SUPERADMIN || isAssignedAdmin) {
+                this.logger.log(`Admin ${user.id} assigning ticket ${ticket.id} to admin ${input.assignedAdminId}.`);
+                return this.settlementRepository.assignTicket(input.ticketId, input.assignedAdminId);
+            }
+        }
+
+        throw new UnauthorizedException('You do not have permission to perform this action.');
     }
 }
