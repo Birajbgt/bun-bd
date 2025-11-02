@@ -38,6 +38,10 @@ export class CreateHeliPackageRequest {
     @Field(() => Number)
     @IsNumber()
     numberOfPerson: number;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    imageUrl: string;
 }
 
 @ObjectType()

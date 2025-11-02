@@ -43,4 +43,8 @@ export class HeliPackage extends CommonEntity {
     @Column({ type: 'int',name:'number_of_person' })
     @IsNumber()
     numberOfPerson: number;
+
+   @ Field(() => String, { nullable: true })
+    @Column({ name: 'image_url', type: 'varchar', nullable: false, default: '' })
+    imageUrl: string;
 }

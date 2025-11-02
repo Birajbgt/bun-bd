@@ -25,6 +25,7 @@ export class HeliRepository {
             price: input.price,
             numberOfPerson: input.numberOfPerson,
             dates: input.dates,
+            imageUrl: input.imageUrl,
         });
 
         await repo.save(heliPackage);

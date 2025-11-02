@@ -10,7 +10,6 @@ import {
     GetHeliPackageByIdResponse,
 } from '@/heli/heli.schema';
 import { HeliService } from '@/heli/heli.service';
-import { HeliPackage } from '@/heli/entity/heli.entity';
 
 @Resolver()
 export class HeliResolver {
