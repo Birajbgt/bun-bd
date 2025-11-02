@@ -2,6 +2,8 @@ import { Field, InputType, ObjectType } from '@nestjs/graphql';
 import { IsNotEmpty, IsString, IsNumber, IsArray, IsDateString, IsOptional } from 'class-validator';
 import { CommonResponse } from '@/common/schemas/common.schema';
 import { HeliPackage } from '@/heli/entity/heli.entity';
+import { Column } from 'typeorm';
+import { HeliPackageBooking } from '@/heli/entity/heli-booking.entity';
 
 @InputType()
 export class CreateHeliPackageRequest {
@@ -44,10 +46,70 @@ export class GetHeliPackageByIdResponse extends CommonResponse {
     package?: HeliPackage;
 }
 
+
 @ObjectType()
 export class GetAllHeliPackageResponse extends CommonResponse {
     @Field(() => [HeliPackage])
     packages: HeliPackage[];
     @Field(() => Number)
     total: number;
+}
+
+
+@InputType()
+export class BookHeliPackageRequest {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    firstName: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    lastName: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    email: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    packageType?: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    destination: string;
+
+    @Field(() => String)
+    @IsArray()
+    @IsDateString({}, { each: true })
+    date: string;
+
+    @Field()
+    @IsString()
+    currency: string;
+
+    @Field(() => Number)
+    @IsNumber()
+    price: number;
+
+    @Field(() => Number)
+    @IsNumber()
+    numberOfPerson: number;
+}
+
+@ObjectType()
+export class GetAllBookedHeliResponse extends CommonResponse {
+    @Field(() => [HeliPackageBooking])
+    booking: HeliPackageBooking[];
+    @Field(() => Number)
+    total: number;
+}
+@ObjectType()
+export class GetBookingHeliByIdResponse extends CommonResponse {
+    @Field(() => HeliPackageBooking, { nullable: true })
+    package?: HeliPackageBooking;
 }

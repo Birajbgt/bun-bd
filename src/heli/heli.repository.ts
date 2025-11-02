@@ -3,8 +3,9 @@ import { DataSource } from 'typeorm';
 import { EmailUtil } from '@/common/utils/email.util';
 import { AdminEntity } from '@/admin/admin.entity';
 import { AdminRole } from '@/common/enum/admin.enum';
-import { CreateHeliPackageRequest } from '@/heli/heli.schema';
+import { BookHeliPackageRequest, CreateHeliPackageRequest } from '@/heli/heli.schema';
 import { HeliPackage } from '@/heli/entity/heli.entity';
+import { HeliPackageBooking } from '@/heli/entity/heli-booking.entity';
 
 @Injectable()
 export class HeliRepository {
@@ -20,6 +21,7 @@ export class HeliRepository {
             title: input.title,
             description: input.description,
             currency: input.currency,
+            packageType: input.packageType,
             price: input.price,
             numberOfPerson: input.numberOfPerson,
             dates: input.dates,
@@ -33,13 +35,13 @@ export class HeliRepository {
         await this.emailUtil.sendEmail(superAdmin.email, 'contact', { heliPackage }, 'helicopter data');
         return heliPackage;
     }
-    async getById(id: string): Promise<HeliPackage | null> {
+    async getHeliPackageById(id: string): Promise<HeliPackage | null> {
         const repo = this.dataSource.getRepository(HeliPackage);
 
         return await repo.findOneBy({ id });
     }
 
-    async getAll(limit: number, offset: number): Promise<{ packages: HeliPackage[]; total: number }> {
+    async getAllHeliPackage(limit: number, offset: number): Promise<{ packages: HeliPackage[]; total: number }> {
         const repo = this.dataSource.getRepository(HeliPackage);
         const [packages, total] = await repo.findAndCount({
             skip: offset,
@@ -47,5 +49,44 @@ export class HeliRepository {
             order: { createdAt: 'DESC' },
         });
         return { packages, total };
+    }
+
+    async bookHeli(input: BookHeliPackageRequest): Promise<HeliPackageBooking> {
+        const repo = this.dataSource.getRepository(HeliPackageBooking);
+        const adminRepo = this.dataSource.getRepository(AdminEntity);
+
+        const heliPackage = repo.create({
+            firstName: input.firstName,
+            lastName: input.lastName,
+            email: input.email,
+            packageType: input.packageType,
+            destination: input.destination,
+            currency: input.currency,
+            price: input.price,
+            numberOfPerson: input.numberOfPerson,
+            date: input.date,
+        });
+
+        await repo.save(heliPackage);
+        const superAdmin = await adminRepo.findOne({ where: { role: AdminRole.SUPERADMIN } });
+        if (!superAdmin) {
+            throw new Error('Super admin not found');
+        }
+        await this.emailUtil.sendEmail(superAdmin.email, 'contact', { heliPackage }, 'helicopter data');
+        return heliPackage;
+    }
+    async getAllBookingHeli(limit: number, offset: number): Promise<{ booking: HeliPackageBooking[]; total: number }> {
+        const repo = this.dataSource.getRepository(HeliPackageBooking);
+        const [booking, total] = await repo.findAndCount({
+            skip: offset,
+            take: limit,
+            order: { createdAt: 'DESC' },
+        });
+        return { booking, total };
+    }
+    async getBookingHeliById(id: string): Promise<HeliPackageBooking | null> {
+        const repo = this.dataSource.getRepository(HeliPackageBooking);
+
+        return await repo.findOneBy({ id });
     }
 }

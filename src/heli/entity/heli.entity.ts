@@ -19,7 +19,7 @@ export class HeliPackage extends CommonEntity {
     description: string;
 
     @Field(() => String, { nullable: true })
-    @Column({ type: 'varchar', length: 100, nullable: true })
+    @Column({ type: 'varchar', length: 100, nullable: true ,name:'package_type'})
     @IsOptional()
     @IsString()
     packageType?: string;
@@ -40,7 +40,7 @@ export class HeliPackage extends CommonEntity {
     price: number;
 
     @Field(() => Number)
-    @Column({ type: 'int' })
+    @Column({ type: 'int',name:'number_of_person' })
     @IsNumber()
     numberOfPerson: number;
 }

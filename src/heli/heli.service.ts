@@ -1,8 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { CreateHeliPackageRequest } from '@/heli/heli.schema';
+import { BookHeliPackageRequest, CreateHeliPackageRequest } from '@/heli/heli.schema';
 import { HeliRepository } from '@/heli/heli.repository';
 import { Contact } from '@/contact/contact.entity';
 import { HeliPackage } from '@/heli/entity/heli.entity';
+import { HeliPackageBooking } from '@/heli/entity/heli-booking.entity';
 
 @Injectable()
 export class HeliService {
@@ -17,21 +18,47 @@ export class HeliService {
             throw error;
         }
     }
-    async getById(id: string): Promise<HeliPackage | null> {
+    async getHeliPackageById(id: string): Promise<HeliPackage | null> {
         try {
-            return await this.repo.getById(id);
+            return await this.repo.getHeliPackageById(id);
         } catch (error) {
             this.logger.error(error);
             throw error;
         }
     }
 
-    async getAll(limit: number, offset: number): Promise<{ packages: HeliPackage[]; total: number }> {
+    async getAllHeliPackage(limit: number, offset: number): Promise<{ packages: HeliPackage[]; total: number }> {
         try {
-            return await this.repo.getAll(limit, offset);
+            return await this.repo.getAllHeliPackage(limit, offset);
         } catch (error) {
             this.logger.error(error);
             throw error;
         }
     }
+    async bookHeli(input: BookHeliPackageRequest) {
+        try {
+            return await this.repo.bookHeli(input);
+        } catch (error) {
+            this.logger.error(error);
+            throw error;
+        }
+    }
+    async getAllBookedHeli(limit: number, offset: number): Promise<{ booking: HeliPackageBooking[]; total: number }> {
+        try {
+            return await this.repo.getAllBookingHeli(limit, offset);
+        } catch (error) {
+            this.logger.error(error);
+            throw error;
+        }
+    }
+
+    async getBookingHeliById(id: string): Promise<HeliPackageBooking | null> {
+        try {
+            return await this.repo.getBookingHeliById(id);
+        } catch (error) {
+            this.logger.error(error);
+            throw error;
+        }
+    }
+
 }

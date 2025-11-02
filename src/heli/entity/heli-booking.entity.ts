@@ -7,28 +7,40 @@ import { Column, Entity } from 'typeorm';
 @ObjectType()
 export class HeliPackageBooking extends CommonEntity {
     @Field(() => String)
-    @Column({ type: 'varchar', length: 255 })
+    @Column({ type: 'varchar', length: 255, name:'first_name'})
     @IsNotEmpty()
     @IsString()
-    title: string;
+    firstName: string;
+
+    @Field(() => String)
+    @Column({ type: 'varchar', length: 255, name:'last_name'})
+    @IsNotEmpty()
+    @IsString()
+    lastName: string;
 
     @Field(() => String)
     @Column({ type: 'text' })
     @IsNotEmpty()
     @IsString()
-    description: string;
+    email: string;
 
     @Field(() => String, { nullable: true })
-    @Column({ type: 'varchar', length: 100, nullable: true })
+    @Column({ type: 'varchar', length: 100, nullable: true, name:'package_type' })
     @IsOptional()
     @IsString()
     packageType?: string;
 
-    @Field(() => [String])
-    @Column({ type: 'text', array: true })
+    @Field(() => String)
+    @Column({ type: 'varchar', name:'destination' })
+    @IsOptional()
+    @IsString()
+    destination: string;
+
+    @Field(() => String)
+    @Column({ type: 'text' })
     @IsArray()
     @IsDateString({}, { each: true })
-    dates: string[];
+    date: string;
 
     @Field(() => String)
     @Column('varchar', { name: 'currency' })
@@ -40,7 +52,7 @@ export class HeliPackageBooking extends CommonEntity {
     price: number;
 
     @Field(() => Number)
-    @Column({ type: 'int' })
+    @Column({ type: 'int', name:'number_of_person'})
     @IsNumber()
     numberOfPerson: number;
 }

@@ -453,6 +453,18 @@ type BlogOutput {
   success: Boolean!
 }
 
+input BookHeliPackageRequest {
+  currency: String!
+  date: String!
+  destination: String!
+  email: String!
+  firstName: String!
+  lastName: String!
+  numberOfPerson: Float!
+  packageType: String
+  price: Float!
+}
+
 input BulkEmailByRoleInput {
   body: String!
   receiverRole: [UserRole!]!
@@ -972,6 +984,14 @@ type GetAllAgentsResponse {
   total: Float!
 }
 
+type GetAllBookedHeliResponse {
+  booking: [HeliPackageBooking!]!
+  errorCode: String
+  message: String!
+  success: Boolean!
+  total: Float!
+}
+
 type GetAllCommissionsResponse {
   commissions: [CommissionUpdate!]!
   errorCode: String
@@ -1024,6 +1044,13 @@ input GetBlogsInput {
   limit: Float!
   offset: Float!
   publish: Boolean
+}
+
+type GetBookingHeliByIdResponse {
+  errorCode: String
+  message: String!
+  package: HeliPackageBooking
+  success: Boolean!
 }
 
 type GetCommissionByIdResponse {
@@ -1162,6 +1189,20 @@ type HeliPackage {
   title: String!
 }
 
+type HeliPackageBooking {
+  createdAt: Float!
+  currency: String!
+  date: String!
+  destination: String!
+  email: String!
+  firstName: String!
+  id: ID!
+  lastName: String!
+  numberOfPerson: Float!
+  packageType: String
+  price: Float!
+}
+
 input InitiateConnectIpsPaymentInput {
   amount: Float!
   contextId: String!
@@ -1250,6 +1291,7 @@ type Mutation {
   blockAgency(input: BlockAgencyInput!): BlockAgencyResponse!
   blockAgent(input: BlockAgentInput!): BlockAgentResponse!
   blockUser(input: BlockUserInput!): BlockUserResponse!
+  bookHeli(input: BookHeliPackageRequest!): CommonResponse!
   changePassword(input: ChangePasswordRequest!): ChangePasswordResponse!
   clearAllNotifications: CommonResponse!
   createAgency(input: CreateAgencyRequest!): CreateAgencyResponse!
@@ -1485,24 +1527,28 @@ type Query {
   getAllAgencies(limit: Float!, offset: Float!): GetAllAgenciesResponse!
   getAllAgents(limit: Float!, offset: Float!): GetAllAgentsResponse!
   getAllBlogs(input: GetBlogsInput!): BlogListOutput!
+  getAllBookedHeli(limit: Float, offset: Float): GetAllBookedHeliResponse!
   getAllCommissions(limit: Float, offset: Float): GetAllCommissionsResponse!
-  getAllContact(limit: Float, offset: Float): GetAllHeliPackageResponse!
+  getAllContact(limit: Float, offset: Float): GetAllContactResponse!
   getAllDiscounts(limit: Float, offset: Float): GetAllDiscountsResponse!
   getAllEmailCategories: EmailCategoriesResponse!
   getAllEmailTemplates: [EmailTemplateEntity!]!
   getAllGroupsQuery(limit: Int, offset: Int): GroupQueryListQueryOutput!
+  getAllHeliPackage(limit: Float, offset: Float): GetAllHeliPackageResponse!
   getAllSubAdmins(limit: Float!, offset: Float!): GetAllSubAdminsResponse!
   getAllTransactions(filters: TransactionFilterInput): TransactionResponse!
   getAllTripQuery(limit: Int, offset: Int): TripQueryListQueryOutput!
   getAllTrips(pagination: PaginationRequest!): TripListQueryOutput!
   getAllUsers(limit: Float!, offset: Float!): GetAllUsersResponse!
   getBlogById(id: String!): BlogOutput!
+  getBookingHeliById(id: String!): GetBookingHeliByIdResponse!
   getCommissionById(id: String!): GetCommissionByIdResponse!
-  getContactById(id: String!): GetHeliPackageByIdResponse!
+  getContactById(id: String!): GetContactByIdResponse!
   getDiscountById(id: String!): GetDiscountByIdResponse!
   getEmailCategoryById(id: String!): EmailCategoryResponseById!
   getEmailTemplateById(id: String!): EmailTemplateEntity
   getFaqs: GetFaqsResponse!
+  getHeliPackageById(id: String!): GetHeliPackageByIdResponse!
   getMyNotifications(pagination: PaginationRequest!): PaginatedNotificationResponse!
   getPNRDetailsByPnrId(input: Ticket!): AdminPnrResponseOutputById!
   getPnrRetrievalBody(input: Ticket!): JSON!
