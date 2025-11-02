@@ -31,7 +31,7 @@ export class SettlementRepository {
         const queryRunner = this.dataSource.createQueryRunner();
         await queryRunner.connect();
         await queryRunner.startTransaction();
-        const pnr = await this.pnrRepository.findOneById(input.pnrId);
+        const pnr = await this.pnrRepository.findOne({where:{ pnrNumber:input.pnrId}});
         if (!pnr) {
             throw new Error('PNR not found');
         }
