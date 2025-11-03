@@ -4,7 +4,7 @@ import { ENoticeTypes } from '@/common/enum/notice.enum';
 import { UserRole } from '@/common/enum/user.enum';
 
 @InputType()
-export class CreateNoticeRequest{
+export class CreateNoticeRequest {
     @Field(() => String)
     @IsNotEmpty()
     @IsString()
@@ -29,4 +29,12 @@ export class CreateNoticeRequest{
     @IsOptional()
     @IsArray()
     agencies?: string[];
+}
+
+@InputType()
+export class markAsReadNoticeRequest {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    id: string;
 }

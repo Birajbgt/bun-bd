@@ -1351,6 +1351,7 @@ type Mutation {
   login(input: LoginInput!): LoginResponse!
   loginWithGoogle(token: String!): GoogleLoginResponse!
   markAllAsRead: CommonResponse!
+  markAsReadNotice(input: markAsReadNoticeRequest!): CommonResponse!
   readNotification(id: String!): NotificationResponse!
   refreshToken(input: RefreshTokenInput!): LoginResponse!
   resetPassword(input: ValidateForgotPasswordRequest!): String!
@@ -2277,6 +2278,10 @@ input VerifyTwoFactorAuthInput {
 
 input getTermPrivacyRequest {
   assign: ConditionsEnum!
+}
+
+input markAsReadNoticeRequest {
+  id: String!
 }
 
 type segmentDetailsDTO {

@@ -1,8 +1,7 @@
 import { Field, ObjectType } from '@nestjs/graphql';
-import { IsNotEmpty, IsString, IsOptional, IsArray, IsDateString, IsNumber } from 'class-validator';
+import { IsNotEmpty, IsString, IsOptional, IsArray } from 'class-validator';
 import { CommonEntity } from '@/common/entities/common.entity';
 import { Column, Entity } from 'typeorm';
-import { AdminRole } from '@/common/enum/admin.enum';
 import { ENoticeTypes } from '@/common/enum/notice.enum';
 import { UserRole } from '@/common/enum/user.enum';
 
@@ -22,7 +21,7 @@ export class Notice extends CommonEntity {
     message: string;
 
     @Field(() => ENoticeTypes)
-    @Column({  type: 'enum', enum: ENoticeTypes,name:'type'})
+    @Column({ type: 'enum', enum: ENoticeTypes, name: 'type' })
     @IsNotEmpty()
     @IsString()
     type?: ENoticeTypes;
@@ -44,5 +43,4 @@ export class Notice extends CommonEntity {
     @IsOptional()
     @IsArray()
     readBy?: string[];
-
 }

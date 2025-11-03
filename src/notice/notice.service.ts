@@ -1,7 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { NoticeRepository } from '@/notice/notice.repository';
-import { CreateHeliPackageRequest } from '@/heli/heli.schema';
-import { CreateNoticeRequest } from '@/notice/notice.schema';
+import { CreateNoticeRequest, markAsReadNoticeRequest } from '@/notice/notice.schema';
 
 @Injectable()
 export class NoticeService {
@@ -11,6 +10,14 @@ export class NoticeService {
     async createNotice(input: CreateNoticeRequest) {
         try {
             return await this.repo.createNotice(input);
+        } catch (error) {
+            this.logger.error(error);
+            throw error;
+        }
+    }
+    async markAsReadNotice(input: markAsReadNoticeRequest, userDetails) {
+        try {
+            return await this.repo.markAsReadNotice(input, userDetails);
         } catch (error) {
             this.logger.error(error);
             throw error;
