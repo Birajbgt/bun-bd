@@ -454,7 +454,7 @@ type BlogOutput {
 }
 
 input BookHeliPackageRequest {
-  currency: String!
+  currency: String
   date: String!
   destination: String!
   email: String!
@@ -462,7 +462,7 @@ input BookHeliPackageRequest {
   lastName: String!
   numberOfPerson: Float!
   packageType: String
-  price: Float!
+  price: Float
 }
 
 input BulkEmailByRoleInput {
@@ -695,10 +695,19 @@ input CreateHeliPackageRequest {
   currency: String!
   dates: [String!]!
   description: String!
+  imageUrl: String!
   numberOfPerson: Float!
   packageType: String
   price: Float!
   title: String!
+}
+
+input CreateNoticeRequest {
+  agencies: [String!]
+  message: String!
+  title: String!
+  type: ENoticeTypes!
+  userRole: [UserRole!]
 }
 
 input CreateNotificationInput {
@@ -815,6 +824,13 @@ type DiscountsUpdate {
   code: String!
   discountPercentage: Float!
   id: String!
+}
+
+enum ENoticeTypes {
+  AGENTS_OF_AGENCY
+  ALL
+  ROLE
+  UNKNOWN
 }
 
 type EmailCategoriesResponse {
@@ -1183,6 +1199,7 @@ type HeliPackage {
   dates: [String!]!
   description: String!
   id: ID!
+  imageUrl: String
   numberOfPerson: Float!
   packageType: String
   price: Float!
@@ -1191,7 +1208,7 @@ type HeliPackage {
 
 type HeliPackageBooking {
   createdAt: Float!
-  currency: String!
+  currency: String
   date: String!
   destination: String!
   email: String!
@@ -1200,7 +1217,7 @@ type HeliPackageBooking {
   lastName: String!
   numberOfPerson: Float!
   packageType: String
-  price: Float!
+  price: Float
 }
 
 input InitiateConnectIpsPaymentInput {
@@ -1307,6 +1324,7 @@ type Mutation {
   createGroupQuery(input: GroupQueryInput!): GroupQueryOutput!
   createGuest(input: GuestUser!): LoginResponse!
   createHeliPackage(input: CreateHeliPackageRequest!): CommonResponse!
+  createNotice(input: CreateNoticeRequest!): CommonResponse!
   createSettlementTicket(input: CreateSettlementTicketInput!): SettlementTicketResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
   createSupportTicket(input: CreateSupportTicketInput!): SupportTicketResponse!
