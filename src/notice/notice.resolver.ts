@@ -1,9 +1,10 @@
-import { Args, Context, Mutation, Resolver } from '@nestjs/graphql';
+import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { NoticeService } from '@/notice/notice.service';
-import { CommonResponse } from '@/common/schemas/common.schema';
+import { CommonResponse, PaginationRequest } from '@/common/schemas/common.schema';
 import { CreateNoticeRequest, markAsReadNoticeRequest } from '@/notice/notice.schema';
 import { UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
+import GraphQLJSON from 'graphql-type-json';
 
 @Resolver()
 export class NoticeResolver {
@@ -39,5 +40,13 @@ export class NoticeResolver {
             success: true,
             message: 'Notice sent successfully.',
         };
+    }
+
+    @Query(() => GraphQLJSON)
+    @UseGuards(JwtAuthGuard)
+    async getAllNotice(@Args('pagination') pagination: PaginationRequest, @Context() context: { req: any }) {
+        const { req } = context;
+        const user = req.user;
+        return await this.noticeService.getAllNotice(pagination.limit, pagination.offset, user);
     }
 }
