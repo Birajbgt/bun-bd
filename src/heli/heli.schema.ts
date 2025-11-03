@@ -92,12 +92,14 @@ export class BookHeliPackageRequest {
     @IsDateString({}, { each: true })
     date: string;
 
-    @Field()
+    @Field(()=>String, {nullable:true})
     @IsString()
+    @IsOptional()
     currency: string;
 
-    @Field(() => Number)
+    @Field(() => Number,{nullable:true})
     @IsNumber()
+    @IsOptional()
     price: number;
 
     @Field(() => Number)

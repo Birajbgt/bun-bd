@@ -42,12 +42,12 @@ export class HeliPackageBooking extends CommonEntity {
     @IsDateString({}, { each: true })
     date: string;
 
-    @Field(() => String)
-    @Column('varchar', { name: 'currency' })
+    @Field(() => String,{ nullable : true})
+    @Column('varchar', { name: 'currency' ,nullable:true })
     currency: string;
 
-    @Field(() => Number)
-    @Column({ type: 'decimal' })
+    @Field(() => Number, { nullable: true })
+    @Column({ type: 'decimal' , nullable: true })
     @IsNumber()
     price: number;
 
