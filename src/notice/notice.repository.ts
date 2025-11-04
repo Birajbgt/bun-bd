@@ -4,6 +4,11 @@ import { Notice } from '@/notice/notice.entity';
 import { CreateNoticeRequest, markAsReadNoticeRequest } from '@/notice/notice.schema';
 import { AdminEntity } from '@/admin/admin.entity';
 import { AdminRole } from '@/common/enum/admin.enum';
+import { ENoticeTypes } from '@/common/enum/notice.enum';
+import { UserRole } from '@/common/enum/user.enum';
+import { UserEntity } from '@/user/user.entity';
+import { AgentEntity } from '@/agent/agent.entity';
+import { AgencyEntity } from '@/agency/agency.entity';
 
 @Injectable()
 export class NoticeRepository {
@@ -66,12 +71,99 @@ export class NoticeRepository {
             throw new Error('Notice not found');
         }
         if (admin.role === AdminRole.SUBADMIN) {
+            return this.getAllNotice(userDetails, limit, offset);
         }
         const [data, total] = await repo.findAndCount({
             skip: offset,
             take: limit,
             order: { createdAt: 'DESC' },
         });
-        return { data, total };
+        return { data, count: total };
+    }
+    async getAllNotice(userDetails: any, limit?: number, offset?: number) {
+        try {
+            const noticeRepo = this.dataSource.getRepository(Notice);
+            const userRepo = this.dataSource.getRepository(UserEntity);
+            const agentRepo = this.dataSource.getRepository(AgentEntity);
+            const agencyRepo = this.dataSource.getRepository(AgencyEntity);
+            const adminRepo = this.dataSource.getRepository(AdminEntity);
+
+            let user;
+            if (userDetails.role === UserRole.USER) {
+                user = await userRepo.findOne({
+                    select: ['id', 'createdAt'],
+                    where: { id: userDetails.id },
+                });
+            } else if (userDetails.role === UserRole.AGENCY) {
+                user = await agencyRepo.findOne({
+                    select: ['id', 'createdAt'],
+                    where: { id: userDetails.id },
+                });
+            } else if (userDetails.role === UserRole.AGENT) {
+                user = await agentRepo.findOne({
+                    select: ['id', 'createdAt', 'agencyId'],
+                    where: { id: userDetails.id },
+                });
+            } else if (userDetails.role === UserRole.ADMIN) {
+                user = await adminRepo.findOne({
+                    select: ['id', 'createdAt'],
+                    where: { id: userDetails.id },
+                });
+            } else {
+                user = { id: userDetails.id, createdAt: null };
+            }
+
+            const whereConditions: any[] = [
+                { type: ENoticeTypes.ALL },
+                { type: ENoticeTypes.ROLE, audience: userDetails.role },
+            ];
+
+            if (userDetails.role === UserRole.AGENCY) {
+                whereConditions.push({ type: ENoticeTypes.AGENTS_OF_AGENCY, agency: user.id });
+            }
+
+            const qb = noticeRepo
+                .createQueryBuilder('notice')
+                .where(
+                    `(${whereConditions
+                        .map(
+                            (_, idx) =>
+                                `notice.type = :type${idx} ${
+                                    whereConditions[idx].audience ? 'AND notice.audience = :audience' : ''
+                                } ${whereConditions[idx].agency ? 'AND notice.agency = :agency' : ''}`
+                        )
+                        .join(' OR ')})`
+                )
+                .orderBy('notice.createdAt', 'DESC')
+                .skip(offset)
+                .take(limit);
+
+            whereConditions.forEach((cond, idx) => {
+                qb.setParameter(`type${idx}`, cond.type);
+                if (cond.audience) qb.setParameter('audience', cond.audience);
+                if (cond.agency) qb.setParameter('agency', cond.agency);
+            });
+
+            if (userDetails.role !== UserRole.ADMIN && user?.createdAt) {
+                qb.andWhere('notice.createdAt >= :createdAt', { createdAt: user.createdAt });
+            }
+
+            const [notices, count] = await qb.getManyAndCount();
+
+            const sanitizedNotices = notices.map((n) => {
+                const readStatus = n.readBy?.includes(user.id) || false;
+                const { readBy, ...rest } = n;
+                return { readStatus, ...rest };
+            });
+
+            return { data: sanitizedNotices, count };
+        } catch (error) {
+            console.error('Notices error:', error);
+            return {
+                success: false,
+                message: 'Error retrieving notices',
+                data: null,
+            };
+        }
     }
 }

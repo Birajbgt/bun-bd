@@ -33,12 +33,15 @@ export class NoticeService {
                     success: true,
                     message: 'Notice retrieved successfully',
                     items: result.data,
-                    total: result.total,
+                    total: result.count,
                 };
             }
+            const result = await this.repo.getAllNotice(limit, offset, user);
             return {
-                success: false,
+                success: true,
                 message: 'Notice retrieved successfully',
+                items: result.data,
+                total: result.count,
             };
         } catch (error) {
             return {
