@@ -24,7 +24,6 @@ export class NoticeService {
             throw error;
         }
     }
-
     async getAllNotice(limit: number, offset: number, user) {
         try {
             if (user.role === UserRole.ADMIN) {

@@ -71,7 +71,7 @@ export class NoticeRepository {
             throw new Error('Notice not found');
         }
         if (admin.role === AdminRole.SUBADMIN) {
-            return this.getAllNotice(userDetails, limit, offset);
+            return this.getAllNotice(limit, offset, userDetails);
         }
         const [data, total] = await repo.findAndCount({
             skip: offset,
@@ -80,7 +80,7 @@ export class NoticeRepository {
         });
         return { data, count: total };
     }
-    async getAllNotice(userDetails: any, limit?: number, offset?: number) {
+    async getAllNotice(limit?: number, offset?: number, userDetails?: any) {
         try {
             const noticeRepo = this.dataSource.getRepository(Notice);
             const userRepo = this.dataSource.getRepository(UserEntity);
@@ -118,8 +118,18 @@ export class NoticeRepository {
                 { type: ENoticeTypes.ROLE, audience: userDetails.role },
             ];
 
-            if (userDetails.role === UserRole.AGENCY) {
-                whereConditions.push({ type: ENoticeTypes.AGENTS_OF_AGENCY, agency: user.id });
+            if (userDetails.role === UserRole.AGENT) {
+                user = await agentRepo.findOne({
+                    select: ['id', 'createdAt', 'agencyId'],
+                    where: { id: userDetails.id },
+                });
+
+                if (user?.agencyId) {
+                    whereConditions.push({
+                        type: ENoticeTypes.AGENTS_OF_AGENCY,
+                        agency: user.agencyId,
+                    });
+                }
             }
 
             const qb = noticeRepo
@@ -127,13 +137,14 @@ export class NoticeRepository {
                 .where(
                     `(${whereConditions
                         .map(
-                            (_, idx) =>
+                            (cond, idx) =>
                                 `notice.type = :type${idx} ${
-                                    whereConditions[idx].audience ? 'AND notice.audience = :audience' : ''
-                                } ${whereConditions[idx].agency ? 'AND notice.agency = :agency' : ''}`
+                                    cond.audience ? 'AND :audience = ANY(notice.audience)' : ''
+                                } ${cond.agency ? 'AND :agency = ANY(notice.agencies)' : ''}`
                         )
                         .join(' OR ')})`
                 )
+
                 .orderBy('notice.createdAt', 'DESC')
                 .skip(offset)
                 .take(limit);
