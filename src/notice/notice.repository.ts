@@ -161,11 +161,16 @@ export class NoticeRepository {
 
             const [notices, count] = await qb.getManyAndCount();
 
-            const sanitizedNotices = notices.map((n) => {
-                const readStatus = n.readBy?.includes(user.id) || false;
-                const { readBy, ...rest } = n;
-                return { readStatus, ...rest };
+            const sanitizedNotices = notices.map((notice) => {
+                const readIdentifier = `${userDetails.role} ${userDetails.id}`;
+
+                return {
+                    ...notice,
+                    readStatus: notice.readBy?.includes(readIdentifier) || false,
+                    readBy: undefined,
+                };
             });
+
 
             return { data: sanitizedNotices, count };
         } catch (error) {
