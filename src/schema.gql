@@ -702,6 +702,14 @@ input CreateHeliPackageRequest {
   title: String!
 }
 
+input CreateNoticeRequest {
+  agencies: [String!]
+  message: String!
+  title: String!
+  type: ENoticeTypes!
+  userRole: [UserRole!]
+}
+
 input CreateNotificationInput {
   body: String!
   title: String!
@@ -816,6 +824,13 @@ type DiscountsUpdate {
   code: String!
   discountPercentage: Float!
   id: String!
+}
+
+enum ENoticeTypes {
+  AGENTS_OF_AGENCY
+  ALL
+  ROLE
+  UNKNOWN
 }
 
 type EmailCategoriesResponse {
@@ -1309,6 +1324,7 @@ type Mutation {
   createGroupQuery(input: GroupQueryInput!): GroupQueryOutput!
   createGuest(input: GuestUser!): LoginResponse!
   createHeliPackage(input: CreateHeliPackageRequest!): CommonResponse!
+  createNotice(input: CreateNoticeRequest!): CommonResponse!
   createSettlementTicket(input: CreateSettlementTicketInput!): SettlementTicketResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
   createSupportTicket(input: CreateSupportTicketInput!): SupportTicketResponse!
@@ -1335,6 +1351,7 @@ type Mutation {
   login(input: LoginInput!): LoginResponse!
   loginWithGoogle(token: String!): GoogleLoginResponse!
   markAllAsRead: CommonResponse!
+  markAsReadNotice(input: markAsReadNoticeRequest!): CommonResponse!
   readNotification(id: String!): NotificationResponse!
   refreshToken(input: RefreshTokenInput!): LoginResponse!
   resetPassword(input: ValidateForgotPasswordRequest!): String!
@@ -1537,6 +1554,7 @@ type Query {
   getAllEmailTemplates: [EmailTemplateEntity!]!
   getAllGroupsQuery(limit: Int, offset: Int): GroupQueryListQueryOutput!
   getAllHeliPackage(limit: Float, offset: Float): GetAllHeliPackageResponse!
+  getAllNotice(pagination: PaginationRequest!): JSON!
   getAllSubAdmins(limit: Float!, offset: Float!): GetAllSubAdminsResponse!
   getAllTransactions(filters: TransactionFilterInput): TransactionResponse!
   getAllTripQuery(limit: Int, offset: Int): TripQueryListQueryOutput!
@@ -2261,6 +2279,10 @@ input VerifyTwoFactorAuthInput {
 
 input getTermPrivacyRequest {
   assign: ConditionsEnum!
+}
+
+input markAsReadNoticeRequest {
+  id: String!
 }
 
 type segmentDetailsDTO {
