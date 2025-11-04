@@ -45,6 +45,26 @@ export class TripEntity extends CommonEntity {
     @Field(() => [ItineraryItem])
     itinerary: ItineraryItem[];
 
+    @Column('jsonb', { default: [], nullable: true })
+    @Field(() => [String])
+    activity: string[];
+
+    @Column('jsonb', { default: [], nullable: true })
+    @Field(() => [String])
+    include: string[];
+
+    @Column('jsonb', { default: [], name: 'not_include', nullable: true })
+    @Field(() => [String])
+    notInclude: string[];
+
+    @Column('jsonb', { default: [], nullable: true })
+    @Field(() => [String])
+    safety: string[];
+
+    @Column({ name: 'meeting_point', nullable: true })
+    @Field(() => String)
+    meetingPoint: string;
+
     @Column({ name: 'images' })
     @Field(() => String)
     images: string;

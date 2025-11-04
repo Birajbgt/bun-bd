@@ -81,6 +81,31 @@ export class TripInput {
     @IsArray()
     itinerary: ItineraryItemInput[];
 
+    @Field(() => [String])
+    @IsArray()
+    @IsOptional()
+    activity?: string[];
+
+    @Field(() => [String])
+    @IsArray()
+    @IsOptional()
+    include?: string[];
+
+    @Field(() => [String])
+    @IsArray()
+    @IsOptional()
+    notInclude?: string[];
+
+    @Field(() => [String])
+    @IsArray()
+    @IsOptional()
+    safety?: string[];
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    meetingPoint: string;
+
     @Field(() => String)
     @IsString()
     images: string;
@@ -140,6 +165,31 @@ export class UpdateTripInput {
     @Field(() => [ItineraryItemInput])
     @IsArray()
     itinerary: ItineraryItemInput[];
+
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    activity?: string[];
+
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    include?: string[];
+
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    notInclude?: string[];
+
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    safety?: string[];
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    meetingPoint?: string;
 
     @Field(() => String)
     @IsString()

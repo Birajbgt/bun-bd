@@ -1869,6 +1869,7 @@ enum TravelClass {
 }
 
 type TripEntity {
+  activity: [String!]!
   createdAt: Float!
   currency: String!
   description: String!
@@ -1878,13 +1879,18 @@ type TripEntity {
   freeCancellation: Boolean
   id: ID!
   images: String!
+  include: [String!]!
   itinerary: [ItineraryItem!]!
+  meetingPoint: String!
+  notInclude: [String!]!
   payLater: Boolean
   price: Float!
+  safety: [String!]!
   title: String!
 }
 
 input TripInput {
+  activity: [String!]!
   currency: String!
   description: String!
   destinationCity: String!
@@ -1892,9 +1898,13 @@ input TripInput {
   facilities: [FacilitiesItemInput!]!
   freeCancellation: Boolean
   images: String!
+  include: [String!]!
   itinerary: [ItineraryItemInput!]!
+  meetingPoint: String!
+  notInclude: [String!]!
   payLater: Boolean
   price: Float!
+  safety: [String!]!
   title: String!
 }
 
@@ -2140,6 +2150,7 @@ input UpdateSupportTicketStatusInput {
 }
 
 input UpdateTripInput {
+  activity: [String!]
   currency: String!
   description: String!
   destinationCity: String!
@@ -2148,9 +2159,13 @@ input UpdateTripInput {
   freeCancellation: Boolean
   id: String!
   images: String!
+  include: [String!]
   itinerary: [ItineraryItemInput!]!
+  meetingPoint: String
+  notInclude: [String!]
   payLater: Boolean
   price: Float!
+  safety: [String!]
   title: String!
 }
 
