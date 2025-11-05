@@ -202,8 +202,12 @@ export class AgentRepository {
     }
 
     async blockAgent(id: string, blockExpireTimestamp: number): Promise<void> {
+        const agentRepo = this.dataSource.getRepository(AgentEntity);
+        const agent = await agentRepo.findOne({ where: { id } });
+        if (!agent) {
+            throw new Error(`Agent with id ${id} not found.`);
+        }
         try {
-            const agentRepo = this.dataSource.getRepository(AgentEntity);
             await agentRepo.update(id, { isBlocked: true, blockExpireTimestamp });
         } catch (error) {
             this.logger.error(`Error blocking agent ${id}:`, error);

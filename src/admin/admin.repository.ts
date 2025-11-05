@@ -304,8 +304,12 @@ export class AdminRepository {
     }
 
     async blockAdmin(id: string, blockExpireTimestamp: number): Promise<void> {
+        const adminRepo = this.dataSource.getRepository(AdminEntity);
+        const admin = await adminRepo.findOne({ where: { id } });
+        if (!admin) {
+            throw new Error(`Admin with id ${id} not found.`);
+        }
         try {
-            const adminRepo = this.dataSource.getRepository(AdminEntity);
             await adminRepo.update(id, { isBlocked: true, blockExpireTimestamp });
         } catch (error) {
             this.logger.error(`Error blocking admin ${id}:`, error);

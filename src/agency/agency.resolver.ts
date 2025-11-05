@@ -17,13 +17,18 @@ import {
 import { InternalServerErrorException, Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { AdminRole } from '@/common/enum/admin.enum';
+import { UserRole } from '@/common/enum/user.enum';
+import { AdminService } from '@/admin/admin.service';
 
 @Resolver()
 @UseGuards(JwtAuthGuard)
 export class AgencyResolver {
     private readonly logger = new Logger(AgencyResolver.name);
 
-    constructor(private readonly service: AgencyService) {}
+    constructor(
+        private readonly service: AgencyService,
+        private readonly adminService: AdminService
+    ) {}
 
     @Mutation(() => CreateAgencyResponse)
     async createAgency(@Args('input') input: CreateAgencyRequest): Promise<CreateAgencyResponse> {
@@ -157,9 +162,17 @@ export class AgencyResolver {
     async blockAgency(@Args('input') input: BlockAgencyInput, @Context() context: any): Promise<BlockAgencyResponse> {
         const { req } = context;
         const adminRole = req.user?.role;
+        const userId = req.user?.id;
 
-        if (adminRole !== AdminRole.SUPERADMIN) {
-            throw new UnauthorizedException('Only super admin can block agencies.');
+        if (!userId) {
+            throw new UnauthorizedException('User not authenticated.');
+        }
+        if (adminRole !== UserRole.ADMIN) {
+            throw new UnauthorizedException('Only super admin can block other admins.');
+        }
+        const isSuperAdmin = await this.adminService.checkSuperadmin(userId);
+        if (!isSuperAdmin) {
+            throw new UnauthorizedException('Only super admin can block other admins.');
         }
 
         try {
@@ -181,11 +194,18 @@ export class AgencyResolver {
     ): Promise<UnblockAgencyResponse> {
         const { req } = context;
         const adminRole = req.user?.role;
+        const userId = req.user?.id;
 
-        if (adminRole !== AdminRole.SUPERADMIN) {
-            throw new UnauthorizedException('Only super admin can unblock agencies.');
+        if (!userId) {
+            throw new UnauthorizedException('User not authenticated.');
         }
-
+        if (adminRole !== UserRole.ADMIN) {
+            throw new UnauthorizedException('Only super admin can block other admins.');
+        }
+        const isSuperAdmin = await this.adminService.checkSuperadmin(userId);
+        if (!isSuperAdmin) {
+            throw new UnauthorizedException('Only super admin can block other admins.');
+        }
         try {
             await this.service.unblockAgency(input.id);
             return {

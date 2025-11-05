@@ -196,8 +196,13 @@ export class UserRepository {
     }
 
     async blockUser(id: string, blockExpireTimestamp: number): Promise<void> {
+        const userRepo = this.dataSource.getRepository(UserEntity);
+
+        const user = await userRepo.findOne({ where: { id } });
+        if (!user) {
+            throw Error(`User with id ${id} not found.`);
+        }
         try {
-            const userRepo = this.dataSource.getRepository(UserEntity);
             await userRepo.update(id, { isBlocked: true, blockExpireTimestamp });
         } catch (error) {
             this.logger.error(`Error blocking user ${id}:`, error);
