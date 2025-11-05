@@ -62,7 +62,7 @@ export class TripEntity extends CommonEntity {
     safety: string[];
 
     @Column({ name: 'meeting_point', nullable: true })
-    @Field(() => String)
+    @Field(() => String, { nullable: true })
     meetingPoint: string;
 
     @Column({ name: 'images' })

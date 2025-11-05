@@ -1882,7 +1882,7 @@ type TripEntity {
   images: String!
   include: [String!]!
   itinerary: [ItineraryItem!]!
-  meetingPoint: String!
+  meetingPoint: String
   notInclude: [String!]!
   payLater: Boolean
   price: Float!

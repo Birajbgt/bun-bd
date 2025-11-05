@@ -23,7 +23,12 @@ export class TripRepository {
                     destinationCountry: input.destinationCountry,
                     facilities: input.facilities || [],
                     itinerary: input.itinerary || [],
+                    activity: input.activity || [],
+                    include: input.include || [],
+                    notInclude: input.notInclude || [],
+                    safety: input.safety || [],
                     images: input.images,
+                    meetingPoint: input.meetingPoint,
                 })
             );
         } catch (error) {
@@ -31,7 +36,6 @@ export class TripRepository {
             throw error;
         }
     }
-
     async findAll(limit: number = 0, offset: number = 10): Promise<{ data: TripEntity[]; total: number }> {
         try {
             const tripRepo = this.dataSource.getRepository(TripEntity);
