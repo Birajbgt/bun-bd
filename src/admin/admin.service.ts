@@ -177,4 +177,7 @@ export class AdminService {
             throw new InternalServerErrorException('Failed to unblock admin');
         }
     }
+    async checkSuperadmin(id: string): Promise<boolean> {
+        return this.repo.checkSuperAdmin(id);
+    }
 }

@@ -18,6 +18,7 @@ import { InternalServerErrorException, Logger, UnauthorizedException, UseGuards 
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { CommonResponse } from '@/common/schemas/common.schema';
 import { AdminRole } from '@/common/enum/admin.enum';
+import { UserRole } from '@/common/enum/user.enum';
 
 @Resolver(() => AdminEntity)
 @UseGuards(JwtAuthGuard)
@@ -151,10 +152,19 @@ export class AdminResolver {
     async blockAdmin(@Args('input') input: BlockAdminInput, @Context() context: any): Promise<BlockAdminResponse> {
         const { req } = context;
         const adminRole = req.user?.role;
+        const userId = req.user?.id;
 
-        if (adminRole !== AdminRole.SUPERADMIN) {
+        if (!userId) {
+            throw new UnauthorizedException('User not authenticated.');
+        }
+        if (adminRole !== UserRole.ADMIN) {
             throw new UnauthorizedException('Only super admin can block other admins.');
         }
+        const isSuperAdmin = await this.service.checkSuperadmin(userId);
+        if (!isSuperAdmin) {
+            throw new UnauthorizedException('Only super admin can block other admins.');
+        }
+
 
         try {
             await this.service.blockAdmin(input.id, input.blockExpireTimestamp);

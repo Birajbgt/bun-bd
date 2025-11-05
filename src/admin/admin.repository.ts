@@ -322,4 +322,17 @@ export class AdminRepository {
             throw error;
         }
     }
+    async checkSuperAdmin(id: string): Promise<boolean> {
+        const adminRepo = this.dataSource.getRepository(AdminEntity);
+        const admin = await adminRepo.findOne({ where: { id } });
+        if (!admin) {
+            this.logger.warn(`Admin with ID ${id} not found`);
+            return false;
+        }
+        if (admin.role !== AdminRole.SUPERADMIN) {
+            return false;
+        }
+
+        return true;
+    }
 }
