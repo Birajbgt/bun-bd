@@ -137,6 +137,14 @@ export class AgentService {
             throw new InternalServerErrorException('Failed to block agent');
         }
     }
+    async blockAgentByAgency(id: string, blockExpireTimestamp: number, agencyId: string): Promise<void> {
+        try {
+            await this.repo.blockAgentByAgency(id, blockExpireTimestamp, agencyId);
+        } catch (error) {
+            this.logger.error(`Error blocking agent ${id}:`, error);
+            throw new InternalServerErrorException('Failed to block agent');
+        }
+    }
 
     async unblockAgent(id: string): Promise<void> {
         try {

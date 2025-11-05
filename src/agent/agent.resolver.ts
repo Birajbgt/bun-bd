@@ -18,18 +18,20 @@ import {
     BlockAgentResponse,
     UnblockAgentResponse,
 } from '@/agent/agent.schema';
-import { AgentEntity } from '@/agent/agent.entity';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
-import { AgencyEntity } from '@/agency/agency.entity';
 import { AdminRole } from '@/common/enum/admin.enum';
 import { UserRole } from '@/common/enum/user.enum';
+import { AdminService } from '@/admin/admin.service';
 
 @Resolver()
 @UseGuards(JwtAuthGuard)
 export class AgentResolver {
     private readonly logger = new Logger(AgentResolver.name);
 
-    constructor(private readonly service: AgentService) {}
+    constructor(
+        private readonly service: AgentService,
+        private readonly adminService: AdminService
+    ) {}
 
     @Mutation(() => CreateAgentResponse)
     async createAgent(
@@ -43,7 +45,7 @@ export class AgentResolver {
             throw new InternalServerErrorException('User role not found in request');
         }
 
-        if (role !== 'AGENCY' && role !== 'SUPER_ADMIN') {
+        if (role !== 'AGENCY') {
             throw new ForbiddenException(`Role "${role}" is not allowed to create agents`);
         }
         const agencyId = req.user?.id;
@@ -73,7 +75,7 @@ export class AgentResolver {
         }
         try {
             const res = await this.service.getAllAgents(limit, offset, req.user);
-            this.logger.log('Retrieving all agents...',res);
+            this.logger.log('Retrieving all agents...', res);
             return {
                 success: true,
                 message: 'Agencies fetched successfully',
@@ -147,22 +149,28 @@ export class AgentResolver {
     @Mutation(() => BlockAgentResponse)
     async blockAgent(@Args('input') input: BlockAgentInput, @Context() context: any): Promise<BlockAgentResponse> {
         const { req } = context;
-        const adminRole = req.user?.role;
+        const userId = req.user?.id;
+        const userRole = req.user?.role;
 
-        if (adminRole !== AdminRole.SUPERADMIN) {
-            throw new UnauthorizedException('Only super admin can block agents.');
+        if (!userId) {
+            throw new UnauthorizedException('User not authenticated.');
         }
 
-        try {
-            await this.service.blockAgent(input.id, input.blockExpireTimestamp);
+        if (userRole === UserRole.ADMIN) {
+            const isSuperAdmin = await this.adminService.checkSuperadmin(userId);
+            if (isSuperAdmin) {
+                await this.service.blockAgent(input.id, input.blockExpireTimestamp);
+                return { success: true, message: 'Agent blocked successfully' };
+            }
+        }
+        if (userRole === UserRole.ADMIN) {
+            await this.service.blockAgentByAgency(input.id, input.blockExpireTimestamp, userId);
             return {
                 success: true,
                 message: 'Agent blocked successfully',
             };
-        } catch (error) {
-            this.logger.error('Error blocking agent:', error);
-            throw new InternalServerErrorException('Could not block agent');
         }
+        throw new UnauthorizedException('You do not have permission to block this agent.');
     }
 
     @Mutation(() => UnblockAgentResponse)
