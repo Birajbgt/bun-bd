@@ -1370,6 +1370,7 @@ type Mutation {
   updateAgentProfile(input: UpdateAgentProfileInput!): GetAgentByIdResponse!
   updateBlogs(input: UpdateBlog!): BlogOutput!
   updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
+  updateHeliPackage(input: UpdateHeliPackageRequest!): CommonResponse!
   updateSettlementTicketStatus(input: UpdateSettlementTicketStatusInput!): SettlementTicketResponse!
   updateSupportTicketStatus(input: UpdateSupportTicketStatusInput!): SupportTicketResponse!
   updateTemplate(input: UpdateEmailTemplateRequest!): EmailTemplateResponse!
@@ -2137,6 +2138,18 @@ input UpdateEmailTemplateRequest {
   body: String!
   id: String!
   subject: String!
+}
+
+input UpdateHeliPackageRequest {
+  currency: String
+  dates: [String!]
+  description: String
+  id: String!
+  imageUrl: String
+  numberOfPerson: Float
+  packageType: String
+  price: Float
+  title: String
 }
 
 input UpdateSettlementTicketStatusInput {

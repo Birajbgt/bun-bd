@@ -8,6 +8,7 @@ import {
     GetAllHeliPackageResponse,
     GetBookingHeliByIdResponse,
     GetHeliPackageByIdResponse,
+    UpdateHeliPackageRequest,
 } from '@/heli/heli.schema';
 import { HeliService } from '@/heli/heli.service';
 
@@ -57,7 +58,6 @@ export class HeliResolver {
         };
     }
 
-
     @Query(() => GetAllBookedHeliResponse)
     async getAllBookedHeli(
         @Args('limit', { type: () => Number, nullable: true }) limit = 10,
@@ -79,6 +79,16 @@ export class HeliResolver {
             success: true,
             message: heliPackage ? 'Booking Heli Package fetched successfully' : 'Package not found',
             package: heliPackage ?? undefined,
+        };
+    }
+
+    @Mutation(() => CommonResponse)
+    async updateHeliPackage(@Args('input') input: UpdateHeliPackageRequest): Promise<CommonResponse> {
+        this.logger.log('Updating Heli Package');
+        await this.service.updateHeliPackage(input);
+        return {
+            success: true,
+            message: 'Heli Package updated successfully',
         };
     }
 }

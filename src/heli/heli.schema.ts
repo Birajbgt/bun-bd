@@ -2,7 +2,6 @@ import { Field, InputType, ObjectType } from '@nestjs/graphql';
 import { IsNotEmpty, IsString, IsNumber, IsArray, IsDateString, IsOptional } from 'class-validator';
 import { CommonResponse } from '@/common/schemas/common.schema';
 import { HeliPackage } from '@/heli/entity/heli.entity';
-import { Column } from 'typeorm';
 import { HeliPackageBooking } from '@/heli/entity/heli-booking.entity';
 
 @InputType()
@@ -49,8 +48,6 @@ export class GetHeliPackageByIdResponse extends CommonResponse {
     @Field(() => HeliPackage, { nullable: true })
     package?: HeliPackage;
 }
-
-
 @ObjectType()
 export class GetAllHeliPackageResponse extends CommonResponse {
     @Field(() => [HeliPackage])
@@ -58,7 +55,53 @@ export class GetAllHeliPackageResponse extends CommonResponse {
     @Field(() => Number)
     total: number;
 }
+@InputType()
+export class UpdateHeliPackageRequest {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    id: string;
 
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    title?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    description?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    packageType?: string;
+
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    @IsDateString({}, { each: true })
+    dates?: string[];
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    currency?: string;
+
+    @Field(() => Number, { nullable: true })
+    @IsOptional()
+    @IsNumber()
+    price?: number;
+
+    @Field(() => Number, { nullable: true })
+    @IsOptional()
+    @IsNumber()
+    numberOfPerson?: number;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    imageUrl?: string;
+}
 
 @InputType()
 export class BookHeliPackageRequest {
@@ -92,12 +135,12 @@ export class BookHeliPackageRequest {
     @IsDateString({}, { each: true })
     date: string;
 
-    @Field(()=>String, {nullable:true})
+    @Field(() => String, { nullable: true })
     @IsString()
     @IsOptional()
     currency: string;
 
-    @Field(() => Number,{nullable:true})
+    @Field(() => Number, { nullable: true })
     @IsNumber()
     @IsOptional()
     price: number;

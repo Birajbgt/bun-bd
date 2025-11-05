@@ -1,7 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { BookHeliPackageRequest, CreateHeliPackageRequest } from '@/heli/heli.schema';
+import { BookHeliPackageRequest, CreateHeliPackageRequest, UpdateHeliPackageRequest } from '@/heli/heli.schema';
 import { HeliRepository } from '@/heli/heli.repository';
-import { Contact } from '@/contact/contact.entity';
 import { HeliPackage } from '@/heli/entity/heli.entity';
 import { HeliPackageBooking } from '@/heli/entity/heli-booking.entity';
 
@@ -61,4 +60,12 @@ export class HeliService {
         }
     }
 
+    async updateHeliPackage(input: UpdateHeliPackageRequest) {
+        try {
+            return await this.repo.updateHeliPackage(input);
+        } catch (error) {
+            this.logger.error(error);
+            throw error;
+        }
+    }
 }

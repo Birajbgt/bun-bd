@@ -3,7 +3,7 @@ import { DataSource } from 'typeorm';
 import { EmailUtil } from '@/common/utils/email.util';
 import { AdminEntity } from '@/admin/admin.entity';
 import { AdminRole } from '@/common/enum/admin.enum';
-import { BookHeliPackageRequest, CreateHeliPackageRequest } from '@/heli/heli.schema';
+import { BookHeliPackageRequest, CreateHeliPackageRequest, UpdateHeliPackageRequest } from '@/heli/heli.schema';
 import { HeliPackage } from '@/heli/entity/heli.entity';
 import { HeliPackageBooking } from '@/heli/entity/heli-booking.entity';
 
@@ -89,5 +89,38 @@ export class HeliRepository {
         const repo = this.dataSource.getRepository(HeliPackageBooking);
 
         return await repo.findOneBy({ id });
+    }
+    async updateHeliPackage(input: UpdateHeliPackageRequest): Promise<HeliPackage> {
+        const repo = this.dataSource.getRepository(HeliPackage);
+        const adminRepo = this.dataSource.getRepository(AdminEntity);
+
+        const heliPackage = await repo.findOne({
+            where: { id: input.id },
+        });
+
+        if (!heliPackage) {
+            throw new Error('Heli package not found');
+        }
+
+        // Update only fields provided in the input
+        if (input.title !== undefined) heliPackage.title = input.title;
+        if (input.description !== undefined) heliPackage.description = input.description;
+        if (input.currency !== undefined) heliPackage.currency = input.currency;
+        if (input.packageType !== undefined) heliPackage.packageType = input.packageType;
+        if (input.price !== undefined) heliPackage.price = input.price;
+        if (input.numberOfPerson !== undefined) heliPackage.numberOfPerson = input.numberOfPerson;
+        if (input.dates !== undefined) heliPackage.dates = input.dates;
+        if (input.imageUrl !== undefined) heliPackage.imageUrl = input.imageUrl;
+
+        await repo.save(heliPackage);
+
+        const superAdmin = await adminRepo.findOne({ where: { role: AdminRole.SUPERADMIN } });
+        if (!superAdmin) {
+            throw new Error('Super admin not found');
+        }
+
+        await this.emailUtil.sendEmail(superAdmin.email, 'contact', { heliPackage }, 'Helicopter Package Updated');
+
+        return heliPackage;
     }
 }
