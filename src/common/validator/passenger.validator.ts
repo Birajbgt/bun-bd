@@ -7,20 +7,33 @@ export function NoDuplicatePassengers(validationOptions?: ValidationOptions) {
         registerDecorator({
             name: 'noDuplicatePassengers',
             target: object.constructor,
-            propertyName: propertyName,
+            propertyName,
             options: validationOptions,
             validator: {
                 validate(passengers: PassengerInput[], args: ValidationArguments) {
                     if (!Array.isArray(passengers)) return false;
 
                     const seen = new Set<string>();
+
                     for (const p of passengers) {
-                        const key = `${p.firstName?.toLowerCase()}-${p.lastName?.toLowerCase()}-${p.dob}-${p.passportNumber}`;
-                        if (seen.has(key)) return false;
+                        const firstName = p.firstName?.trim().toLowerCase();
+                        const middleName = p.middleName?.trim().toLowerCase() ?? ''; // optional
+                        const lastName = p.lastName?.trim().toLowerCase();
+                        const dob = p.dob?.trim();
+                        const passportNumber = p.passportNumber?.trim().toUpperCase(); // passport numbers are case-insensitive
+
+                        const key = `${firstName}-${middleName}-${lastName}-${dob}-${passportNumber}`;
+
+                        if (seen.has(key)) {
+                            return false;
+                        }
+
                         seen.add(key);
                     }
+
                     return true;
                 },
+
                 defaultMessage(args: ValidationArguments) {
                     return 'Duplicate passengers detected. Each passenger must be unique.';
                 },
@@ -28,6 +41,7 @@ export function NoDuplicatePassengers(validationOptions?: ValidationOptions) {
         });
     };
 }
+
 function calculateAge(dob: string): number {
     const birthDate = new Date(dob);
     const today = new Date();
