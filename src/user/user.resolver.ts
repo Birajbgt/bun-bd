@@ -15,12 +15,17 @@ import { UserService } from '@/user/user.service';
 import { UserEntity } from '@/user/user.entity';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { AdminRole } from '@/common/enum/admin.enum';
+import { UserRole } from '@/common/enum/user.enum';
+import { AdminService } from '@/admin/admin.service';
 
 @Resolver(() => UserEntity)
 export class UserResolver {
     private readonly logger = new Logger(UserResolver.name);
 
-    constructor(private readonly service: UserService) {}
+    constructor(
+        private readonly service: UserService,
+        private readonly adminService: AdminService
+    ) {}
 
     @Mutation(() => CreateUserResponse)
     async createUser(
@@ -123,9 +128,17 @@ export class UserResolver {
     async blockUser(@Args('input') input: BlockUserInput, @Context() context: any): Promise<BlockUserResponse> {
         const { req } = context;
         const adminRole = req.user?.role;
+        const userId = req.user?.id;
 
-        if (adminRole !== AdminRole.SUPERADMIN) {
-            throw new UnauthorizedException('Only super admin can block users.');
+        if (!userId) {
+            throw new UnauthorizedException('User not authenticated.');
+        }
+        if (adminRole !== UserRole.ADMIN) {
+            throw new UnauthorizedException('Only super admin can block other admins.');
+        }
+        const isSuperAdmin = await this.adminService.checkSuperadmin(userId);
+        if (!isSuperAdmin) {
+            throw new UnauthorizedException('Only super admin can block other admins.');
         }
 
         try {
