@@ -13,7 +13,7 @@ import {
 import { Transform, Type } from 'class-transformer';
 import { PassengerType, PnrStatus, TripType } from '@/common/enum/pnr.enum';
 import { WarningDto } from '@/pnr/dtos/sabre-pnr-response.dto';
-import { NoDuplicatePassengers } from '@/common/validator/passenger.validator';
+import { NoDuplicatePassengers, ValidatePassengerAge } from '@/common/validator/passenger.validator';
 import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
 import { GraphQLJSONObject } from 'graphql-type-json';
 import { TicketResponse } from '@/ticket/ticket.schema';
@@ -36,6 +36,7 @@ export class PassengerInput {
 
     @Field()
     @IsDateString()
+    @ValidatePassengerAge()
     dob: string;
 
     @Field()
