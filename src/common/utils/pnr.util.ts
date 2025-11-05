@@ -118,7 +118,7 @@ export async function buildPnrQuery(
         .leftJoinAndMapOne('creatorAgent.agency', 'agencies', 'agency', 'agency.id = creatorAgent.agency_id');
 
     if (filters) {
-        if (filters.pnrId) qb.andWhere('pnr.pnr_number = :pnrId', { pnrId: filters.pnrId });
+        if (filters.pnrId) qb.andWhere('pnr.pnr_number ILIKE :pnrId', { pnrId: `%${filters.pnrId}%` });
         if (filters.status) qb.andWhere('pnr.status = :status', { status: filters.status });
         if (filters.createdAt) qb.andWhere('pnr.created_at = :createdAt', { createdAt: filters.createdAt });
         if (filters.departureDate)

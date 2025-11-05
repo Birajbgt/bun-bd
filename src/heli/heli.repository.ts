@@ -101,8 +101,6 @@ export class HeliRepository {
         if (!heliPackage) {
             throw new Error('Heli package not found');
         }
-
-        // Update only fields provided in the input
         if (input.title !== undefined) heliPackage.title = input.title;
         if (input.description !== undefined) heliPackage.description = input.description;
         if (input.currency !== undefined) heliPackage.currency = input.currency;
