@@ -118,7 +118,9 @@ export class AdminService {
             admin.agencyMarkupValue = input.agencyMarkupValue;
         }
 
-        return await this.repo.updateMarkup(id, input);
+        const update = await this.repo.updateMarkup(id, input);
+        await this.CacheUtil.clearBfmCache();
+        return update;
     }
 
     async findAllIds(): Promise<{ id: string }[]> {
@@ -138,7 +140,6 @@ export class AdminService {
         const admin = await this.repo.adminMarkup();
 
         if (!admin) return null;
-        await this.CacheUtil.clearBfmCache();
         return {
             userMarkupValue: admin.userMarkupValue,
             agencyMarkupValue: admin.agencyMarkupValue,

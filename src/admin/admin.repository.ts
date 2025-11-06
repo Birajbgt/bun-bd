@@ -226,6 +226,7 @@ export class AdminRepository {
             }
 
             await adminRepo.save(admin);
+
             return admin;
         } catch (error) {
             this.logger.error(`Error updating markup for admin ${id}:`, error);

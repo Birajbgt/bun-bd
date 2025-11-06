@@ -6,14 +6,18 @@ export class CacheUtil {
     constructor(@Inject(CACHE_MANAGER) private cacheManager: Cache) {}
 
     async clearBfmCache(): Promise<void> {
-        const store: any = (this.cacheManager as any).store;
-        if (typeof store.keys !== 'function') return;
-        const keys: string[] = await store.keys();
+        try {
+            const store: any = (this.cacheManager as any).store;
+            if (!store || typeof store.keys !== 'function') return;
 
-        for (const key of keys) {
-            if (key.startsWith('bfm_')) {
-                await this.cacheManager.del(key);
+            const keys: string[] = await store.keys();
+            for (const key of keys) {
+                if (key.startsWith('bfm_')) {
+                    await this.cacheManager.del(key);
+                }
             }
+        } catch (error) {
+            console.error('Error clearing BFM cache:', error);
         }
     }
 }
