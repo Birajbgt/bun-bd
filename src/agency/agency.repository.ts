@@ -58,6 +58,7 @@ export class AgencyRepository {
                     'markupLimit',
                     'markupValue',
                     'licenseNumber',
+                    'isBlocked',
                     'isEmailVerified',
                     'isPhoneVerified',
                     'twoFactorEnabled',

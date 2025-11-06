@@ -45,6 +45,10 @@ export class UserRepository {
                     'travelDocument',
                     'travelDocumentExpireTimestamp',
                     'createdAt',
+                    'isBlocked',
+                    'isPhoneVerified',
+                    'isEmailVerified',
+                    'twoFactorEnabled',
                 ],
             });
         } catch (error) {

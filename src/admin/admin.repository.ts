@@ -41,6 +41,9 @@ export class AdminRepository {
                     'gender',
                     'dateOfBirth',
                     'address',
+                    'isBlocked',
+                    'isPhoneVerified',
+                    'isEmailVerified',
                 ],
             });
         } catch (error) {

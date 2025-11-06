@@ -84,7 +84,8 @@ export class NoticeRepository {
             readBy: undefined,
         }));
 
-        return { data: mapped, count: total };    }
+        return { data: mapped, count: total };
+    }
     async getAllNotice(limit?: number, offset?: number, userDetails?: any) {
         try {
             const noticeRepo = this.dataSource.getRepository(Notice);

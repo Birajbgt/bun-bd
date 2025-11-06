@@ -36,6 +36,9 @@ export class AgentRepository {
                     'phone',
                     'address',
                     'createdAt',
+                    'isBlocked',
+                    'isEmailVerified',
+                    'isPhoneVerified',
                 ],
                 order: { createdAt: 'DESC' },
             });
