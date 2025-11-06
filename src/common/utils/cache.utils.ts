@@ -11,7 +11,7 @@ export class CacheUtil {
         const keys: string[] = await store.keys();
 
         for (const key of keys) {
-            if (key.startsWith('BFM:')) {
+            if (key.startsWith('bfm_')) {
                 await this.cacheManager.del(key);
             }
         }
