@@ -109,7 +109,6 @@ export class UserRepository {
             throw error;
         }
     }
-
     async getUserIdAndHashedPasswordByEmail(
         email: string
     ): Promise<Pick<
@@ -120,7 +119,7 @@ export class UserRepository {
             const userRepo = this.dataSource.getRepository(UserEntity);
             const user = await userRepo.findOne({
                 where: { email },
-                select: ['id', 'hashedPassword', 'twoFactorEnabled', 'email'],
+                select: ['id', 'hashedPassword', 'twoFactorEnabled', 'email', 'isBlocked', 'blockExpireTimestamp'],
             });
             if (!user) {
                 this.logger.warn(`User not found with email: ${email}`);
