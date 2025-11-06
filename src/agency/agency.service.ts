@@ -11,6 +11,7 @@ import { AgencyRepository } from '@/agency/agency.repository';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
 import { plainToClass, plainToInstance } from 'class-transformer';
 import { AdminRepository } from '@/admin/admin.repository';
+import { CacheUtil } from '@/common/utils/cache.utils';
 
 @Injectable()
 export class AgencyService {
@@ -19,7 +20,8 @@ export class AgencyService {
     constructor(
         private readonly repo: AgencyRepository,
         private readonly bcryptUtil: BcryptUtil,
-        private readonly adminRepo: AdminRepository
+        private readonly adminRepo: AdminRepository,
+        private readonly cacheUtil: CacheUtil,
     ) {}
 
     async createAgency(input: CreateAgencyRequest): Promise<string> {
@@ -104,7 +106,7 @@ export class AgencyService {
                 `Markup value (${input.MarkupValue}) exceeds agency limit (${agency.markupLimit})`
             );
         }
-
+        await this.cacheUtil.clearBfmCache();
         return await this.repo.updateMarkup(id, input);
     }
 

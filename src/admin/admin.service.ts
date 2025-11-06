@@ -10,6 +10,7 @@ import {
 import { AdminRole } from '@/common/enum/admin.enum';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
 import { AdminRepository } from '@/admin/admin.repository';
+import { CacheUtil } from '@/common/utils/cache.utils';
 
 @Injectable()
 export class AdminService {
@@ -17,7 +18,8 @@ export class AdminService {
 
     constructor(
         private readonly repo: AdminRepository,
-        private readonly bcryptUtil: BcryptUtil
+        private readonly bcryptUtil: BcryptUtil,
+        private readonly CacheUtil: CacheUtil
     ) {}
 
     async createSubAdmin(input: CreateSubAdminRequest): Promise<string> {
@@ -136,6 +138,7 @@ export class AdminService {
         const admin = await this.repo.adminMarkup();
 
         if (!admin) return null;
+        await this.CacheUtil.clearBfmCache();
         return {
             userMarkupValue: admin.userMarkupValue,
             agencyMarkupValue: admin.agencyMarkupValue,
