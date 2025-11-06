@@ -1040,6 +1040,14 @@ type GetAllHeliPackageResponse {
   total: Float!
 }
 
+type GetAllNoticeResponse {
+  errorCode: String
+  message: String!
+  notice: [NoticeResponse!]!
+  success: Boolean!
+  total: Float!
+}
+
 type GetAllSubAdminsResponse {
   admins: [AdminEntity!]!
   errorCode: String
@@ -1383,6 +1391,18 @@ type Mutation {
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
 }
 
+type NoticeResponse {
+  agencies: [String!]
+  audience: [UserRole!]
+  createdAt: Float!
+  id: String!
+  message: String!
+  readStatus: Boolean!
+  title: String!
+  type: ENoticeTypes
+  updatedAt: Float!
+}
+
 type NotificationEntity {
   body: String!
   createdAt: Float!
@@ -1555,7 +1575,7 @@ type Query {
   getAllEmailTemplates: [EmailTemplateEntity!]!
   getAllGroupsQuery(limit: Int, offset: Int): GroupQueryListQueryOutput!
   getAllHeliPackage(limit: Float, offset: Float): GetAllHeliPackageResponse!
-  getAllNotice(pagination: PaginationRequest!): JSON!
+  getAllNotice(pagination: PaginationRequest!): GetAllNoticeResponse!
   getAllSubAdmins(limit: Float!, offset: Float!): GetAllSubAdminsResponse!
   getAllTransactions(filters: TransactionFilterInput): TransactionResponse!
   getAllTripQuery(limit: Int, offset: Int): TripQueryListQueryOutput!

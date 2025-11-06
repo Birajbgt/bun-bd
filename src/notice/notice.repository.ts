@@ -78,8 +78,13 @@ export class NoticeRepository {
             take: limit,
             order: { createdAt: 'DESC' },
         });
-        return { data, count: total };
-    }
+        const mapped = data.map((notice) => ({
+            ...notice,
+            readStatus: notice.readBy?.includes(`ADMIN ${userDetails.id}`) || false,
+            readBy: undefined,
+        }));
+
+        return { data: mapped, count: total };    }
     async getAllNotice(limit?: number, offset?: number, userDetails?: any) {
         try {
             const noticeRepo = this.dataSource.getRepository(Notice);
@@ -170,16 +175,10 @@ export class NoticeRepository {
                     readBy: undefined,
                 };
             });
-
-
             return { data: sanitizedNotices, count };
         } catch (error) {
             console.error('Notices error:', error);
-            return {
-                success: false,
-                message: 'Error retrieving notices',
-                data: null,
-            };
+            throw error;
         }
     }
 }

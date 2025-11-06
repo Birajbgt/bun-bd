@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { NoticeRepository } from '@/notice/notice.repository';
-import { CreateNoticeRequest, markAsReadNoticeRequest } from '@/notice/notice.schema';
+import { CreateNoticeRequest, GetAllNoticeResponse, markAsReadNoticeRequest } from '@/notice/notice.schema';
 import { UserRole } from '@/common/enum/user.enum';
 
 @Injectable()
@@ -24,31 +24,28 @@ export class NoticeService {
             throw error;
         }
     }
-    async getAllNotice(limit: number, offset: number, user) {
+    async getAllNotice(limit: number, offset: number, user): Promise<GetAllNoticeResponse> {
         try {
             if (user.role === UserRole.ADMIN) {
                 const result = await this.repo.findAllNoticeForAdmin(limit, offset, user);
                 return {
                     success: true,
                     message: 'Notice retrieved successfully',
-                    items: result.data,
-                    total: result.count,
+                    notice: result.data ?? [],
+                    total: result.count ?? 0,
                 };
             }
+
             const result = await this.repo.getAllNotice(limit, offset, user);
             return {
                 success: true,
                 message: 'Notice retrieved successfully',
-                items: result.data,
-                total: result.count,
+                notice: result.data ?? [],
+                total: result.count ?? 0,
             };
         } catch (error) {
-            return {
-                success: false,
-                message: error.message,
-                items: null,
-                total: 0,
-            };
+            throw error;
         }
     }
+
 }
