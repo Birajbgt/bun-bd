@@ -37,7 +37,7 @@ export class NoticeResolver {
 
         return {
             success: true,
-            message: 'Notice sent successfully.',
+            message: 'Notice marked successfully.',
         };
     }
 

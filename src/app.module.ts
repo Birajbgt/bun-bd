@@ -43,6 +43,7 @@ import { ContactModule } from '@/contact/contact.module';
 import { HeliModule } from '@/heli/heli.module';
 import { NoticeModule } from '@/notice/notice.module';
 import { UnblockModule } from '@/unblock/unblock.module';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
     imports: [
@@ -148,6 +149,7 @@ import { UnblockModule } from '@/unblock/unblock.module';
             validationOptions: { abortEarly: true },
             isGlobal: true,
         }),
+        ScheduleModule.forRoot(),
         CacheModule.register(),
     ],
     controllers: [AppController],

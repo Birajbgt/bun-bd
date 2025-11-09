@@ -1,9 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource } from 'typeorm';
 import { UserEntity } from '@/user/user.entity';
-import { AdminEntity } from '@/admin/admin.entity';
-import { AgentEntity } from '@/agent/agent.entity';
-import { AgencyEntity } from '@/agency/agency.entity';
 import { Cron, CronExpression } from '@nestjs/schedule';
 
 @Injectable()
@@ -12,40 +9,43 @@ export class UnblockService {
 
     constructor(private readonly dataSource: DataSource) {}
 
-    @Cron(CronExpression.EVERY_5_MINUTES)
-    async autoUnblockExpired(): Promise<void> {
-        const currentTimestamp = Date.now();
-        let totalUnblocked = 0;
+    async autoUnblockExpired(): Promise<number> {
+        try {
+            const now = Date.now();
 
-        const repos: Repository<any>[] = [
-            this.dataSource.getRepository(UserEntity),
-            this.dataSource.getRepository(AdminEntity),
-            this.dataSource.getRepository(AgentEntity),
-            this.dataSource.getRepository(AgencyEntity),
-        ];
+            const usersToUnblock = await this.dataSource
+                .getRepository(UserEntity)
+                .createQueryBuilder('user')
+                .where('user.is_blocked = :isBlocked', { isBlocked: true })
+                .andWhere('user.block_expire_timestamp < :now', { now })
+                .getMany();
 
-        for (const repo of repos) {
-            // repo.find() is typed correctly → no `any`
-            const blocked = await repo.find({
-                where: { isBlocked: true },
-            });
-
-            const toUnblock = blocked.filter(
-                (record) => record.blockExpireTimestamp && currentTimestamp > record.blockExpireTimestamp
-            );
-
-            for (const entity of toUnblock) {
-                entity.isBlocked = false;
-                entity.blockExpireTimestamp = null;
-                await repo.save(entity);
-                totalUnblocked++;
+            if (!usersToUnblock.length) {
+                this.logger.debug('No expired blocked users found.');
+                return 0;
             }
-        }
 
-        this.logger.log(
-            totalUnblocked > 0
-                ? `✅ Unblocked ${totalUnblocked} accounts automatically.`
-                : '⏳ Checked: No accounts required unblocking.'
-        );
+            const userIds = usersToUnblock.map((u) => u.id);
+
+            await this.dataSource
+                .getRepository(UserEntity)
+                .createQueryBuilder()
+                .update(UserEntity)
+                .set({ isBlocked: false, blockExpireTimestamp: null })
+                .whereInIds(userIds)
+                .execute();
+
+            this.logger.debug(`Unblocked ${usersToUnblock.length} users.`);
+            return usersToUnblock.length;
+        } catch (error) {
+            this.logger.error('Error unblocking expired users:', error);
+            throw error;
+        }
+    }
+
+    @Cron(CronExpression.EVERY_12_HOURS)
+    async handleCron() {
+        const count = await this.autoUnblockExpired();
+        this.logger.log(`Cron executed: ${count} accounts unblocked`);
     }
 }
