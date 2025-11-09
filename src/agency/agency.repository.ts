@@ -62,6 +62,7 @@ export class AgencyRepository {
                     'isEmailVerified',
                     'isPhoneVerified',
                     'twoFactorEnabled',
+                    'blockExpireTimestamp',
                 ],
             });
 
