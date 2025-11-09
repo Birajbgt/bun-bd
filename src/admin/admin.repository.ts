@@ -44,6 +44,7 @@ export class AdminRepository {
                     'isBlocked',
                     'isPhoneVerified',
                     'isEmailVerified',
+                    'blockExpireTimestamp',
                 ],
             });
         } catch (error) {
