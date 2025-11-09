@@ -181,7 +181,10 @@ export class AdminRepository {
     }
     async getAdminIdAndHashedPasswordByEmail(
         email: string
-    ): Promise<Pick<AdminEntity, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
+    ): Promise<Pick<
+        AdminEntity,
+        'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email' | 'isBlocked' | 'blockExpireTimestamp'
+    > | null> {
         try {
             const adminRepo = this.dataSource.getRepository(AdminEntity);
             const admin = await adminRepo.findOne({

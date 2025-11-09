@@ -28,7 +28,7 @@ interface AuthDetails {
     hashedPassword: string;
     twoFactorEnabled: boolean;
     email: string;
-    blockExpireTimestamp?: number;
+    blockExpireTimestamp?: number | null;
 }
 
 type TokenResponse = {

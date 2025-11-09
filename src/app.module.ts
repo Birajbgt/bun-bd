@@ -42,6 +42,7 @@ import { PermissionsModule } from '@/permissions/permissions.module';
 import { ContactModule } from '@/contact/contact.module';
 import { HeliModule } from '@/heli/heli.module';
 import { NoticeModule } from '@/notice/notice.module';
+import { UnblockModule } from '@/unblock/unblock.module';
 
 @Module({
     imports: [
@@ -58,6 +59,7 @@ import { NoticeModule } from '@/notice/notice.module';
         TicketModule,
         AdapterModule,
         UploadModule,
+        UnblockModule,
         AirportsModule,
         CommissionModule,
         DiscountModule,
