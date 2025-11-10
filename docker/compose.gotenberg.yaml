@@ -1,0 +1,20 @@
+services:
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    ports:
+      - "55200:3000"
+    networks:
+      - traefik-public
+    deploy:
+      labels:
+        - "traefik.enable=true"
+        - "traefik.swarm.network=traefik-public"
+        - "traefik.http.routers.gotenberg.rule=Host(`gotenberg.gotravelpartner.com.au`)"
+        - "traefik.http.routers.gotenberg.entrypoints=websecure"
+        - "traefik.http.routers.gotenberg.tls=true"
+        - "traefik.http.routers.gotenberg.tls.certresolver=letsencrypt"
+        - "traefik.http.services.gotenberg.loadbalancer.server.port=3000"
+
+networks:
+  traefik-public:
+    external: true
