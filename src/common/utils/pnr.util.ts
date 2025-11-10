@@ -121,8 +121,18 @@ export async function buildPnrQuery(
         if (filters.pnrId) qb.andWhere('pnr.pnr_number ILIKE :pnrId', { pnrId: `%${filters.pnrId}%` });
         if (filters.status) qb.andWhere('pnr.status = :status', { status: filters.status });
         if (filters.createdAt) qb.andWhere('pnr.created_at = :createdAt', { createdAt: filters.createdAt });
-        if (filters.departureDate)
-            qb.andWhere('pnr.departure_date = :departureDate', { departureDate: filters.departureDate });
+        if (filters.departureDate) {
+            const date = new Date(Number(filters.departureDate));
+            const startOfDay = new Date(date);
+            startOfDay.setHours(0, 0, 0, 0);
+            const endOfDay = new Date(date);
+            endOfDay.setHours(23, 59, 59, 999);
+
+            qb.andWhere('flights.departure_time >= :startOfDay AND flights.departure_time <= :endOfDay', {
+                startOfDay: startOfDay.getTime(),
+                endOfDay: endOfDay.getTime(),
+            });
+        }
         if (filters.paymentStatus !== undefined) qb.andWhere('pnr.isPaid = :isPaid', { isPaid: filters.paymentStatus });
     }
 
