@@ -53,3 +53,4 @@ networks:
     traefik-public:
         driver: overlay
         name: traefik-public
+        attachable: true
