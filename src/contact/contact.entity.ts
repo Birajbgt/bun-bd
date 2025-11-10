@@ -21,7 +21,7 @@ export class Contact extends CommonEntity {
     @Field(() => String, { nullable: true })
     @Column({ name: 'phone', type: 'varchar', nullable: true })
     @IsOptional()
-    @IsPhoneNumber()
+    @IsMobilePhone()
     phone?: string;
 
     @Field(() => String)

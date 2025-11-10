@@ -85,7 +85,7 @@ export class UpdateUserProfileInput {
 
     @Field(() => String, { nullable: true })
     @IsOptional()
-    @IsPhoneNumber()
+    @IsMobilePhone()
     @MinLength(10)
     @MaxLength(50)
     phone?: string;

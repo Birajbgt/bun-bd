@@ -32,7 +32,7 @@ export abstract class CommonUserEntity extends CommonEntity {
     @Field(() => String, { nullable: true })
     @Column({ name: 'phone', type: 'varchar', nullable: true })
     @IsOptional()
-    @IsPhoneNumber()
+    @IsMobilePhone()
     phone?: string;
 
     @Field(() => String, { nullable: true })
@@ -44,7 +44,7 @@ export abstract class CommonUserEntity extends CommonEntity {
     @Field(() => String, { nullable: true })
     @Column({ name: 'secondary_phone', type: 'varchar', nullable: true })
     @IsOptional()
-    @IsPhoneNumber()
+    @IsMobilePhone()
     secondaryPhone?: string;
 
     @Field(() => Boolean, { nullable: true })

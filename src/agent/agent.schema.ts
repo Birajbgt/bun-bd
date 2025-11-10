@@ -49,7 +49,7 @@ export class CreateAgentRequest {
 
     @Field(() => String)
     @IsNotEmpty()
-    @IsPhoneNumber()
+    @IsMobilePhone()
     @MinLength(10)
     @MaxLength(15)
     phone: string;
@@ -146,7 +146,7 @@ export class UpdateAgentProfileInput {
 
     @Field(() => String, { nullable: true })
     @IsOptional()
-    @IsPhoneNumber()
+    @IsMobilePhone()
     @MinLength(10)
     @MaxLength(15)
     phone?: string;

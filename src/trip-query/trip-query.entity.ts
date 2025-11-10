@@ -22,7 +22,7 @@ export class TripQueryEntity extends CommonEntity {
     @Field(() => String, { nullable: true })
     @Column({ name: 'contact_number', type: 'varchar', nullable: true })
     @IsOptional()
-    @IsPhoneNumber()
+    @IsMobilePhone()
     contactNumber?: string;
 
     @Field(() => Number)

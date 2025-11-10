@@ -18,7 +18,7 @@ export class CreateContactRequest {
 
     @Field(() => String)
     @IsOptional()
-    @IsPhoneNumber()
+    @IsMobilePhone()
     @MinLength(10)
     @MaxLength(50)
     phone: string;

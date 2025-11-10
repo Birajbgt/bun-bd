@@ -2,6 +2,7 @@ import { Field, Float, InputType, ObjectType } from '@nestjs/graphql';
 import {
     IsEmail,
     IsEnum,
+    IsMobilePhone,
     IsNotEmpty,
     IsNumber,
     IsOptional,
@@ -37,7 +38,7 @@ export class CreateSubAdminRequest {
 
     @Field(() => String)
     @IsNotEmpty()
-    @IsPhoneNumber()
+    @IsMobilePhone()
     @MinLength(10)
     @MaxLength(50)
     phone: string;
@@ -110,7 +111,7 @@ export class UpdateAdminProfileInput {
 
     @Field(() => String, { nullable: true })
     @IsOptional()
-    @IsPhoneNumber()
+    @IsMobilePhone()
     @MinLength(10)
     @MaxLength(50)
     phone?: string;
