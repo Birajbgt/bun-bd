@@ -44,6 +44,7 @@ import { HeliModule } from '@/heli/heli.module';
 import { NoticeModule } from '@/notice/notice.module';
 import { UnblockModule } from '@/unblock/unblock.module';
 import { ScheduleModule } from '@nestjs/schedule';
+import { BannerModule } from '@/banner/banner.module';
 
 @Module({
     imports: [
@@ -88,6 +89,7 @@ import { ScheduleModule } from '@nestjs/schedule';
         ContactModule,
         HeliModule,
         NoticeModule,
+        BannerModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 // Database config

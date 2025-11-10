@@ -7,13 +7,13 @@ import { Column, Entity } from 'typeorm';
 @ObjectType()
 export class HeliPackageBooking extends CommonEntity {
     @Field(() => String)
-    @Column({ type: 'varchar', length: 255, name:'first_name'})
+    @Column({ type: 'varchar', length: 255, name: 'first_name' })
     @IsNotEmpty()
     @IsString()
     firstName: string;
 
     @Field(() => String)
-    @Column({ type: 'varchar', length: 255, name:'last_name'})
+    @Column({ type: 'varchar', length: 255, name: 'last_name' })
     @IsNotEmpty()
     @IsString()
     lastName: string;
@@ -25,13 +25,13 @@ export class HeliPackageBooking extends CommonEntity {
     email: string;
 
     @Field(() => String, { nullable: true })
-    @Column({ type: 'varchar', length: 100, nullable: true, name:'package_type' })
+    @Column({ type: 'varchar', length: 100, nullable: true, name: 'package_type' })
     @IsOptional()
     @IsString()
     packageType?: string;
 
     @Field(() => String)
-    @Column({ type: 'varchar', name:'destination' })
+    @Column({ type: 'varchar', name: 'destination' })
     @IsOptional()
     @IsString()
     destination: string;
@@ -42,17 +42,17 @@ export class HeliPackageBooking extends CommonEntity {
     @IsDateString({}, { each: true })
     date: string;
 
-    @Field(() => String,{ nullable : true})
-    @Column('varchar', { name: 'currency' ,nullable:true })
+    @Field(() => String, { nullable: true })
+    @Column('varchar', { name: 'currency', nullable: true })
     currency: string;
 
     @Field(() => Number, { nullable: true })
-    @Column({ type: 'decimal' , nullable: true })
+    @Column({ type: 'decimal', nullable: true })
     @IsNumber()
     price: number;
 
     @Field(() => Number)
-    @Column({ type: 'int', name:'number_of_person'})
+    @Column({ type: 'int', name: 'number_of_person' })
     @IsNumber()
     numberOfPerson: number;
 }

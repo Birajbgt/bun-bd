@@ -359,6 +359,20 @@ type BaggageInfoDto {
   weight: Float
 }
 
+type BannerEntity {
+  bannerURL: String!
+  createdAt: Float!
+  domain: DomainEnum!
+  id: ID!
+}
+
+type BannerOutput {
+  banner: BannerEntity
+  errorCode: String
+  message: String!
+  success: Boolean!
+}
+
 type BaseFareDto {
   Amount: String!
 }
@@ -623,6 +637,11 @@ type CreateAgentResponse {
   success: Boolean!
 }
 
+input CreateBanner {
+  bannerURL: String!
+  domain: DomainEnum!
+}
+
 input CreateBlog {
   blog: String!
   category: String!
@@ -822,6 +841,11 @@ type DiscountsUpdate {
   code: String!
   discountPercentage: Float!
   id: String!
+}
+
+enum DomainEnum {
+  AU
+  COM
 }
 
 enum ENoticeTypes {
@@ -1319,6 +1343,7 @@ type Mutation {
   clearAllNotifications: CommonResponse!
   createAgency(input: CreateAgencyRequest!): CreateAgencyResponse!
   createAgent(input: CreateAgentRequest!): CreateAgentResponse!
+  createBanner(input: CreateBanner!): BannerOutput!
   createBlogs(input: CreateBlog!): BlogOutput!
   createBulkEmail(input: BulkEmailInput!): BulkEmailResponse!
   createCommission(input: CreateCommissionRequest!): CreateCommissionResponse!
@@ -1564,6 +1589,7 @@ type Query {
   getAirports(input: AirportInputDto!): PaginatedAirportsDto!
   getAllAgencies(limit: Float!, offset: Float!): GetAllAgenciesResponse!
   getAllAgents(limit: Float!, offset: Float!): GetAllAgentsResponse!
+  getAllBanners: [BannerEntity!]!
   getAllBlogs(input: GetBlogsInput!): BlogListOutput!
   getAllBookedHeli(limit: Float, offset: Float): GetAllBookedHeliResponse!
   getAllCommissions(limit: Float, offset: Float): GetAllCommissionsResponse!
@@ -1579,6 +1605,7 @@ type Query {
   getAllTripQuery(limit: Int, offset: Int): TripQueryListQueryOutput!
   getAllTrips(pagination: PaginationRequest!): TripListQueryOutput!
   getAllUsers(limit: Float!, offset: Float!): GetAllUsersResponse!
+  getBannerByDomain(domain: DomainEnum!): BannerEntity
   getBlogById(id: String!): BlogOutput!
   getBookingHeliById(id: String!): GetBookingHeliByIdResponse!
   getCommissionById(id: String!): GetCommissionByIdResponse!
