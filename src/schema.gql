@@ -735,9 +735,7 @@ input CreateSettlementTicketInput {
 
 input CreateSubAdminRequest {
   address: String!
-  dateOfBirth: Float!
   email: String!
-  gender: UserGender!
   name: String!
   nationality: String!
   password: String!

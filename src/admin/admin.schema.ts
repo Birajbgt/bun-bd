@@ -42,15 +42,6 @@ export class CreateSubAdminRequest {
     @MaxLength(50)
     phone: string;
 
-    @Field(() => UserGender)
-    @IsNotEmpty()
-    @IsEnum(UserGender)
-    gender: UserGender;
-
-    @Field(() => Number)
-    @IsNumber({ allowInfinity: false, allowNaN: false, maxDecimalPlaces: 0 })
-    dateOfBirth: number;
-
     @Field(() => String)
     @IsString()
     @MinLength(2)
