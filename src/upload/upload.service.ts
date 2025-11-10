@@ -19,7 +19,6 @@ export class UploadService implements OnModuleInit {
             accessKey: this.configService.getOrThrow<string>('MINIO_ACCESS_KEY'),
             secretKey: this.configService.getOrThrow<string>('MINIO_SECRET_KEY'),
         });
-
         this.bucketName = this.configService.get<string>('MINIO_BUCKET') || 'uploads';
     }
 
@@ -33,41 +32,51 @@ export class UploadService implements OnModuleInit {
         } catch (error: unknown) {
             const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
             this.logger.error(`Failed to initialize MinIO bucket: ${errorMessage}`);
-
             // Re-throw as a more specific error for initialization failures
             throw new InternalServerErrorException(`MinIO bucket initialization failed: ${errorMessage}`);
         }
     }
 
-    async uploadFile(file: Express.Multer.File): Promise<string> {
+    private getPublicUrl(objectName: string): string {
+        const protocol = this.configService.get<string>('MINIO_USE_SSL') === 'true' ? 'https' : 'http';
+        const endpoint = this.configService.getOrThrow<string>('MINIO_ENDPOINT');
+        const port = this.configService.getOrThrow<string>('MINIO_PORT');
+        return `${protocol}://${endpoint}:${port}/${this.bucketName}/${objectName}`;
+    }
+
+    async uploadPublicFile(file: Express.Multer.File): Promise<{ url: string; objectName: string }> {
         if (!file) {
             throw new InternalServerErrorException('No file provided for upload');
         }
-
         try {
             const fileExt = path.extname(file.originalname);
             const objectName = `${new Date().toISOString().split('T')[0]}/${uuidv7()}${fileExt}`;
-
             await this.minioClient.putObject(this.bucketName, objectName, file.buffer, file.buffer.length, {
                 'Content-Type': file.mimetype,
             });
-
-            this.logger.log(`File uploaded: ${objectName}`);
-            const url = await this.minioClient.presignedGetObject(this.bucketName, objectName);
-            return url;
-
-            //WARN: this requires configuration to allow public access
-            // const protocol = this.configService.get<string>('MINIO_USE_SSL') === 'true' ? 'https' : 'http';
-            // const endpoint = this.configService.getOrThrow<string>('MINIO_ENDPOINT');
-            // const port = this.configService.getOrThrow<string>('MINIO_PORT');
-            //
-            // return `${protocol}://${endpoint}:${port}/${this.bucketName}/${objectName}`;
+            this.logger.log(`File uploaded publicly: ${objectName}`);
+            const url = this.getPublicUrl(objectName);
+            return { url, objectName };
         } catch (error: unknown) {
             const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
-            this.logger.error(`File upload failed: ${errorMessage}`);
+            this.logger.error(`Public file upload failed: ${errorMessage}`);
+            throw new InternalServerErrorException(`Public file upload failed: ${errorMessage}`);
+        }
+    }
 
-            // Throw a new exception instead of re-throwing the caught one
-            throw new InternalServerErrorException(`File upload failed: ${errorMessage}`);
+    async getPresignedUploadUrl(fileName: string): Promise<{ url: string; objectName: string }> {
+        try {
+            const fileExt = path.extname(fileName);
+            const objectName = `${new Date().toISOString().split('T')[0]}/${uuidv7()}${fileExt}`;
+            // Expiry time in seconds, e.g., 15 minutes
+            const expiryInSeconds = 15 * 60;
+            const url = await this.minioClient.presignedPutObject(this.bucketName, objectName, expiryInSeconds);
+            this.logger.log(`Generated presigned upload URL for: ${objectName}`);
+            return { url, objectName };
+        } catch (error: unknown) {
+            const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+            this.logger.error(`Failed to generate presigned upload URL: ${errorMessage}`);
+            throw new InternalServerErrorException(`Failed to generate presigned upload URL: ${errorMessage}`);
         }
     }
 
@@ -83,7 +92,7 @@ export class UploadService implements OnModuleInit {
         }
     }
 
-    async getFileUrl(objectName: string, expires: number = 7 * 24 * 60 * 60): Promise<string> {
+    async getPresignedDownloadUrl(objectName: string, expires: number = 7 * 24 * 60 * 60): Promise<string> {
         try {
             return await this.minioClient.presignedGetObject(this.bucketName, objectName, expires);
         } catch (error: unknown) {
@@ -102,14 +111,12 @@ export class UploadService implements OnModuleInit {
             if (error instanceof Error && error.message.includes('Not Found')) {
                 return false;
             }
-
             let errorMessage = 'Unknown error occurred';
             if (error instanceof Error) {
                 errorMessage = error.message;
             } else if (typeof error === 'string') {
                 errorMessage = error;
             }
-
             this.logger.error(`Failed to check file existence: ${errorMessage}`);
             throw new InternalServerErrorException(`Failed to check file existence: ${errorMessage}`);
         }
