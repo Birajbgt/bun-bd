@@ -3,6 +3,7 @@ import {
     IsDateString,
     IsEmail,
     IsEnum,
+    IsMobilePhone,
     IsNotEmpty,
     IsNumber,
     IsOptional,
