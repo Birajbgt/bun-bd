@@ -1,5 +1,5 @@
 import { Field, ObjectType } from '@nestjs/graphql';
-import { IsEmail, MinLength, MaxLength, IsOptional, IsPhoneNumber } from 'class-validator';
+import { IsEmail, MinLength, MaxLength, IsOptional, IsPhoneNumber, IsMobilePhone } from 'class-validator';
 import { CommonEntity } from '@/common/entities/common.entity';
 import { Column, Entity, Index } from 'typeorm';
 

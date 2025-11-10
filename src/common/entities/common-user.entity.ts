@@ -4,6 +4,7 @@ import { CommonEntity } from '@/common/entities/common.entity';
 import {
     IsEmail,
     IsEnum,
+    IsMobilePhone,
     IsNumber,
     IsOptional,
     IsPhoneNumber,

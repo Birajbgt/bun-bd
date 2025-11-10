@@ -2,6 +2,7 @@ import { Field, Float, ID, InputType, ObjectType } from '@nestjs/graphql';
 import {
     IsEmail,
     IsEnum,
+    IsMobilePhone,
     IsNotEmpty,
     IsNumber,
     IsOptional,
