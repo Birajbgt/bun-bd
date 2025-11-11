@@ -61,6 +61,19 @@ export class PnrResolver {
         }
     }
 
+    @Mutation(() => GraphQLJSON)
+    @UseGuards(JwtAuthGuard)
+    async Reissue(@Args('input') input: Ticket, @Context() context: { req: any }): Promise<any> {
+        const { req } = context;
+        const user = req.user;
+        try {
+            return await this.pnrService.reissue(input, user);
+        } catch (error) {
+            this.logger.error('Error in getSabrePnrBody:', error);
+            throw error;
+        }
+    }
+
     @Query(() => GraphQLJSON)
     getPnrRetrievalBody(@Args('input') input: Ticket): any {
         return this.pnrService.PnrRetrieval(input);

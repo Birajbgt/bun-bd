@@ -84,11 +84,39 @@ export class PnrService {
         }
     }
 
+    async reissue(input: Ticket, decodedToken: UserTokenPayload): Promise<CreatePnrOutput> {
+        const pnrResponse = await this.pnrRepository.getPnrByNumber(input.PNR_Id);
+
+        if (!pnrResponse || !pnrResponse.data || pnrResponse.data.length === 0) {
+            return {
+                success: false,
+                message: 'PNR not found',
+            };
+        }
+        const pnr = pnrResponse.data[0];
+        const transaction: TransactionOutput = {
+            transactionCurrency: pnr.price?.currency || 'NPR',
+            transactionType: TransactionType.FLIGHT_BOOKING,
+            transactionAmount: Number(pnr.price?.bookingPrice) || 0,
+            context: 'PNR',
+            contextId: pnr.id,
+        };
+        this.logger.log('Sabre reissue request:', pnr);
+        this.logger.log('Sabre reissue request:', pnr?.price);
+
+        return {
+            success: true,
+            message: 'PNR reissue data fetched successfully',
+            transaction: transaction,
+            ttlTime: pnr?.lastTicketingDate || null,
+        };
+    }
+
     async PnrRetrieval(input: Ticket) {
         try {
             return await this.sabrePnrAdapterService.retrievalPnr(input);
         } catch (error) {
-            this.logger.error('Error deleting PNR:', error);
+            this.logger.error('Error retriving PNR:', error);
             return null;
         }
     }
