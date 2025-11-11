@@ -1,9 +1,10 @@
 import { Field, ID, InputType, ObjectType } from '@nestjs/graphql';
-import { IsEnum, IsNotEmpty, IsString, Length } from 'class-validator';
+import { IsEnum, IsNotEmpty, IsOptional, IsString, Length } from 'class-validator';
 import { SettlementTicketCategory, SupportMessageType, SupportTicketStatus } from '@/common/enum/support.enum';
 import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
 import { SettlementEntity } from '@/settlement/settlement.entity';
 import { SupportTicketEntity } from '@/support/entities/support-ticket.entity';
+import { PnrStatus } from '@/common/enum/pnr.enum';
 
 @InputType()
 export class CreateSettlementTicketInput {
@@ -54,4 +55,16 @@ export class SettlementTicketResponse extends CommonResponse {
 export class PaginatedSettlementTicketResponse extends PaginationResponse {
     @Field(() => [SettlementEntity], { nullable: true })
     data?: SettlementEntity[];
+}
+
+@InputType()
+export class SettlementFilter {
+    @Field(() => SupportTicketStatus, { nullable: true })
+    status?: SupportTicketStatus;
+
+    @Field(() => SettlementTicketCategory, { nullable: true })
+    category?: SettlementTicketCategory;
+
+    @Field(() => String, { nullable: true })
+    pnrId?: string;
 }

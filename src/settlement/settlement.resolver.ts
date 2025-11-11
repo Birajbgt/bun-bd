@@ -3,6 +3,7 @@ import { UserTokenPayload } from '@/common/utils/token.util';
 import {
     CreateSettlementTicketInput,
     PaginatedSettlementTicketResponse,
+    SettlementFilter,
     SettlementTicketResponse,
     UpdateSettlementTicketStatusInput,
 } from '@/settlement/settlement.schema';
@@ -19,6 +20,7 @@ import { UserService } from '@/user/user.service';
 import { AgentService } from '@/agent/agent.service';
 import { AdminService } from '@/admin/admin.service';
 import { AdminEntity } from '@/admin/admin.entity';
+import { Filter } from '@/pnr/pnr.schema';
 
 @Resolver(() => SettlementEntity)
 @UseGuards(JwtAuthGuard)
@@ -61,12 +63,14 @@ export class SettlementResolver {
     @Query(() => PaginatedSettlementTicketResponse)
     async listMySettlementTickets(
         @Context() context: { req: { user: UserTokenPayload } },
-        @Args('pagination') pagination: PaginationRequest
+        @Args('pagination') pagination: PaginationRequest,
+        @Args('filter', { type: () => SettlementFilter, nullable: true }) filter?: SettlementFilter
     ): Promise<PaginatedSettlementTicketResponse> {
         const [data, total] = await this.settlementService.listMyTickets(
             context.req.user,
             pagination.limit,
-            pagination.offset
+            pagination.offset,
+            filter
         );
         return { success: true, message: 'Support tickets fetched successfully.', data, total };
     }

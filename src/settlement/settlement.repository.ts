@@ -6,7 +6,7 @@ import { SupportMessageSenderType, SupportTicketStatus } from '@/common/enum/sup
 import { DataSource, Repository } from 'typeorm';
 import { SupportChatMessageEntity } from '@/support/entities/support-chat-message.entity';
 import { SettlementEntity } from '@/settlement/settlement.entity';
-import { CreateSettlementTicketInput } from '@/settlement/settlement.schema';
+import { CreateSettlementTicketInput, SettlementFilter } from '@/settlement/settlement.schema';
 import { PnrEntity } from '@/pnr/pnr.entity';
 import { PnrStatus } from '@/common/enum/pnr.enum';
 
@@ -22,6 +22,24 @@ export class SettlementRepository {
         this.messageRepository = this.dataSource.getRepository(SupportChatMessageEntity);
         this.pnrRepository = this.dataSource.getRepository(PnrEntity);
     }
+    private buildTicketFilter(base: any, filter?: SettlementFilter) {
+        const where: any = { ...base };
+
+        if (filter?.status) {
+            where.status = filter.status;
+        }
+
+        if (filter?.category) {
+            where.category = filter.category;
+        }
+
+        if (filter?.pnrId) {
+            where.pnrId = filter.pnrId;
+        }
+
+        return where;
+    }
+
 
     async createSettlementTicket(
         input: CreateSettlementTicketInput,
@@ -84,9 +102,11 @@ export class SettlementRepository {
         await this.ticketRepository.update(ticketId, { status });
         return this.findTicketById(ticketId);
     }
-    async findTicketsByUserId(userId: string, limit: number, offset: number) {
+    async findTicketsByUserId(userId: string, limit: number, offset: number,filter?: SettlementFilter) {
+        const where = this.buildTicketFilter({ userId }, filter);
+
         return this.ticketRepository.findAndCount({
-            where: { userId },
+            where,
             order: { createdAt: 'DESC' },
             take: limit,
             skip: offset,
@@ -98,17 +118,22 @@ export class SettlementRepository {
         });
     }
 
-    async findTicketsByAssignedAdmin(adminId: string, limit: number, offset: number) {
+    async findTicketsByAssignedAdmin(adminId: string, limit: number, offset: number, filter?: SettlementFilter) {
+        const where = this.buildTicketFilter({ assignedAdminId: adminId }, filter);
+
         return this.ticketRepository.findAndCount({
-            where: { assignedAdminId: adminId },
+            where,
             order: { createdAt: 'DESC' },
             take: limit,
             skip: offset,
         });
     }
 
-    async findTicketsAsSuperAdmin(limit: number, offset: number) {
+    async findTicketsAsSuperAdmin(limit: number, offset: number,filter?: SettlementFilter) {
+        const where = this.buildTicketFilter({}, filter);
+
         return this.ticketRepository.findAndCount({
+            where,
             order: { createdAt: 'DESC' },
             take: limit,
             skip: offset,

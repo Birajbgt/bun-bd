@@ -4,7 +4,7 @@ import { UserRole } from '@/common/enum/user.enum';
 import { UserService } from '@/user/user.service';
 import { AgentService } from '@/agent/agent.service';
 import { SettlementRepository } from '@/settlement/settlement.repository';
-import { CreateSettlementTicketInput } from '@/settlement/settlement.schema';
+import { CreateSettlementTicketInput, SettlementFilter } from '@/settlement/settlement.schema';
 import { AssignTicketInput, UpdateSupportTicketStatusInput } from '@/support/support.schema';
 import { AdminRole } from '@/common/enum/admin.enum';
 import { AdminService } from '@/admin/admin.service';
@@ -68,16 +68,16 @@ export class SettlementService {
         return this.settlementRepository.updateTicketStatus(input.ticketId, input.status);
     }
 
-    async listMyTickets(user: UserTokenPayload, limit: number, offset: number) {
+    async listMyTickets(user: UserTokenPayload, limit: number, offset: number, filter?: SettlementFilter) {
         if (user.role === UserRole.ADMIN) {
             const admin = await this.adminService.getAdminById(user.id);
             if (admin?.role === AdminRole.SUPERADMIN) {
-                return this.settlementRepository.findTicketsAsSuperAdmin(limit, offset);
+                return this.settlementRepository.findTicketsAsSuperAdmin(limit, offset, filter);
             } else {
-                return this.settlementRepository.findTicketsByAssignedAdmin(user.id, limit, offset);
+                return this.settlementRepository.findTicketsByAssignedAdmin(user.id, limit, offset, filter);
             }
         } else {
-            return this.settlementRepository.findTicketsByUserId(user.id, limit, offset);
+            return this.settlementRepository.findTicketsByUserId(user.id, limit, offset, filter);
         }
     }
     async getSettlementById(user: UserTokenPayload, id: string) {
