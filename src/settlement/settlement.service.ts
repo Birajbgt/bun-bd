@@ -8,6 +8,7 @@ import { CreateSettlementTicketInput } from '@/settlement/settlement.schema';
 import { AssignTicketInput, UpdateSupportTicketStatusInput } from '@/support/support.schema';
 import { AdminRole } from '@/common/enum/admin.enum';
 import { AdminService } from '@/admin/admin.service';
+import { NotificationService } from '@/notification/notification.service';
 
 @Injectable()
 export class SettlementService {
@@ -16,7 +17,8 @@ export class SettlementService {
         private readonly settlementRepository: SettlementRepository,
         private readonly userService: UserService,
         private readonly agentService: AgentService,
-        private readonly adminService: AdminService
+        private readonly adminService: AdminService,
+        private readonly notification: NotificationService
     ) {}
 
     async createTicket(input: CreateSettlementTicketInput, userPayload: UserTokenPayload) {
@@ -34,8 +36,13 @@ export class SettlementService {
             throw new NotFoundException('User not found.');
         }
         this.logger.log(`User ${userPayload.id} creating ticket`);
-
-        return this.settlementRepository.createSettlementTicket(input, user, userPayload.role);
+        const res = this.settlementRepository.createSettlementTicket(input, user, userPayload.role);
+        const notification = {
+            title: input.title,
+            body: input.initialMessage,
+        };
+        await this.notification.sendNotificationToSuperAdmin(notification);
+        return res;
     }
     async updateTicketStatus(input: UpdateSupportTicketStatusInput, user: UserTokenPayload) {
         const ticket = await this.settlementRepository.findTicketById(input.ticketId);
