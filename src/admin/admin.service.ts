@@ -102,6 +102,22 @@ export class AdminService {
             throw new InternalServerErrorException('Failed to update 2FA status');
         }
     }
+    async getSuperAdmin(): Promise<AdminEntity | null> {
+        try {
+            const admin = await this.repo.getSuperAdmin();
+
+            if (!admin) {
+                this.logger.error('Super-admin not found');
+                return null;
+            }
+
+            return admin;
+        } catch (error) {
+            this.logger.error('Error fetching super-admin:', error);
+            throw new InternalServerErrorException('Failed to retrieve super-admin');
+        }
+    }
+
 
     async updateMarkup(id: string, input: UpdateAdminMarkupInput): Promise<AdminEntity | null> {
         const admin = await this.repo.getAdminById(id);
