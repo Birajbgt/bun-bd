@@ -56,15 +56,20 @@ export class PaginatedSettlementTicketResponse extends PaginationResponse {
     @Field(() => [SettlementEntity], { nullable: true })
     data?: SettlementEntity[];
 }
-
 @InputType()
 export class SettlementFilter {
     @Field(() => SupportTicketStatus, { nullable: true })
+    @IsEnum(SupportTicketStatus)
+    @IsOptional()
     status?: SupportTicketStatus;
 
     @Field(() => SettlementTicketCategory, { nullable: true })
+    @IsEnum(SettlementTicketCategory)
+    @IsOptional()
     category?: SettlementTicketCategory;
 
     @Field(() => String, { nullable: true })
+    @IsString()
+    @IsOptional()
     pnrId?: string;
 }
