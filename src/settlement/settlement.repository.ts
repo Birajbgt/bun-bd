@@ -3,7 +3,7 @@ import { UserEntity } from '@/user/user.entity';
 import { AgentEntity } from '@/agent/agent.entity';
 import { UserRole } from '@/common/enum/user.enum';
 import { SupportMessageSenderType, SupportTicketStatus } from '@/common/enum/support.enum';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, In, Repository } from 'typeorm';
 import { SupportChatMessageEntity } from '@/support/entities/support-chat-message.entity';
 import { SettlementEntity } from '@/settlement/settlement.entity';
 import { CreateSettlementTicketInput, SettlementFilter } from '@/settlement/settlement.schema';
@@ -25,7 +25,9 @@ export class SettlementRepository {
     private buildTicketFilter(base: any, filter?: SettlementFilter) {
         const where: any = { ...base };
 
-        if (filter?.status) {
+        if (filter?.status?.length) {
+            where.status = In(filter.status);
+        } else if (filter?.status) {
             where.status = filter.status;
         }
 
@@ -40,7 +42,6 @@ export class SettlementRepository {
         return where;
     }
 
-
     async createSettlementTicket(
         input: CreateSettlementTicketInput,
         user: UserEntity | AgentEntity,
@@ -49,7 +50,7 @@ export class SettlementRepository {
         const queryRunner = this.dataSource.createQueryRunner();
         await queryRunner.connect();
         await queryRunner.startTransaction();
-        const pnr = await this.pnrRepository.findOne({where:{ pnrNumber:input.pnrId}});
+        const pnr = await this.pnrRepository.findOne({ where: { pnrNumber: input.pnrId } });
         if (!pnr) {
             throw new Error('PNR not found');
         }
@@ -102,7 +103,7 @@ export class SettlementRepository {
         await this.ticketRepository.update(ticketId, { status });
         return this.findTicketById(ticketId);
     }
-    async findTicketsByUserId(userId: string, limit: number, offset: number,filter?: SettlementFilter) {
+    async findTicketsByUserId(userId: string, limit: number, offset: number, filter?: SettlementFilter) {
         const where = this.buildTicketFilter({ userId }, filter);
 
         return this.ticketRepository.findAndCount({
@@ -129,7 +130,7 @@ export class SettlementRepository {
         });
     }
 
-    async findTicketsAsSuperAdmin(limit: number, offset: number,filter?: SettlementFilter) {
+    async findTicketsAsSuperAdmin(limit: number, offset: number, filter?: SettlementFilter) {
         const where = this.buildTicketFilter({}, filter);
 
         return this.ticketRepository.findAndCount({

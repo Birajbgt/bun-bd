@@ -58,10 +58,10 @@ export class PaginatedSettlementTicketResponse extends PaginationResponse {
 }
 @InputType()
 export class SettlementFilter {
-    @Field(() => SupportTicketStatus, { nullable: true })
-    @IsEnum(SupportTicketStatus)
+    @Field(() => [SupportTicketStatus], { nullable: true })
+    @IsEnum(SupportTicketStatus, { each: true })
     @IsOptional()
-    status?: SupportTicketStatus;
+    status?: SupportTicketStatus[];
 
     @Field(() => SettlementTicketCategory, { nullable: true })
     @IsEnum(SettlementTicketCategory)
