@@ -1,9 +1,16 @@
-import { Args, Context, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { Logger, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { TripService } from '@/trip/trip.service';
 import { UserRole } from '@/common/enum/user.enum';
-import { TripInput, TripListQueryOutput, TripOutput, UpdateTripInput } from '@/trip/trip.schema';
+import {
+    BookTripRequest,
+    TripBookingOutput,
+    TripInput,
+    TripListQueryOutput,
+    TripOutput,
+    UpdateTripInput,
+} from '@/trip/trip.schema';
 import { CommonResponse, PaginationRequest } from '@/common/schemas/common.schema';
 
 @Resolver()
@@ -36,7 +43,7 @@ export class TripResolver {
 
     @Mutation(() => CommonResponse)
     @UseGuards(JwtAuthGuard)
-    async deleteTrip(@Args('id') id: string,@Context() context: { req: any }) {
+    async deleteTrip(@Args('id') id: string, @Context() context: { req: any }) {
         const { req } = context;
         const role = req.user.role;
         if (role !== UserRole.ADMIN) {
@@ -55,5 +62,17 @@ export class TripResolver {
         }
 
         return this.service.updateTrip(input);
+    }
+    @Mutation(() => TripOutput)
+    @UseGuards(JwtAuthGuard)
+    tripBooking(@Args('input') input: BookTripRequest, @Context() context: { req: any }): Promise<TripBookingOutput> {
+        const { req } = context;
+        const role = req.user.role;
+        if (role == UserRole.AGENCY) {
+            throw new Error("admins can't create trips");
+        }
+        const user = req.user;
+
+        return this.service.bookTrip(input, user);
     }
 }

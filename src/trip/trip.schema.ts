@@ -1,7 +1,19 @@
 import { Field, InputType, Int, ObjectType } from '@nestjs/graphql';
-import { IsArray, IsBoolean, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import {
+    IsArray,
+    IsBoolean,
+    IsDateString,
+    IsMobilePhone,
+    IsNotEmpty,
+    IsNumber,
+    IsOptional,
+    IsString,
+    MaxLength,
+    MinLength,
+} from 'class-validator';
 import { CommonResponse } from '@/common/schemas/common.schema';
-import { TripEntity } from '@/trip/trip.entity';
+import { TripEntity } from '@/trip/entity/trip.entity';
+import { TripBooking } from '@/trip/entity/trip-booking.entity';
 
 @InputType()
 export class ItineraryItemInput {
@@ -217,4 +229,53 @@ export class TripListQueryOutput extends CommonResponse {
 export class TripOutput extends CommonResponse {
     @Field(() => TripEntity, { nullable: true })
     trip?: TripEntity | null;
+}
+
+@InputType()
+export class BookTripRequest {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    firstName: string;
+
+    @Field(() => String)
+    @IsOptional()
+    @IsString()
+    middleName: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    lastName: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    email: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsMobilePhone()
+    @MinLength(10)
+    @MaxLength(50)
+    phone: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    tripId?: string;
+
+    @Field(() => String)
+    @IsDateString()
+    date: string;
+
+    @Field(() => Number)
+    @IsNumber()
+    numberOfPerson: number;
+}
+
+@ObjectType()
+export class TripBookingOutput extends CommonResponse {
+    @Field(() => TripBooking, { nullable: true })
+    booking?: TripBooking | null;
 }

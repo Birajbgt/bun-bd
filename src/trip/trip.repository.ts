@@ -1,7 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { DataSource } from 'typeorm';
-import { TripInput, UpdateTripInput } from '@/trip/trip.schema';
-import { TripEntity } from '@/trip/trip.entity';
+import { DataSource, DeepPartial } from 'typeorm';
+import { BookTripRequest, TripInput, UpdateTripInput } from '@/trip/trip.schema';
+import { TripEntity } from '@/trip/entity/trip.entity';
+import { TripBooking } from '@/trip/entity/trip-booking.entity';
 
 @Injectable()
 export class TripRepository {
@@ -98,6 +99,48 @@ export class TripRepository {
         } catch (error) {
             this.logger.error('Error creating trip', error);
             throw error;
+        }
+    }
+    async bookTrip(input: BookTripRequest, user: any): Promise<TripBooking> {
+        const userRole = user.role;
+        const userId = user.id;
+        const tripRepo = this.dataSource.getRepository(TripEntity);
+        const bookingRepo = this.dataSource.getRepository(TripBooking);
+        let trip: TripEntity | null = null;
+
+        if (input.tripId) {
+            trip = await tripRepo.findOne({ where: { id: input.tripId } });
+            if (!trip) {
+                throw new Error(`Trip not found with id: ${input.tripId}`);
+            }
+        }
+
+        try {
+            const destination = trip
+                ? `${trip.destinationCity}, ${trip.destinationCountry}`
+                : undefined;
+
+            const bookings: DeepPartial<TripBooking> = {
+                firstName: input.firstName,
+                middleName: input.middleName,
+                lastName: input.lastName,
+                email: input.email,
+                phone: input.phone,
+                date: input.date,
+                numberOfPerson: input.numberOfPerson,
+                bookedByRole: userRole,
+                bookedBy: userId,
+                title: trip?.title ?? undefined,
+                destination,
+                meetingPoint: trip?.meetingPoint ?? undefined,
+                price: trip?.price ?? undefined,
+                currency: trip?.currency ?? undefined,
+            };
+
+            return await bookingRepo.save(bookings);
+        } catch (error) {
+            this.logger.error('Error creating trip', error);
+            throw new Error('Failed to create trip booking');
         }
     }
 }
