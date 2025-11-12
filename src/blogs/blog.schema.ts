@@ -2,7 +2,6 @@ import { Field, InputType, Int, ObjectType } from '@nestjs/graphql';
 import { IsBoolean, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { CommonResponse, PaginationRequest } from '@/common/schemas/common.schema';
 import { BlogEntity } from '@/blogs/blog.entity';
-import { TripEntity } from '@/trip/trip.entity';
 
 @InputType()
 export class CreateBlog {
@@ -54,7 +53,6 @@ export class GetBlogsInput extends PaginationRequest {
     @IsOptional()
     @IsBoolean()
     publish?: boolean;
-
 }
 @ObjectType()
 export class BlogListOutput extends CommonResponse {
@@ -106,3 +104,4 @@ export class UpdateBlog {
     @IsBoolean()
     publish?: boolean;
 }
+
