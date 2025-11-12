@@ -310,6 +310,7 @@ export class PnrRepository {
     async getAllPnrByUser(user: any, limit: number, offset: number, filters?: any) {
         const userId = user.id;
         const results = await buildPnrQuery(this.dataSource, { userId: userId, limit: limit, offset: offset, filters });
+        this.logger.log('Successfully retrieve PNRrsByUser', results);
         if (!results || !results.data) {
             return { data: [], count: 0 };
         }
@@ -317,6 +318,7 @@ export class PnrRepository {
             return { data: [], count: 0 };
         }
         const cleanedData = results.data.map((r) => cleanPnr(r, user));
+        // this.logger.log('Successfully retrieve PNRrsByUser', cleanedData);
 
         return {
             data: cleanedData,
