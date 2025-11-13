@@ -103,7 +103,12 @@ export async function buildPnrQuery(
         .leftJoinAndMapMany('pnr.baggageDetails', 'pnr_baggage_details', 'baggage', 'baggage.pnr_id = pnr.id')
         .leftJoinAndMapMany('pnr.taxes', 'pnr_taxes', 'taxes', 'taxes.pnr_id = pnr.id')
         .leftJoinAndMapMany('pnr.tickets', 'ticket', 'pnr_ticket', 'pnr_ticket.pnr_id = pnr.id')
-        .leftJoinAndMapOne('pnr.settlement_tickets', 'settlement_tickets', 'settlement', 'settlement.pnr_id = pnr.id')
+        .leftJoinAndMapOne(
+            'pnr.settlement_tickets',
+            'settlement_tickets',
+            'settlement',
+            'settlement.pnr_id = pnr.pnr_number'
+        )
         .take(limit)
         .skip(offset)
         .orderBy('pnr.createdAt', 'DESC');
