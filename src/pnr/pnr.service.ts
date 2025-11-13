@@ -116,7 +116,7 @@ export class PnrService {
         try {
             return await this.sabrePnrAdapterService.retrievalPnr(input);
         } catch (error) {
-            this.logger.error('Error retriving PNR:', error);
+            this.logger.error('Error retrieving PNR:', error);
             return null;
         }
     }
