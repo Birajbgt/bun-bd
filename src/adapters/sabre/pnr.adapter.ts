@@ -106,12 +106,17 @@ export class SabrePnrAdapterService {
     }
 
     async retrievalPnr(input: Ticket): Promise<any> {
-        const token = await this.tokenService.getSoapToken();
+        let token = await this.tokenService.getSoapToken();
         this.logger.log('Sabre token:', token);
-        if (!token) {
-            this.logger.error('Sabre token missing');
-            throw new Error('Sabre token missing');
+        if (!token || !token.access_token) {
+            this.logger.warn('Sabre token missing or invalid — fetching new token...');
+            token = await this.tokenService.getSoapToken();
+
+            if (!token || !token.access_token) {
+                throw new Error('Failed to obtain Sabre SOAP token');
+            }
         }
+
         if (!this.xmlFileReader) {
             this.logger.error('xmlFileReader is not initialized');
             throw new Error('Internal server error');
