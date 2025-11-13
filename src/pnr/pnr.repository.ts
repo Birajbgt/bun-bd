@@ -325,4 +325,37 @@ export class PnrRepository {
             count: results.count,
         };
     }
+
+    async updateAirlinePnr(pnrNumber: string, airlinePnrNumber: string) {
+        const pnrRepo = this.dataSource.getRepository(PnrEntity);
+
+        try {
+            const pnrRecord = await pnrRepo.findOne({ where: { pnrNumber } });
+            if (!pnrRecord) {
+                this.logger.warn(`PNR not found in database: ${pnrNumber}`);
+                return {
+                    success: false,
+                    message: `PNR ${pnrNumber} not found`,
+                };
+            }
+
+            pnrRecord.airlinePnrNumber = airlinePnrNumber;
+            await pnrRepo.save(pnrRecord);
+
+            this.logger.log(`✅ Updated airline PNR for ${pnrNumber}: ${airlinePnrNumber}`);
+
+            return {
+                success: true,
+                message: `Airline PNR updated successfully`,
+                data: pnrRecord,
+            };
+        } catch (error) {
+            this.logger.error(`❌ Error updating airline PNR for ${pnrNumber}`, error.stack);
+            return {
+                success: false,
+                message: `Error updating airline PNR: ${error.message}`,
+            };
+        }
+    }
+
 }

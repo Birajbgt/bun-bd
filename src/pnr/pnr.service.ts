@@ -8,7 +8,7 @@ import { DataSource } from 'typeorm';
 import { Commission } from '@/commission/commission.entity';
 import { checkDuplicatePnr } from '@/common/utils/duplicate-data.util';
 import { TtlService } from '@/ttl/ttl.service';
-import { PNRBookingsUtil } from '@/common/utils/pnr.util';
+import { extractPnrInfo, PNRBookingsUtil } from '@/common/utils/pnr.util';
 import { PnrStatus } from '@/common/enum/pnr.enum';
 import { PnrEntity } from '@/pnr/pnr.entity';
 import { TransactionType } from '@/transaction/transaction.enums';
@@ -63,6 +63,13 @@ export class PnrService {
             }
             const pnr = await this.pnrRepository.createPnrFromSabreResponse(pnrResponse, input, decodedToken);
             const ttl = await this.ttlService.aasignttl(decodedToken, pnrResponse.pnrId);
+            this.updateAirlinePNR(pnrResponse.pnrId)
+                .then(() => {
+                    this.logger.log(`✅ Airline PNR updated for: ${pnrResponse.pnrId}`);
+                })
+                .catch((err) => {
+                    this.logger.error(`❌ Failed to update Airline PNR for ${pnrResponse.pnrId}`, err);
+                });
 
             const transaction: TransactionOutput = {
                 transactionCurrency: input.price.currency || 'NPR',
@@ -191,4 +198,36 @@ export class PnrService {
             return 0;
         }
     }
+    async updateAirlinePNR(pnrNumber: string) {
+        try {
+            const response = await this.sabrePnrAdapterService.retrievalPnr({
+                PNR_Id: pnrNumber,
+            });
+            const { sabrePnr, airlinePnr } = await extractPnrInfo(response);
+            if (!airlinePnr) {
+                this.logger?.warn?.(`No airline PNR found in Sabre response for ${pnrNumber}`);
+                return {
+                    success: false,
+                    message: `Airline PNR not found for ${pnrNumber}`,
+                };
+            }
+            const result = await this.pnrRepository.updateAirlinePnr(sabrePnr || pnrNumber, airlinePnr);
+            return {
+                success: result.success,
+                message: result.message,
+                data: {
+                    sabrePnr,
+                    airlinePnr,
+                    dbRecord: result.data,
+                },
+            };
+        } catch (error) {
+            this.logger?.error?.(`❌ Error in updateAirlinePNR for ${pnrNumber}`, error.stack);
+            return {
+                success: false,
+                message: `Error updating airline PNR: ${error.message}`,
+            };
+        }
+    }
+
 }

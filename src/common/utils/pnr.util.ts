@@ -6,6 +6,7 @@ import { processTaxesByRole } from '@/common/utils/taxes.util';
 import { processPriceByRole } from '@/common/utils/price.util';
 import { getAirlineName } from '@/common/utils/airline.util';
 import { getAirportName } from '@/common/utils/airport.util';
+import { parseStringPromise } from 'xml2js';
 
 export async function PnrUtil(pnrNumber: string, pnrRepository: Repository<PnrEntity>): Promise<string | null> {
     const pnr = await pnrRepository.findOne({
@@ -258,4 +259,50 @@ export function filterAdminCreators(creator: any) {
         agencyName: creator?.agency?.name,
         agencyId: creator?.agencyId,
     };
+}
+
+export async function extractPnrInfo(xml: string): Promise<{
+    sabrePnr: string | null;
+    airlinePnr: string | null;
+}> {
+    try {
+        const parsed = await parseStringPromise(xml, {
+            explicitArray: false,
+            ignoreAttrs: false,
+            tagNameProcessors: [(name) => name.replace('tir310:', '')],
+        });
+
+        const itinerary = parsed['soap-env:Envelope']?.['soap-env:Body']?.['TravelItineraryReadRS']?.TravelItinerary;
+
+        if (!itinerary) {
+            console.warn('No itinerary found in PNR XML.');
+            return { sabrePnr: null, airlinePnr: null };
+        }
+
+        const sabrePnr = itinerary?.ItineraryRef?.['$']?.ID || itinerary?.ItineraryRef?.UniqueID?.['$']?.ID || null;
+
+        let airlinePnr: string | null = null;
+
+        const reservationItems =
+            itinerary?.ItineraryInfo?.ReservationItems?.Item || itinerary?.ItineraryInfo?.ReservationItems;
+
+        const items = Array.isArray(reservationItems) ? reservationItems : [reservationItems];
+
+        for (const item of items) {
+            const supplierRef = item?.FlightSegment?.SupplierRef?.['$']?.ID;
+            if (supplierRef && supplierRef.includes('*')) {
+                const parts = supplierRef.split('*');
+                const ref = parts[1];
+                if (ref) {
+                    airlinePnr = ref.trim();
+                    break;
+                }
+            }
+        }
+
+        return { sabrePnr, airlinePnr };
+    } catch (err) {
+        console.error('Error parsing PNR XML:', err);
+        return { sabrePnr: null, airlinePnr: null };
+    }
 }
