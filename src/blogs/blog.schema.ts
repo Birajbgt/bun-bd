@@ -53,7 +53,6 @@ export class GetBlogsInput extends PaginationRequest {
     @IsOptional()
     @IsBoolean()
     publish?: boolean;
-
 }
 @ObjectType()
 export class BlogListOutput extends CommonResponse {
@@ -105,3 +104,4 @@ export class UpdateBlog {
     @IsBoolean()
     publish?: boolean;
 }
+
