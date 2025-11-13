@@ -62,7 +62,10 @@ export class SettlementRepository {
         });
 
         if (existingSettlement) {
-            throw new Error('A settlement ticket already exists for this PNR');
+            this.logger.warn(
+                `Duplicate settlement creation attempt for PNR: ${input.pnrId}, category: ${input.category}`
+            );
+            throw new Error(`A settlement ticket for category '${input.category}' already exists for this PNR.`);
         }
         try {
             const ticket = this.ticketRepository.create({
@@ -88,7 +91,7 @@ export class SettlementRepository {
             return savedTicket;
         } catch (error) {
             await queryRunner.rollbackTransaction();
-            this.logger.error(`Error creating support ticket: ${error.message}`, error.stack);
+            this.logger.error(`Error creating settlement ticket: ${error.message}`, error.stack);
             throw error;
         } finally {
             await queryRunner.release();

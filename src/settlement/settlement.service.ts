@@ -23,27 +23,40 @@ export class SettlementService {
 
     async createTicket(input: CreateSettlementTicketInput, userPayload: UserTokenPayload) {
         this.logger.log(`User ${userPayload.id} creating support ticket with title "${input.title}".`);
-        let user;
-        if (userPayload.role === UserRole.USER) {
-            user = await this.userService.getUserById(userPayload.id);
-        } else if (userPayload.role === UserRole.AGENT) {
-            user = await this.agentService.getAgentById(userPayload.id);
-        } else {
-            throw new ForbiddenException('You are not allowed to create support tickets.');
-        }
+        try {
+            let user;
+            if (userPayload.role === UserRole.USER) {
+                user = await this.userService.getUserById(userPayload.id);
+            } else if (userPayload.role === UserRole.AGENT) {
+                user = await this.agentService.getAgentById(userPayload.id);
+            } else {
+                throw new ForbiddenException('You are not allowed to create support tickets.');
+            }
 
-        if (!user) {
-            throw new NotFoundException('User not found.');
+            if (!user) {
+                throw new NotFoundException('User not found.');
+            }
+            this.logger.log(`User ${userPayload.id} creating ticket`);
+            const res = await this.settlementRepository.createSettlementTicket(input, user, userPayload.role);
+
+            const notification = {
+                title: input.title,
+                body: input.initialMessage,
+            };
+
+            await this.notification.sendNotificationToSuperAdmin(notification);
+
+            return res;
+        } catch (error) {
+            this.logger.error(`Error creating settlement ticket: ${error.message}`);
+
+            if (error.message?.includes('already exists')) {
+                throw new Error(error.message);
+            }
+            throw new Error('Failed to create settlement ticket. Please try again later.');
         }
-        this.logger.log(`User ${userPayload.id} creating ticket`);
-        const res = this.settlementRepository.createSettlementTicket(input, user, userPayload.role);
-        const notification = {
-            title: input.title,
-            body: input.initialMessage,
-        };
-        await this.notification.sendNotificationToSuperAdmin(notification);
-        return res;
     }
+
     async updateTicketStatus(input: UpdateSupportTicketStatusInput, user: UserTokenPayload) {
         const ticket = await this.settlementRepository.findTicketById(input.ticketId);
         if (!ticket) {
