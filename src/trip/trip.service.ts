@@ -1,6 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { TripRepository } from '@/trip/trip.repository';
 import { BookTripRequest, TripInput, UpdateTripInput } from '@/trip/trip.schema';
+import { UserRole } from '@/common/enum/user.enum';
+import { TripBooking } from '@/trip/entity/trip-booking.entity';
 
 @Injectable()
 export class TripService {
@@ -112,6 +114,27 @@ export class TripService {
                 message: 'Trip booked successfully',
                 booking: res,
             };
+        } catch (error) {
+            this.logger.error(error);
+            throw error;
+        }
+    }
+    async getAllBookedTrip(
+        limit: number,
+        offset: number,
+        user: any
+    ): Promise<{ booking: TripBooking[]; total: number }> {
+        const userRole = user.role;
+        const userId = user.id;
+        if (!userRole) {
+            throw new Error('User role is required');
+        }
+        try {
+            if (userRole == UserRole.ADMIN) {
+                return await this.repo.getAllBookingTrip(limit, offset);
+            } else {
+                return await this.repo.getAllBookingTripByUser(userId,userRole,limit, offset);
+            }
         } catch (error) {
             this.logger.error(error);
             throw error;

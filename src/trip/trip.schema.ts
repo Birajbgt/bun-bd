@@ -279,3 +279,11 @@ export class TripBookingOutput extends CommonResponse {
     @Field(() => TripBooking, { nullable: true })
     booking?: TripBooking | null;
 }
+@ObjectType()
+export class GetAllBookedTripResponse extends CommonResponse {
+    @Field(() => [TripBooking])
+    booking: TripBooking[];
+    @Field(() => Number)
+    total: number;
+}
+

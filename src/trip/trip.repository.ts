@@ -3,6 +3,7 @@ import { DataSource, DeepPartial } from 'typeorm';
 import { BookTripRequest, TripInput, UpdateTripInput } from '@/trip/trip.schema';
 import { TripEntity } from '@/trip/entity/trip.entity';
 import { TripBooking } from '@/trip/entity/trip-booking.entity';
+import { UserRole } from '@/common/enum/user.enum';
 
 @Injectable()
 export class TripRepository {
@@ -143,4 +144,35 @@ export class TripRepository {
             throw new Error('Failed to create trip booking');
         }
     }
+    async getAllBookingTrip(limit: number, offset: number): Promise<{ booking: TripBooking[]; total: number }> {
+        const repo = this.dataSource.getRepository(TripBooking);
+        const [booking, total] = await repo.findAndCount({
+            skip: offset,
+            take: limit,
+            order: { createdAt: 'DESC' },
+        });
+        return { booking, total };
+    }
+    async getAllBookingTripByUser(
+        userId: string,
+        userRole: UserRole,
+        limit: number,
+        offset: number
+    ): Promise<{ booking: TripBooking[]; total: number }> {
+        const repo = this.dataSource.getRepository(TripBooking);
+
+        const [booking, total] = await repo.findAndCount({
+            where: {
+                bookedBy: userId,
+                bookedByRole: userRole,
+            },
+            skip: offset,
+            take: limit,
+            order: { createdAt: 'DESC' },
+        });
+
+        return { booking, total };
+    }
+
+
 }

@@ -479,6 +479,17 @@ input BookHeliPackageRequest {
   price: Float
 }
 
+input BookTripRequest {
+  date: String!
+  email: String!
+  firstName: String!
+  lastName: String!
+  middleName: String!
+  numberOfPerson: Float!
+  phone: String!
+  tripId: String
+}
+
 input BulkEmailByRoleInput {
   body: String!
   receiverRole: [UserRole!]!
@@ -1030,6 +1041,14 @@ type GetAllBookedHeliResponse {
   total: Float!
 }
 
+type GetAllBookedTripResponse {
+  booking: [TripBooking!]!
+  errorCode: String
+  message: String!
+  success: Boolean!
+  total: Float!
+}
+
 type GetAllCommissionsResponse {
   commissions: [CommissionUpdate!]!
   errorCode: String
@@ -1390,6 +1409,7 @@ type Mutation {
   sendChatMessage(input: SendChatMessageInput!): SupportChatMessageResponse!
   sendEmailByRole(input: BulkEmailByRoleInput!): BulkEmailResponse!
   sendTestPing(input: CreateNotificationInput!): CommonResponse!
+  tripBooking(input: BookTripRequest!): TripOutput!
   unblockAdmin(input: UnblockAdminInput!): UnblockAdminResponse!
   unblockAgency(input: UnblockAgencyInput!): UnblockAgencyResponse!
   unblockAgent(input: UnblockAgentInput!): UnblockAgentResponse!
@@ -1593,6 +1613,7 @@ type Query {
   getAllBanners: [BannerEntity!]!
   getAllBlogs(input: GetBlogsInput!): BlogListOutput!
   getAllBookedHeli(limit: Float, offset: Float): GetAllBookedHeliResponse!
+  getAllBookedTrip(limit: Float, offset: Float): GetAllBookedTripResponse!
   getAllCommissions(limit: Float, offset: Float): GetAllCommissionsResponse!
   getAllContact(limit: Float, offset: Float): GetAllContactResponse!
   getAllDiscounts(limit: Float, offset: Float): GetAllDiscountsResponse!
@@ -1919,6 +1940,25 @@ enum TransactionType {
 enum TravelClass {
   C
   Y
+}
+
+type TripBooking {
+  bookedBy: String!
+  bookedByRole: UserRole!
+  createdAt: Float!
+  currency: String
+  date: String!
+  destination: String!
+  email: String!
+  firstName: String!
+  id: ID!
+  lastName: String!
+  meetingPoint: String
+  middleName: String
+  numberOfPerson: Float!
+  phone: String
+  price: Float
+  title: String!
 }
 
 type TripEntity {
