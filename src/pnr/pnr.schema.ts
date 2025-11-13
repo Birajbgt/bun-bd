@@ -382,6 +382,9 @@ export class AgencyPriceDto {
 @ObjectType()
 export class CommonPnrResponseDto {
     @Field()
+    id: string;
+
+    @Field()
     createdAt: string;
 
     @Field()
