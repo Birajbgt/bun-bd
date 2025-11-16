@@ -13,18 +13,19 @@ export class PdfService {
     constructor(private readonly uploadService: UploadService) {}
 
     private async convertHtmlToPdfBase(
-        htmlPath: string | undefined,
+        html: string | undefined,
         prefix: string
     ): Promise<{ pdfUrl: string; objectName: string }> {
-        if (!htmlPath) throw new Error('htmlPath is required');
+        if (!html) throw new Error('htmlPath is required');
 
         const GOTENBERG_URL = 'https://gotenberg.gotravelpartner.com.au/forms/chromium/convert/html';
-
         const pdfFileName = `${prefix}-${randomUUID()}.pdf`;
 
+        const htmlBuffer = Buffer.from(html, 'utf8');
+
         const form = new FormData();
-        form.append('files', fs.createReadStream(htmlPath), {
-            filename: path.basename(htmlPath),
+        form.append('files', htmlBuffer, {
+            filename: 'index.html',
             contentType: 'text/html',
         });
 

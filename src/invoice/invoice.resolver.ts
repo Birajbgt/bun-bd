@@ -26,8 +26,8 @@ export class InvoiceResolver {
             const faqs = await this.service.getticketdetails(input);
             const saved = await this.service.createInvoice(input);
             console.log(saved);
-            console.log(saved?.outPath);
-            const pdf = await this.pdfService.convertHtmlToPdfTicket(saved?.outPath);
+            console.log(saved?.html);
+            const pdf = await this.pdfService.convertHtmlToPdfTicket(saved?.html);
             // save in the data base
             const savepnr = await this.pnrService.updateTicketUrl(input.PNR_Id, pdf.pdfUrl);
 

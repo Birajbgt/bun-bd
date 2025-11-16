@@ -143,20 +143,14 @@ export class InvoiceService {
         html = replaceInner(html, 'issuerAddress', issuerAddress);
         html = replaceInner(html, 'issuerEmail', issuerEmail);
         html = replaceInner(html, 'issuerPhone', issuerPhone);
-        const outDir = path.resolve(process.cwd(), 'src', 'templates', 'pdf', 'generated');
-        await fs.mkdir(outDir, { recursive: true });
-        const fileName = `index.html`;
-        const outPath = path.join(outDir, fileName);
-        await fs.writeFile(outPath, html, 'utf8');
-
-        return { outPath, ticket };
+        return { html, ticket };
     }
     async ticketflow(input: Ticket) {
         try {
             const faqs = await this.getticketdetails(input);
             const saved = await this.createInvoice(input);
-            console.log(saved?.outPath);
-            const pdf = await this.pdfService.convertHtmlToPdfTicket(saved?.outPath);
+            console.log(saved?.html);
+            const pdf = await this.pdfService.convertHtmlToPdfTicket(saved?.html);
             const savepnr = await this.service.updateTicketUrl(input.PNR_Id, pdf.pdfUrl);
             await this.emailUtil.sendEmail('virajbogati11@gmail.com', 'custom', { pdf }, 'Ticket');
 
