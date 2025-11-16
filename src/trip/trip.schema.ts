@@ -18,12 +18,12 @@ import { TripBooking } from '@/trip/entity/trip-booking.entity';
 @InputType()
 export class ItineraryItemInput {
     @Field(() => String)
-    @IsNotEmpty()
+    @IsOptional()
     @IsString()
     title: string;
 
     @Field(() => String)
-    @IsNotEmpty()
+    @IsOptional()
     @IsString()
     description: string;
 }
@@ -31,12 +31,12 @@ export class ItineraryItemInput {
 @InputType()
 export class FacilitiesItemInput {
     @Field(() => String)
-    @IsNotEmpty()
+    @IsOptional()
     @IsString()
     title: string;
 
     @Field(() => String)
-    @IsNotEmpty()
+    @IsOptional()
     @IsString()
     description: string;
 }
@@ -131,22 +131,22 @@ export class UpdateTripInput {
     id: string;
 
     @Field(() => String)
-    @IsNotEmpty()
+    @IsOptional()
     @IsString()
     title: string;
 
     @Field(() => String)
-    @IsNotEmpty()
+    @IsOptional()
     @IsString()
     description: string;
 
     @Field(() => Number)
-    @IsNotEmpty()
+    @IsOptional()
     @IsNumber()
     price: number;
 
     @Field(() => String)
-    @IsNotEmpty()
+    @IsOptional()
     @IsString()
     currency: string;
 
@@ -161,12 +161,12 @@ export class UpdateTripInput {
     payLater?: boolean;
 
     @Field(() => String)
-    @IsNotEmpty()
+    @IsOptional()
     @IsString()
     destinationCity: string;
 
     @Field(() => String)
-    @IsNotEmpty()
+    @IsOptional()
     @IsString()
     destinationCountry: string;
 
