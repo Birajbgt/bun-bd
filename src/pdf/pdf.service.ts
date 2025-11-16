@@ -2,7 +2,6 @@ import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 import FormData from 'form-data';
 import fs from 'fs';
-import { promises as fsPromises } from 'fs';
 import path from 'path';
 import { randomUUID } from 'crypto';
 import { UploadService } from '@/upload/upload.service';
@@ -21,11 +20,7 @@ export class PdfService {
 
         const GOTENBERG_URL = 'https://gotenberg.gotravelpartner.com.au/forms/chromium/convert/html';
 
-        const outDir = path.dirname(htmlPath);
-        await fsPromises.mkdir(outDir, { recursive: true });
-
         const pdfFileName = `${prefix}-${randomUUID()}.pdf`;
-        const pdfPath = path.join(outDir, pdfFileName);
 
         const form = new FormData();
         form.append('files', fs.createReadStream(htmlPath), {
@@ -34,9 +29,6 @@ export class PdfService {
         });
 
         try {
-            //
-            // 1. Convert HTML → PDF (Gotenberg)
-            //
             const res = await axios.post(GOTENBERG_URL, form, {
                 headers: { ...form.getHeaders() },
                 responseType: 'arraybuffer',
@@ -44,20 +36,19 @@ export class PdfService {
                 maxContentLength: Infinity,
             });
 
-            await fsPromises.writeFile(pdfPath, Buffer.from(res.data));
-            this.logger.log(`HTML converted to PDF: ${pdfPath}`);
+            const pdfBuffer = Buffer.from(res.data);
 
             const fakeMulterFile: Express.Multer.File = {
                 fieldname: 'file',
                 originalname: pdfFileName,
                 encoding: '7bit',
                 mimetype: 'application/pdf',
-                buffer: Buffer.from(res.data),
-                size: res.data.length,
+                buffer: pdfBuffer,
+                size: pdfBuffer.length,
                 destination: '',
                 filename: pdfFileName,
-                path: pdfPath,
-                stream: fs.createReadStream(pdfPath),
+                path: '',
+                stream: undefined as any,
             };
 
             const { url: pdfUrl, objectName } = await this.uploadService.uploadPublicFile(fakeMulterFile);

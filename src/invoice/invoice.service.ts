@@ -157,9 +157,7 @@ export class InvoiceService {
             const saved = await this.createInvoice(input);
             console.log(saved?.outPath);
             const pdf = await this.pdfService.convertHtmlToPdfTicket(saved?.outPath);
-            // save in the data base
             const savepnr = await this.service.updateTicketUrl(input.PNR_Id, pdf.pdfUrl);
-            // send email
             await this.emailUtil.sendEmail('virajbogati11@gmail.com', 'custom', { pdf }, 'Ticket');
 
             console.log(pdf);
