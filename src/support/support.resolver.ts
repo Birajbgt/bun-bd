@@ -68,7 +68,7 @@ export class SupportResolver {
     }
 
     @Mutation(() => SupportTicketResponse)
-    async assignTicket(
+    async assignSupportTicket(
         @Args('input') input: AssignTicketInput,
         @Context() context: { req: { user: UserTokenPayload } }
     ): Promise<SupportTicketResponse> {
