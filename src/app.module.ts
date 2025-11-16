@@ -45,6 +45,8 @@ import { NoticeModule } from '@/notice/notice.module';
 import { UnblockModule } from '@/unblock/unblock.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { BannerModule } from '@/banner/banner.module';
+import { InvoiceModule } from '@/invoice/invoice.module';
+import { BullModule } from '@nestjs/bullmq';
 
 @Module({
     imports: [
@@ -90,6 +92,8 @@ import { BannerModule } from '@/banner/banner.module';
         HeliModule,
         NoticeModule,
         BannerModule,
+        InvoiceModule,
+        BullModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 // Database config

@@ -1356,6 +1356,7 @@ type MessageDto {
 
 type Mutation {
   Reissue(input: Ticket!): JSON!
+  assignSupportTicket(input: AssignTicketInput!): SupportTicketResponse!
   assignTicket(input: AssignTicketInput!): SettlementTicketResponse!
   blockAdmin(input: BlockAdminInput!): BlockAdminResponse!
   blockAgency(input: BlockAgencyInput!): BlockAgencyResponse!
@@ -1662,6 +1663,7 @@ type Query {
   listMySettlementTickets(filter: SettlementFilter, pagination: PaginationRequest!): PaginatedSettlementTicketResponse!
   listMySupportTickets(pagination: PaginationRequest!): PaginatedSupportTicketResponse!
   searchFlights(input: BfmRequestInput!): BFMResponse!
+  testtt(input: Ticket!): TestttResponse!
 }
 
 input RefreshTokenInput {
@@ -1875,6 +1877,13 @@ type Taxes {
   PassengerType: String!
   Tax: TaxDto!
   TaxBreakdownCode: [TaxBreakdownCodeDto!]!
+}
+
+type TestttResponse {
+  faqs: String
+  message: String!
+  savedPath: String
+  success: Boolean!
 }
 
 input Ticket {
