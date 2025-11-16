@@ -8,9 +8,19 @@ import { CommonModule } from '@/common/common.module';
 import { TicketModule } from '@/ticket/ticket.module';
 import { ManualPaymentResolver } from '@/payment/manual/manual-payment.resolver';
 import { ManualPaymentService } from '@/payment/manual/manual-payment.service';
+import { InvoiceModule } from '@/invoice/invoice.module';
 
 @Module({
-    imports: [HttpModule, ConfigModule, TransactionModule, PnrModule, AdapterModule, CommonModule, TicketModule],
+    imports: [
+        HttpModule,
+        ConfigModule,
+        TransactionModule,
+        PnrModule,
+        AdapterModule,
+        CommonModule,
+        TicketModule,
+        InvoiceModule,
+    ],
     providers: [ManualPaymentResolver, ManualPaymentService],
     exports: [ManualPaymentService],
 })

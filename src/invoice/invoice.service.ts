@@ -5,11 +5,29 @@ import { PnrService } from '@/pnr/pnr.service';
 import { formatTicketDetails } from '@/common/utils/ticket.util';
 import fs from 'fs/promises';
 import path from 'path';
-import { randomUUID } from 'crypto';
-
+import { PdfService } from '@/pdf/pdf.service';
+import { Field, ObjectType } from '@nestjs/graphql';
+import { EmailUtil } from '@/common/utils/email.util';
+@ObjectType()
+class TestttResponse {
+    @Field() success: boolean;
+    @Field() message: string;
+    @Field({ nullable: true }) faqs?: string;
+    @Field({ nullable: true }) savedPath?: string;
+}
 @Injectable()
 export class InvoiceService {
-    constructor(private readonly service: PnrService) { }
+    constructor(
+        private readonly service: PnrService,
+        private readonly pdfService: PdfService,
+        private readonly emailUtil: EmailUtil
+    ) {}
+    async getticketdetails(ticketId: Ticket) {
+        const pnr = await this.service.PnrDetail(ticketId);
+        const formattedTickets = formatTicketDetails(pnr);
+
+        return formattedTickets;
+    }
     async createInvoice(input: Ticket, decodedToken?: UserTokenPayload) {
         const pnr = await this.service.PnrDetail(input);
         const formatted = formatTicketDetails(pnr);
@@ -127,17 +145,31 @@ export class InvoiceService {
         html = replaceInner(html, 'issuerPhone', issuerPhone);
         const outDir = path.resolve(process.cwd(), 'src', 'templates', 'pdf', 'generated');
         await fs.mkdir(outDir, { recursive: true });
-        const fileName = `ticket-${randomUUID()}.html`;
+        const fileName = `index.html`;
         const outPath = path.join(outDir, fileName);
         await fs.writeFile(outPath, html, 'utf8');
 
         return { outPath, ticket };
     }
+    async ticketflow(input: Ticket) {
+        try {
+            const faqs = await this.getticketdetails(input);
+            const saved = await this.createInvoice(input);
+            console.log(saved?.outPath);
+            const pdf = await this.pdfService.convertHtmlToPdfTicket(saved?.outPath);
+            // save in the data base
+            const savepnr = await this.service.updateTicketUrl(input.PNR_Id, pdf.pdfUrl);
+            // send email
+            await this.emailUtil.sendEmail('virajbogati11@gmail.com', 'custom', { pdf }, 'Ticket');
 
-    async getticketdetails(ticketId: Ticket) {
-        const pnr = await this.service.PnrDetail(ticketId);
-        const formattedTickets = formatTicketDetails(pnr);
-
-        return formattedTickets;
+            console.log(pdf);
+            return {
+                success: true,
+                message: 'Ticket details fetched and HTML saved',
+                faqs: faqs ? JSON.stringify(faqs) : null,
+            } as TestttResponse;
+        } catch (error) {
+            throw error;
+        }
     }
 }
