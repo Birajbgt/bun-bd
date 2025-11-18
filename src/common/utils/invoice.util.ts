@@ -1,3 +1,5 @@
+import { formatCurrency } from '@/common/utils/price.util';
+
 export interface PdfInvoice {
     transactionId: string;
     email: string;
@@ -36,64 +38,60 @@ export interface FareDetails {
     totalFare: number;
     currency: string;
 }
-
 export function formatInvoiceDetail(pnr: any, transactionId: string): PdfInvoice {
-    if (!pnr) throw new Error('Invalid PNR');
+    if (!pnr) throw new Error('Invalid PNR data');
 
     return {
-        transactionId: transactionId,
+        transactionId,
 
-        email: pnr.email,
-        bookingDate: pnr.bookingDate,
-        pnrId: pnr.pnrId,
-        pnrNumber: pnr.pnrNumber || pnr.pnrId,
+        email: pnr?.contactDetails?.email || '',
+        bookingDate: Number(pnr?.createdAt) || Date.now(),
+        pnrId: pnr.id,
+        pnrNumber: pnr.pnrNumber,
         tripType: pnr.tripType,
-
-        // ✈ FLIGHT DETAILS
         flightDetails: (pnr.flights || []).map((f: any) => ({
-            airline: f.airline,
-            source: f.source,
-            sourceTerminal: f.sourceTerminal,
-            destination: f.destination,
-            destinationTerminal: f.destinationTerminal,
-            flightNumber: f.flightNumber,
-            departureTime: f.departure,
-            arrivalTime: f.arrival,
+            airline: f.airlineName,
+            source: f.departureAirport,
+            destination: f.arrivalAirport,
+            flightNumber: `${f.airline}${f.flightNumber}`,
+            departureTime: Number(f.departureTime),
+            arrivalTime: Number(f.arrivalTime),
             distance: f.distance,
             duration: f.duration,
-            cabinBaggage: f.cabinBaggage,
-            checkInBaggage: f.checkInBaggage,
-            cabin: f.cabin,
         })),
-
         passengerDetails: formatPassengersWithFare(pnr),
     };
 }
-
 function formatPassengersWithFare(pnr: any) {
+    const taxInfo = pnr?.taxes?.[0]?.taxDetails;
+
+    const taxes = Number(taxInfo?.TotalFare?.Taxes?.Tax?.Amount || 0);
+    const totalFare =
+        Number(taxInfo?.calculations?.perPassengerTotalWithMarkup) || Number(taxInfo?.TotalFare?.TotalFare?.Amount);
+    const baseFare = totalFare - taxes;
+
     return (pnr.passengers || []).map((p: any) => {
-        const taxRecord = (pnr.taxes || []).find((t: any) => t.pnrId === p.pnrId);
-        const taxData = taxRecord?.taxDetails || {};
-
-        const baseFare = Number(taxData?.TotalFare?.BaseFare?.Amount || 0);
-        const taxes = Number(taxData?.TotalFare?.Taxes?.Tax?.Amount || 0);
-
-        const totalFare =
-            Number(taxData?.calculations?.perPassengerTotalWithMarkup) ||
-            Number(taxData?.TotalFare?.TotalFare?.Amount) ||
-            baseFare + taxes;
+        const matchingTicket = (pnr.tickets || []).find(
+            (t: any) =>
+                t.firstName?.toLowerCase() === p.firstName?.toLowerCase() &&
+                t.lastName?.toLowerCase() === p.lastName?.toLowerCase()
+        );
+        const currency = pnr?.price?.currency || 'NPR';
 
         return {
-            ticketId: p.ticketId,
+            ticketId: matchingTicket?.ticketNumber || '',
+
             firstName: p.firstName,
             middleName: p.middleName,
             lastName: p.lastName,
+            passengerType: p.passengerType,
             passportNumber: p.passportNumber,
+
             fareDetails: {
-                baseFare,
-                taxes,
-                totalFare,
-                currency: pnr.currency || 'NPR',
+                baseFare: formatCurrency(baseFare, currency),
+                taxes: formatCurrency(taxes, currency),
+                totalFare: formatCurrency(totalFare, currency),
+                currency: pnr?.price?.currency || currency,
             },
         };
     });

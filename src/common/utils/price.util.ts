@@ -44,3 +44,11 @@ function filterAgencyPrice(price: PnrPriceEntity) {
         currency: price.currency,
     };
 }
+export function formatCurrency(amount: number, currency: string) {
+    const formatted = new Intl.NumberFormat('en-IN', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+    }).format(amount);
+
+    return `${currency} ${formatted}`;
+}
