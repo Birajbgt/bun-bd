@@ -1663,7 +1663,6 @@ type Query {
   listMySettlementTickets(filter: SettlementFilter, pagination: PaginationRequest!): PaginatedSettlementTicketResponse!
   listMySupportTickets(pagination: PaginationRequest!): PaginatedSupportTicketResponse!
   searchFlights(input: BfmRequestInput!): BFMResponse!
-  testtt(input: Ticket!): TestttResponse!
 }
 
 input RefreshTokenInput {
@@ -1879,13 +1878,6 @@ type Taxes {
   TaxBreakdownCode: [TaxBreakdownCodeDto!]!
 }
 
-type TestttResponse {
-  faqs: String
-  message: String!
-  savedPath: String
-  success: Boolean!
-}
-
 input Ticket {
   PNR_Id: String!
 }
@@ -2072,7 +2064,7 @@ input TripQueryInput {
   privateTransport: Boolean!
   specialRequest: String
   startingDate: Float!
-  ticketCategory: TravelClass!
+  ticketCategory: String!
 }
 
 type TripQueryListQueryOutput {

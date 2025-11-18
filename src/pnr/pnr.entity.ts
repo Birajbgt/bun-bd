@@ -28,4 +28,10 @@ export class PnrEntity extends CommonEntity {
 
     @Column('bigint', { name: 'last_ticketing_date', nullable: true })
     lastTicketingDate: number;
+
+    @Column({ name: 'ticket_url', type: 'varchar', nullable: false, default: '' })
+    ticketUrl: string;
+
+    @Column({ name: 'invoice_url', type: 'varchar', nullable: false, default: '' })
+    invoiceUrl: string;
 }

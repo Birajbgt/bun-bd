@@ -229,5 +229,50 @@ export class PnrService {
             };
         }
     }
+    async updateTicketUrl(pnrNumber: string, ticketUrl: string) {
+        const repo = this.dataSource.getRepository(PnrEntity);
+        try {
+            const pnr = await repo.findOne({ where: { pnrNumber } });
+            if (!pnr) {
+                return { success: false, message: `PNR ${pnrNumber} not found` };
+            }
+            pnr.ticketUrl = ticketUrl;
+            await repo.save(pnr);
 
+            return {
+                success: true,
+                message: 'Ticket URL updated successfully',
+                data: pnr,
+            };
+        } catch (err) {
+            return {
+                success: false,
+                message: `Error updating Ticket URL: ${err.message}`,
+            };
+        }
+    }
+    async updateInvoiceUrl(pnrNumber: string, invoiceUrl: string) {
+        const repo = this.dataSource.getRepository(PnrEntity);
+
+        try {
+            const pnr = await repo.findOne({ where: { pnrNumber } });
+            if (!pnr) {
+                return { success: false, message: `PNR ${pnrNumber} not found` };
+            }
+
+            pnr.invoiceUrl = invoiceUrl;
+            await repo.save(pnr);
+
+            return {
+                success: true,
+                message: 'Invoice URL updated successfully',
+                data: pnr,
+            };
+        } catch (err) {
+            return {
+                success: false,
+                message: `Error updating Invoice URL: ${err.message}`,
+            };
+        }
+    }
 }
