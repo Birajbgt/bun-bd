@@ -1,15 +1,19 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
-import { Ticket } from '@/ticket/ticket.schema';
+import { MailTicket, Ticket } from '@/ticket/ticket.schema';
 import { SabreTicketAdapterService } from '@/adapters/sabre/ticket.adapter';
 import { TicketRepository } from '@/ticket/ticket.repository';
+import { EmailUtil } from '@/common/utils/email.util';
+import { PnrRepository } from '@/pnr/pnr.repository';
 
 @Injectable()
 export class TicketService {
     private readonly logger = new Logger(TicketService.name);
     constructor(
         private readonly sabreAirTicketAdapter: SabreTicketAdapterService,
-        private readonly ticketRepository: TicketRepository
+        private readonly ticketRepository: TicketRepository,
+        private readonly pnrRepository: PnrRepository,
+        private readonly emailUtil: EmailUtil
     ) {}
 
     async ticket(input: Ticket): Promise<any> {
@@ -41,5 +45,40 @@ export class TicketService {
             }
             throw error;
         }
+    }
+
+    async sendTicket(input: MailTicket) {
+        const { email, PNR_Id } = input;
+
+        const pnr = await this.pnrRepository.getPnrBySabreNumber(PNR_Id);
+
+        if (!pnr) {
+            return {
+                success: false,
+                message: 'PNR not found',
+            };
+        }
+
+        const ticketUrl = pnr.ticketUrl;
+
+        if (!ticketUrl) {
+            return {
+                success: false,
+                message: 'Ticket URL not found',
+            };
+        }
+        const attachments = [ticketUrl];
+
+        await this.emailUtil.sendEmailWithAttachments(
+            email,
+            'custom',
+            { pnrNumber: PNR_Id },
+            attachments,
+            'Your Ticket'
+        );
+        return {
+            success: true,
+            message: `Ticket sent successfully to ${email}`,
+        };
     }
 }

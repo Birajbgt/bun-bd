@@ -1,7 +1,10 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import GraphQLJSON from 'graphql-type-json';
 import { TicketService } from '@/ticket/ticket.service';
-import { Ticket } from '@/ticket/ticket.schema';
+import { MailTicket, Ticket } from '@/ticket/ticket.schema';
+import { CommonResponse } from '@/common/schemas/common.schema';
+import { UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 
 @Resolver()
 export class TicketResolver {
@@ -14,5 +17,10 @@ export class TicketResolver {
     @Query(() => GraphQLJSON)
     getTicketDetails(@Args('input') input: Ticket): any {
         return this.ticketService.ticketDetails(input);
+    }
+    @Mutation(() => CommonResponse)
+    @UseGuards(JwtAuthGuard)
+    sendTicket(@Args('input') input: MailTicket) {
+        return this.ticketService.sendTicket(input);
     }
 }

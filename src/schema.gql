@@ -1347,6 +1347,11 @@ type LoginResponse {
   success: Boolean!
 }
 
+input MailTicket {
+  PNR_Id: String!
+  email: String!
+}
+
 type MessageDto {
   code: String!
   severity: String!
@@ -1413,6 +1418,7 @@ type Mutation {
   sendChatMessage(input: SendChatMessageInput!): SupportChatMessageResponse!
   sendEmailByRole(input: BulkEmailByRoleInput!): BulkEmailResponse!
   sendTestPing(input: CreateNotificationInput!): CommonResponse!
+  sendTicket(input: MailTicket!): CommonResponse!
   tripBooking(input: BookTripRequest!): TripOutput!
   unblockAdmin(input: UnblockAdminInput!): UnblockAdminResponse!
   unblockAgency(input: UnblockAgencyInput!): UnblockAgencyResponse!

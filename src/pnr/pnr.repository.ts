@@ -357,4 +357,11 @@ export class PnrRepository {
             };
         }
     }
+    async getPnrBySabreNumber(pnrNumber: string): Promise<PnrEntity | null> {
+        const pnrRepo = this.dataSource.getRepository(PnrEntity);
+
+        return await pnrRepo.findOne({
+            where: { pnrNumber },
+        });
+    }
 }
