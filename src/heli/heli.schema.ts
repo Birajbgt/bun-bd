@@ -108,7 +108,17 @@ export class BookHeliPackageRequest {
     @Field(() => String)
     @IsNotEmpty()
     @IsString()
+    packageId: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
     firstName: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    middleName: string;
 
     @Field(() => String)
     @IsNotEmpty()
@@ -120,30 +130,9 @@ export class BookHeliPackageRequest {
     @IsString()
     email: string;
 
-    @Field(() => String, { nullable: true })
-    @IsOptional()
-    @IsString()
-    packageType?: string;
-
     @Field(() => String)
-    @IsNotEmpty()
-    @IsString()
-    destination: string;
-
-    @Field(() => String)
-    @IsArray()
-    @IsDateString({}, { each: true })
+    @IsDateString()
     date: string;
-
-    @Field(() => String, { nullable: true })
-    @IsString()
-    @IsOptional()
-    currency: string;
-
-    @Field(() => Number, { nullable: true })
-    @IsNumber()
-    @IsOptional()
-    price: number;
 
     @Field(() => Number)
     @IsNumber()

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { EmailUtil } from '@/common/utils/email.util';
 import { AdminEntity } from '@/admin/admin.entity';
@@ -56,24 +56,32 @@ export class HeliRepository {
         const repo = this.dataSource.getRepository(HeliPackageBooking);
         const adminRepo = this.dataSource.getRepository(AdminEntity);
 
-        const heliPackage = repo.create({
-            firstName: input.firstName,
-            lastName: input.lastName,
-            email: input.email,
-            packageType: input.packageType,
-            destination: input.destination,
-            currency: input.currency,
-            price: input.price,
-            numberOfPerson: input.numberOfPerson,
-            date: input.date,
-        });
+        const packageDetails = await this.getHeliPackageById(input.packageId);
 
-        await repo.save(heliPackage);
+        if (!packageDetails) {
+            throw new NotFoundException('Package not found');
+        }
         const superAdmin = await adminRepo.findOne({ where: { role: AdminRole.SUPERADMIN } });
         if (!superAdmin) {
             throw new Error('Super admin not found');
         }
+
+        const heliPackage = repo.create({
+            firstName: input.firstName,
+            lastName: input.lastName,
+            email: input.email,
+            packageType: packageDetails.packageType,
+            currency: packageDetails.currency,
+            price: packageDetails.price,
+            numberOfPerson: input.numberOfPerson,
+            date: input.date,
+            packageId: input.packageId,
+        });
+
+        await repo.save(heliPackage);
+
         await this.emailUtil.sendEmail(superAdmin.email, 'contact', { heliPackage }, 'helicopter data');
+
         return heliPackage;
     }
     async getAllBookingHeli(limit: number, offset: number): Promise<{ booking: HeliPackageBooking[]; total: number }> {

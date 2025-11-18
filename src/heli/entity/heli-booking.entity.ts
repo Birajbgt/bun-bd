@@ -1,5 +1,5 @@
 import { Field, ObjectType } from '@nestjs/graphql';
-import { IsNotEmpty, IsString, IsOptional, IsArray, IsDateString, IsNumber } from 'class-validator';
+import { IsNotEmpty, IsString, IsOptional, IsDateString, IsNumber } from 'class-validator';
 import { CommonEntity } from '@/common/entities/common.entity';
 import { Column, Entity } from 'typeorm';
 
@@ -31,15 +31,8 @@ export class HeliPackageBooking extends CommonEntity {
     packageType?: string;
 
     @Field(() => String)
-    @Column({ type: 'varchar', name: 'destination' })
-    @IsOptional()
-    @IsString()
-    destination: string;
-
-    @Field(() => String)
     @Column({ type: 'text' })
-    @IsArray()
-    @IsDateString({}, { each: true })
+    @IsDateString()
     date: string;
 
     @Field(() => String, { nullable: true })
@@ -55,4 +48,22 @@ export class HeliPackageBooking extends CommonEntity {
     @Column({ type: 'int', name: 'number_of_person' })
     @IsNumber()
     numberOfPerson: number;
+
+    @Field(() => String)
+    @Column({ name: 'package_id' })
+    @IsNotEmpty()
+    @IsString()
+    packageId: string;
+
+    //
+    // @Field(() => String)
+    // @Column({ type: 'uuid', name: 'package_id' })
+    // @IsNotEmpty()
+    // @IsString()
+    // packageId: string;
+    //
+    // @Field(() => HeliPackage)
+    // @ManyToOne(() => HeliPackage, { eager: false })
+    // @JoinColumn({ name: 'package_id' })
+    // package: HeliPackage;
 }

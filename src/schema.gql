@@ -471,15 +471,13 @@ type BlogOutput {
 }
 
 input BookHeliPackageRequest {
-  currency: String
   date: String!
-  destination: String!
   email: String!
   firstName: String!
   lastName: String!
+  middleName: String
   numberOfPerson: Float!
-  packageType: String
-  price: Float
+  packageId: String!
 }
 
 input BookTripRequest {
@@ -1262,12 +1260,12 @@ type HeliPackageBooking {
   createdAt: Float!
   currency: String
   date: String!
-  destination: String!
   email: String!
   firstName: String!
   id: ID!
   lastName: String!
   numberOfPerson: Float!
+  packageId: String!
   packageType: String
   price: Float
 }
