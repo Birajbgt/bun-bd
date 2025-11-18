@@ -275,6 +275,4 @@ export class PnrService {
             };
         }
     }
-
-
 }

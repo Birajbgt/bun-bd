@@ -2072,7 +2072,7 @@ input TripQueryInput {
   privateTransport: Boolean!
   specialRequest: String
   startingDate: Float!
-  ticketCategory: TravelClass!
+  ticketCategory: String!
 }
 
 type TripQueryListQueryOutput {
