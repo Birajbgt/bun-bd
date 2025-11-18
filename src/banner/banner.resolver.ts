@@ -11,6 +11,7 @@ import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 export class BannerResolver {
     constructor(private readonly service: BannerService) {}
     @Mutation(() => BannerOutput)
+    @UseGuards(JwtAuthGuard)
     createBanner(@Args('input') input: CreateBanner, @Context() context: { req: any }) {
         const { req } = context;
         const role = req.user.role;
