@@ -143,15 +143,26 @@ export class InvoiceService {
             const invoice = await this.invoiceUpdate(input, transactionId);
             const ticket = await this.ticketUpdate(input);
             const attachments = [invoice.pdfUrl, ticket.pdfUrl];
+            const pnrDetail = await this.service.PnrDetail(input);
+            const contactFromPnr = pnrDetail?.data?.[0];
+            const contactEmail =
+                contactFromPnr?.contactDetails?.email ||
+                contactFromPnr?.contact?.email ||
+                (input as any)?.contactDetails?.email ||
+                (input as any)?.contact?.email ||
+                null;
+
+            if (!contactEmail) {
+                throw new Error('No contact email available to send ticket & invoice');
+            }
 
             await this.emailUtil.sendEmailWithAttachments(
-                'virajbogati11@gmail.com',
+                contactEmail,
                 'custom',
                 { transactionId },
                 attachments,
                 'Your Ticket & Invoice'
             );
-
             return {
                 success: true,
                 message: 'Ticket and Invoice generated and emailed successfully',
