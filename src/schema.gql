@@ -486,7 +486,7 @@ input BookTripRequest {
   email: String!
   firstName: String!
   lastName: String!
-  middleName: String!
+  middleName: String
   numberOfPerson: Float!
   phone: String!
   tripId: String

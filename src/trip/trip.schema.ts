@@ -238,7 +238,7 @@ export class BookTripRequest {
     @IsString()
     firstName: string;
 
-    @Field(() => String)
+    @Field(() => String, { nullable: true })
     @IsOptional()
     @IsString()
     middleName: string;
@@ -286,4 +286,3 @@ export class GetAllBookedTripResponse extends CommonResponse {
     @Field(() => Number)
     total: number;
 }
-

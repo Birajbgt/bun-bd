@@ -117,11 +117,9 @@ export class TripRepository {
         }
 
         try {
-            const destination = trip
-                ? `${trip.destinationCity}, ${trip.destinationCountry}`
-                : undefined;
+            const destination = trip ? `${trip.destinationCity}, ${trip.destinationCountry}` : undefined;
 
-            const bookings: DeepPartial<TripBooking> = {
+            const bookings: DeepPartial<TripBooking> = bookingRepo.create({
                 firstName: input.firstName,
                 middleName: input.middleName,
                 lastName: input.lastName,
@@ -136,7 +134,7 @@ export class TripRepository {
                 meetingPoint: trip?.meetingPoint ?? undefined,
                 price: trip?.price ?? undefined,
                 currency: trip?.currency ?? undefined,
-            };
+            });
 
             return await bookingRepo.save(bookings);
         } catch (error) {
@@ -173,6 +171,4 @@ export class TripRepository {
 
         return { booking, total };
     }
-
-
 }
