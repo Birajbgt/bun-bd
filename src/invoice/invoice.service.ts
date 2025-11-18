@@ -140,19 +140,27 @@ export class InvoiceService {
     }
     async invoiceAndTicket(input: Ticket, transactionId: string) {
         try {
-            const invoicePdf = await this.invoiceUpdate(input, transactionId);
-            const ticketPdf = await this.ticketUpdate(input);
-            await this.emailUtil.sendEmail('virajbogati11@gmail.com', 'custom', { ticketPdf, invoicePdf }, 'Ticket');
+            const invoice = await this.invoiceUpdate(input, transactionId);
+            const ticket = await this.ticketUpdate(input);
+            const attachments = [invoice.pdfUrl, ticket.pdfUrl];
 
-            console.log(ticketPdf);
+            await this.emailUtil.sendEmailWithAttachments(
+                'virajbogati11@gmail.com',
+                'custom',
+                { transactionId },
+                attachments,
+                'Your Ticket & Invoice'
+            );
+
             return {
                 success: true,
-                message: 'Ticket details fetched and HTML saved',
+                message: 'Ticket and Invoice generated and emailed successfully',
             };
         } catch (error) {
             throw error;
         }
     }
+
     async ticketUpdate(input: Ticket) {
         const saved = await this.createTicket(input);
         const pdf = await this.pdfService.convertHtmlToPdfTicket(saved?.html);
