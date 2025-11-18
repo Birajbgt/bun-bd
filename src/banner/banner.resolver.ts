@@ -21,13 +21,7 @@ export class BannerResolver {
         return this.service.createBanner(input);
     }
     @Query(() => [BannerEntity])
-    @UseGuards(JwtAuthGuard)
-    getAllBanners(@Context() context: { req: any }): Promise<BannerEntity[]> {
-        const { req } = context;
-        const role = req.user.role;
-        if (role !== UserRole.ADMIN) {
-            throw new Error('Only admins can create blog');
-        }
+    getAllBanners(): Promise<BannerEntity[]> {
         return this.service.getAllBanners();
     }
 
