@@ -73,6 +73,7 @@ export class HeliRepository {
             packageType: packageDetails.packageType,
             currency: packageDetails.currency,
             price: packageDetails.price,
+            phoneNumber: input.phoneNumber,
             numberOfPerson: input.numberOfPerson,
             date: input.date,
             packageId: input.packageId,

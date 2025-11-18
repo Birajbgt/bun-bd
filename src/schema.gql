@@ -478,6 +478,7 @@ input BookHeliPackageRequest {
   middleName: String
   numberOfPerson: Float!
   packageId: String!
+  phoneNumber: String!
 }
 
 input BookTripRequest {
@@ -1267,6 +1268,7 @@ type HeliPackageBooking {
   numberOfPerson: Float!
   packageId: String!
   packageType: String
+  phoneNumber: String!
   price: Float
 }
 

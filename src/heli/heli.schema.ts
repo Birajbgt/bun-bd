@@ -1,5 +1,5 @@
 import { Field, InputType, ObjectType } from '@nestjs/graphql';
-import { IsNotEmpty, IsString, IsNumber, IsArray, IsDateString, IsOptional } from 'class-validator';
+import { IsNotEmpty, IsString, IsNumber, IsArray, IsDateString, IsOptional, IsMobilePhone } from 'class-validator';
 import { CommonResponse } from '@/common/schemas/common.schema';
 import { HeliPackage } from '@/heli/entity/heli.entity';
 import { HeliPackageBooking } from '@/heli/entity/heli-booking.entity';
@@ -129,6 +129,11 @@ export class BookHeliPackageRequest {
     @IsNotEmpty()
     @IsString()
     email: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsMobilePhone()
+    phoneNumber: string;
 
     @Field(() => String)
     @IsDateString()

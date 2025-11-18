@@ -1,5 +1,5 @@
 import { Field, ObjectType } from '@nestjs/graphql';
-import { IsNotEmpty, IsString, IsOptional, IsDateString, IsNumber } from 'class-validator';
+import { IsNotEmpty, IsString, IsOptional, IsDateString, IsNumber, IsMobilePhone } from 'class-validator';
 import { CommonEntity } from '@/common/entities/common.entity';
 import { Column, Entity } from 'typeorm';
 
@@ -23,6 +23,12 @@ export class HeliPackageBooking extends CommonEntity {
     @IsNotEmpty()
     @IsString()
     email: string;
+
+    @Field(() => String)
+    @Column({ name: 'phone_number', type: 'varchar', nullable: true })
+    @IsNotEmpty()
+    @IsMobilePhone()
+    phoneNumber: string;
 
     @Field(() => String, { nullable: true })
     @Column({ type: 'varchar', length: 100, nullable: true, name: 'package_type' })
