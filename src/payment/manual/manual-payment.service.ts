@@ -93,7 +93,7 @@ export class ManualPaymentService {
 
                 try {
                     await this.ticketService.ticket({ PNR_Id: transaction.contextId });
-                    await this.invoiceService.ticketflow({ PNR_Id: transaction.contextId });
+                    await this.invoiceService.invoiceAndTicket({ PNR_Id: transaction.contextId },transaction.id);
                     return {
                         success: true,
                         message: 'Payment validated and ticket issued successfully.',

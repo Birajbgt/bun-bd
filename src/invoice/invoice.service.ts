@@ -6,15 +6,9 @@ import { formatTicketDetails } from '@/common/utils/ticket.util';
 import fs from 'fs/promises';
 import path from 'path';
 import { PdfService } from '@/pdf/pdf.service';
-import { Field, ObjectType } from '@nestjs/graphql';
 import { EmailUtil } from '@/common/utils/email.util';
-@ObjectType()
-class TestttResponse {
-    @Field() success: boolean;
-    @Field() message: string;
-    @Field({ nullable: true }) faqs?: string;
-    @Field({ nullable: true }) savedPath?: string;
-}
+import { formatInvoiceDetail } from '@/common/utils/invoice.util';
+
 @Injectable()
 export class InvoiceService {
     constructor(
@@ -22,13 +16,12 @@ export class InvoiceService {
         private readonly pdfService: PdfService,
         private readonly emailUtil: EmailUtil
     ) {}
-    async getticketdetails(ticketId: Ticket) {
+    async getInvoiceDetails(ticketId: Ticket) {
         const pnr = await this.service.PnrDetail(ticketId);
-        const formattedTickets = formatTicketDetails(pnr);
-
-        return formattedTickets;
+        const formattedInvoice = formatInvoiceDetail(pnr.data[0], '3456789');
+        return formattedInvoice;
     }
-    async createInvoice(input: Ticket, decodedToken?: UserTokenPayload) {
+    async createTicket(input: Ticket) {
         const pnr = await this.service.PnrDetail(input);
         const formatted = formatTicketDetails(pnr);
         if (!formatted || formatted.length === 0) return null;
@@ -145,23 +138,131 @@ export class InvoiceService {
         html = replaceInner(html, 'issuerPhone', issuerPhone);
         return { html, ticket };
     }
-    async ticketflow(input: Ticket) {
+    async invoiceAndTicket(input: Ticket, transactionId: string) {
         try {
-            const faqs = await this.getticketdetails(input);
-            const saved = await this.createInvoice(input);
-            console.log(saved?.html);
-            const pdf = await this.pdfService.convertHtmlToPdfTicket(saved?.html);
-            const savepnr = await this.service.updateTicketUrl(input.PNR_Id, pdf.pdfUrl);
-            await this.emailUtil.sendEmail('virajbogati11@gmail.com', 'custom', { pdf }, 'Ticket');
+            const invoicePdf = await this.invoiceUpdate(input, transactionId);
+            const ticketPdf = await this.ticketUpdate(input);
+            await this.emailUtil.sendEmail('virajbogati11@gmail.com', 'custom', { ticketPdf, invoicePdf }, 'Ticket');
 
-            console.log(pdf);
+            console.log(ticketPdf);
             return {
                 success: true,
                 message: 'Ticket details fetched and HTML saved',
-                faqs: faqs ? JSON.stringify(faqs) : null,
-            } as TestttResponse;
+            };
         } catch (error) {
             throw error;
         }
+    }
+    async ticketUpdate(input: Ticket) {
+        const saved = await this.createTicket(input);
+        const pdf = await this.pdfService.convertHtmlToPdfTicket(saved?.html);
+        await this.service.updateTicketUrl(input.PNR_Id, pdf.pdfUrl);
+        return pdf;
+    }
+    async createInvoice(input: Ticket, transactionId: string) {
+        const pnr = await this.service.PnrDetail(input);
+        const invoice = formatInvoiceDetail(pnr.data[0], transactionId);
+        console.log(JSON.stringify(invoice));
+        if (!invoice) return null;
+
+        const templatePath = path.resolve(process.cwd(), 'src', 'templates', 'pdf', 'invoice.html');
+
+        let html: string;
+        try {
+            html = await fs.readFile(templatePath, 'utf8');
+        } catch (err) {
+            throw new Error('Unable to read invoice template: ' + String(err));
+        }
+
+        // ----------------- UTILITIES -----------------
+        const escapeHtml = (s: any) => {
+            const map: Record<string, string> = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;',
+            };
+            return String(s ?? '').replace(/[&<>"']/g, (m) => map[m] || '');
+        };
+
+        const replaceInner = (src: string, id: string, content: string, allowHtml = false) => {
+            const re = new RegExp('(<[^>]*\\bid="' + id + '"[^>]*>)([\\s\\S]*?)(</[^>]+>)', 'i');
+            const safe = allowHtml ? content : escapeHtml(content);
+            if (re.test(src)) {
+                return src.replace(re, (_m, open, _old, close) => open + safe + close);
+            }
+            return src;
+        };
+
+        const replaceAttribute = (src: string, id: string, attr: string, value: string) => {
+            const escVal = escapeHtml(value ?? '');
+            const tagRe = new RegExp('(<[^>]*\\bid="' + id + '"[^>]*>)', 'i');
+            const match = src.match(tagRe);
+            if (!match) return src;
+            let tag = match[1];
+            const attrRe = new RegExp('\\s' + attr + '=(["\'])(.*?)\\1', 'i');
+            if (attrRe.test(tag)) {
+                tag = tag.replace(attrRe, ` ${attr}="${escVal}"`);
+            } else {
+                tag = tag.replace(/>$/, ` ${attr}="${escVal}">`);
+            }
+            return src.replace(tagRe, tag);
+        };
+
+        const flightRowsHtml = (invoice.flightDetails || [])
+            .map((f) => {
+                return `
+            <tr>
+                <td>${escapeHtml(f.flightNumber || '—')}</td>
+                <td>${escapeHtml(f.airline || '—')}</td>
+                <td>${escapeHtml(f.source || '—')}</td>
+                <td>${escapeHtml(f.destination || '—')}</td>
+                <td>${escapeHtml(new Date(f.departureTime).toLocaleString())}</td>
+                <td>${escapeHtml(new Date(f.arrivalTime).toLocaleString())}</td>
+                <td>${escapeHtml(f.duration || '—')}</td>
+            </tr>`;
+            })
+            .join('\n');
+
+        const passengerRowsHtml = (invoice.passengerDetails || [])
+            .map((p) => {
+                return `
+            <tr>
+                <td>${escapeHtml(`${p.firstName || ''} ${p.middleName || ''} ${p.lastName || ''}`)}</td>
+                <td>${escapeHtml(p.passengerType || '—')}</td>
+                <td>${escapeHtml(p.passportNumber || '—')}</td>
+                <td>${escapeHtml(p.ticketId || '—')}</td>
+                <td>${escapeHtml(p.fareDetails?.baseFare?.toString() || '0')}</td>
+                <td>${escapeHtml(p.fareDetails?.taxes?.toString() || '0')}</td>
+                <td>${escapeHtml(p.fareDetails?.totalFare?.toString() || '0')}</td>
+            </tr>
+        `;
+            })
+            .join('\n');
+
+        const totalFare = invoice.passengerDetails?.reduce((sum, p) => sum + Number(p.fareDetails?.totalFare || 0), 0);
+
+        html = replaceInner(html, 'transactionId', invoice.transactionId);
+        html = replaceInner(html, 'email', invoice.email);
+        html = replaceInner(html, 'pnrId', invoice.pnrId);
+        html = replaceInner(html, 'tripType', invoice.tripType);
+        html = replaceInner(html, 'bookingDate', new Date(invoice.bookingDate).toLocaleString());
+
+        html = replaceInner(html, 'flightRows', flightRowsHtml, true);
+        html = replaceInner(html, 'passengerRows', passengerRowsHtml, true);
+
+        html = replaceInner(html, 'totalAmount', String(totalFare));
+
+        return {
+            html,
+            invoice,
+        };
+    }
+    async invoiceUpdate(input: Ticket, transactionId: string) {
+        const saved = await this.createInvoice(input, transactionId);
+        const pdf = await this.pdfService.convertHtmlToPdfInvoice(saved?.html);
+        await this.service.updateInvoiceUrl(input.PNR_Id, pdf.pdfUrl);
+        return pdf;
     }
 }
