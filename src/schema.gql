@@ -1261,6 +1261,7 @@ type HeliPackageBooking {
   createdAt: Float!
   currency: String
   date: String!
+  description: String!
   email: String!
   firstName: String!
   id: ID!
@@ -1271,6 +1272,7 @@ type HeliPackageBooking {
   packageType: String
   phoneNumber: String!
   price: Float
+  title: String!
 }
 
 input InitiateConnectIpsPaymentInput {

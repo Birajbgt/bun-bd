@@ -67,15 +67,15 @@ export class HeliPackageBooking extends CommonEntity {
     @IsString()
     packageId: string;
 
-    //
-    // @Field(() => String)
-    // @Column({ type: 'uuid', name: 'package_id' })
-    // @IsNotEmpty()
-    // @IsString()
-    // packageId: string;
-    //
-    // @Field(() => HeliPackage)
-    // @ManyToOne(() => HeliPackage, { eager: false })
-    // @JoinColumn({ name: 'package_id' })
-    // package: HeliPackage;
+    @Field(() => String)
+    @Column({ name: 'title', type: 'text', nullable: true })
+    @IsNotEmpty()
+    @IsString()
+    title: string;
+
+    @Field(() => String)
+    @Column({ name: 'description', type: 'text', nullable: true })
+    @IsNotEmpty()
+    @IsString()
+    description: string;
 }
