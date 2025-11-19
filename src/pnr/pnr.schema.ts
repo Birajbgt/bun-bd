@@ -422,6 +422,9 @@ export class CommonPnrResponseDto {
 
     @Field(() => SettlementEntity, { nullable: true })
     settlement: SettlementEntity;
+
+    @Field({ nullable: true })
+    airlinePnrNumber: string;
 }
 
 @ObjectType()

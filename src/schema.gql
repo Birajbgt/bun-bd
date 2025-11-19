@@ -45,6 +45,7 @@ type AdminMarkupResponse {
 }
 
 type AdminPnrResponseDto {
+  airlinePnrNumber: String
   baggageDetails: JSONObject!
   bookedById: String!
   bookedByType: String!
@@ -157,6 +158,7 @@ type AgencyPerformance {
 }
 
 type AgencyPnrResponseDto {
+  airlinePnrNumber: String
   baggageDetails: JSONObject!
   bookedById: String!
   bookedByType: String!
@@ -287,6 +289,7 @@ type AgentPerformance {
 }
 
 type AgentPnrResponseDto {
+  airlinePnrNumber: String
   baggageDetails: JSONObject!
   bookedById: String!
   bookedByType: String!
@@ -2346,6 +2349,7 @@ enum UserGender {
 }
 
 type UserPnrResponseDto {
+  airlinePnrNumber: String
   baggageDetails: JSONObject!
   bookedById: String!
   bookedByType: String!
