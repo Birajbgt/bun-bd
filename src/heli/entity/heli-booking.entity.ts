@@ -67,13 +67,13 @@ export class HeliPackageBooking extends CommonEntity {
     @IsString()
     packageId: string;
 
-    @Field(() => String)
+    @Field(() => String, { nullable: true })
     @Column({ name: 'title', type: 'text', nullable: true })
     @IsNotEmpty()
     @IsString()
     title: string;
 
-    @Field(() => String)
+    @Field(() => String, { nullable: true })
     @Column({ name: 'description', type: 'text', nullable: true })
     @IsNotEmpty()
     @IsString()
