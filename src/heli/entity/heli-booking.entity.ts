@@ -12,6 +12,12 @@ export class HeliPackageBooking extends CommonEntity {
     @IsString()
     firstName: string;
 
+    @Field(() => String, { nullable: true })
+    @Column({ type: 'varchar', length: 255, name: 'middle_name', nullable: true })
+    @IsOptional()
+    @IsString()
+    middleName: string;
+
     @Field(() => String)
     @Column({ type: 'varchar', length: 255, name: 'last_name' })
     @IsNotEmpty()
@@ -61,15 +67,15 @@ export class HeliPackageBooking extends CommonEntity {
     @IsString()
     packageId: string;
 
-    //
-    // @Field(() => String)
-    // @Column({ type: 'uuid', name: 'package_id' })
-    // @IsNotEmpty()
-    // @IsString()
-    // packageId: string;
-    //
-    // @Field(() => HeliPackage)
-    // @ManyToOne(() => HeliPackage, { eager: false })
-    // @JoinColumn({ name: 'package_id' })
-    // package: HeliPackage;
+    @Field(() => String, { nullable: true })
+    @Column({ name: 'title', type: 'text', nullable: true })
+    @IsNotEmpty()
+    @IsString()
+    title: string;
+
+    @Field(() => String, { nullable: true })
+    @Column({ name: 'description', type: 'text', nullable: true })
+    @IsNotEmpty()
+    @IsString()
+    description: string;
 }
