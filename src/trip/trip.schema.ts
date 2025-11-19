@@ -118,9 +118,9 @@ export class TripInput {
     @IsString()
     meetingPoint: string;
 
-    @Field(() => String)
-    @IsString()
-    images: string;
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    images?: string[];
 }
 
 @InputType()
@@ -203,9 +203,9 @@ export class UpdateTripInput {
     @IsString()
     meetingPoint?: string;
 
-    @Field(() => String)
-    @IsString()
-    images: string;
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    images?: string[];
 }
 
 @ObjectType()

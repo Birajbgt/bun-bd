@@ -1987,7 +1987,7 @@ type TripEntity {
   facilities: [FacilitiesItem!]!
   freeCancellation: Boolean
   id: ID!
-  images: String!
+  images: [String!]!
   include: [String!]!
   itinerary: [ItineraryItem!]!
   meetingPoint: String
@@ -2006,7 +2006,7 @@ input TripInput {
   destinationCountry: String!
   facilities: [FacilitiesItemInput!]!
   freeCancellation: Boolean
-  images: String!
+  images: [String!]
   include: [String!]!
   itinerary: [ItineraryItemInput!]!
   meetingPoint: String!
@@ -2279,7 +2279,7 @@ input UpdateTripInput {
   facilities: [FacilitiesItemInput!]!
   freeCancellation: Boolean
   id: String!
-  images: String!
+  images: [String!]
   include: [String!]
   itinerary: [ItineraryItemInput!]!
   meetingPoint: String

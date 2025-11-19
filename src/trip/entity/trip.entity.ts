@@ -65,9 +65,9 @@ export class TripEntity extends CommonEntity {
     @Field(() => String, { nullable: true })
     meetingPoint: string;
 
-    @Column({ name: 'images' })
-    @Field(() => String)
-    images: string;
+    @Column({ type: 'jsonb', default: () => "'[]'" })
+    @Field(() => [String])
+    images: string[];
 }
 
 @ObjectType()
