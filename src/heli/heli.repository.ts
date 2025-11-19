@@ -77,6 +77,8 @@ export class HeliRepository {
             numberOfPerson: input.numberOfPerson,
             date: input.date,
             packageId: input.packageId,
+            title: packageDetails.title,
+            description: packageDetails.description,
         });
 
         await repo.save(heliPackage);
