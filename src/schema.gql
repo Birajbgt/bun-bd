@@ -1265,6 +1265,7 @@ type HeliPackageBooking {
   firstName: String!
   id: ID!
   lastName: String!
+  middleName: String
   numberOfPerson: Float!
   packageId: String!
   packageType: String

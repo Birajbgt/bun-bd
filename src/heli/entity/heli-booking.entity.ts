@@ -12,6 +12,12 @@ export class HeliPackageBooking extends CommonEntity {
     @IsString()
     firstName: string;
 
+    @Field(() => String, { nullable: true })
+    @Column({ type: 'varchar', length: 255, name: 'middle_name', nullable: true })
+    @IsOptional()
+    @IsString()
+    middleName: string;
+
     @Field(() => String)
     @Column({ type: 'varchar', length: 255, name: 'last_name' })
     @IsNotEmpty()
