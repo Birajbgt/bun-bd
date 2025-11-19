@@ -114,7 +114,7 @@ export class TripInput {
     safety?: string[];
 
     @Field(() => String)
-    @IsNotEmpty()
+    @IsOptional()
     @IsString()
     meetingPoint: string;
 
