@@ -97,6 +97,7 @@ export class AgentRepository {
                     'gender',
                     'agencyId',
                     'createdAt',
+                    'permissions',
                 ],
             });
 

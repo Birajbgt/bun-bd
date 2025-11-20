@@ -89,6 +89,7 @@ export class UserRepository {
                     'travelDocument',
                     'travelDocumentExpireTimestamp',
                     'createdAt',
+                    'permissions',
                 ],
             });
 

@@ -113,6 +113,7 @@ export class AgencyRepository {
                     'markupLimit',
                     'licenseNumber',
                     'createdAt',
+                    'permissions',
                 ],
             });
 
