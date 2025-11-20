@@ -6,6 +6,7 @@ import { AgentEntity } from '@/agent/agent.entity';
 import { CreateAgentRequest, UpdateAgentProfileInput } from '@/agent/agent.schema';
 import { UserRole } from '@/common/enum/user.enum';
 import { UserTokenPayload } from '@/common/utils/token.util';
+import { assignDefaultPermissions } from '@/common/utils/permission.util';
 
 @Injectable()
 export class AgentService {
@@ -19,11 +20,14 @@ export class AgentService {
     async createAgent(input: CreateAgentRequest, agencyId: string): Promise<string> {
         try {
             const hashedPassword = await this.bcryptUtil.hashPassword(input.password);
+            const defaultPermissions = assignDefaultPermissions(UserRole.AGENT);
+
             const agency = plainToInstance(AgentEntity, {
                 ...input,
                 dateOfBirth: input.dateOfBirth ? new Date(input.dateOfBirth).getTime() : null,
                 hashedPassword,
                 agencyId: agencyId,
+                permission: defaultPermissions,
             });
             return await this.repo.createAgent(agency);
         } catch (error) {

@@ -3,8 +3,9 @@ import { BcryptUtil } from '@/common/utils/bcrypt.util';
 import { CreateUserInput, UpdateUserProfileInput } from '@/user/user.schema';
 import { UserEntity } from '@/user/user.entity';
 import { UserRepository } from '@/user/user.repository';
-import { UserAccountType } from '@/common/enum/user.enum';
+import { UserAccountType, UserRole } from '@/common/enum/user.enum';
 import { plainToClass } from 'class-transformer';
+import { assignDefaultPermissions } from '@/common/utils/permission.util';
 
 @Injectable()
 export class UserService {
@@ -18,6 +19,8 @@ export class UserService {
     async createUser(input: CreateUserInput): Promise<string> {
         try {
             const hashedPassword = await this.bcryptUtil.hashPassword(input.password);
+            const defaultPermissions = assignDefaultPermissions(UserRole.USER);
+
             const user = await this.userRepo.createUser({
                 email: input.email,
                 firstName: input.firstName,
@@ -25,6 +28,7 @@ export class UserService {
                 lastName: input.lastName,
                 accountType: UserAccountType.WEB,
                 hashedPassword,
+                permissions: defaultPermissions,
             });
             return user.id;
         } catch (error) {
@@ -86,6 +90,8 @@ export class UserService {
 
     async create(data: Partial<UserEntity>) {
         try {
+            const defaultPermissions = assignDefaultPermissions(UserRole.USER);
+
             return await this.userRepo.createUser({
                 email: data.email,
                 firstName: data.firstName,
@@ -94,6 +100,7 @@ export class UserService {
                 accountType: data.accountType || UserAccountType.GOOGLE,
                 hashedPassword: 'Google_LOGIN',
                 isEmailVerified: data.isEmailVerified || true,
+                permissions: defaultPermissions,
             });
         } catch (error) {
             this.logger.error('Error creating user:', error);

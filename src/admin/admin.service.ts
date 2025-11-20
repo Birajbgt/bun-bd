@@ -11,6 +11,8 @@ import { AdminRole } from '@/common/enum/admin.enum';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
 import { AdminRepository } from '@/admin/admin.repository';
 import { CacheUtil } from '@/common/utils/cache.utils';
+import { assignDefaultPermissions } from '@/common/utils/permission.util';
+import { UserRole } from '@/common/enum/user.enum';
 
 @Injectable()
 export class AdminService {
@@ -25,10 +27,13 @@ export class AdminService {
     async createSubAdmin(input: CreateSubAdminRequest): Promise<string> {
         try {
             const hashedPassword = await this.bcryptUtil.hashPassword(input.password);
+            const defaultPermissions = assignDefaultPermissions(UserRole.ADMIN);
+
             const admin: AdminEntity = plainToInstance(AdminEntity, {
                 ...input,
                 hashedPassword,
                 role: AdminRole.SUBADMIN,
+                permission: defaultPermissions,
             });
             return await this.repo.createSubAdmin(admin);
         } catch (error) {

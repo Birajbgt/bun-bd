@@ -12,6 +12,8 @@ import { BcryptUtil } from '@/common/utils/bcrypt.util';
 import { plainToClass, plainToInstance } from 'class-transformer';
 import { AdminRepository } from '@/admin/admin.repository';
 import { CacheUtil } from '@/common/utils/cache.utils';
+import { assignDefaultPermissions } from '@/common/utils/permission.util';
+import { UserRole } from '@/common/enum/user.enum';
 
 @Injectable()
 export class AgencyService {
@@ -21,15 +23,17 @@ export class AgencyService {
         private readonly repo: AgencyRepository,
         private readonly bcryptUtil: BcryptUtil,
         private readonly adminRepo: AdminRepository,
-        private readonly cacheUtil: CacheUtil,
+        private readonly cacheUtil: CacheUtil
     ) {}
 
     async createAgency(input: CreateAgencyRequest): Promise<string> {
         try {
             const hashedPassword = await this.bcryptUtil.hashPassword(input.password);
+            const defaultPermissions = assignDefaultPermissions(UserRole.AGENCY);
             const agency = plainToInstance(AgencyEntity, {
                 ...input,
                 hashedPassword,
+                permission: defaultPermissions,
             });
             return await this.repo.createAgency(agency);
         } catch (error) {
