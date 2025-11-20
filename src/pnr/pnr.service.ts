@@ -106,7 +106,7 @@ export class PnrService {
             transactionType: TransactionType.FLIGHT_BOOKING,
             transactionAmount: Number(pnr.price?.bookingPrice) || 0,
             context: 'PNR',
-            contextId: pnr.id,
+            contextId: pnr.pnrNumber,
         };
         this.logger.log('Sabre reissue request:', pnr);
         this.logger.log('Sabre reissue request:', pnr?.price);
