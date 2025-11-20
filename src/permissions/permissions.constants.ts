@@ -13,7 +13,7 @@ const modules = [
     'permission',
 ];
 
-const actions = ['create', 'read', 'update', 'delete'];
+const actions = ['create', 'read', 'update', 'delete', 'manage'];
 
 const permissionsList: string[] = modules.flatMap((module) => actions.map((action) => `${module}.${action}`));
 

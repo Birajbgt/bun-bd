@@ -117,8 +117,6 @@ export class AdminService {
             throw new InternalServerErrorException('Failed to retrieve super-admin');
         }
     }
-
-
     async updateMarkup(id: string, input: UpdateAdminMarkupInput): Promise<AdminEntity | null> {
         const admin = await this.repo.getAdminById(id);
         console.log(admin);
