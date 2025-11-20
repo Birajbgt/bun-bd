@@ -14,6 +14,7 @@ export const DEFAULT_ROLE_PERMISSIONS = {
         Permissions.NOTIFICATION_READ,
         Permissions.PAYMENT_READ,
         Permissions.UPLOAD_MANAGE,
+        Permissions.AGENCY_UPDATE,
     ],
     [UserRole.AGENCY]: [
         Permissions.USER_READ,

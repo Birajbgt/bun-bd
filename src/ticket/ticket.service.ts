@@ -1,10 +1,12 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 import { MailTicket, Ticket } from '@/ticket/ticket.schema';
 import { SabreTicketAdapterService } from '@/adapters/sabre/ticket.adapter';
 import { TicketRepository } from '@/ticket/ticket.repository';
 import { EmailUtil } from '@/common/utils/email.util';
 import { PnrRepository } from '@/pnr/pnr.repository';
+import { InvoiceService } from '@/invoice/invoice.service';
+import { PnrStatus } from '@/common/enum/pnr.enum';
 
 @Injectable()
 export class TicketService {
@@ -13,7 +15,8 @@ export class TicketService {
         private readonly sabreAirTicketAdapter: SabreTicketAdapterService,
         private readonly ticketRepository: TicketRepository,
         private readonly pnrRepository: PnrRepository,
-        private readonly emailUtil: EmailUtil
+        private readonly emailUtil: EmailUtil,
+        private invoiceService: InvoiceService
     ) {}
 
     async ticket(input: Ticket): Promise<any> {
@@ -76,13 +79,18 @@ export class TicketService {
             };
         }
 
-        const ticketUrl = pnr.ticketUrl;
+        let ticketUrl = pnr.ticketUrl;
 
         if (!ticketUrl) {
-            return {
-                success: false,
-                message: 'Ticket URL not found',
-            };
+            if (pnr.status == PnrStatus.BOOKED) {
+                const result = await this.invoiceService.ticketUpdate({ PNR_Id: PNR_Id });
+                ticketUrl = result.pdfUrl;
+            } else {
+                return {
+                    success: false,
+                    message: 'Ticket URL not found',
+                };
+            }
         }
         const attachments = [ticketUrl];
 
