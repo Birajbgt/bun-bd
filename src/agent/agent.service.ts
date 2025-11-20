@@ -7,6 +7,7 @@ import { CreateAgentRequest, UpdateAgentProfileInput } from '@/agent/agent.schem
 import { UserRole } from '@/common/enum/user.enum';
 import { UserTokenPayload } from '@/common/utils/token.util';
 import { assignDefaultPermissions } from '@/common/utils/permission.util';
+import { QueryFailedError } from 'typeorm';
 
 @Injectable()
 export class AgentService {
@@ -31,7 +32,15 @@ export class AgentService {
             });
             return await this.repo.createAgent(agency);
         } catch (error) {
-            this.logger.error('Error creating agent:', error);
+            if (error instanceof QueryFailedError) {
+                if ((error as any).code === '23505') {
+                    const detail = (error as any).detail as string;
+                    const match = detail.match(/\(([^)]+)\)=\(([^)]+)\)/);
+                    const field = match?.[1] || 'value';
+                    const value = match?.[2] || '';
+                    throw new Error(`Agent with ${field} (${value}) already exists`);
+                }
+            }
             throw error;
         }
     }

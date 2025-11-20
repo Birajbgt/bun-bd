@@ -6,6 +6,7 @@ import { UserRepository } from '@/user/user.repository';
 import { UserAccountType, UserRole } from '@/common/enum/user.enum';
 import { plainToClass } from 'class-transformer';
 import { assignDefaultPermissions } from '@/common/utils/permission.util';
+import { QueryFailedError } from 'typeorm';
 
 @Injectable()
 export class UserService {
@@ -32,7 +33,15 @@ export class UserService {
             });
             return user.id;
         } catch (error) {
-            this.logger.error('Error creating user:', error);
+            if (error instanceof QueryFailedError) {
+                if ((error as any).code === '23505') {
+                    const detail = (error as any).detail as string;
+                    const match = detail.match(/\(([^)]+)\)=\(([^)]+)\)/);
+                    const field = match?.[1] || 'value';
+                    const value = match?.[2] || '';
+                    throw new Error(`User with ${field} (${value}) already exists`);
+                }
+            }
             throw error;
         }
     }

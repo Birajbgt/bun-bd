@@ -13,6 +13,7 @@ import { AdminRepository } from '@/admin/admin.repository';
 import { CacheUtil } from '@/common/utils/cache.utils';
 import { assignDefaultPermissions } from '@/common/utils/permission.util';
 import { UserRole } from '@/common/enum/user.enum';
+import { QueryFailedError } from 'typeorm';
 
 @Injectable()
 export class AdminService {
@@ -37,8 +38,16 @@ export class AdminService {
             });
             return await this.repo.createSubAdmin(admin);
         } catch (error) {
-            this.logger.error('Error creating sub-admin:', error);
-            throw new InternalServerErrorException('Failed to create sub-admin');
+            if (error instanceof QueryFailedError) {
+                if ((error as any).code === '23505') {
+                    const detail = (error as any).detail as string;
+                    const match = detail.match(/\(([^)]+)\)=\(([^)]+)\)/);
+                    const field = match?.[1] || 'value';
+                    const value = match?.[2] || '';
+                    throw new Error(`Admin with ${field} (${value}) already exists`);
+                }
+            }
+            throw error;
         }
     }
 
