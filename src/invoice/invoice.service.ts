@@ -27,7 +27,8 @@ export class InvoiceService {
         if (!formatted || formatted.length === 0) return null;
         const ticket = formatted[0];
 
-        const templatePath = path.resolve(process.cwd(), 'src', 'templates', 'pdf', 'ticket.html');
+        const templatePath = path.resolve(process.cwd(), 'dist','templates', 'pdf', 'ticket.html');
+        console.log(templatePath);
         let html: string;
         try {
             html = await fs.readFile(templatePath, 'utf8');
