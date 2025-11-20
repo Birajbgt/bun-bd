@@ -39,6 +39,9 @@ export class AgentRepository {
                     'isBlocked',
                     'isEmailVerified',
                     'isPhoneVerified',
+                    'permissions',
+                    'DocumentNumber',
+                    'DocumentDate',
                 ],
                 order: { createdAt: 'DESC' },
             });
@@ -69,7 +72,23 @@ export class AgentRepository {
                 where: { agencyId },
                 skip: offset,
                 take: limit,
-                select: ['id', 'firstName', 'middleName', 'lastName', 'email', 'nationality', 'phone', 'createdAt'],
+                select: [
+                    'id',
+                    'firstName',
+                    'middleName',
+                    'lastName',
+                    'email',
+                    'phone',
+                    'nationality',
+                    'address',
+                    'dateOfBirth',
+                    'DocumentDate',
+                    'DocumentNumber',
+                    'gender',
+                    'agencyId',
+                    'createdAt',
+                    'permissions',
+                ],
             });
         } catch (error) {
             this.logger.error(`Error fetching agents for agency ${agencyId}:`, error);
@@ -94,6 +113,8 @@ export class AgentRepository {
                     'nationality',
                     'address',
                     'dateOfBirth',
+                    'DocumentDate',
+                    'DocumentNumber',
                     'gender',
                     'agencyId',
                     'createdAt',
