@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { UserTokenPayload } from '@/common/utils/token.util';
 import { Ticket } from '@/ticket/ticket.schema';
 import { PnrService } from '@/pnr/pnr.service';
 import { formatTicketDetails } from '@/common/utils/ticket.util';
@@ -27,7 +26,7 @@ export class InvoiceService {
         if (!formatted || formatted.length === 0) return null;
         const ticket = formatted[0];
 
-        const templatePath = path.resolve(process.cwd(), 'dist','templates', 'pdf', 'ticket.html');
+        const templatePath = path.resolve(__dirname, '../templates/pdf/ticket.html');
         console.log(templatePath);
         let html: string;
         try {
@@ -185,7 +184,7 @@ export class InvoiceService {
         console.log(JSON.stringify(invoice));
         if (!invoice) return null;
 
-        const templatePath = path.resolve(process.cwd(), 'src', 'templates', 'pdf', 'invoice.html');
+        const templatePath = path.resolve(__dirname, '../templates/pdf/invoice.html');
 
         let html: string;
         try {
@@ -194,7 +193,6 @@ export class InvoiceService {
             throw new Error('Unable to read invoice template: ' + String(err));
         }
 
-        // ----------------- UTILITIES -----------------
         const escapeHtml = (s: any) => {
             const map: Record<string, string> = {
                 '&': '&amp;',
