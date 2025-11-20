@@ -173,12 +173,14 @@ export class UserRepository {
     async updateProfile(id: string, input: Partial<UserEntity>): Promise<UserEntity | null> {
         try {
             const userRepo = this.dataSource.getRepository(UserEntity);
-            const user = await userRepo.findOne({ where: { id } });
+            let user = await userRepo.findOne({ where: { id } });
             if (!user) {
                 this.logger.warn(`User with ID ${id} not found`);
                 return null;
             }
-            await userRepo.update(id, input);
+            userRepo.merge(user, input);
+            user = await userRepo.save(user);
+
             return user;
         } catch (error) {
             this.logger.error(`Error updating profile for user ${id}:`, error);

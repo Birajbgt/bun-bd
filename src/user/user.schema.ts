@@ -118,12 +118,11 @@ export class UpdateUserProfileInput {
     @Field(() => String, { nullable: true })
     @IsOptional()
     @IsString()
-    @MinLength(2)
     @MaxLength(255)
     travelDocument?: string;
 
-    @Field(() => Number)
-    @IsNotEmpty()
+    @Field(() => Number, { nullable: true })
+    @IsOptional()
     @IsNumber()
     travelDocumentExpireTimestamp: number;
 

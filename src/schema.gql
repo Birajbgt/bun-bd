@@ -2321,7 +2321,7 @@ input UpdateUserProfileInput {
   secondaryEmail: String
   secondaryPhone: String
   travelDocument: String
-  travelDocumentExpireTimestamp: Float!
+  travelDocumentExpireTimestamp: Float
 }
 
 enum UserAccountType {
