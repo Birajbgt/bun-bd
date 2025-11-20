@@ -1,6 +1,6 @@
 import { Column, Entity } from 'typeorm';
 import { Field, ObjectType } from '@nestjs/graphql';
-import { IsOptional, MaxLength, MinLength } from 'class-validator';
+import { IsNumber, IsOptional, MaxLength, MinLength } from 'class-validator';
 import { CommonUserEntity } from '@/common/entities/common-user.entity';
 
 @Entity('agents')
@@ -27,4 +27,15 @@ export class AgentEntity extends CommonUserEntity {
     @Field(() => String, { nullable: true })
     @Column({ name: 'agency_id', type: 'varchar', nullable: false })
     agencyId: string;
+
+    @Field(() => String, { nullable: true })
+    @Column({ name: 'document_number', type: 'varchar', nullable: true })
+    @IsOptional()
+    DocumentNumber: string;
+
+    @Field(() => Number, { nullable: true })
+    @Column({ name: 'document_date', type: 'bigint', nullable: true })
+    @IsOptional()
+    @IsNumber()
+    DocumentDate?: number;
 }

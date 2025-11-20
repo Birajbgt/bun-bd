@@ -15,6 +15,7 @@ import {
 import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
 import { AgentEntity } from '@/agent/agent.entity';
 import { UserGender } from '@/common/enum/user.enum';
+import { Column } from 'typeorm';
 
 @InputType()
 export class CreateAgentRequest {
@@ -77,6 +78,15 @@ export class CreateAgentRequest {
     @IsOptional()
     @IsEnum(UserGender)
     gender?: UserGender;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    DocumentNumber: string;
+
+    @Field(() => Number, { nullable: true })
+    @IsOptional()
+    @IsNumber()
+    DocumentDate?: number;
 }
 
 @ObjectType()
@@ -185,4 +195,13 @@ export class UpdateAgentProfileInput {
     @IsOptional()
     @IsEmail()
     secondaryEmail?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    DocumentNumber: string;
+
+    @Field(() => Number, { nullable: true })
+    @IsOptional()
+    @IsNumber()
+    DocumentDate?: number;
 }

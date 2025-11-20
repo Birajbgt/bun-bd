@@ -260,6 +260,8 @@ type AgencyWithAgentCount {
 }
 
 type AgentEntity {
+  DocumentDate: Float
+  DocumentNumber: String
   address: String
   agencyId: String
   blockExpireTimestamp: Float
@@ -634,6 +636,8 @@ type CreateAgencyResponse {
 }
 
 input CreateAgentRequest {
+  DocumentDate: Float
+  DocumentNumber: String
   address: String!
   dateOfBirth: String!
   email: String!
@@ -2220,6 +2224,8 @@ input UpdateAgencyProfileInput {
 }
 
 input UpdateAgentProfileInput {
+  DocumentDate: Float
+  DocumentNumber: String
   address: String
   dateOfBirth: Float
   firstName: String
