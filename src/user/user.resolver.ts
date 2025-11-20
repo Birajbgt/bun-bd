@@ -158,9 +158,13 @@ export class UserResolver {
     async unblockUser(@Args('input') input: UnblockUserInput, @Context() context: any): Promise<UnblockUserResponse> {
         const { req } = context;
         const adminRole = req.user?.role;
-
-        if (adminRole !== AdminRole.SUPERADMIN) {
-            throw new UnauthorizedException('Only super admin can unblock users.');
+        const userId = req.user?.id;
+        if (adminRole !== UserRole.ADMIN) {
+            throw new UnauthorizedException('Only super admin can block other admins.');
+        }
+        const isSuperAdmin = await this.adminService.checkSuperadmin(userId);
+        if (!isSuperAdmin) {
+            throw new UnauthorizedException('Only super admin can block other admins.');
         }
 
         try {
