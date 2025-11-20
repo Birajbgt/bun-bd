@@ -163,7 +163,7 @@ export class AgentResolver {
                 return { success: true, message: 'Agent blocked successfully' };
             }
         }
-        if (userRole === UserRole.ADMIN) {
+        if (userRole === UserRole.AGENCY) {
             await this.service.blockAgentByAgency(input.id, input.blockExpireTimestamp, userId);
             return {
                 success: true,
