@@ -2316,6 +2316,8 @@ input UpdateUserProfileInput {
   middleName: String
   nationality: String
   phone: String
+  secondaryEmail: String
+  secondaryPhone: String
   travelDocument: String
   travelDocumentExpireTimestamp: Float!
 }
