@@ -1,5 +1,6 @@
 import { InputType, Field, ObjectType } from '@nestjs/graphql';
 import { IsEmail, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { CommonResponse } from '@/common/schemas/common.schema';
 
 @InputType()
 export class Ticket {
@@ -85,4 +86,22 @@ export class TicketDetailsResponseDto {
 
     @Field(() => Object, { nullable: true })
     agencyDetails: AgencyDetails | null;
+}
+
+@ObjectType()
+export class TicketUrlResponse extends CommonResponse {
+    @Field()
+    ticketUrl: string;
+
+    @Field()
+    invoiceUrl: string;
+
+    @Field()
+    pnrNumber: string;
+
+    @Field()
+    airPnrNumber: string;
+
+    @Field()
+    pnrId: string;
 }

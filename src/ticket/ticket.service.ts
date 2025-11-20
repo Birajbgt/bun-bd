@@ -47,6 +47,23 @@ export class TicketService {
         }
     }
 
+    async getTicketUrl(input: Ticket) {
+        const pnr = await this.pnrRepository.getPnrBySabreNumber(input.PNR_Id);
+
+        if (!pnr) {
+            throw new Error('No pnr found');
+        }
+        return {
+            success: true,
+            message: `ticket url for pnr ${pnr.pnrNumber}`,
+            ticketUrl: pnr.ticketUrl,
+            pnrNumber: pnr.pnrNumber,
+            airPnrNumber: pnr.airlinePnrNumber,
+            invoiceUrl: pnr.invoiceUrl,
+            pnrId: pnr.id,
+        };
+    }
+
     async sendTicket(input: MailTicket) {
         const { email, PNR_Id } = input;
 

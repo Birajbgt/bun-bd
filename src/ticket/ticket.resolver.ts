@@ -1,7 +1,7 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import GraphQLJSON from 'graphql-type-json';
 import { TicketService } from '@/ticket/ticket.service';
-import { MailTicket, Ticket } from '@/ticket/ticket.schema';
+import { MailTicket, Ticket, TicketUrlResponse } from '@/ticket/ticket.schema';
 import { CommonResponse } from '@/common/schemas/common.schema';
 import { UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
@@ -22,5 +22,10 @@ export class TicketResolver {
     @UseGuards(JwtAuthGuard)
     sendTicket(@Args('input') input: MailTicket) {
         return this.ticketService.sendTicket(input);
+    }
+    @Query(() => TicketUrlResponse)
+    // @UseGuards(JwtAuthGuard)
+    async getTicketUrlByPnrId(@Args('input') input: Ticket): Promise<TicketUrlResponse> {
+        return await this.ticketService.getTicketUrl(input);
     }
 }

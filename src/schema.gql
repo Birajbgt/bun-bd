@@ -1665,6 +1665,7 @@ type Query {
   getTemplatesByCategory(categoryId: String!): EmailTemplatesResponse!
   getTermsPrivacy(input: getTermPrivacyRequest!): CreateTermAndPrivacyResponse!
   getTicketDetails(input: Ticket!): JSON!
+  getTicketUrlByPnrId(input: Ticket!): TicketUrlResponse!
   getTripById(id: String!): TripOutput!
   getTripQueryByTripId(input: String!): TripQueryOutput
   getTtl(agencyId: String, assignedTo: String, id: String): TtlOutputResponse!
@@ -1901,6 +1902,17 @@ type TicketResponse {
   lastName: String!
   middleName: String
   ticketNumber: String!
+}
+
+type TicketUrlResponse {
+  airPnrNumber: String!
+  errorCode: String
+  invoiceUrl: String!
+  message: String!
+  pnrId: String!
+  pnrNumber: String!
+  success: Boolean!
+  ticketUrl: String!
 }
 
 type TotalFareAmountDto {
