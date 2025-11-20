@@ -2228,6 +2228,8 @@ input UpdateAgentProfileInput {
   middleName: String
   nationality: String
   phone: String
+  secondaryEmail: String
+  secondaryPhone: String
 }
 
 input UpdateBlog {
