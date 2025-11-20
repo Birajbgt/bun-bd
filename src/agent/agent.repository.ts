@@ -250,4 +250,23 @@ export class AgentRepository {
             throw error;
         }
     }
+    async unblockAgentByAgency(id: string, agencyId: string): Promise<void> {
+        const agentRepo = this.dataSource.getRepository(AgentEntity);
+
+        const agent = await agentRepo.findOne({ where: { id } });
+
+        if (!agent) {
+            throw Error('Agent not found.');
+        }
+
+        if (agent.agencyId !== agencyId) {
+            throw new Error('You cannot block an agent not belonging to your agency.');
+        }
+        try {
+            await agentRepo.update(id, { isBlocked: false, blockExpireTimestamp: undefined });
+        } catch (error) {
+            this.logger.error(`Error blocking agent ${id}:`, error);
+            throw new Error('Failed to block agent');
+        }
+    }
 }

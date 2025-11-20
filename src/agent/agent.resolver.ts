@@ -19,7 +19,6 @@ import {
     UnblockAgentResponse,
 } from '@/agent/agent.schema';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
-import { AdminRole } from '@/common/enum/admin.enum';
 import { UserRole } from '@/common/enum/user.enum';
 import { AdminService } from '@/admin/admin.service';
 
@@ -40,16 +39,13 @@ export class AgentResolver {
     ): Promise<CreateAgentResponse> {
         this.logger.log('Creating agent...');
         const role = req.user?.role;
-
         if (!role) {
             throw new InternalServerErrorException('User role not found in request');
         }
-
         if (role !== 'AGENCY') {
             throw new ForbiddenException(`Role "${role}" is not allowed to create agents`);
         }
         const agencyId = req.user?.id;
-
         try {
             const id = await this.service.createAgent(input, agencyId);
             return {
@@ -179,21 +175,27 @@ export class AgentResolver {
         @Context() context: any
     ): Promise<UnblockAgentResponse> {
         const { req } = context;
-        const adminRole = req.user?.role;
+        const userRole = req.user?.role;
+        const userId = req.user?.id;
 
-        if (adminRole !== AdminRole.SUPERADMIN) {
-            throw new UnauthorizedException('Only super admin can unblock agents.');
+        if (!userId) {
+            throw new UnauthorizedException('User not authenticated.');
         }
 
-        try {
-            await this.service.unblockAgent(input.id);
+        if (userRole === UserRole.ADMIN) {
+            const isSuperAdmin = await this.adminService.checkSuperadmin(userId);
+            if (isSuperAdmin) {
+                await this.service.unblockAgent(input.id);
+                return { success: true, message: 'Agent blocked successfully' };
+            }
+        }
+        if (userRole === UserRole.AGENCY) {
+            await this.service.unblockAgentByAgency(input.id, userId);
             return {
                 success: true,
-                message: 'Agent unblocked successfully',
+                message: 'Agent blocked successfully',
             };
-        } catch (error) {
-            this.logger.error('Error unblocking agent:', error);
-            throw new InternalServerErrorException('Could not unblock agent');
         }
+        throw new UnauthorizedException('You do not have permission to block this agent.');
     }
 }
