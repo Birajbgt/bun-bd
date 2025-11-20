@@ -72,7 +72,19 @@ export class AdminRepository {
                     id,
                     role: Not(AdminRole.SUPERADMIN),
                 },
-                select: ['id', 'name', 'email', 'phone', 'nationality', 'address', 'dateOfBirth', 'gender'],
+                select: [
+                    'id',
+                    'name',
+                    'email',
+                    'phone',
+                    'nationality',
+                    'address',
+                    'dateOfBirth',
+                    'gender',
+                    'permissions',
+                    'secondaryPhone',
+                    'secondaryEmail',
+                ],
             });
 
             if (!admin) {
@@ -109,6 +121,8 @@ export class AdminRepository {
                     'agencyMarkupValue',
                     'createdAt',
                     'permissions',
+                    'secondaryPhone',
+                    'secondaryEmail',
                 ],
             });
 
@@ -133,7 +147,19 @@ export class AdminRepository {
                     id,
                     role: Not(AdminRole.SUBADMIN),
                 },
-                select: ['id', 'name', 'email', 'phone', 'nationality', 'address', 'dateOfBirth', 'gender'],
+                select: [
+                    'id',
+                    'name',
+                    'email',
+                    'phone',
+                    'nationality',
+                    'address',
+                    'dateOfBirth',
+                    'gender',
+                    'permissions',
+                    'secondaryPhone',
+                    'secondaryEmail',
+                ],
             });
 
             if (!admin) {

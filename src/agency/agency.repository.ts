@@ -54,6 +54,8 @@ export class AgencyRepository {
                     'phone',
                     'contactPersonName',
                     'contactPersonNumber',
+                    'secondaryPhone',
+                    'secondaryEmail',
                     'createdAt',
                     'markupLimit',
                     'markupValue',
@@ -114,6 +116,8 @@ export class AgencyRepository {
                     'licenseNumber',
                     'createdAt',
                     'permissions',
+                    'secondaryPhone',
+                    'secondaryEmail',
                 ],
             });
 
