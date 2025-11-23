@@ -54,8 +54,8 @@ export class GetBlogsInput extends PaginationRequest {
     @IsBoolean()
     publish?: boolean;
 
-    @Field(() => BlogCategory)
-    @IsNotEmpty()
+    @Field(() => BlogCategory, { nullable: true })
+    @IsOptional()
     category: BlogCategory;
 }
 @ObjectType()
