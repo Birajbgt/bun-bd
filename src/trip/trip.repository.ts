@@ -17,6 +17,7 @@ export class TripRepository {
                 tripRepo.create({
                     title: input.title,
                     description: input.description,
+                    category: input.category,
                     price: input.price,
                     currency: input.currency,
                     freeCancellation: input.freeCancellation || false,
@@ -103,6 +104,7 @@ export class TripRepository {
             const updatedTrip = tripRepo.merge(existingTrip, {
                 ...(input.title !== undefined && { title: input.title }),
                 ...(input.description !== undefined && { description: input.description }),
+                ...(input.category !== undefined && { category: input.category }),
                 ...(input.price !== undefined && { price: input.price }),
                 ...(input.currency !== undefined && { currency: input.currency }),
                 ...(input.freeCancellation !== undefined && { freeCancellation: input.freeCancellation }),

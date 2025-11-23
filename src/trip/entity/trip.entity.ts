@@ -1,6 +1,7 @@
 import { Entity, Column } from 'typeorm';
 import { ObjectType, Field } from '@nestjs/graphql';
 import { CommonEntity } from '@/common/entities/common.entity';
+import { TripCategory } from '@/common/enum/trip.enum';
 
 @Entity('trips')
 @ObjectType()
@@ -12,6 +13,10 @@ export class TripEntity extends CommonEntity {
     @Column({ type: 'text' })
     @Field(() => String)
     description: string;
+
+    @Field(() => TripCategory)
+    @Column({ type: 'enum', enum: TripCategory, default: TripCategory.TREKKING })
+    category: TripCategory;
 
     @Column({ name: 'price', type: 'float' })
     @Field(() => Number)

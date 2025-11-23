@@ -13,7 +13,7 @@ import {
     TripOutput,
     UpdateTripInput,
 } from '@/trip/trip.schema';
-import { CommonResponse, PaginationRequest } from '@/common/schemas/common.schema';
+import { CommonResponse } from '@/common/schemas/common.schema';
 import { TokenUtil } from '@/common/utils/token.util';
 
 @Resolver()

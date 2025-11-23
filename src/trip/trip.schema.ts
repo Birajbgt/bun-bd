@@ -14,6 +14,7 @@ import {
 import { CommonResponse, PaginationRequest } from '@/common/schemas/common.schema';
 import { TripEntity } from '@/trip/entity/trip.entity';
 import { TripBooking } from '@/trip/entity/trip-booking.entity';
+import { TripCategory } from '@/common/enum/trip.enum';
 
 @InputType()
 export class ItineraryItemInput {
@@ -52,6 +53,10 @@ export class TripInput {
     @IsNotEmpty()
     @IsString()
     description: string;
+
+    @Field(() => TripCategory)
+    @IsNotEmpty()
+    category?: TripCategory;
 
     @Field(() => Number)
     @IsNotEmpty()
@@ -152,6 +157,10 @@ export class UpdateTripInput {
     @IsOptional()
     @IsString()
     description: string;
+
+    @Field(() => TripCategory, { nullable: true })
+    @IsOptional()
+    category?: TripCategory;
 
     @Field(() => Number)
     @IsOptional()
