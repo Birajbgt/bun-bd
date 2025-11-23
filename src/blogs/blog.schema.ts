@@ -2,6 +2,7 @@ import { Field, InputType, Int, ObjectType } from '@nestjs/graphql';
 import { IsBoolean, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { CommonResponse, PaginationRequest } from '@/common/schemas/common.schema';
 import { BlogEntity } from '@/blogs/blog.entity';
+import { BlogCategory } from '@/common/enum/blog.enum';
 
 @InputType()
 export class CreateBlog {
@@ -20,10 +21,9 @@ export class CreateBlog {
     @IsString()
     tag: string;
 
-    @Field(() => String)
+    @Field(() => BlogCategory)
     @IsNotEmpty()
-    @IsString()
-    category: string;
+    category: BlogCategory;
 
     @Field(() => String)
     @IsString()
@@ -84,10 +84,9 @@ export class UpdateBlog {
     @IsString()
     tag: string;
 
-    @Field(() => String, { nullable: true })
+    @Field(() => BlogCategory, { nullable: true })
     @IsOptional()
-    @IsString()
-    category: string;
+    category?: BlogCategory;
 
     @Field(() => String, { nullable: true })
     @IsOptional()

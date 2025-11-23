@@ -448,9 +448,15 @@ type BlockUserResponse {
   success: Boolean!
 }
 
+enum BlogCategory {
+  BLOGS
+  FLIGHT_BOOKING_MANUAL
+  TRAVEL_BULLETIN
+}
+
 type BlogEntity {
   blog: String!
-  category: String!
+  category: BlogCategory!
   createdAt: Float!
   description: String!
   id: ID!
@@ -664,7 +670,7 @@ input CreateBanner {
 
 input CreateBlog {
   blog: String!
-  category: String!
+  category: BlogCategory!
   description: String!
   publish: Boolean
   tag: String!
@@ -2248,7 +2254,7 @@ input UpdateAgentProfileInput {
 
 input UpdateBlog {
   blog: String
-  category: String
+  category: BlogCategory
   description: String
   id: String!
   publish: Boolean
