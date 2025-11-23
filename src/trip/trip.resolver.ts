@@ -1,11 +1,12 @@
 import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { Logger, UseGuards } from '@nestjs/common';
+import { Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { TripService } from '@/trip/trip.service';
 import { UserRole } from '@/common/enum/user.enum';
 import {
     BookTripRequest,
     GetAllBookedTripResponse,
+    GetTripInput,
     TripBookingOutput,
     TripInput,
     TripListQueryOutput,
@@ -13,12 +14,16 @@ import {
     UpdateTripInput,
 } from '@/trip/trip.schema';
 import { CommonResponse, PaginationRequest } from '@/common/schemas/common.schema';
+import { TokenUtil } from '@/common/utils/token.util';
 
 @Resolver()
 export class TripResolver {
     private readonly logger = new Logger(TripResolver.name);
 
-    constructor(private readonly service: TripService) {}
+    constructor(
+        private readonly service: TripService,
+        private readonly tokenUtil: TokenUtil
+    ) {}
 
     @Mutation(() => TripOutput)
     @UseGuards(JwtAuthGuard)
@@ -33,13 +38,46 @@ export class TripResolver {
     }
 
     @Query(() => TripListQueryOutput)
-    async getAllTrips(@Args('pagination') pagination: PaginationRequest) {
-        return await this.service.getAllTrips(pagination.limit, pagination.offset);
+    async getAllTrips(@Args('input') input: GetTripInput, @Context() context: { req: any }) {
+        const authHeader = context.req.headers['authorization'] as string | undefined;
+        let isAdmin = false;
+
+        if (authHeader) {
+            try {
+                const token = authHeader.split(' ')[1];
+                const decoded = this.tokenUtil.decodeToken(token);
+
+                if (!decoded || !decoded.role) {
+                    throw new UnauthorizedException('Invalid token');
+                }
+                isAdmin = decoded.role === UserRole.ADMIN;
+            } catch (error) {
+                throw new UnauthorizedException('Invalid or expired token');
+            }
+        }
+        return await this.service.getAllTrips(isAdmin, input.publish, input.limit, input.offset);
     }
 
     @Query(() => TripOutput)
-    async getTripById(@Args('id') id: string) {
-        return await this.service.getTripById(id);
+    async getTripById(@Args('id') id: string, @Context() context: { req: any }) {
+        const authHeader = context.req.headers['authorization'] as string | undefined;
+        let isAdmin = false;
+
+        if (authHeader) {
+            try {
+                const token = authHeader.split(' ')[1];
+                const decoded = this.tokenUtil.decodeToken(token);
+
+                if (!decoded || !decoded.role) {
+                    throw new UnauthorizedException('Invalid token');
+                }
+
+                isAdmin = decoded.role === UserRole.ADMIN;
+            } catch (error) {
+                throw new UnauthorizedException('Invalid or expired token');
+            }
+        }
+        return await this.service.getTripById(id, isAdmin);
     }
 
     @Mutation(() => CommonResponse)

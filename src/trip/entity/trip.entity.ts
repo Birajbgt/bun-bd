@@ -68,6 +68,10 @@ export class TripEntity extends CommonEntity {
     @Column({ type: 'jsonb', default: () => "'[]'" })
     @Field(() => [String])
     images: string[];
+
+    @Field(() => Boolean, { nullable: true })
+    @Column({ type: 'boolean', default: false })
+    publish?: boolean;
 }
 
 @ObjectType()

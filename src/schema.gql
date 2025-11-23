@@ -1169,6 +1169,12 @@ type GetSubAdminByIdResponse {
   success: Boolean!
 }
 
+input GetTripInput {
+  limit: Float!
+  offset: Float!
+  publish: Boolean
+}
+
 type GetUserByIdResponse {
   errorCode: String
   message: String!
@@ -1645,7 +1651,7 @@ type Query {
   getAllSubAdmins(limit: Float!, offset: Float!): GetAllSubAdminsResponse!
   getAllTransactions(filters: TransactionFilterInput): TransactionResponse!
   getAllTripQuery(limit: Int, offset: Int): TripQueryListQueryOutput!
-  getAllTrips(pagination: PaginationRequest!): TripListQueryOutput!
+  getAllTrips(input: GetTripInput!): TripListQueryOutput!
   getAllUsers(limit: Float!, offset: Float!): GetAllUsersResponse!
   getBannerByDomain(domain: DomainEnum!): BannerEntity
   getBlogById(id: String!): BlogOutput!
@@ -2010,6 +2016,7 @@ type TripEntity {
   notInclude: [String!]!
   payLater: Boolean
   price: Float!
+  publish: Boolean
   safety: [String!]!
   title: String!
 }

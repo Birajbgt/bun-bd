@@ -24,9 +24,9 @@ export class TripService {
         }
     }
 
-    async getAllTrips(limit: number = 0, offset: number = 10) {
+    async getAllTrips(isAdmin: boolean, publish?: boolean, limit?: number, offset?: number) {
         try {
-            const result = await this.repo.findAll(limit, offset);
+            const result = await this.repo.findAll(isAdmin, publish, limit, offset);
 
             return {
                 success: true,
@@ -44,9 +44,9 @@ export class TripService {
         }
     }
 
-    async getTripById(id: string) {
+    async getTripById(id: string, isAdmin: boolean) {
         try {
-            const trip = await this.repo.findOne(id);
+            const trip = await this.repo.findOne(id, isAdmin);
 
             if (!trip) {
                 return {
@@ -133,7 +133,7 @@ export class TripService {
             if (userRole == UserRole.ADMIN) {
                 return await this.repo.getAllBookingTrip(limit, offset);
             } else {
-                return await this.repo.getAllBookingTripByUser(userId,userRole,limit, offset);
+                return await this.repo.getAllBookingTripByUser(userId, userRole, limit, offset);
             }
         } catch (error) {
             this.logger.error(error);

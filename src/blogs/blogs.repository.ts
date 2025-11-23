@@ -30,8 +30,8 @@ export class BlogsRepository {
     async findAllBlogs(
         isAdmin: boolean,
         publish?: boolean,
-        limit = 10,
-        offset = 0
+        limit?: number,
+        offset?: number
     ): Promise<{ data: BlogEntity[]; total: number }> {
         try {
             const blogRepo = this.dataSource.getRepository(BlogEntity);

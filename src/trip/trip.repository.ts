@@ -38,10 +38,23 @@ export class TripRepository {
             throw error;
         }
     }
-    async findAll(limit: number = 0, offset: number = 10): Promise<{ data: TripEntity[]; total: number }> {
+    async findAll(
+        isAdmin: boolean,
+        publish?: boolean,
+        limit?: number,
+        offset?: number
+    ): Promise<{ data: TripEntity[]; total: number }> {
         try {
             const tripRepo = this.dataSource.getRepository(TripEntity);
+            const where: any = {};
+            if (!isAdmin) {
+                where.publish = true;
+            } else if (publish !== undefined) {
+                where.publish = publish;
+            }
+
             const [data, total] = await tripRepo.findAndCount({
+                where,
                 skip: offset,
                 take: limit,
                 order: { createdAt: 'DESC' },
@@ -54,10 +67,14 @@ export class TripRepository {
         }
     }
 
-    async findOne(id: string): Promise<TripEntity | null> {
+    async findOne(id: string, isAdmin: boolean): Promise<TripEntity | null> {
         try {
             const tripRepo = this.dataSource.getRepository(TripEntity);
-            return await tripRepo.findOne({ where: { id } });
+            const where: any = { id };
+            if (!isAdmin) {
+                where.publish = true;
+            }
+            return await tripRepo.findOne({ where });
         } catch (error) {
             this.logger.error('Error finding trip', error);
             throw error;

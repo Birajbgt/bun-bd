@@ -11,7 +11,7 @@ import {
     MaxLength,
     MinLength,
 } from 'class-validator';
-import { CommonResponse } from '@/common/schemas/common.schema';
+import { CommonResponse, PaginationRequest } from '@/common/schemas/common.schema';
 import { TripEntity } from '@/trip/entity/trip.entity';
 import { TripBooking } from '@/trip/entity/trip-booking.entity';
 
@@ -121,6 +121,14 @@ export class TripInput {
     @Field(() => [String], { nullable: true })
     @IsOptional()
     images?: string[];
+}
+
+@InputType()
+export class GetTripInput extends PaginationRequest {
+    @Field(() => Boolean, { nullable: true })
+    @IsOptional()
+    @IsBoolean()
+    publish?: boolean;
 }
 
 @InputType()
