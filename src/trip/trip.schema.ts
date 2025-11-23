@@ -121,6 +121,11 @@ export class TripInput {
     @Field(() => [String], { nullable: true })
     @IsOptional()
     images?: string[];
+
+    @Field(() => Boolean, { nullable: true })
+    @IsOptional()
+    @IsBoolean()
+    publish?: boolean;
 }
 
 @InputType()
@@ -214,6 +219,11 @@ export class UpdateTripInput {
     @Field(() => [String], { nullable: true })
     @IsOptional()
     images?: string[];
+
+    @Field(() => Boolean, { nullable: true })
+    @IsOptional()
+    @IsBoolean()
+    publish?: boolean;
 }
 
 @ObjectType()

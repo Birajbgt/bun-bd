@@ -2036,6 +2036,7 @@ input TripInput {
   notInclude: [String!]!
   payLater: Boolean
   price: Float!
+  publish: Boolean
   safety: [String!]!
   title: String!
 }
@@ -2313,6 +2314,7 @@ input UpdateTripInput {
   notInclude: [String!]
   payLater: Boolean
   price: Float!
+  publish: Boolean
   safety: [String!]
   title: String!
 }

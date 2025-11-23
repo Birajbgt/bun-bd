@@ -31,6 +31,7 @@ export class TripRepository {
                     safety: input.safety || [],
                     images: input.images,
                     meetingPoint: input.meetingPoint,
+                    publish: input.publish,
                 })
             );
         } catch (error) {
@@ -110,7 +111,13 @@ export class TripRepository {
                 ...(input.destinationCountry !== undefined && { destinationCountry: input.destinationCountry }),
                 ...(input.facilities !== undefined && { facilities: input.facilities }),
                 ...(input.itinerary !== undefined && { itinerary: input.itinerary }),
+                ...(input.activity !== undefined && { activity: input.activity }),
+                ...(input.include !== undefined && { include: input.include }),
+                ...(input.notInclude !== undefined && { notInclude: input.notInclude }),
+                ...(input.safety !== undefined && { safety: input.safety }),
+                ...(input.meetingPoint !== undefined && { meetingPoint: input.meetingPoint }),
                 ...(input.images !== undefined && { images: input.images }),
+                ...(input.publish !== undefined && { publish: input.publish }),
             });
 
             return await tripRepo.save(updatedTrip);

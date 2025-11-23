@@ -104,4 +104,3 @@ export class UpdateBlog {
     @IsBoolean()
     publish?: boolean;
 }
-
