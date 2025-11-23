@@ -2,6 +2,7 @@ import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { CreateBlog, UpdateBlog } from '@/blogs/blog.schema';
 import { BlogEntity } from '@/blogs/blog.entity';
+import { BlogCategory } from '@/common/enum/blog.enum';
 
 @Injectable()
 export class BlogsRepository {
@@ -30,8 +31,9 @@ export class BlogsRepository {
     async findAllBlogs(
         isAdmin: boolean,
         publish?: boolean,
+        category?: BlogCategory,
         limit?: number,
-        offset?: number
+        offset?: number,
     ): Promise<{ data: BlogEntity[]; total: number }> {
         try {
             const blogRepo = this.dataSource.getRepository(BlogEntity);
@@ -42,7 +44,9 @@ export class BlogsRepository {
             } else if (publish !== undefined) {
                 where.publish = publish;
             }
-
+            if (category) {
+                where.category = category;
+            }
             const [data, total] = await blogRepo.findAndCount({
                 where,
                 skip: offset,

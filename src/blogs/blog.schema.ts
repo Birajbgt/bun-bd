@@ -53,6 +53,10 @@ export class GetBlogsInput extends PaginationRequest {
     @IsOptional()
     @IsBoolean()
     publish?: boolean;
+
+    @Field(() => BlogCategory)
+    @IsNotEmpty()
+    category: BlogCategory;
 }
 @ObjectType()
 export class BlogListOutput extends CommonResponse {

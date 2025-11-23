@@ -1122,6 +1122,7 @@ type GetAllUsersResponse {
 }
 
 input GetBlogsInput {
+  category: BlogCategory!
   limit: Float!
   offset: Float!
   publish: Boolean
@@ -2036,6 +2037,7 @@ type TripEntity {
 
 input TripInput {
   activity: [String!]!
+  category: TripCategory!
   currency: String!
   description: String!
   destinationCity: String!
@@ -2313,6 +2315,7 @@ input UpdateSupportTicketStatusInput {
 
 input UpdateTripInput {
   activity: [String!]
+  category: TripCategory
   currency: String!
   description: String!
   destinationCity: String!
