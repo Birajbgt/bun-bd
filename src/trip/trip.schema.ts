@@ -28,6 +28,14 @@ export class ItineraryItemInput {
     @IsString()
     description: string;
 }
+@ObjectType()
+export class FaqItem {
+    @Field(() => String)
+    question: string;
+
+    @Field(() => String, { nullable: true })
+    answer?: string;
+}
 
 @InputType()
 export class FacilitiesItemInput {
@@ -131,6 +139,50 @@ export class TripInput {
     @IsOptional()
     @IsBoolean()
     publish?: boolean;
+    @Field(() => [FaqItemInput], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    faq?: FaqItemInput[];
+
+    @Field(() => [GroupDiscountInput], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    groupDiscounts?: GroupDiscountInput[];
+}
+
+@ObjectType()
+export class GroupDiscount {
+    @Field(() => String)
+    numberOfPeople: string;
+
+    @Field(() => String)
+    pricePerPerson: string;
+}
+
+@InputType()
+export class GroupDiscountInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    numberOfPeople: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    pricePerPerson: string;
+}
+
+@InputType()
+export class FaqItemInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    question: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    answer?: string;
 }
 
 @InputType()
@@ -139,6 +191,10 @@ export class GetTripInput extends PaginationRequest {
     @IsOptional()
     @IsBoolean()
     publish?: boolean;
+
+    @Field(() => TripCategory, { nullable: true })
+    @IsOptional()
+    category: TripCategory;
 }
 
 @InputType()
@@ -228,6 +284,16 @@ export class UpdateTripInput {
     @Field(() => [String], { nullable: true })
     @IsOptional()
     images?: string[];
+
+    @Field(() => [FaqItemInput], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    faq?: FaqItemInput[];
+
+    @Field(() => [GroupDiscountInput], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    groupDiscounts?: GroupDiscountInput[];
 
     @Field(() => Boolean, { nullable: true })
     @IsOptional()

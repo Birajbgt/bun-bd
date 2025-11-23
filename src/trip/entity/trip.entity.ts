@@ -74,9 +74,26 @@ export class TripEntity extends CommonEntity {
     @Field(() => [String])
     images: string[];
 
+    @Column('jsonb', { default: [], nullable: true })
+    @Field(() => [FaqItem], { nullable: true })
+    faq?: FaqItem[];
+
+    @Column('jsonb', { nullable: true, default: [] })
+    @Field(() => [GroupDiscount], { nullable: true })
+    groupDiscounts?: GroupDiscount[];
+
     @Field(() => Boolean, { nullable: true })
     @Column({ type: 'boolean', default: false })
     publish?: boolean;
+}
+
+@ObjectType()
+export class GroupDiscount {
+    @Field(() => String)
+    numberOfPeople: string;
+
+    @Field(() => String)
+    pricePerPerson: string;
 }
 
 @ObjectType()
@@ -86,6 +103,15 @@ export class ItineraryItem {
 
     @Field(() => String)
     description: string;
+}
+
+@ObjectType()
+export class FaqItem {
+    @Field(() => String)
+    question: string;
+
+    @Field(() => String, { nullable: true })
+    answer?: string;
 }
 
 @ObjectType()

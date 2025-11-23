@@ -4,6 +4,7 @@ import { BookTripRequest, TripInput, UpdateTripInput } from '@/trip/trip.schema'
 import { TripEntity } from '@/trip/entity/trip.entity';
 import { TripBooking } from '@/trip/entity/trip-booking.entity';
 import { UserRole } from '@/common/enum/user.enum';
+import { TripCategory } from '@/common/enum/trip.enum';
 
 @Injectable()
 export class TripRepository {
@@ -32,6 +33,7 @@ export class TripRepository {
                     safety: input.safety || [],
                     images: input.images,
                     meetingPoint: input.meetingPoint,
+                    faq: input.faq || [],
                     publish: input.publish,
                 })
             );
@@ -43,6 +45,7 @@ export class TripRepository {
     async findAll(
         isAdmin: boolean,
         publish?: boolean,
+        category?: TripCategory,
         limit?: number,
         offset?: number
     ): Promise<{ data: TripEntity[]; total: number }> {
@@ -53,6 +56,9 @@ export class TripRepository {
                 where.publish = true;
             } else if (publish !== undefined) {
                 where.publish = publish;
+            }
+            if (category) {
+                where.category = category;
             }
 
             const [data, total] = await tripRepo.findAndCount({
@@ -120,6 +126,9 @@ export class TripRepository {
                 ...(input.meetingPoint !== undefined && { meetingPoint: input.meetingPoint }),
                 ...(input.images !== undefined && { images: input.images }),
                 ...(input.publish !== undefined && { publish: input.publish }),
+                ...(input.faq !== undefined && { faq: input.faq }),
+                ...(input.groupDiscounts !== undefined && { groupDiscounts: input.groupDiscounts }),
+
             });
 
             return await tripRepo.save(updatedTrip);

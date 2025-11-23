@@ -1188,6 +1188,7 @@ type GetSubAdminByIdResponse {
 }
 
 input GetTripInput {
+  category: TripCategory
   limit: Float!
   offset: Float!
   publish: Boolean
@@ -1207,6 +1208,16 @@ type GoogleLoginResponse {
   refreshToken: String!
   success: Boolean!
   user: UserTokenPayLoad!
+}
+
+type GroupDiscount {
+  numberOfPeople: String!
+  pricePerPerson: String!
+}
+
+input GroupDiscountInput {
+  numberOfPeople: String!
+  pricePerPerson: String!
 }
 
 type GroupQuery {
@@ -2033,6 +2044,7 @@ type TripEntity {
   facilities: [FacilitiesItem!]!
   faq: [FaqItem!]
   freeCancellation: Boolean
+  groupDiscounts: [GroupDiscount!]
   id: ID!
   images: [String!]!
   include: [String!]!
@@ -2056,6 +2068,7 @@ input TripInput {
   facilities: [FacilitiesItemInput!]!
   faq: [FaqItemInput!]
   freeCancellation: Boolean
+  groupDiscounts: [GroupDiscountInput!]
   images: [String!]
   include: [String!]!
   itinerary: [ItineraryItemInput!]!
@@ -2335,6 +2348,7 @@ input UpdateTripInput {
   facilities: [FacilitiesItemInput!]!
   faq: [FaqItemInput!]
   freeCancellation: Boolean
+  groupDiscounts: [GroupDiscountInput!]
   id: String!
   images: [String!]
   include: [String!]

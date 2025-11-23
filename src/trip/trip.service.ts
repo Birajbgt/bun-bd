@@ -3,6 +3,7 @@ import { TripRepository } from '@/trip/trip.repository';
 import { BookTripRequest, TripInput, UpdateTripInput } from '@/trip/trip.schema';
 import { UserRole } from '@/common/enum/user.enum';
 import { TripBooking } from '@/trip/entity/trip-booking.entity';
+import { TripCategory } from '@/common/enum/trip.enum';
 
 @Injectable()
 export class TripService {
@@ -24,9 +25,9 @@ export class TripService {
         }
     }
 
-    async getAllTrips(isAdmin: boolean, publish?: boolean, limit?: number, offset?: number) {
+    async getAllTrips(isAdmin: boolean, publish?: boolean, category?: TripCategory, limit?: number, offset?: number) {
         try {
-            const result = await this.repo.findAll(isAdmin, publish, limit, offset);
+            const result = await this.repo.findAll(isAdmin, publish, category, limit, offset);
 
             return {
                 success: true,
