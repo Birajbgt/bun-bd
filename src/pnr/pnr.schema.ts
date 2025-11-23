@@ -625,4 +625,8 @@ export class Filter {
     @Field(() => Number, { nullable: true })
     @IsOptional()
     departureDate?: number;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    issuer?: string;
 }

@@ -91,6 +91,7 @@ export async function buildPnrQuery(
             createdAt?: bigint;
             departureDate?: bigint;
             paymentStatus?: boolean;
+            issuer?: string;
         };
     }
 ) {
@@ -140,6 +141,13 @@ export async function buildPnrQuery(
             });
         }
         if (filters.paymentStatus !== undefined) qb.andWhere('pnr.isPaid = :isPaid', { isPaid: filters.paymentStatus });
+        if (filters.issuer) {
+            qb.andWhere(
+                `(CONCAT_WS(' ', creatorUser.first_name, creatorUser.middle_name, creatorUser.last_name) ILIKE :issuer
+                  OR CONCAT_WS(' ', creatorAgent.first_name, creatorAgent.middle_name, creatorAgent.last_name) ILIKE :issuer)`,
+                { issuer: `%${filters.issuer}%` }
+            );
+        }
     }
 
     const normalize = (pnr: any) => {

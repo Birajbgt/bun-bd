@@ -979,6 +979,7 @@ type FareDetailDto {
 input Filter {
   createdAt: Float
   departureDate: Float
+  issuer: String
   paymentStatus: Boolean
   pnrId: String
   status: PnrStatus
@@ -2005,8 +2006,14 @@ type TripBooking {
   title: String!
 }
 
+enum TripCategory {
+  TREKKING
+  VACATION
+}
+
 type TripEntity {
   activity: [String!]!
+  category: TripCategory!
   createdAt: Float!
   currency: String!
   description: String!
