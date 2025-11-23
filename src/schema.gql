@@ -969,6 +969,16 @@ type Faq {
   question: String!
 }
 
+type FaqItem {
+  answer: String
+  question: String!
+}
+
+input FaqItemInput {
+  answer: String
+  question: String!
+}
+
 type FareDetailDto {
   baseFare: Float!
   currency: String!
@@ -1122,7 +1132,7 @@ type GetAllUsersResponse {
 }
 
 input GetBlogsInput {
-  category: BlogCategory!
+  category: BlogCategory
   limit: Float!
   offset: Float!
   publish: Boolean
@@ -2021,6 +2031,7 @@ type TripEntity {
   destinationCity: String!
   destinationCountry: String!
   facilities: [FacilitiesItem!]!
+  faq: [FaqItem!]
   freeCancellation: Boolean
   id: ID!
   images: [String!]!
@@ -2043,6 +2054,7 @@ input TripInput {
   destinationCity: String!
   destinationCountry: String!
   facilities: [FacilitiesItemInput!]!
+  faq: [FaqItemInput!]
   freeCancellation: Boolean
   images: [String!]
   include: [String!]!
@@ -2321,6 +2333,7 @@ input UpdateTripInput {
   destinationCity: String!
   destinationCountry: String!
   facilities: [FacilitiesItemInput!]!
+  faq: [FaqItemInput!]
   freeCancellation: Boolean
   id: String!
   images: [String!]
