@@ -169,6 +169,7 @@ export class TripRepository {
                 meetingPoint: trip?.meetingPoint ?? undefined,
                 price: trip?.price ?? undefined,
                 currency: trip?.currency ?? undefined,
+                tripId: trip?.id,
             });
 
             return await bookingRepo.save(bookings);

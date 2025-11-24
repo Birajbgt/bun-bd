@@ -78,4 +78,8 @@ export class TripBooking extends CommonEntity {
     @Field(() => String)
     @Column({ type: 'char', name: 'booked_by', length: 32 })
     bookedBy: string;
+
+    @Field(() => String)
+    @Column({ type: 'char', name: 'trip_id', default:1 })
+    tripId: string;
 }
