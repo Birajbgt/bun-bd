@@ -970,12 +970,12 @@ type Faq {
 }
 
 type FaqItem {
-  answer: String
+  answer: String!
   question: String!
 }
 
 input FaqItemInput {
-  answer: String
+  answer: String!
   question: String!
 }
 

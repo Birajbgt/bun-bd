@@ -179,8 +179,8 @@ export class FaqItemInput {
     @IsString()
     question: string;
 
-    @Field(() => String, { nullable: true })
-    @IsOptional()
+    @Field(() => String)
+    @IsNotEmpty()
     @IsString()
     answer?: string;
 }

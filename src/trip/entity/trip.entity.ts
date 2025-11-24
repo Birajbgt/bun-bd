@@ -110,7 +110,7 @@ export class FaqItem {
     @Field(() => String)
     question: string;
 
-    @Field(() => String, { nullable: true })
+    @Field(() => String)
     answer?: string;
 }
 
