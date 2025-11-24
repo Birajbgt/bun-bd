@@ -1746,6 +1746,7 @@ input RevalidateFlightId {
 
 type ScheduleDto {
   arrivalAirport: String!
+  arrivalAirportLocation: String!
   arrivalCity: String!
   arrivalCountry: String!
   arrivalDate: String!
@@ -1753,6 +1754,7 @@ type ScheduleDto {
   arrivalTime: String!
   dateAdjustment: Float!
   departureAirport: String!
+  departureAirportLocation: String!
   departureCity: String!
   departureCountry: String!
   departureDate: String!

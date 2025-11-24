@@ -13,6 +13,7 @@ import {
 import { formatDescriptionToKgOnly, formatIfPieceCount } from '@/common/utils/baggage.util';
 import { MarkupUtil } from '@/common/utils/markup.util';
 import { getAirlineName } from '@/common/utils/airline.util';
+import { getAirportLocation } from '@/common/utils/airport.util';
 
 @Injectable()
 export class NormalizeResponse {
@@ -144,11 +145,13 @@ export class NormalizeResponse {
                                     departureAirport: sched.departure?.airport || '',
                                     departureCity: sched.departure?.city || '',
                                     departureCountry: sched.departure?.country || '',
+                                    departureAirportLocation:getAirportLocation( sched.departure?.airport ) || '',
                                     departureDate: currentDepartureDate,
                                     arrivalDate: arrivalDate,
                                     departureTime: sched.departure?.time || '',
                                     departureTerminal: sched.departure?.terminal || '',
                                     arrivalAirport: sched.arrival?.airport || '',
+                                    arrivalAirportLocation: getAirportLocation(sched.arrival?.airport) || '',
                                     arrivalCity: sched.arrival?.city || '',
                                     arrivalCountry: sched.arrival?.country || '',
                                     arrivalTime: sched.arrival?.time || '',
