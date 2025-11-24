@@ -70,6 +70,10 @@ export class TripEntity extends CommonEntity {
     @Field(() => String, { nullable: true })
     meetingPoint: string;
 
+    @Column({ name: 'duration', nullable: true })
+    @Field(() => String, { nullable: true })
+    duration: string;
+
     @Column({ type: 'jsonb', default: () => "'[]'" })
     @Field(() => [String])
     images: string[];
@@ -78,7 +82,7 @@ export class TripEntity extends CommonEntity {
     @Field(() => [FaqItem], { nullable: true })
     faq?: FaqItem[];
 
-    @Column('jsonb', { nullable: true, default: [] })
+    @Column('jsonb', { nullable: true, default: [], name: 'group_discount' })
     @Field(() => [GroupDiscount], { nullable: true })
     groupDiscounts?: GroupDiscount[];
 
@@ -122,3 +126,4 @@ export class FacilitiesItem {
     @Field(() => String)
     description: string;
 }
+

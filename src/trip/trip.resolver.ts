@@ -6,6 +6,7 @@ import { UserRole } from '@/common/enum/user.enum';
 import {
     BookTripRequest,
     GetAllBookedTripResponse,
+    GetBookedTripInput,
     GetTripInput,
     TripBookingOutput,
     TripInput,
@@ -117,13 +118,13 @@ export class TripResolver {
     @Query(() => GetAllBookedTripResponse)
     @UseGuards(JwtAuthGuard)
     async getAllBookedTrip(
-        @Args('limit', { type: () => Number, nullable: true }) limit = 10,
-        @Args('offset', { type: () => Number, nullable: true }) offset = 0,
+        @Args('input') input: GetBookedTripInput,
+        @Args('offset', { type: () => Number, nullable: true }) offset,
         @Context() context: { req: any }
     ): Promise<GetAllBookedTripResponse> {
         const { req } = context;
         const user = req.user;
-        const { booking, total } = await this.service.getAllBookedTrip(limit, offset, user);
+        const { booking, total } = await this.service.getAllBookedTrip(input, user);
         return {
             success: true,
             message: 'Booked Trip fetched successfully',

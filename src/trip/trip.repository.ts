@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource, DeepPartial } from 'typeorm';
-import { BookTripRequest, TripInput, UpdateTripInput } from '@/trip/trip.schema';
+import { BookTripRequest, GetBookedTripInput, TripInput, UpdateTripInput } from '@/trip/trip.schema';
 import { TripEntity } from '@/trip/entity/trip.entity';
 import { TripBooking } from '@/trip/entity/trip-booking.entity';
 import { UserRole } from '@/common/enum/user.enum';
@@ -31,10 +31,12 @@ export class TripRepository {
                     include: input.include || [],
                     notInclude: input.notInclude || [],
                     safety: input.safety || [],
-                    images: input.images,
+                    images: input.images || [],
                     meetingPoint: input.meetingPoint,
                     faq: input.faq || [],
                     publish: input.publish,
+                    groupDiscounts: input.groupDiscounts || [],
+                    duration: input.duration || '',
                 })
             );
         } catch (error) {
@@ -128,7 +130,7 @@ export class TripRepository {
                 ...(input.publish !== undefined && { publish: input.publish }),
                 ...(input.faq !== undefined && { faq: input.faq }),
                 ...(input.groupDiscounts !== undefined && { groupDiscounts: input.groupDiscounts }),
-
+                ...(input.duration !== undefined && { duration: input.duration }),
             });
 
             return await tripRepo.save(updatedTrip);
@@ -178,11 +180,17 @@ export class TripRepository {
             throw new Error('Failed to create trip booking');
         }
     }
-    async getAllBookingTrip(limit: number, offset: number): Promise<{ booking: TripBooking[]; total: number }> {
+    async getAllBookingTrip(input: GetBookedTripInput): Promise<{ booking: TripBooking[]; total: number }> {
+        const where: any = {};
+        if (input.id) {
+            where.id = input.id;
+        }
+
         const repo = this.dataSource.getRepository(TripBooking);
         const [booking, total] = await repo.findAndCount({
-            skip: offset,
-            take: limit,
+            where,
+            skip: input.offset,
+            take: input.limit,
             order: { createdAt: 'DESC' },
         });
         return { booking, total };
@@ -190,18 +198,22 @@ export class TripRepository {
     async getAllBookingTripByUser(
         userId: string,
         userRole: UserRole,
-        limit: number,
-        offset: number
+        input: GetBookedTripInput
     ): Promise<{ booking: TripBooking[]; total: number }> {
+        const where: any = {
+            bookedBy: userId,
+            bookedByRole: userRole,
+        };
+
+        if (input.id) {
+            where.id = input.id;
+        }
         const repo = this.dataSource.getRepository(TripBooking);
 
         const [booking, total] = await repo.findAndCount({
-            where: {
-                bookedBy: userId,
-                bookedByRole: userRole,
-            },
-            skip: offset,
-            take: limit,
+            where,
+            skip: input.offset,
+            take: input.limit,
             order: { createdAt: 'DESC' },
         });
 

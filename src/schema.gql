@@ -1138,6 +1138,12 @@ input GetBlogsInput {
   publish: Boolean
 }
 
+input GetBookedTripInput {
+  id: String
+  limit: Float!
+  offset: Float!
+}
+
 type GetBookingHeliByIdResponse {
   errorCode: String
   message: String!
@@ -1668,7 +1674,7 @@ type Query {
   getAllBanners: [BannerEntity!]!
   getAllBlogs(input: GetBlogsInput!): BlogListOutput!
   getAllBookedHeli(limit: Float, offset: Float): GetAllBookedHeliResponse!
-  getAllBookedTrip(limit: Float, offset: Float): GetAllBookedTripResponse!
+  getAllBookedTrip(input: GetBookedTripInput!, offset: Float): GetAllBookedTripResponse!
   getAllCommissions(limit: Float, offset: Float): GetAllCommissionsResponse!
   getAllContact(limit: Float, offset: Float): GetAllContactResponse!
   getAllDiscounts(limit: Float, offset: Float): GetAllDiscountsResponse!
@@ -2028,6 +2034,7 @@ type TripBooking {
   phone: String
   price: Float
   title: String!
+  tripId: String!
 }
 
 enum TripCategory {
@@ -2043,6 +2050,7 @@ type TripEntity {
   description: String!
   destinationCity: String!
   destinationCountry: String!
+  duration: String
   facilities: [FacilitiesItem!]!
   faq: [FaqItem!]
   freeCancellation: Boolean
@@ -2067,6 +2075,7 @@ input TripInput {
   description: String!
   destinationCity: String!
   destinationCountry: String!
+  duration: String!
   facilities: [FacilitiesItemInput!]!
   faq: [FaqItemInput!]
   freeCancellation: Boolean
@@ -2347,6 +2356,7 @@ input UpdateTripInput {
   description: String!
   destinationCity: String!
   destinationCountry: String!
+  duration: String
   facilities: [FacilitiesItemInput!]!
   faq: [FaqItemInput!]
   freeCancellation: Boolean

@@ -131,6 +131,11 @@ export class TripInput {
     @IsString()
     meetingPoint: string;
 
+    @Field(() => String)
+    @IsOptional()
+    @IsString()
+    duration: string;
+
     @Field(() => [String], { nullable: true })
     @IsOptional()
     images?: string[];
@@ -281,6 +286,11 @@ export class UpdateTripInput {
     @IsString()
     meetingPoint?: string;
 
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    duration?: string;
+
     @Field(() => [String], { nullable: true })
     @IsOptional()
     images?: string[];
@@ -365,6 +375,13 @@ export class BookTripRequest {
     @Field(() => Number)
     @IsNumber()
     numberOfPerson: number;
+}
+
+@InputType()
+export class GetBookedTripInput extends PaginationRequest {
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    id: string;
 }
 
 @ObjectType()
