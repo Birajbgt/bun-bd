@@ -88,6 +88,8 @@ export class AgentRepository {
                     'DocumentNumber',
                     'secondaryEmail',
                     'secondaryPhone',
+                    'isBlocked',
+                    'blockExpireTimestamp',
                     'gender',
                     'agencyId',
                     'createdAt',
