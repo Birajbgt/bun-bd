@@ -99,6 +99,7 @@ type AdminSummaryResponse {
   highestPerformingAgencies: [AgencyPerformance!]!
   highestPerformingAgents: [AgentPerformance!]!
   mostIssuedAirlines: [AirlineIssued!]!
+  settlementStatusSummary: SettlementStatusSummary
   totalAgencyCount: Int!
   totalAgentCount: Int!
   totalBookedPnr: Int!
@@ -196,6 +197,7 @@ type AgencyPriceDto {
 type AgencySummaryResponse {
   highestPerformingAgents: [AgentPerformance!]!
   mostIssuedAirlines: [AirlineIssued!]!
+  settlementStatusSummary: SettlementStatusSummary
   totalAgentCount: Int!
   totalBookedPnr: Int!
   totalIssuedTicketCount: Int!
@@ -322,6 +324,7 @@ type AgentPnrResponseOutput {
 
 type AgentSummaryResponse {
   mostIssuedAirlines: [AirlineIssued!]!
+  settlementStatusSummary: SettlementStatusSummary
   totalBookedPnr: Int!
   totalIssuedTicketCount: Int!
   totalSettlementRequests: Int!
@@ -1804,6 +1807,14 @@ input SettlementFilter {
   category: SettlementTicketCategory
   pnrId: String
   status: [SupportTicketStatus!]
+}
+
+type SettlementStatusSummary {
+  ASSIGNED: Int
+  CLOSED: Int
+  IN_PROGRESS: Int
+  OPEN: Int
+  RESOLVED: Int
 }
 
 """The support ticket category """
