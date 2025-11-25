@@ -9,8 +9,7 @@ import {
     IsNotEmpty,
     IsEnum,
     ValidateNested,
-    Min,
-    Max,
+    Length,
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 import { PassengerType, PnrStatus, TripType } from '@/common/enum/pnr.enum';
@@ -48,8 +47,7 @@ export class PassengerInput {
     @Field()
     @IsString()
     @Transform(({ value }: { value: string }) => value?.toUpperCase())
-    @Min(2)
-    @Max(2)
+    @Length(2, 2)
     nationality: string;
 
     @Field()
@@ -59,8 +57,7 @@ export class PassengerInput {
     @Field()
     @IsString()
     @Transform(({ value }: { value: string }) => value?.toUpperCase())
-    @Min(2)
-    @Max(2)
+    @Length(2, 2)
     passportIssueCountry: string;
 
     @Field()
