@@ -80,6 +80,6 @@ export class TripBooking extends CommonEntity {
     bookedBy: string;
 
     @Field(() => String)
-    @Column({ type: 'char', name: 'trip_id', default:1 })
+    @Column({ type: 'varchar', name: 'trip_id' })
     tripId: string;
 }
