@@ -4,7 +4,7 @@ import { CommonEntity } from '@/common/entities/common.entity';
 import { Column, Entity } from 'typeorm';
 import { UserRole } from '@/common/enum/user.enum';
 
-@Entity('trip__booking')
+@Entity('trip_booking')
 @ObjectType()
 export class TripBooking extends CommonEntity {
     @Field(() => String)
