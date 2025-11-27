@@ -145,7 +145,7 @@ export class NormalizeResponse {
                                     departureAirport: sched.departure?.airport || '',
                                     departureCity: sched.departure?.city || '',
                                     departureCountry: sched.departure?.country || '',
-                                    departureAirportLocation:getAirportLocation( sched.departure?.airport ) || '',
+                                    departureAirportLocation: getAirportLocation(sched.departure?.airport) || '',
                                     departureDate: currentDepartureDate,
                                     arrivalDate: arrivalDate,
                                     departureTime: sched.departure?.time || '',
@@ -205,7 +205,10 @@ export class NormalizeResponse {
                                 const defaultDescription = formatDescriptionToKgOnly(
                                     (allowance as BaggageAllowanceDescDto)?.description1 || ''
                                 );
-                                const fallbackDescription = formatIfPieceCount(baggage.provisionType, allowance as BaggageAllowanceDescDto);
+                                const fallbackDescription = formatIfPieceCount(
+                                    baggage.provisionType,
+                                    allowance as BaggageAllowanceDescDto
+                                );
 
                                 return {
                                     provisionType: baggage.provisionType || '',

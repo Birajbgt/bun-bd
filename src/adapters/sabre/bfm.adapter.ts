@@ -62,12 +62,11 @@ export class SabreAdapterService {
         if (!token) {
             throw new Error('Sabre token missing');
         }
-        this.logger.log('Sabre token ', token);
         try {
             const soapXml = this.fareRulesService.generateFareRulesXml(
+                token.access_token,
                 input.segments,
-                input.fareBasis,
-                token.access_token
+                input.fareBasis
             );
             const fareResponse = await axios.post(this.soapURL, soapXml, {
                 headers: {

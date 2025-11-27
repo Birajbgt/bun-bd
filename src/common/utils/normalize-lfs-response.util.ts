@@ -16,7 +16,14 @@ import { RevalidateDto } from '@/lfs/lfs.schema';
 import { MarkupUtil } from '@/common/utils/markup.util';
 import { getAirlineName } from '@/common/utils/airline.util';
 import { getAirportLocation } from '@/common/utils/airport.util';
+import { SabreAdapterService } from '@/adapters/sabre/bfm.adapter';
 
+interface FlightSegmentSimple {
+    origin: string;
+    destination: string;
+    carrier: string;
+    departureDate: string;
+}
 @Injectable()
 export class NormalizeLfsResponse {
     static getLegDescriptionFromInput(input: RevalidateDto): {
@@ -251,23 +258,96 @@ export class NormalizeLfsResponse {
                         })),
                     });
                 }
-
             }
         }
         return itineraries;
     }
 
-    static normalizeLfsResponse(
+    static getFareInputFromItinerary(
+        itinerary: any,
+        fareBasis: string | null
+    ): { segments: FlightSegmentSimple[]; fareBasis?: string  } | null {
+        if (itinerary.schedules && itinerary.schedules.length > 0) {
+            const segments: FlightSegmentSimple[] = [];
+
+            for (const leg of itinerary.schedules) {
+                for (const sched of leg) {
+                    segments.push({
+                        origin: sched.departureAirport,
+                        destination: sched.arrivalAirport,
+                        carrier: sched.marketingCode || sched.operatingCode,
+                        departureDate: sched.departureDate?.slice(5, 10),
+                    });
+                }
+            }
+
+            return { segments, fareBasis: fareBasis ?? undefined};
+        }
+
+        const fareComponent =
+            itinerary.pricingInformation?.[0]?.fare?.passengerInfoList?.[0]?.passengerInfo?.fareComponents?.[0];
+
+        if (!fareComponent) return null;
+
+        const segments: FlightSegmentSimple[] = fareComponent.segments.map((s) => ({
+            origin: s.segment.departureAirport,
+            destination: s.segment.arrivalAirport,
+            carrier: s.segment.marketingCode || s.segment.operatingCode,
+            departureDate: s.segment.departureDate?.slice(5, 10),
+        }));
+
+        return { segments, fareBasis: fareComponent.fareBasisCode };
+    }
+    static async fetchFareDetails(
+        itinerary: any,
+        fareService: SabreAdapterService,
+        fare: string | null
+    ): Promise<any | null> {
+        const fareInput = this.getFareInputFromItinerary(itinerary, fare);
+        if (!fareInput) return null;
+
+        try {
+            const fareResponse = await fareService.getFare(fareInput);
+            return fareResponse;
+        } catch (error) {
+            console.error('Error fetching fare details:', error);
+            return null;
+        }
+    }
+    static getFareBasis(data: groupedItineraryResponseDto): string | null {
+        try {
+            return data?.fareComponentDescs?.[0]?.fareBasisCode;
+        } catch {
+            return null;
+        }
+    }
+
+    static async normalizeLfsResponse(
         sabreResponse: groupedItineraryResponseDto,
         input: RevalidateDto,
+        fareService: SabreAdapterService,
         markups?: { adminMarkup?: number; agencyMarkup?: number } | null
-    ): GroupedItineraryResponseDto {
+    ): Promise<GroupedItineraryResponseDto> {
         const data: groupedItineraryResponseDto = sabreResponse || {};
+        const sortedItineraries = this.getSortedItineraries(data, markups || null) || [];
+        const fare = this.getFareBasis(data);
+
+        const itinerariesWithFareDetails = await Promise.all(
+            sortedItineraries.map(async (itinerary) => {
+                const fareDetails = await this.fetchFareDetails(itinerary, fareService, fare);
+                return {
+                    ...itinerary,
+                    externalFareDetails: fareDetails || null,
+                };
+            })
+        );
+        console.log(itinerariesWithFareDetails);
+
         return {
             statistics: data?.statistics?.itineraryCount || 0,
             messages: data.messages,
             LegDescription: this.getLegDescriptionFromInput(input),
-            sortedItineraries: this.getSortedItineraries(data, markups || null) || [],
+            sortedItineraries: itinerariesWithFareDetails,
         };
     }
 }

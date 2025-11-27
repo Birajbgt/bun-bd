@@ -829,6 +829,7 @@ input CreateUserInput {
   lastName: String!
   middleName: String
   password: String!
+  phone: String
 }
 
 type CreateUserResponse {
@@ -1293,6 +1294,7 @@ input GuestUser {
   firstName: String!
   lastName: String!
   middleName: String
+  phone: String!
 }
 
 type HeliPackage {
@@ -1486,6 +1488,7 @@ type Mutation {
   updateAgentProfile(input: UpdateAgentProfileInput!): GetAgentByIdResponse!
   updateBlogs(input: UpdateBlog!): BlogOutput!
   updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
+  updateDefaultPermissions: CommonResponse!
   updateHeliPackage(input: UpdateHeliPackageRequest!): CommonResponse!
   updateSettlementTicketStatus(input: UpdateSettlementTicketStatusInput!): SettlementTicketResponse!
   updateSupportTicketStatus(input: UpdateSupportTicketStatusInput!): SupportTicketResponse!
