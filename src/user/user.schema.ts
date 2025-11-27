@@ -46,7 +46,7 @@ export class CreateUserInput {
     @MaxLength(255)
     password: string;
 
-    @Field(() => String)
+    @Field(() => String, { nullable: true })
     @IsOptional()
     @IsMobilePhone()
     phone: string;
