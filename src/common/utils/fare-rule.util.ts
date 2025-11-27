@@ -4,7 +4,6 @@ import { XMLUtil } from '@/common/utils/xml.util';
 
 @Injectable()
 export class FareRulesService {
-    private template: string;
     private readonly username: string;
     private readonly password: string;
     private readonly org: string;
@@ -41,18 +40,14 @@ export class FareRulesService {
         this.client_secret = sabreClientSecret;
     }
 
-    async onModuleInit() {
-        const filePath = '/sabre/fare-rules.xml';
-        this.template = await this.xmlFileReader.readXmlFile(filePath);
-        if (!this.template) {
-            throw new Error('Fare-rules XML template not found');
-        }
-    }
 
-    generateFareRulesXml(token: string, segments: any, fareBasic: string): string {
-        if (!this.template) {
-            throw new Error('XML template not loaded yet.');
-        }
+
+    async generateFareRulesXml(token: string, segments: any, fareBasic: string){
+        // if (!this.template) {
+        //     throw new Error('XML template not loaded yet.');
+        // }
+        let template = await this.xmlFileReader.readXmlFile('/sabre/fare-rules.xml');
+
         const flightSegmentsXml = segments
             .map(
                 (seg) => `
@@ -66,7 +61,7 @@ export class FareRulesService {
             )
             .join('\n');
 
-        let xml = this.template.replace('{{FLIGHT_SEGMENTS}}', flightSegmentsXml);
+        let xml = template.replace('{{FLIGHT_SEGMENTS}}', flightSegmentsXml);
         xml = xml.replace('{{FARE_BASIS}}', fareBasic);
         xml = xml
             .replace(/{{token}}/g, token)
