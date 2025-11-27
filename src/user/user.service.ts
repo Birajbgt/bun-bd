@@ -27,6 +27,7 @@ export class UserService {
                 firstName: input.firstName,
                 middleName: input.middleName,
                 lastName: input.lastName,
+                phone: input.phone,
                 accountType: UserAccountType.WEB,
                 hashedPassword,
                 permissions: defaultPermissions,

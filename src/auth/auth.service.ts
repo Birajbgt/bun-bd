@@ -456,6 +456,7 @@ export class AuthService {
                 middleName: input.middleName,
                 lastName: input.lastName,
                 password: password,
+                phone: input.phone,
             });
 
             const accessToken = this.tokenUtil.generateAccessToken({

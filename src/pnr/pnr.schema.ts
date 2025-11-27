@@ -10,6 +10,7 @@ import {
     IsEnum,
     ValidateNested,
     Length,
+    IsMobilePhone,
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 import { PassengerType, PnrStatus, TripType } from '@/common/enum/pnr.enum';
@@ -151,6 +152,11 @@ export class GuestUser {
     @Field()
     @IsEmail()
     email: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsMobilePhone()
+    phone: string;
 }
 @ObjectType()
 export class CreatorDto {
