@@ -22,7 +22,7 @@ export class AdminRepository {
         }
     }
 
-    async getAllSubAdmins(limit: number, offset: number): Promise<[admins: AdminEntity[], total: number]> {
+    async getAllSubAdmins(limit?: number, offset?: number): Promise<[admins: AdminEntity[], total: number]> {
         try {
             const adminRepo = this.dataSource.getRepository(AdminEntity);
             return await adminRepo.findAndCount({

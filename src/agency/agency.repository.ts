@@ -34,8 +34,8 @@ export class AgencyRepository {
     }
 
     async getAllAgencies(
-        limit: number,
-        offset: number
+        limit?: number,
+        offset?: number
     ): Promise<[(AgencyEntity & { agents: AgentEntity[]; ttl: TtlEntity[]; agentCount: number })[], number]> {
         try {
             const agencyRepo = this.dataSource.getRepository(AgencyEntity);

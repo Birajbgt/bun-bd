@@ -7,7 +7,6 @@ import {
     IsMobilePhone,
     IsNumber,
     IsOptional,
-    IsPhoneNumber,
     IsString,
     Length,
     MaxLength,
@@ -105,6 +104,6 @@ export abstract class CommonUserEntity extends CommonEntity {
     address?: string;
 
     @Field(() => [String], { nullable: true })
-    @Column({ type: 'simple-array', nullable: true })
+    @Column({ type: 'simple-array', nullable: true})
     permissions?: string[];
 }

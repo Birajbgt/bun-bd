@@ -20,7 +20,7 @@ export class AgentRepository {
         }
     }
 
-    async getAllAgents(limit: number, offset: number): Promise<[agents: AgentEntity[], total: number]> {
+    async getAllAgents(limit?: number, offset?: number): Promise<[agents: AgentEntity[], total: number]> {
         try {
             const agentRepo = this.dataSource.getRepository(AgentEntity);
             return await agentRepo.findAndCount({

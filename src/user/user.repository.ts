@@ -23,7 +23,7 @@ export class UserRepository {
         }
     }
 
-    async getAllUsers(limit: number, offset: number): Promise<[users: UserEntity[], total: number]> {
+    async getAllUsers(limit?: number, offset?: number): Promise<[users: UserEntity[], total: number]> {
         try {
             const userRepo = this.dataSource.getRepository(UserEntity);
             return await userRepo.findAndCount({
