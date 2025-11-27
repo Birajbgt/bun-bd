@@ -44,6 +44,9 @@ export class FareRulesService {
     async onModuleInit() {
         const filePath = '/sabre/fare-rules.xml';
         this.template = await this.xmlFileReader.readXmlFile(filePath);
+        if (!this.template) {
+            throw new Error('Fare-rules XML template not found');
+        }
     }
 
     generateFareRulesXml(token: string, segments: any, fareBasic: string): string {
