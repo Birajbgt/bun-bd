@@ -26,6 +26,7 @@ export class PnrService {
     ) {}
 
     async Pnr(input: CreatePnrInput, decodedToken: UserTokenPayload): Promise<CreatePnrOutput> {
+        console.log(decodedToken);
         const { isDuplicate, duplicateId } = await checkDuplicatePnr(this.dataSource, {
             passengers: input.passengers.map((p) => ({
                 firstName: p.firstName,
