@@ -307,6 +307,30 @@ export class PnrRepository {
         };
     }
 
+    async getAllPnrDetailByAgency(user?: any, filters?: any) {
+        const agentRepo = this.dataSource.getRepository(AgentEntity);
+        const agents = await agentRepo.find({ where: { agencyId: user.id } });
+        const agentIds = agents.map((a) => a.id);
+        if (!agentIds.length) return [];
+
+        const results = await buildPnrQuery(this.dataSource, {
+            agentIds: agentIds,
+            filters,
+        });
+        if (!results || !results.data) {
+            return { data: [], count: 0 };
+        }
+        if (!results || !results.data) {
+            return { data: [], count: 0 };
+        }
+        const cleanedData = results.data.map((r) => cleanPnr(r, user));
+
+        return {
+            data: cleanedData,
+            count: results.count,
+        };
+    }
+
     async getAllPnrByUser(user: any, limit: number, offset: number, filters?: any) {
         const userId = user.id;
         const results = await buildPnrQuery(this.dataSource, { userId: userId, limit: limit, offset: offset, filters });

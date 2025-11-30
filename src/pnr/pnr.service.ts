@@ -167,6 +167,10 @@ export class PnrService {
         return await this.pnrRepository.getAllPnrByAgency(limit, offset, user, filter);
     }
 
+    async AllPnrDetailsByAgency(user: any, filter: any) {
+        return await this.pnrRepository.getAllPnrDetailByAgency(user, filter);
+    }
+
     async PnrDetailsByAdmin(isAdmin: boolean, limit: number, offset: number, user: any, filter: any) {
         const res = await this.pnrRepository.getAllPnr(limit, offset, isAdmin, user, filter);
         return res;

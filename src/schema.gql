@@ -1664,6 +1664,7 @@ type Query {
   getAdminAnalytics: AdminAnalyticsResponse!
   getAdminMarkup: AdminMarkupResponse!
   getAdminPNRDetail(filter: Filter, limit: Float!, offset: Float!): AdminPnrResponseOutput!
+  getAdminPNRDetails(filter: Filter): AdminPnrResponseOutput!
   getAgency: GetAgencyByIdResponse!
   getAgencyAnalytics: AgencyAnalyticsResponse!
   getAgencyAnalyticsById(id: String!): AgencyAnalyticsResponse!
