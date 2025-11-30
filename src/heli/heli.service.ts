@@ -3,12 +3,16 @@ import { BookHeliPackageRequest, CreateHeliPackageRequest, UpdateHeliPackageRequ
 import { HeliRepository } from '@/heli/heli.repository';
 import { HeliPackage } from '@/heli/entity/heli.entity';
 import { HeliPackageBooking } from '@/heli/entity/heli-booking.entity';
+import { NotificationService } from '@/notification/notification.service';
 
 @Injectable()
 export class HeliService {
     private readonly logger = new Logger(HeliService.name);
 
-    constructor(private readonly repo: HeliRepository) {}
+    constructor(
+        private readonly repo: HeliRepository,
+        private readonly notification: NotificationService
+    ) {}
     async createHeliPackage(input: CreateHeliPackageRequest) {
         try {
             return await this.repo.createHeliPackage(input);
@@ -36,7 +40,15 @@ export class HeliService {
     }
     async bookHeli(input: BookHeliPackageRequest) {
         try {
-            return await this.repo.bookHeli(input);
+            const res = await this.repo.bookHeli(input);
+            const fullName = [input.firstName, input.middleName, input.lastName].filter(Boolean).join(' ');
+
+            const notification = {
+                title: `Booking Trip: ${res?.title ?? ''}`,
+                body: `${fullName} booked heli. ${input.numberOfPerson} person(s). Phone: ${input.phoneNumber}`,
+            };
+
+            await this.notification.sendNotificationToSuperAdmin(notification);
         } catch (error) {
             this.logger.error(error);
             throw error;
