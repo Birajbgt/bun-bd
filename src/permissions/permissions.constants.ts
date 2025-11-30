@@ -1,5 +1,6 @@
 const modules = [
     'user',
+    'admin',
     'agent',
     'admin',
     'agency',

@@ -10,6 +10,8 @@ import {
 } from '@/commission/commission.schema';
 import { Logger, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
+import { RequiredPermissions } from '@/permissions/permissions.decorator';
+import { Permissions } from '@/permissions/permissions.constants';
 
 @Resolver()
 @UseGuards(JwtAuthGuard)
@@ -18,6 +20,7 @@ export class CommissionResolver {
     constructor(private readonly service: CommissionService) {}
 
     @Mutation(() => CreateCommissionResponse)
+    @RequiredPermissions(Permissions.COMMISSION_CREATE)
     async createCommission(@Args('input') input: CreateCommissionRequest): Promise<CreateCommissionResponse> {
         const commission = await this.service.createCommission(input);
         return {
@@ -28,6 +31,7 @@ export class CommissionResolver {
     }
 
     @Query(() => GetCommissionByIdResponse)
+    @RequiredPermissions(Permissions.COMMISSION_READ)
     async getCommissionById(@Args('id') id: string): Promise<GetCommissionByIdResponse> {
         const commission = await this.service.getById(id);
         return {
@@ -38,6 +42,7 @@ export class CommissionResolver {
     }
 
     @Query(() => GetAllCommissionsResponse)
+    @RequiredPermissions(Permissions.COMMISSION_READ)
     async getAllCommissions(
         @Args('limit', { type: () => Number, nullable: true }) limit = 10,
         @Args('offset', { type: () => Number, nullable: true }) offset = 0
@@ -52,6 +57,7 @@ export class CommissionResolver {
     }
 
     @Mutation(() => UpdateCommissionResponse)
+    @RequiredPermissions(Permissions.COMMISSION_UPDATE)
     async updateCommission(@Args('input') input: UpdateCommissionRequest) {
         this.logger.log('Updating commission', input);
 

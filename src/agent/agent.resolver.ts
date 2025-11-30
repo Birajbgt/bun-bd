@@ -21,6 +21,8 @@ import {
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { UserRole } from '@/common/enum/user.enum';
 import { AdminService } from '@/admin/admin.service';
+import { RequiredPermissions } from '@/permissions/permissions.decorator';
+import { Permissions } from '@/permissions/permissions.constants';
 
 @Resolver()
 @UseGuards(JwtAuthGuard)
@@ -33,6 +35,7 @@ export class AgentResolver {
     ) {}
 
     @Mutation(() => CreateAgentResponse)
+    @RequiredPermissions(Permissions.AGENT_CREATE)
     async createAgent(
         @Args('input') input: CreateAgentRequest,
         @Context() { req }: { req: { user: { id: string; role: string } } }
@@ -60,6 +63,7 @@ export class AgentResolver {
     }
 
     @Query(() => GetAllAgentsResponse)
+    @RequiredPermissions(Permissions.AGENT_READ)
     async getAllAgents(
         @Args('limit') limit: number,
         @Args('offset') offset: number,
@@ -85,6 +89,7 @@ export class AgentResolver {
     }
 
     @Query(() => GetAgentByIdResponse)
+    @RequiredPermissions(Permissions.AGENT_READ)
     async getAgentById(@Args('id') id: string): Promise<GetAgentByIdResponse | null> {
         try {
             const res = await this.service.getAgentById(id);
@@ -105,6 +110,7 @@ export class AgentResolver {
 
     @Query(() => GetAgentByIdResponse)
     @UseGuards(JwtAuthGuard)
+    @RequiredPermissions(Permissions.AGENT_READ)
     async getAgent(@Context() { req }: { req: { user: { id: string } } }): Promise<GetAgentByIdResponse> {
         const userId = req.user?.id;
         if (!userId) {
@@ -123,6 +129,7 @@ export class AgentResolver {
 
     @Mutation(() => GetAgentByIdResponse)
     @UseGuards(JwtAuthGuard)
+    @RequiredPermissions(Permissions.AGENT_UPDATE)
     async updateAgentProfile(
         @Context() { req }: { req: { user: { id: string } } },
         @Args('input') input: UpdateAgentProfileInput
@@ -143,6 +150,7 @@ export class AgentResolver {
     }
 
     @Mutation(() => BlockAgentResponse)
+    @RequiredPermissions(Permissions.AGENT_MANAGE)
     async blockAgent(@Args('input') input: BlockAgentInput, @Context() context: any): Promise<BlockAgentResponse> {
         const { req } = context;
         const userId = req.user?.id;
@@ -170,6 +178,7 @@ export class AgentResolver {
     }
 
     @Mutation(() => UnblockAgentResponse)
+    @RequiredPermissions(Permissions.AGENT_MANAGE)
     async unblockAgent(
         @Args('input') input: UnblockAgentInput,
         @Context() context: any

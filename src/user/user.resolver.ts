@@ -14,9 +14,10 @@ import {
 import { UserService } from '@/user/user.service';
 import { UserEntity } from '@/user/user.entity';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
-import { AdminRole } from '@/common/enum/admin.enum';
 import { UserRole } from '@/common/enum/user.enum';
 import { AdminService } from '@/admin/admin.service';
+import { RequiredPermissions } from '@/permissions/permissions.decorator';
+import { Permissions } from '@/permissions/permissions.constants';
 
 @Resolver(() => UserEntity)
 export class UserResolver {
@@ -48,6 +49,7 @@ export class UserResolver {
     }
 
     @Query(() => GetAllUsersResponse)
+    @RequiredPermissions(Permissions.USER_READ)
     @UseGuards(JwtAuthGuard)
     async getAllUsers(@Args('limit') limit: number, @Args('offset') offset: number): Promise<GetAllUsersResponse> {
         try {
@@ -65,6 +67,7 @@ export class UserResolver {
     }
 
     @Query(() => GetUserByIdResponse)
+    @RequiredPermissions(Permissions.USER_READ)
     @UseGuards(JwtAuthGuard)
     async getUserById(@Args('id') id: string): Promise<GetUserByIdResponse | null> {
         try {
@@ -86,6 +89,7 @@ export class UserResolver {
 
     @Query(() => GetUserByIdResponse)
     @UseGuards(JwtAuthGuard)
+    @RequiredPermissions(Permissions.USER_READ)
     async getUser(@Context() { req }: { req: { user: { id: string } } }): Promise<GetUserByIdResponse> {
         const userId = req.user.id;
 
@@ -104,6 +108,7 @@ export class UserResolver {
 
     @Mutation(() => GetUserByIdResponse)
     @UseGuards(JwtAuthGuard)
+    @RequiredPermissions(Permissions.USER_UPDATE)
     async updateUserProfile(
         @Context() { req }: { req: { user: { id: string } } },
         @Args('input') input: UpdateUserProfileInput
@@ -125,6 +130,7 @@ export class UserResolver {
 
     @Mutation(() => BlockUserResponse)
     @UseGuards(JwtAuthGuard)
+    @RequiredPermissions(Permissions.USER_MANAGE)
     async blockUser(@Args('input') input: BlockUserInput, @Context() context: any): Promise<BlockUserResponse> {
         const { req } = context;
         const adminRole = req.user?.role;
@@ -155,6 +161,7 @@ export class UserResolver {
 
     @Mutation(() => UnblockUserResponse)
     @UseGuards(JwtAuthGuard)
+    @RequiredPermissions(Permissions.USER_MANAGE)
     async unblockUser(@Args('input') input: UnblockUserInput, @Context() context: any): Promise<UnblockUserResponse> {
         const { req } = context;
         const adminRole = req.user?.role;

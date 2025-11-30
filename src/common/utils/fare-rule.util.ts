@@ -40,13 +40,8 @@ export class FareRulesService {
         this.client_secret = sabreClientSecret;
     }
 
-
-
-    async generateFareRulesXml(token: string, segments: any, fareBasic: string){
-        // if (!this.template) {
-        //     throw new Error('XML template not loaded yet.');
-        // }
-        let template = await this.xmlFileReader.readXmlFile('/sabre/fare-rules.xml');
+    async generateFareRulesXml(token: string, segments: any, fareBasic: string) {
+        const template = await this.xmlFileReader.readXmlFile('/sabre/fare-rules.xml');
 
         const flightSegmentsXml = segments
             .map(

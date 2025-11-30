@@ -19,6 +19,8 @@ import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { CommonResponse } from '@/common/schemas/common.schema';
 import { AdminRole } from '@/common/enum/admin.enum';
 import { UserRole } from '@/common/enum/user.enum';
+import { RequiredPermissions } from '@/permissions/permissions.decorator';
+import { Permissions } from '@/permissions/permissions.constants';
 
 @Resolver(() => AdminEntity)
 @UseGuards(JwtAuthGuard)
@@ -28,6 +30,7 @@ export class AdminResolver {
     constructor(private readonly service: AdminService) {}
 
     @Mutation(() => CreateSubAdminResponse)
+    @RequiredPermissions(Permissions.ADMIN_CREATE)
     async createSubAdmin(@Args('input') input: CreateSubAdminRequest): Promise<CreateSubAdminResponse> {
         try {
             const id = await this.service.createSubAdmin(input);
@@ -43,6 +46,7 @@ export class AdminResolver {
     }
 
     @Query(() => GetAllSubAdminsResponse)
+    @RequiredPermissions(Permissions.ADMIN_READ)
     async getAllSubAdmins(
         @Args('limit') limit: number,
         @Args('offset') offset: number
@@ -62,6 +66,7 @@ export class AdminResolver {
     }
 
     @Query(() => GetSubAdminByIdResponse)
+    @RequiredPermissions(Permissions.ADMIN_READ)
     async getSubAdminById(@Args('id') id: string): Promise<GetSubAdminByIdResponse | null> {
         try {
             const res = await this.service.getSubAdminById(id);
@@ -81,6 +86,7 @@ export class AdminResolver {
     }
 
     @Mutation(() => CommonResponse)
+    @RequiredPermissions(Permissions.ADMIN_UPDATE)
     async updateAdminMarkup(
         @Args('input') input: UpdateAdminMarkupInput,
         @Context() { req }: { req: { user: { id: string } } }
@@ -100,6 +106,7 @@ export class AdminResolver {
 
     @Query(() => GetSubAdminByIdResponse)
     @UseGuards(JwtAuthGuard)
+    @RequiredPermissions(Permissions.ADMIN_READ)
     async getAdmin(@Context() { req }: { req: { user: { id: string } } }): Promise<GetSubAdminByIdResponse> {
         const userId = req.user.id;
 
@@ -129,6 +136,7 @@ export class AdminResolver {
 
     @Mutation(() => GetSubAdminByIdResponse)
     @UseGuards(JwtAuthGuard)
+    @RequiredPermissions(Permissions.ADMIN_UPDATE)
     async updateAdminProfile(
         @Context() { req }: { req: { user: { id: string } } },
         @Args('input') input: UpdateAdminProfileInput
@@ -149,6 +157,7 @@ export class AdminResolver {
     }
 
     @Mutation(() => BlockAdminResponse)
+    @RequiredPermissions(Permissions.ADMIN_MANAGE)
     async blockAdmin(@Args('input') input: BlockAdminInput, @Context() context: any): Promise<BlockAdminResponse> {
         const { req } = context;
         const adminRole = req.user?.role;
@@ -177,6 +186,7 @@ export class AdminResolver {
     }
 
     @Mutation(() => UnblockAdminResponse)
+    @RequiredPermissions(Permissions.ADMIN_MANAGE)
     async unblockAdmin(
         @Args('input') input: UnblockAdminInput,
         @Context() context: any

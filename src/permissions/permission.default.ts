@@ -269,10 +269,7 @@ export const DEFAULT_ROLE_PERMISSIONS = {
         Permissions.QUERIES_DELETE,
 
         // blogs
-        Permissions.BLOGS_CREATE,
         Permissions.BLOGS_READ,
-        Permissions.BLOGS_UPDATE,
-        Permissions.BLOGS_DELETE,
 
         // tos
         Permissions.TOS_READ,

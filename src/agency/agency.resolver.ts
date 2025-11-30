@@ -16,9 +16,10 @@ import {
 } from '@/agency/agency.schema';
 import { InternalServerErrorException, Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
-import { AdminRole } from '@/common/enum/admin.enum';
 import { UserRole } from '@/common/enum/user.enum';
 import { AdminService } from '@/admin/admin.service';
+import { RequiredPermissions } from '@/permissions/permissions.decorator';
+import { Permissions } from '@/permissions/permissions.constants';
 
 @Resolver()
 @UseGuards(JwtAuthGuard)
@@ -31,6 +32,7 @@ export class AgencyResolver {
     ) {}
 
     @Mutation(() => CreateAgencyResponse)
+    @RequiredPermissions(Permissions.AGENCY_CREATE)
     async createAgency(@Args('input') input: CreateAgencyRequest): Promise<CreateAgencyResponse> {
         try {
             const id = await this.service.createAgency(input);
@@ -46,6 +48,7 @@ export class AgencyResolver {
     }
 
     @Query(() => GetAllAgenciesResponse)
+    @RequiredPermissions(Permissions.AGENCY_READ)
     async getAllAgencies(
         @Args('limit') limit: number,
         @Args('offset') offset: number
@@ -79,6 +82,7 @@ export class AgencyResolver {
     }
 
     @Query(() => GetAgencyByIdResponse)
+    @RequiredPermissions(Permissions.AGENCY_READ)
     async getAgencyById(@Args('id') id: string): Promise<GetAgencyByIdResponse | null> {
         try {
             const res = await this.service.getAgencyById(id);
@@ -99,6 +103,7 @@ export class AgencyResolver {
     }
 
     @Query(() => GetAgencyByIdResponse)
+    @RequiredPermissions(Permissions.AGENCY_READ)
     @UseGuards(JwtAuthGuard)
     async getAgency(@Context() { req }: { req: { user: { id: string } } }): Promise<GetAgencyByIdResponse> {
         const userId = req.user.id;
@@ -118,6 +123,7 @@ export class AgencyResolver {
     }
 
     @Mutation(() => GetAgencyResponse)
+    @RequiredPermissions(Permissions.AGENCY_UPDATE)
     async updateAgencyMarkup(
         @Args('input') input: UpdateAgencyMarkupInput,
         @Context() { req }: { req: { user: { id: string } } }
@@ -136,6 +142,7 @@ export class AgencyResolver {
     }
 
     @Mutation(() => GetAgencyResponse)
+    @RequiredPermissions(Permissions.AGENCY_UPDATE)
     async updateAgencyLimitMarkup(
         @Args('input') input: UpdateAgencyMarkupLimitInput,
         @Context() { req }: { req: { user: { id: string } } }
@@ -159,6 +166,7 @@ export class AgencyResolver {
     }
 
     @Mutation(() => BlockAgencyResponse)
+    @RequiredPermissions(Permissions.AGENCY_MANAGE)
     async blockAgency(@Args('input') input: BlockAgencyInput, @Context() context: any): Promise<BlockAgencyResponse> {
         const { req } = context;
         const adminRole = req.user?.role;
@@ -188,6 +196,7 @@ export class AgencyResolver {
     }
 
     @Mutation(() => UnblockAgencyResponse)
+    @RequiredPermissions(Permissions.AGENCY_MANAGE)
     async unblockAgency(
         @Args('input') input: UnblockAgencyInput,
         @Context() context: any
@@ -220,6 +229,7 @@ export class AgencyResolver {
 
     @Mutation(() => GetAgencyResponse)
     @UseGuards(JwtAuthGuard)
+    @RequiredPermissions(Permissions.AGENCY_UPDATE)
     async updateAgencyProfile(
         @Context() { req }: { req: { user: { id: string } } },
         @Args('input') input: UpdateAgencyProfileInput
