@@ -171,6 +171,10 @@ export class PnrService {
         const res = await this.pnrRepository.getAllPnr(limit, offset, isAdmin, user, filter);
         return res;
     }
+    async PnrDetailByAdmin(isAdmin: boolean, user: any, filter: any) {
+        const res = await this.pnrRepository.getAllPnrs(isAdmin, user, filter);
+        return res;
+    }
 
     async getCommissionFromPNR(pnrNumber: string): Promise<number> {
         try {

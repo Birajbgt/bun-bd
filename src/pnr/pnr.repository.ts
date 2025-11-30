@@ -364,4 +364,24 @@ export class PnrRepository {
             where: { pnrNumber },
         });
     }
+    async getAllPnrs(isAdmin: boolean, user: any, filters: any) {
+        const results = await buildPnrQuery(this.dataSource, {
+            isAdmin: isAdmin,
+            filters,
+        });
+        this.logger.log('Successfully retrieve PNRDetailsByAgency', results);
+        if (!results || !results.data) {
+            return { data: [], count: 0 };
+        }
+        if (!results || !results.data) {
+            return { data: [], count: 0 };
+        }
+        const cleanedData = results.data.map((r) => cleanPnr(r, user));
+
+        return {
+            data: cleanedData,
+            count: results.count,
+        };
+    }
+
 }

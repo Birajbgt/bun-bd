@@ -75,8 +75,8 @@ export async function buildPnrQuery(
     {
         userId,
         agentIds,
-        limit = 10,
-        offset = 0,
+        limit,
+        offset,
         isAdmin = false,
         filters,
     }: {
@@ -111,10 +111,14 @@ export async function buildPnrQuery(
             'settlement',
             'settlement.pnr_id = pnr.pnr_number'
         )
-        .take(limit)
-        .skip(offset)
         .orderBy('pnr.createdAt', 'DESC');
+    if (limit !== undefined) {
+        qb.take(limit);
+    }
 
+    if (offset !== undefined) {
+        qb.skip(offset);
+    }
     if (!isAdmin) {
         if (userId) qb.where('pnr.booked_by_id = :userId', { userId });
         else if (agentIds?.length) qb.where('pnr.booked_by_id IN (:...agentIds)', { agentIds });

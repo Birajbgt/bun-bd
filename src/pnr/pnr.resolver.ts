@@ -193,4 +193,26 @@ export class PnrResolver {
             total: res.count,
         };
     }
+    @Query(() => AdminPnrResponseOutput)
+    @UseGuards(JwtAuthGuard)
+    async getAdminPNRDetails(
+        @Context() context: { req: any },
+        @Args('filter', { type: () => Filter, nullable: true }) filter?: Filter
+    ): Promise<AdminPnrResponseOutput> {
+        const { req } = context;
+        const userId = req.user.id;
+        const role = req.user.role;
+        const user = { id: userId, role: role };
+        if (role !== UserRole.ADMIN) {
+            throw new UnauthorizedException('Not authorized');
+        }
+        const res = await this.pnrService.PnrDetailByAdmin(true, user, filter);
+        this.logger.log('Successfully retrieve PNRDetail:', res);
+        return {
+            success: true,
+            message: 'PNR Fetched Successfully',
+            pnr: res.data,
+            total: res.count,
+        };
+    }
 }
