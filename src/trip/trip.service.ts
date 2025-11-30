@@ -4,12 +4,16 @@ import { BookTripRequest, GetBookedTripInput, TripInput, UpdateTripInput } from 
 import { UserRole } from '@/common/enum/user.enum';
 import { TripBooking } from '@/trip/entity/trip-booking.entity';
 import { TripCategory } from '@/common/enum/trip.enum';
+import { NotificationService } from '@/notification/notification.service';
 
 @Injectable()
 export class TripService {
     private logger = new Logger(TripService.name);
 
-    constructor(private readonly repo: TripRepository) {}
+    constructor(
+        private readonly repo: TripRepository,
+        private readonly notification: NotificationService
+    ) {}
 
     async createTrip(input: TripInput) {
         try {
@@ -110,6 +114,14 @@ export class TripService {
     async bookTrip(input: BookTripRequest, user: any) {
         try {
             const res = await this.repo.bookTrip(input, user);
+            const fullName = [input.firstName, input.middleName, input.lastName].filter(Boolean).join(' ');
+
+            const notification = {
+                title: `Booking Trip: ${res?.title ?? ''}`,
+                body: `${fullName} booked ${input.numberOfPerson} person(s). Phone: ${input.phone}`,
+            };
+
+            await this.notification.sendNotificationToSuperAdmin(notification);
             return {
                 success: true,
                 message: 'Trip booked successfully',
