@@ -39,6 +39,11 @@ export class HeliService {
         }
     }
     async bookHeli(input: BookHeliPackageRequest) {
+        const bookingDate = new Date(input.date);
+        const now = new Date();
+        if (bookingDate < now) {
+            throw new Error('Booking date and time cannot be in the past');
+        }
         try {
             const res = await this.repo.bookHeli(input);
             const fullName = [input.firstName, input.middleName, input.lastName].filter(Boolean).join(' ');

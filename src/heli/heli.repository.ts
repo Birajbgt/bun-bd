@@ -57,6 +57,11 @@ export class HeliRepository {
         const adminRepo = this.dataSource.getRepository(AdminEntity);
 
         const packageDetails = await this.getHeliPackageById(input.packageId);
+        const bookingDate = new Date(input.date);
+        const now = new Date();
+        if (bookingDate < now) {
+            throw new Error('Booking date and time cannot be in the past');
+        }
 
         if (!packageDetails) {
             throw new NotFoundException('Package not found');

@@ -51,6 +51,12 @@ export class HeliResolver {
 
     @Mutation(() => CommonResponse)
     async bookHeli(@Args('input') input: BookHeliPackageRequest): Promise<CommonResponse> {
+        const bookingDate = new Date(input.date);
+        const now = new Date();
+        if (bookingDate < now) {
+            throw Error('Booking date and time cannot be in the past');
+        }
+
         await this.service.bookHeli(input);
         return {
             success: true,
