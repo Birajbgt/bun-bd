@@ -159,12 +159,16 @@ export class PnrService {
         return await this.pnrRepository.getAllPnrByUser(user, limit, offset, filter);
     }
 
+    async AllPnrDetailsByUser(user: any, filter: any) {
+        return await this.pnrRepository.getAllPnrDetailByUser(user, filter);
+    }
+
     async PnrDetailsByAgent(user: any, limit: number, offset: number, filter: any) {
         return await this.pnrRepository.getAllPnrByUser(user, limit, offset, filter);
     }
 
     async AllPnrDetailsByAgent(user: any, filter: any) {
-        return await this.pnrRepository.getAllPnrDetailByUser(user,filter);
+        return await this.pnrRepository.getAllPnrDetailByUser(user, filter);
     }
 
     async PnrDetailsByAgency(user: any, limit: number, offset: number, filter: any) {

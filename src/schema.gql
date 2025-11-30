@@ -1661,16 +1661,18 @@ type PriceDto {
 type Query {
   fareDetail(input: String!): String!
   getAdmin: GetSubAdminByIdResponse!
+  getAdminAllPNRDetails(filter: Filter): AdminPnrResponseOutput!
   getAdminAnalytics: AdminAnalyticsResponse!
   getAdminMarkup: AdminMarkupResponse!
   getAdminPNRDetail(filter: Filter, limit: Float!, offset: Float!): AdminPnrResponseOutput!
-  getAdminPNRDetails(filter: Filter): AdminPnrResponseOutput!
   getAgency: GetAgencyByIdResponse!
+  getAgencyAllPNRDetail(filter: Filter): AgencyPnrResponseOutput!
   getAgencyAnalytics: AgencyAnalyticsResponse!
   getAgencyAnalyticsById(id: String!): AgencyAnalyticsResponse!
   getAgencyById(id: String!): GetAgencyByIdResponse!
   getAgencyPNRDetail(filter: Filter, limit: Float!, offset: Float!): AgencyPnrResponseOutput!
   getAgent: GetAgentByIdResponse!
+  getAgentAllPNRDetail(filter: Filter): AgentPnrResponseOutput!
   getAgentAnalytics: AgencyAnalyticsResponse!
   getAgentAnalyticsById(id: String!): AgencyAnalyticsResponse!
   getAgentById(id: String!): GetAgentByIdResponse!
@@ -1725,6 +1727,7 @@ type Query {
   getUser: GetUserByIdResponse!
   getUserById(id: String!): GetUserByIdResponse!
   getUserPNRDetail(filter: Filter, limit: Float!, offset: Float!): PnrResponseOutput!
+  getUserPNRDetails(filter: Filter): PnrResponseOutput!
   listMySettlementTickets(filter: SettlementFilter, pagination: PaginationRequest!): PaginatedSettlementTicketResponse!
   listMySupportTickets(pagination: PaginationRequest!): PaginatedSupportTicketResponse!
   searchFlights(input: BfmRequestInput!): BFMResponse!
