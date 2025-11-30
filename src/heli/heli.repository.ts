@@ -83,7 +83,7 @@ export class HeliRepository {
 
         await repo.save(heliPackage);
 
-        await this.emailUtil.sendEmail(superAdmin.email, 'contact', { heliPackage }, 'helicopter data');
+        await this.emailUtil.sendEmail(superAdmin.email, 'heli', { heliPackage }, 'helicopter Detail');
 
         return heliPackage;
     }

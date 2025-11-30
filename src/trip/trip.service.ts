@@ -118,7 +118,7 @@ export class TripService {
 
             const notification = {
                 title: `Booking Trip: ${res?.title ?? ''}`,
-                body: `${fullName} booked ${input.numberOfPerson} person(s). Phone: ${input.phone}`,
+                body: `${fullName} booked trip for ${input.numberOfPerson} person(s). Phone: ${input.phone}`,
             };
 
             await this.notification.sendNotificationToSuperAdmin(notification);
