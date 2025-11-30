@@ -201,9 +201,9 @@ export function cleanPnr(results: any, user?: { role?: string }) {
     if (result.price) {
         result.price = processPriceByRole(result.price, user?.role);
     }
-    // if (result.taxes) {
-    //     result.taxes = processTaxesByRole(result.taxes, user?.role);
-    // }
+    if (result.taxes) {
+        result.taxes = processTaxesByRole(result.taxes, user?.role);
+    }
     if (result.creator) {
         result.creator = processCreatorByRole(result.creator, user?.role);
     }
