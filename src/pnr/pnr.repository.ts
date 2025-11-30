@@ -349,6 +349,24 @@ export class PnrRepository {
             count: results.count,
         };
     }
+    async getAllPnrDetailByUser(user: any, filters?: any) {
+        const userId = user.id;
+        const results = await buildPnrQuery(this.dataSource, { userId: userId, filters });
+        this.logger.log('Successfully retrieve PNRrsByUser', results);
+        if (!results || !results.data) {
+            return { data: [], count: 0 };
+        }
+        if (!results || !results.data) {
+            return { data: [], count: 0 };
+        }
+        const cleanedData = results.data.map((r) => cleanPnr(r, user));
+        // this.logger.log('Successfully retrieve PNRrsByUser', cleanedData);
+
+        return {
+            data: cleanedData,
+            count: results.count,
+        };
+    }
 
     async updateAirlinePnr(pnrNumber: string, airlinePnrNumber: string) {
         const pnrRepo = this.dataSource.getRepository(PnrEntity);
@@ -407,5 +425,4 @@ export class PnrRepository {
             count: results.count,
         };
     }
-
 }

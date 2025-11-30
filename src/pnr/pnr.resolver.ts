@@ -145,6 +145,26 @@ export class PnrResolver {
             total: res.count,
         };
     }
+    @Query(() => AgentPnrResponseOutput)
+    @UseGuards(JwtAuthGuard)
+    async getAgentAllPNRDetail(
+        @Context() context: { req: any },
+        @Args('filter', { nullable: true }) filter?: Filter
+    ): Promise<AgentPnrResponseOutput> {
+        const { req } = context;
+        const userId = req.user.id;
+        const role = req.user.role;
+        const user = { id: userId, role: role };
+
+        const res = await this.pnrService.AllPnrDetailsByAgent(user, filter);
+        this.logger.log('Successfully retrieve PNRDetail:', res);
+        return {
+            success: true,
+            message: 'PNR Fetched Successfully',
+            pnr: res.data,
+            total: res.count,
+        };
+    }
     @Query(() => AgencyPnrResponseOutput)
     @UseGuards(JwtAuthGuard)
     async getAgencyPNRDetail(
