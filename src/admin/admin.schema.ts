@@ -1,5 +1,6 @@
 import { Field, Float, InputType, ObjectType } from '@nestjs/graphql';
 import {
+    IsArray,
     IsEmail,
     IsEnum,
     IsMobilePhone,
@@ -54,6 +55,11 @@ export class CreateSubAdminRequest {
     @MinLength(2)
     @MaxLength(255)
     address?: string;
+
+    @Field(() => [String])
+    @IsArray()
+    @IsOptional()
+    permission?: string[];
 }
 
 @ObjectType()

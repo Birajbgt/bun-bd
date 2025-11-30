@@ -787,6 +787,7 @@ input CreateSubAdminRequest {
   name: String!
   nationality: String!
   password: String!
+  permission: [String!]!
   phone: String!
 }
 

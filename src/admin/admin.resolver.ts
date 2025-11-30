@@ -17,7 +17,6 @@ import {
 import { InternalServerErrorException, Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { CommonResponse } from '@/common/schemas/common.schema';
-import { AdminRole } from '@/common/enum/admin.enum';
 import { UserRole } from '@/common/enum/user.enum';
 import { RequiredPermissions } from '@/permissions/permissions.decorator';
 import { Permissions } from '@/permissions/permissions.constants';
