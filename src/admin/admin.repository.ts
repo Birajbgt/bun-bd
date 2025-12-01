@@ -84,6 +84,13 @@ export class AdminRepository {
                     'permissions',
                     'secondaryPhone',
                     'secondaryEmail',
+                    'createdAt',
+                    'blockExpireTimestamp',
+                    'isBlocked',
+                    'isPhoneVerified',
+                    'isEmailVerified',
+                    'role',
+                    'twoFactorEnabled',
                 ],
             });
 
