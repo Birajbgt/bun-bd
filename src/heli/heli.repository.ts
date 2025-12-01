@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { EmailUtil } from '@/common/utils/email.util';
 import { AdminEntity } from '@/admin/admin.entity';
@@ -69,6 +69,9 @@ export class HeliRepository {
         const superAdmin = await adminRepo.findOne({ where: { role: AdminRole.SUPERADMIN } });
         if (!superAdmin) {
             throw new Error('Super admin not found');
+        }
+        if (input.numberOfPerson > packageDetails.numberOfPerson) {
+            throw new Error(`Only people less than ${packageDetails.numberOfPerson} person can book the heli package`);
         }
 
         const heliPackage = repo.create({
