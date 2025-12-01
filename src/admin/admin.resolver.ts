@@ -13,6 +13,7 @@ import {
     BlockAdminResponse,
     UnblockAdminResponse,
     UpdateAdminProfileInput,
+    UpdateAdminPermissionsInput,
 } from '@/admin/admin.schema';
 import { InternalServerErrorException, Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
@@ -100,6 +101,16 @@ export class AdminResolver {
         return {
             success: true,
             message: 'Admin markups updated successfully',
+        };
+    }
+
+    @Mutation(() => CommonResponse)
+    @RequiredPermissions(Permissions.ADMIN_UPDATE)
+    async updateAdmin(@Args('input') input: UpdateAdminPermissionsInput): Promise<CommonResponse | null> {
+        await this.service.updatePermission(input);
+        return {
+            success: true,
+            message: 'Admin permission updated successfully',
         };
     }
 

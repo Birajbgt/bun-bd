@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { DataSource, Not } from 'typeorm';
 import { AdminEntity } from '@/admin/admin.entity';
 import { AdminRole } from '@/common/enum/admin.enum';
-import { UpdateAdminMarkupInput } from '@/admin/admin.schema';
+import { UpdateAdminMarkupInput, UpdateAdminPermissionsInput } from '@/admin/admin.schema';
 
 @Injectable()
 export class AdminRepository {
@@ -264,7 +264,6 @@ export class AdminRepository {
             throw error;
         }
     }
-
     async updatePassword(id: string, newPassword: string): Promise<AdminEntity | null> {
         try {
             const adminRepo = this.dataSource.getRepository(AdminEntity);

@@ -91,6 +91,17 @@ export class UpdateAdminMarkupInput {
     @IsNumber()
     agencyMarkupValue?: number;
 }
+@InputType()
+export class UpdateAdminPermissionsInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    id: string;
+
+    @Field(() => [String])
+    @IsArray()
+    permission?: string[];
+}
 
 @ObjectType()
 export class AdminMarkupResponse extends CommonResponse {

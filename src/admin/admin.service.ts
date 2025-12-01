@@ -5,6 +5,7 @@ import {
     AdminMarkup,
     CreateSubAdminRequest,
     UpdateAdminMarkupInput,
+    UpdateAdminPermissionsInput,
     UpdateAdminProfileInput,
 } from '@/admin/admin.schema';
 import { AdminRole } from '@/common/enum/admin.enum';
@@ -147,6 +148,17 @@ export class AdminService {
         }
 
         const update = await this.repo.updateMarkup(id, input);
+        await this.CacheUtil.clearBfmCache();
+        return update;
+    }
+
+    async updatePermission(input: UpdateAdminPermissionsInput): Promise<AdminEntity | null> {
+        const admin = await this.repo.getAdminById(input.id);
+        console.log(admin);
+        if (!admin) {
+            throw new InternalServerErrorException('admin not found');
+        }
+        const update = await this.repo.updatePermissions(input.id, input.permission ?? []);
         await this.CacheUtil.clearBfmCache();
         return update;
     }
