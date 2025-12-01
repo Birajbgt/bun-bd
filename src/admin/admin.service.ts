@@ -5,7 +5,7 @@ import {
     AdminMarkup,
     CreateSubAdminRequest,
     UpdateAdminMarkupInput,
-    UpdateAdminPermissionsInput,
+    UpdatePermissionsInput,
     UpdateAdminProfileInput,
 } from '@/admin/admin.schema';
 import { AdminRole } from '@/common/enum/admin.enum';
@@ -152,7 +152,7 @@ export class AdminService {
         return update;
     }
 
-    async updatePermission(input: UpdateAdminPermissionsInput): Promise<AdminEntity | null> {
+    async updatePermission(input: UpdatePermissionsInput): Promise<AdminEntity | null> {
         const admin = await this.repo.getAdminById(input.id);
         console.log(admin);
         if (!admin) {

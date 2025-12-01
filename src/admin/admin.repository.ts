@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { DataSource, Not } from 'typeorm';
 import { AdminEntity } from '@/admin/admin.entity';
 import { AdminRole } from '@/common/enum/admin.enum';
-import { UpdateAdminMarkupInput, UpdateAdminPermissionsInput } from '@/admin/admin.schema';
+import { UpdateAdminMarkupInput, UpdatePermissionsInput } from '@/admin/admin.schema';
 
 @Injectable()
 export class AdminRepository {

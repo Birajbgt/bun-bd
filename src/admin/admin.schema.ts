@@ -92,7 +92,7 @@ export class UpdateAdminMarkupInput {
     agencyMarkupValue?: number;
 }
 @InputType()
-export class UpdateAdminPermissionsInput {
+export class UpdatePermissionsInput {
     @Field(() => String)
     @IsNotEmpty()
     @IsString()
