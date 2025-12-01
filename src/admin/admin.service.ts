@@ -34,7 +34,7 @@ export class AdminService {
                 ...input,
                 hashedPassword,
                 role: AdminRole.SUBADMIN,
-                permission: input.permission ?? defaultPermissions,
+                permissions: input.permission ?? defaultPermissions,
             });
             return await this.repo.createSubAdmin(admin);
         } catch (error) {
