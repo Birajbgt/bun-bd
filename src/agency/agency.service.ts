@@ -15,6 +15,7 @@ import { CacheUtil } from '@/common/utils/cache.utils';
 import { assignDefaultPermissions } from '@/common/utils/permission.util';
 import { UserRole } from '@/common/enum/user.enum';
 import { QueryFailedError } from 'typeorm';
+import { UpdatePermissionsInput } from '@/admin/admin.schema';
 
 @Injectable()
 export class AgencyService {
@@ -184,5 +185,9 @@ export class AgencyService {
             this.logger.error(`Error unblocking agency ${id}:`, error);
             throw new InternalServerErrorException('Failed to unblock agency');
         }
+    }
+
+    async updateAgencyPermission(input: UpdatePermissionsInput): Promise<AgencyEntity | null> {
+        return await this.repo.updatePermissions(input.id, input.permission ?? []);
     }
 }

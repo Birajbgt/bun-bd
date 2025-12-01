@@ -20,6 +20,7 @@ import { UserRole } from '@/common/enum/user.enum';
 import { AdminService } from '@/admin/admin.service';
 import { RequiredPermissions } from '@/permissions/permissions.decorator';
 import { Permissions } from '@/permissions/permissions.constants';
+import { UpdatePermissionsInput } from '@/admin/admin.schema';
 
 @Resolver()
 @UseGuards(JwtAuthGuard)
@@ -157,6 +158,30 @@ export class AgencyResolver {
             return {
                 success: true,
                 message: 'Markup limit Set Successfully',
+                agency: agency,
+            };
+        } catch (error) {
+            this.logger.error(`Error updating markups:`, error);
+            throw error;
+        }
+    }
+
+    @Mutation(() => GetAgencyResponse)
+    @RequiredPermissions(Permissions.AGENCY_UPDATE)
+    async updateAgencyPermission(
+        @Args('input') input: UpdatePermissionsInput,
+        @Context() { req }: { req: { user: { id: string } } }
+    ): Promise<GetAgencyResponse | null> {
+        const admin = req.user?.id;
+
+        if (!admin) {
+            throw new InternalServerErrorException('Admin ID not found in request');
+        }
+        try {
+            const agency = await this.service.updateAgencyPermission(input);
+            return {
+                success: true,
+                message: 'Markup Permission Updated Successfully',
                 agency: agency,
             };
         } catch (error) {
