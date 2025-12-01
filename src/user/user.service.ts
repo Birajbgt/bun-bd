@@ -7,6 +7,8 @@ import { UserAccountType, UserRole } from '@/common/enum/user.enum';
 import { plainToClass } from 'class-transformer';
 import { assignDefaultPermissions } from '@/common/utils/permission.util';
 import { QueryFailedError } from 'typeorm';
+import { UpdatePermissionsInput } from '@/admin/admin.schema';
+import { AgentEntity } from '@/agent/agent.entity';
 
 @Injectable()
 export class UserService {
@@ -166,5 +168,8 @@ export class UserService {
             this.logger.error(`Error unblocking user ${id}:`, error);
             throw new InternalServerErrorException('Failed to unblock user');
         }
+    }
+    async updateUserPermission(input: UpdatePermissionsInput): Promise<UserEntity | null> {
+        return await this.userRepo.updatePermissions(input.id, input.permission ?? []);
     }
 }

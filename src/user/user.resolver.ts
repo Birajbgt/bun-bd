@@ -18,6 +18,7 @@ import { UserRole } from '@/common/enum/user.enum';
 import { AdminService } from '@/admin/admin.service';
 import { RequiredPermissions } from '@/permissions/permissions.decorator';
 import { Permissions } from '@/permissions/permissions.constants';
+import { UpdatePermissionsInput } from '@/admin/admin.schema';
 
 @Resolver(() => UserEntity)
 export class UserResolver {
@@ -185,4 +186,27 @@ export class UserResolver {
             throw new InternalServerErrorException('Could not unblock user');
         }
     }
+
+    @Mutation(() => GetUserByIdResponse)
+    @UseGuards(JwtAuthGuard)
+    @RequiredPermissions(Permissions.USER_MANAGE)
+    async updateUserPermission(
+        @Context() { req }: { req: { user: { id: string } } },
+        @Args('input') input: UpdatePermissionsInput
+    ): Promise<GetUserByIdResponse> {
+        const userId = req.user.id;
+
+        const res = await this.service.updateUserPermission(input);
+        if (!res) {
+            this.logger.error(`User not found with id from token: ${userId}`);
+            throw new UnauthorizedException('User not found');
+        }
+
+        return {
+            success: true,
+            message: 'User updated successfully',
+            user: res,
+        };
+    }
+
 }

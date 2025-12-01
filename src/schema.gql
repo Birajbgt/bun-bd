@@ -1499,6 +1499,7 @@ type Mutation {
   updateTemplate(input: UpdateEmailTemplateRequest!): EmailTemplateResponse!
   updateTrip(input: UpdateTripInput!): TripOutput!
   updateTripQuery(input: UpdateTripQueryInput!): TripQueryOutput!
+  updateUserPermission(input: UpdatePermissionsInput!): GetUserByIdResponse!
   updateUserPermissions(permissions: [String!]!, role: UserRole!, userId: String!): CommonResponse!
   updateUserProfile(input: UpdateUserProfileInput!): GetUserByIdResponse!
   validateConnectIpsPayment(input: ValidateConnectIpsPaymentInput!): ValidateConnectIpsPaymentResponse!
