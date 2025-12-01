@@ -167,7 +167,7 @@ export class AgencyResolver {
     }
 
     @Mutation(() => GetAgencyResponse)
-    @RequiredPermissions(Permissions.AGENCY_UPDATE)
+    @RequiredPermissions(Permissions.AGENCY_MANAGE)
     async updateAgencyPermission(
         @Args('input') input: UpdatePermissionsInput,
         @Context() { req }: { req: { user: { id: string } } }

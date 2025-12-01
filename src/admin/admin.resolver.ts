@@ -105,7 +105,7 @@ export class AdminResolver {
     }
 
     @Mutation(() => CommonResponse)
-    @RequiredPermissions(Permissions.ADMIN_UPDATE)
+    @RequiredPermissions(Permissions.ADMIN_MANAGE)
     async updateAdmin(@Args('input') input: UpdatePermissionsInput): Promise<CommonResponse | null> {
         await this.service.updatePermission(input);
         return {

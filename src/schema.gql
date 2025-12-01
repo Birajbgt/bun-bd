@@ -1481,11 +1481,14 @@ type Mutation {
   unblockAgency(input: UnblockAgencyInput!): UnblockAgencyResponse!
   unblockAgent(input: UnblockAgentInput!): UnblockAgentResponse!
   unblockUser(input: UnblockUserInput!): UnblockUserResponse!
+  updateAdmin(input: UpdatePermissionsInput!): CommonResponse!
   updateAdminMarkup(input: UpdateAdminMarkupInput!): CommonResponse!
   updateAdminProfile(input: UpdateAdminProfileInput!): GetSubAdminByIdResponse!
   updateAgencyLimitMarkup(input: UpdateAgencyMarkupLimitInput!): GetAgencyResponse!
   updateAgencyMarkup(input: UpdateAgencyMarkupInput!): GetAgencyResponse!
+  updateAgencyPermission(input: UpdatePermissionsInput!): GetAgencyResponse!
   updateAgencyProfile(input: UpdateAgencyProfileInput!): GetAgencyResponse!
+  updateAgentPermission(input: UpdatePermissionsInput!): GetAgentByIdResponse!
   updateAgentProfile(input: UpdateAgentProfileInput!): GetAgentByIdResponse!
   updateBlogs(input: UpdateBlog!): BlogOutput!
   updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
@@ -2057,6 +2060,9 @@ type TripBooking {
 }
 
 enum TripCategory {
+  EXPEDITION
+  LUXURY_TOUR
+  PEAK_CLIMBING
   TREKKING
   VACATION
 }
@@ -2356,6 +2362,11 @@ input UpdateHeliPackageRequest {
   packageType: String
   price: Float
   title: String
+}
+
+input UpdatePermissionsInput {
+  id: String!
+  permission: [String!]!
 }
 
 input UpdateSettlementTicketStatusInput {

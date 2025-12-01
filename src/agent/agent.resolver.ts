@@ -23,6 +23,7 @@ import { UserRole } from '@/common/enum/user.enum';
 import { AdminService } from '@/admin/admin.service';
 import { RequiredPermissions } from '@/permissions/permissions.decorator';
 import { Permissions } from '@/permissions/permissions.constants';
+import { UpdatePermissionsInput } from '@/admin/admin.schema';
 
 @Resolver()
 @UseGuards(JwtAuthGuard)
@@ -145,6 +146,28 @@ export class AgentResolver {
         return {
             success: true,
             message: 'Agent updated successfully',
+            agent: res,
+        };
+    }
+
+    @Mutation(() => GetAgentByIdResponse)
+    @UseGuards(JwtAuthGuard)
+    @RequiredPermissions(Permissions.AGENT_MANAGE)
+    async updateAgentPermission(
+        @Context() { req }: { req: { user: { id: string } } },
+        @Args('input') input: UpdatePermissionsInput
+    ): Promise<GetAgentByIdResponse> {
+        const userId = req.user.id;
+
+        const res = await this.service.updateAgentPermission(input);
+        if (!res) {
+            this.logger.error(`Agent not found with id from token: ${userId}`);
+            throw new UnauthorizedException('Agent not found');
+        }
+
+        return {
+            success: true,
+            message: 'Agent Permission updated successfully',
             agent: res,
         };
     }

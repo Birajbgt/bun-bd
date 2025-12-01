@@ -8,6 +8,8 @@ import { UserRole } from '@/common/enum/user.enum';
 import { UserTokenPayload } from '@/common/utils/token.util';
 import { assignDefaultPermissions } from '@/common/utils/permission.util';
 import { QueryFailedError } from 'typeorm';
+import { UpdatePermissionsInput } from '@/admin/admin.schema';
+import { AgencyEntity } from '@/agency/agency.entity';
 
 @Injectable()
 export class AgentService {
@@ -174,5 +176,8 @@ export class AgentService {
             this.logger.error(`Error blocking agent ${id}:`, error);
             throw new InternalServerErrorException('Failed to block agent');
         }
+    }
+    async updateAgentPermission(input: UpdatePermissionsInput): Promise<AgentEntity | null> {
+        return await this.repo.updatePermissions(input.id, input.permission ?? []);
     }
 }
