@@ -133,21 +133,6 @@ export class UserResolver {
     @UseGuards(JwtAuthGuard)
     @RequiredPermissions(Permissions.USER_MANAGE)
     async blockUser(@Args('input') input: BlockUserInput, @Context() context: any): Promise<BlockUserResponse> {
-        const { req } = context;
-        const adminRole = req.user?.role;
-        const userId = req.user?.id;
-
-        if (!userId) {
-            throw new UnauthorizedException('User not authenticated.');
-        }
-        if (adminRole !== UserRole.ADMIN) {
-            throw new UnauthorizedException('Only super admin can block other admins.');
-        }
-        const isSuperAdmin = await this.adminService.checkSuperadmin(userId);
-        if (!isSuperAdmin) {
-            throw new UnauthorizedException('Only super admin can block other admins.');
-        }
-
         try {
             await this.service.blockUser(input.id, input.blockExpireTimestamp);
             return {
@@ -164,17 +149,6 @@ export class UserResolver {
     @UseGuards(JwtAuthGuard)
     @RequiredPermissions(Permissions.USER_MANAGE)
     async unblockUser(@Args('input') input: UnblockUserInput, @Context() context: any): Promise<UnblockUserResponse> {
-        const { req } = context;
-        const adminRole = req.user?.role;
-        const userId = req.user?.id;
-        if (adminRole !== UserRole.ADMIN) {
-            throw new UnauthorizedException('Only super admin can block other admins.');
-        }
-        const isSuperAdmin = await this.adminService.checkSuperadmin(userId);
-        if (!isSuperAdmin) {
-            throw new UnauthorizedException('Only super admin can block other admins.');
-        }
-
         try {
             await this.service.unblockUser(input.id);
             return {
