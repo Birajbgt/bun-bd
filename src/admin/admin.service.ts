@@ -153,8 +153,7 @@ export class AdminService {
     }
 
     async updatePermission(input: UpdatePermissionsInput): Promise<AdminEntity | null> {
-        const admin = await this.repo.getAdminById(input.id);
-        console.log(admin);
+        const admin = await this.repo.getAllAdminById(input.id);
         if (!admin) {
             throw new InternalServerErrorException('admin not found');
         }
