@@ -169,20 +169,6 @@ export class AdminResolver {
     @Mutation(() => BlockAdminResponse)
     @RequiredPermissions(Permissions.ADMIN_MANAGE)
     async blockAdmin(@Args('input') input: BlockAdminInput, @Context() context: any): Promise<BlockAdminResponse> {
-        const { req } = context;
-        const adminRole = req.user?.role;
-        const userId = req.user?.id;
-
-        if (!userId) {
-            throw new UnauthorizedException('User not authenticated.');
-        }
-        if (adminRole !== UserRole.ADMIN) {
-            throw new UnauthorizedException('Only super admin can block other admins.');
-        }
-        const isSuperAdmin = await this.service.checkSuperadmin(userId);
-        if (!isSuperAdmin) {
-            throw new UnauthorizedException('Only super admin can block other admins.');
-        }
         try {
             await this.service.blockAdmin(input.id, input.blockExpireTimestamp);
             return {
@@ -201,21 +187,6 @@ export class AdminResolver {
         @Args('input') input: UnblockAdminInput,
         @Context() context: any
     ): Promise<UnblockAdminResponse> {
-        const { req } = context;
-        const adminRole = req.user?.role;
-
-        const userId = req.user?.id;
-
-        if (!userId) {
-            throw new UnauthorizedException('User not authenticated.');
-        }
-        if (adminRole !== UserRole.ADMIN) {
-            throw new UnauthorizedException('Only super admin can block other admins.');
-        }
-        const isSuperAdmin = await this.service.checkSuperadmin(userId);
-        if (!isSuperAdmin) {
-            throw new UnauthorizedException('Only super admin can block other admins.');
-        }
         try {
             await this.service.unblockAdmin(input.id);
             return {
