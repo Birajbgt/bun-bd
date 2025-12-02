@@ -1,237 +1,240 @@
 <!doctype html>
 <html lang="en">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Booked Ticket (Dynamic)</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-100 p-6">
-<div class="container mx-auto bg-white p-6 space-y-6 max-w-4xl">
-    <header class="flex items-center justify-between">
-        <div>
-            <h1 id="pnrNumber" class="text-2xl font-semibold">Booking: —</h1>
-            <p id="issuedDate" class="text-sm text-gray-600">Issued: —</p>
-        </div>
-        <div class="text-right">
-            <p class="font-semibold">Total Passenger(s): <span id="passengerCount">—</span></p>
-            <p id="bookingStatus" class="text-sm text-gray-600">Status: —</p>
-        </div>
-    </header>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Booked Ticket (Dynamic)</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+    </head>
+    <body class="bg-gray-100 p-6">
+        <div class="container mx-auto bg-white p-6 space-y-6 max-w-4xl">
+            <header class="flex items-center justify-between">
+                <div>
+                    <h1 id="pnrNumber" class="text-2xl font-semibold">Booking: —</h1>
+                    <p id="issuedDate" class="text-sm text-gray-600">Issued: —</p>
+                </div>
+                <div class="text-right">
+                    <p class="font-semibold">Total Passenger(s): <span id="passengerCount">—</span></p>
+                    <p id="bookingStatus" class="text-sm text-gray-600">Status: —</p>
+                </div>
+            </header>
 
-    <article class="">
-        <div class="flex items-center gap-2 mb-4">
-            <svg class="w-6 h-6 text-indigo-600" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-1.5V21l-1 1v1h6v-1l-1-1v-6.5L21 16z"/>
-            </svg>
-            <span id="departureInfo" class="font-semibold">DEPARTURE: —</span>
-        </div>
+            <article class="">
+                <div class="flex items-center gap-2 mb-4">
+                    <svg class="w-6 h-6 text-indigo-600" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-1.5V21l-1 1v1h6v-1l-1-1v-6.5L21 16z" />
+                    </svg>
+                    <span id="departureInfo" class="font-semibold">DEPARTURE: —</span>
+                </div>
 
-        <div class="grid md:grid-cols-12 gap-4">
-            <div class="flex gap-4 md:col-span-3">
-                <div class="bg-[#2446FF]/5 p-4 rounded-xl w-full">
-                    <p id="airlineName" class="font-bold text-lg">—</p>
-                    <p id="airlineCode" class="text-blue-600 font-semibold">—</p>
+                <div class="grid grid-cols-12 gap-4">
+                    <div class="col-span-3 flex gap-4">
+                        <div class="bg-[#2446FF]/5 p-4 rounded-xl w-full">
+                            <p id="airlineName" class="font-bold text-lg">—</p>
+                            <p id="airlineCode" class="text-blue-600 font-semibold">—</p>
 
-                    <div class="mt-4 text-sm">
-                        <p class="text-gray-600">Duration:</p>
-                        <p id="durationText">—</p>
+                            <div class="mt-4 text-sm">
+                                <p class="text-gray-600">Duration:</p>
+                                <p id="durationText">—</p>
 
-                        <p class="text-gray-600 mt-2">Cabin:</p>
-                        <p id="cabinText">—</p>
+                                <p class="text-gray-600 mt-2">Cabin:</p>
+                                <p id="cabinText">—</p>
 
-                        <p class="text-gray-600 mt-2">Status:</p>
-                        <p id="statusText" class="uppercase">—</p>
+                                <p class="text-gray-600 mt-2">Status:</p>
+                                <p id="statusText" class="uppercase">—</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Middle: segments -->
+                    <div id="segmentsContainer" class="col-span-6 h-full flex flex-col gap-6 divide-y-2">
+                        <!-- segments will be injected here -->
+                    </div>
+
+                    <div class="col-span-3 border-l-2 pl-4">
+                        <p class="text-sm text-gray-600">Aircraft:</p>
+                        <p id="aircraftDesk" class="font-semibold">—</p>
+
+                        <p class="text-sm mt-2 text-gray-600">Distance:</p>
+                        <p id="distanceDesk" class="font-semibold">—</p>
+
+                        <p class="text-sm mt-2 text-gray-600">Meals:</p>
+                        <p id="mealsDesk">—</p>
                     </div>
                 </div>
 
-                <div class="md:hidden">
-                    <p class="text-sm text-gray-600">Aircraft:</p>
-                    <p id="aircraftMobile" class="font-semibold">—</p>
-
-                    <p class="text-sm mt-2 text-gray-600">Distance:</p>
-                    <p id="distanceMobile" class="font-semibold">—</p>
-
-                    <p class="text-sm mt-2 text-gray-600">Meals:</p>
-                    <p id="mealsMobile">—</p>
+                <div class="bg-[#2446FF]/5 p-4 grid grid-cols-4 gap-4 mt-4 text-sm uppercase">
+                    <div>
+                        <p class="text-gray-600">Prepared For</p>
+                        <p id="preparedFor">—</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-600">Baggage</p>
+                        <p id="baggageCabin">Cabin Baggage: —</p>
+                        <p id="baggageChecked">Checked Baggage: —</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-600">SEATS</p>
+                        <p id="seatInfo">—</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-600">E-TICKET RECEIPT(S)</p>
+                        <div id="eticketList">—</div>
+                    </div>
                 </div>
-            </div>
-
-            <!-- Middle: segments -->
-            <div id="segmentsContainer" class="md:col-span-6 h-full flex flex-col gap-6 divide-y-2">
-                <!-- segments will be injected here -->
-            </div>
-
-            <div class="hidden md:block md:col-span-3 border-l-2 pl-4">
-                <p class="text-sm text-gray-600">Aircraft:</p>
-                <p id="aircraftDesk" class="font-semibold">—</p>
-
-                <p class="text-sm mt-2 text-gray-600">Distance:</p>
-                <p id="distanceDesk" class="font-semibold">—</p>
-
-                <p class="text-sm mt-2 text-gray-600">Meals:</p>
-                <p id="mealsDesk">—</p>
-            </div>
-        </div>
-
-        <div class="bg-[#2446FF]/5 p-4 grid grid-cols-4 gap-4 mt-4 text-sm uppercase">
-            <div>
-                <p class="text-gray-600">Prepared For</p>
-                <p id="preparedFor">—</p>
-            </div>
-            <div>
-                <p class="text-gray-600">Baggage</p>
-                <p id="baggageCabin">Cabin Baggage: —</p>
-                <p id="baggageChecked">Checked Baggage: —</p>
-            </div>
-            <div>
-                <p class="text-gray-600">SEATS</p>
-                <p id="seatInfo">—</p>
-            </div>
-            <div>
-                <p class="text-gray-600">E-TICKET RECEIPT(S)</p>
-                <div id="eticketList">—</div>
-            </div>
-        </div>
-    </article>
-    <footer class="border-t pt-4 text-sm text-gray-700">
-        <div class="flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <img id="companyLogo" src="/logo.svg" alt="Logo" class="w-10 h-10" />
-                <div>
-                    <p id="issuerName" class="font-semibold">GOTRAVELPARTNER</p>
-                    <p id="issuerAddress" class="text-gray-600">Saraswati Apartment, Nepal</p>
+            </article>
+            <footer class="border-t pt-4 text-sm text-gray-700">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <img id="companyLogo" src="/logo.svg" alt="Logo" class="w-10 h-10" />
+                        <div>
+                            <p id="issuerName" class="font-semibold">GOTRAVELPARTNER</p>
+                            <p id="issuerAddress" class="text-gray-600">Saraswati Apartment, Nepal</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p id="issuerEmail">Email: email@gmail.com</p>
+                        <p id="issuerPhone">Phone: 977-1-4782347</p>
+                    </div>
                 </div>
-            </div>
-            <div class="text-right">
-                <p id="issuerEmail">Email: email@gmail.com</p>
-                <p id="issuerPhone">Phone: 977-1-4782347</p>
-            </div>
+            </footer>
         </div>
-    </footer>
-</div>
 
-<script>
-(function () {
-  const set = (id, value) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.textContent = (value === undefined || value === null || value === '') ? '—' : String(value);
-  };
+        <script>
+            (function () {
+                const set = (id, value) => {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    el.textContent = value === undefined || value === null || value === '' ? '—' : String(value);
+                };
 
-  const params = new URLSearchParams(location.search);
-  const ticketId = params.get('ticketId') || params.get('pnr') || params.get('eticket');
-  if (!ticketId) {
-    return;
-  }
+                const params = new URLSearchParams(location.search);
+                const ticketId = params.get('ticketId') || params.get('pnr') || params.get('eticket');
+                if (!ticketId) {
+                    return;
+                }
 
-  async function load() {
-    try {
-      const res = await fetch('/api/invoice/ticket?ticketId=' + encodeURIComponent(ticketId));
-      if (!res.ok) {
-        throw new Error('Fetch failed: ' + res.status + ' ' + await res.text());
-      }
-      const payload = await res.json();
-      const ticket = Array.isArray(payload) ? payload[0] : payload;
-      if (!ticket) throw new Error('No ticket returned from server');
+                async function load() {
+                    try {
+                        const res = await fetch('/api/invoice/ticket?ticketId=' + encodeURIComponent(ticketId));
+                        if (!res.ok) {
+                            throw new Error('Fetch failed: ' + res.status + ' ' + (await res.text()));
+                        }
+                        const payload = await res.json();
+                        const ticket = Array.isArray(payload) ? payload[0] : payload;
+                        if (!ticket) throw new Error('No ticket returned from server');
 
-      set('pnrNumber', 'Booking: ' + (ticket.pnrId || ticket.eticketNumber || ticket.eticket));
-      set('issuedDate', 'Issued: ' + (new Date().toLocaleDateString()));
-      set('passengerCount', (Array.isArray(payload) ? payload.length : 1));
-      set('bookingStatus', ticket.status || '—');
+                        set('pnrNumber', 'Booking: ' + (ticket.pnrId || ticket.eticketNumber || ticket.eticket));
+                        set('issuedDate', 'Issued: ' + new Date().toLocaleDateString());
+                        set('passengerCount', Array.isArray(payload) ? payload.length : 1);
+                        set('bookingStatus', ticket.status || '—');
 
-      // Departure summary (first segment departure)
-      const firstSeg = (ticket.segments && ticket.segments[0]) || null;
-      if (firstSeg) {
-        set('departureInfo', 'DEPARTURE: ' + (firstSeg.departure.date || firstSeg.departure.time || '—'));
-      }
+                        // Departure summary (first segment departure)
+                        const firstSeg = (ticket.segments && ticket.segments[0]) || null;
+                        if (firstSeg) {
+                            set(
+                                'departureInfo',
+                                'DEPARTURE: ' + (firstSeg.departure.date || firstSeg.departure.time || '—')
+                            );
+                        }
 
-      // Airline / meta
-      set('airlineName', ticket.airline?.name || '—');
-      set('airlineCode', ticket.airline?.code || '—');
-      set('durationText', (ticket.duration ? ticket.duration + ' min' : '—'));
-      set('cabinText', ticket.cabinCode || '—');
-      set('statusText', ticket.status || '—');
+                        // Airline / meta
+                        set('airlineName', ticket.airline?.name || '—');
+                        set('airlineCode', ticket.airline?.code || '—');
+                        set('durationText', ticket.duration ? ticket.duration + ' min' : '—');
+                        set('cabinText', ticket.cabinCode || '—');
+                        set('statusText', ticket.status || '—');
 
-      set('aircraftMobile', ticket.aircraft || '—');
-      set('aircraftDesk', ticket.aircraft || '—');
-      set('distanceMobile', ticket.distance ? ticket.distance + ' miles' : '—');
-      set('distanceDesk', ticket.distance ? ticket.distance + ' miles' : '—');
-      set('mealsMobile', ticket.meals || '—');
-      set('mealsDesk', ticket.meals || '—');
+                        set('aircraftDesk', ticket.aircraft || '—');
+                        set('distanceDesk', ticket.distance ? ticket.distance + ' miles' : '—');
+                        set('mealsDesk', ticket.meals || '—');
 
-      const segContainer = document.getElementById('segmentsContainer');
-      if (segContainer && ticket.segments && ticket.segments.length) {
-        segContainer.innerHTML = '';
-        ticket.segments.forEach((s) => {
-          const d = s.departure || {};
-          const a = s.arrival || {};
-          const segHtml = document.createElement('div');
-          segHtml.className = 'pb-4 flex-1';
-          segHtml.innerHTML = `
+                        const segContainer = document.getElementById('segmentsContainer');
+                        if (segContainer && ticket.segments && ticket.segments.length) {
+                            segContainer.innerHTML = '';
+                            ticket.segments.forEach((s) => {
+                                const d = s.departure || {};
+                                const a = s.arrival || {};
+                                const segHtml = document.createElement('div');
+                                segHtml.className = 'pb-4 flex-1';
+                                segHtml.innerHTML = `
             <div class="w-full grid grid-cols-5 gap-2 items-center">
               <div class="col-span-2">
                 <p class="font-bold">${escapeHtml(d.airport || d.city || '—')}</p>
-                <p class="text-sm text-gray-600">${escapeHtml(d.city ? (d.city + (d.country ? ', ' + d.country : '')) : (d.country || '—'))}</p>
+                <p class="text-sm text-gray-600">${escapeHtml(d.city ? d.city + (d.country ? ', ' + d.country : '') : d.country || '—')}</p>
               </div>
               <svg class="w-6 h-6 mx-auto text-indigo-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M8 5v14l11-7z"/>
               </svg>
               <div class="col-span-2">
                 <p class="font-bold">${escapeHtml(a.airport || a.city || '—')}</p>
-                <p class="text-sm text-gray-600">${escapeHtml(a.city ? (a.city + (a.country ? ', ' + a.country : '')) : (a.country || '—'))}</p>
+                <p class="text-sm text-gray-600">${escapeHtml(a.city ? a.city + (a.country ? ', ' + a.country : '') : a.country || '—')}</p>
               </div>
             </div>
           `;
-          segContainer.appendChild(segHtml);
-        });
-      } else if (segContainer) {
-        segContainer.innerHTML = '<p class="text-gray-600">No segments available</p>';
-      }
+                                segContainer.appendChild(segHtml);
+                            });
+                        } else if (segContainer) {
+                            segContainer.innerHTML = '<p class="text-gray-600">No segments available</p>';
+                        }
 
-      set('baggageCabin', 'Cabin Baggage: ' + (ticket.baggage?.cabin || '—'));
-      set('baggageChecked', 'Checked Baggage: ' + (ticket.baggage?.checkin || '—'));
+                        set('baggageCabin', 'Cabin Baggage: ' + (ticket.baggage?.cabin || '—'));
+                        set('baggageChecked', 'Checked Baggage: ' + (ticket.baggage?.checkin || '—'));
 
-      set('preparedFor', ticket.passengerName || '—');
+                        set('preparedFor', ticket.passengerName || '—');
 
-      set('seatInfo', 'CHECK - IN REQUIRED');
+                        set('seatInfo', 'CHECK - IN REQUIRED');
 
-      const etickEl = document.getElementById('eticketList');
-      if (etickEl) {
-        etickEl.innerHTML = '';
-        const etickets = Array.isArray(payload) ? payload.map(t => t.eticketNumber).filter(Boolean) : [ticket.eticketNumber].filter(Boolean);
-        if (etickets.length) {
-          etickets.forEach((e) => {
-            const p = document.createElement('p');
-            p.textContent = e;
-            etickEl.appendChild(p);
-          });
-        } else {
-          etickEl.textContent = '—';
-        }
-      }
+                        const etickEl = document.getElementById('eticketList');
+                        if (etickEl) {
+                            etickEl.innerHTML = '';
+                            const etickets = Array.isArray(payload)
+                                ? payload.map((t) => t.eticketNumber).filter(Boolean)
+                                : [ticket.eticketNumber].filter(Boolean);
+                            if (etickets.length) {
+                                etickets.forEach((e) => {
+                                    const p = document.createElement('p');
+                                    p.textContent = e;
+                                    etickEl.appendChild(p);
+                                });
+                            } else {
+                                etickEl.textContent = '—';
+                            }
+                        }
 
-      set('issuerName', ticket.issuer?.name || 'GOTRAVELPARTNER');
-      set('issuerAddress', ticket.issuer?.agency?.address || '—');
-      set('issuerEmail', 'Email: ' + (ticket.issuer?.agency?.email || ticket.contactDetails?.email || '—'));
-      set('issuerPhone', 'Phone: ' + (ticket.issuer?.agency?.contact || ticket.contactDetails?.phone || '—'));
+                        set('issuerName', ticket.issuer?.name || 'GOTRAVELPARTNER');
+                        set('issuerAddress', ticket.issuer?.agency?.address || '—');
+                        set(
+                            'issuerEmail',
+                            'Email: ' + (ticket.issuer?.agency?.email || ticket.contactDetails?.email || '—')
+                        );
+                        set(
+                            'issuerPhone',
+                            'Phone: ' + (ticket.issuer?.agency?.contact || ticket.contactDetails?.phone || '—')
+                        );
 
-      const logoEl = document.getElementById('companyLogo');
-      if (logoEl) {
-        logoEl.src = ticket.issuer?.agency?.logo || '/logo.svg';
-      }
+                        const logoEl = document.getElementById('companyLogo');
+                        if (logoEl) {
+                            logoEl.src = ticket.issuer?.agency?.logo || '/logo.svg';
+                        }
+                    } catch (err) {
+                        console.error(err);
+                        document.querySelector('.container').innerHTML =
+                            '<div class="text-red-600 p-4">Unable to load ticket: ' +
+                            escapeHtml(String(err.message || err)) +
+                            '</div>';
+                    }
+                }
 
-    } catch (err) {
-      console.error(err);
-      document.querySelector('.container').innerHTML = '<div class="text-red-600 p-4">Unable to load ticket: ' + escapeHtml(String(err.message || err)) + '</div>';
-    }
-  }
-    function escapeHtml(str) {
-    return String(str || '').replace(/[&<>"']/g, function (m) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]); });
-  }
+                function escapeHtml(str) {
+                    return String(str || '').replace(/[&<>"']/g, function (m) {
+                        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+                    });
+                }
 
-  load();
-})();
-</script>
-</body>
+                load();
+            })();
+        </script>
+    </body>
 </html>
+
