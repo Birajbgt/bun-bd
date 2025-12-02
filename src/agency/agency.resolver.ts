@@ -181,11 +181,11 @@ export class AgencyResolver {
             const agency = await this.service.updateAgencyPermission(input);
             return {
                 success: true,
-                message: 'Markup Permission Updated Successfully',
+                message: 'Permission Updated Successfully',
                 agency: agency,
             };
         } catch (error) {
-            this.logger.error(`Error updating markups:`, error);
+            this.logger.error(`Error updating Permission:`, error);
             throw error;
         }
     }
