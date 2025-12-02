@@ -158,7 +158,7 @@ export class InvoiceService {
             }
 
             await this.emailUtil.sendEmailWithAttachments(
-                'viraj@yopmail.com',
+                contactEmail,
                 'custom',
                 { transactionId },
                 attachments,
