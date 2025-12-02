@@ -155,11 +155,11 @@ export function formatTicketDetails(data: any | undefined): PdfTicket[] | undefi
               issuerType: 'user',
               agency: {
                   id: 'static',
-                  logo: 'https://pics.avs.io/200/200/OD@2x.png',
-                  name: 'Gotravetner',
-                  contact: '+985632555',
+                  logo: 'https://minio.gotravelpartner.com.au/uploads/2025-12-02/019ade61-c756-73d9-afb6-a905c4e36d30.webp',
+                  name: 'GoTravel Partner',
+                  contact: '+9779865391429',
                   address: 'Bhaktapur',
-                  email: 'info@gotravel.com',
+                  email: 'info@gotravelpartner.com',
               },
           };
 

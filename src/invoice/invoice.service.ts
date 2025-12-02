@@ -268,9 +268,9 @@ export class InvoiceService {
             return sum + parseFare(p.fareDetails?.totalFare);
         }, 0);
 
-        html = replaceInner(html, 'transactionId', `TransactionId: ${invoice.transactionId}`);
+        html = replaceInner(html, 'transactionId', `Transaction ID: ${invoice.transactionId}`);
         html = replaceInner(html, 'email', `Email: ${invoice.email}`);
-        html = replaceInner(html, 'pnrId', `PNR: ${invoice.pnrNumber}`);
+        html = replaceInner(html, 'pnrId', `PNR ID: ${invoice.pnrNumber}`);
         html = replaceInner(html, 'tripType', `Trip Type: ${invoice.tripType}`);
         html = replaceInner(html, 'bookingDate', `Booking Date: ${new Date(invoice.bookingDate).toLocaleString()}`);
 
