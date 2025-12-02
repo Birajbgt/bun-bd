@@ -258,14 +258,21 @@ export class InvoiceService {
         `;
             })
             .join('\n');
+        const parseFare = (fare: string | number | undefined): number => {
+            if (fare === undefined || fare === null) return 0;
+            if (typeof fare === 'number') return fare;
+            return Number(fare.replace(/[^\d.-]/g, ''));
+        };
 
-        const totalFare = invoice.passengerDetails?.reduce((sum, p) => sum + Number(p.fareDetails?.totalFare || 0), 0);
+        const totalFare = invoice.passengerDetails?.reduce((sum, p) => {
+            return sum + parseFare(p.fareDetails?.totalFare);
+        }, 0);
 
-        html = replaceInner(html, 'transactionId', invoice.transactionId);
-        html = replaceInner(html, 'email', invoice.email);
-        html = replaceInner(html, 'pnrId', invoice.pnrId);
-        html = replaceInner(html, 'tripType', invoice.tripType);
-        html = replaceInner(html, 'bookingDate', new Date(invoice.bookingDate).toLocaleString());
+        html = replaceInner(html, 'transactionId', `TransactionId: ${invoice.transactionId}`);
+        html = replaceInner(html, 'email', `Email: ${invoice.email}`);
+        html = replaceInner(html, 'pnrId', `PNR: ${invoice.pnrNumber}`);
+        html = replaceInner(html, 'tripType', `Trip Type: ${invoice.tripType}`);
+        html = replaceInner(html, 'bookingDate', `Booking Date: ${new Date(invoice.bookingDate).toLocaleString()}`);
 
         html = replaceInner(html, 'flightRows', flightRowsHtml, true);
         html = replaceInner(html, 'passengerRows', passengerRowsHtml, true);
