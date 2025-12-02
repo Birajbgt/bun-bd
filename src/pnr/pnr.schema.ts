@@ -296,10 +296,16 @@ export class FlightDto {
     departureAirport: string;
 
     @Field()
+    departureAirportName: string;
+
+    @Field()
     departureTerminal: string;
 
     @Field()
     arrivalAirport: string;
+
+    @Field()
+    arrivalAirportName: string;
 
     @Field()
     arrivalTerminal: string;

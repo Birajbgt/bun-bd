@@ -1014,11 +1014,13 @@ type FlightDto {
   aircraftType: String!
   airline: String!
   arrivalAirport: String!
+  arrivalAirportName: String!
   arrivalTerminal: String!
   arrivalTime: String!
   bookingClass: String!
   cabinClass: String!
   departureAirport: String!
+  departureAirportName: String!
   departureTerminal: String!
   departureTime: String!
   distance: String!
