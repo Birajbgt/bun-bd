@@ -7,6 +7,7 @@ import path from 'path';
 import { PdfService } from '@/pdf/pdf.service';
 import { EmailUtil } from '@/common/utils/email.util';
 import { formatInvoiceDetail } from '@/common/utils/invoice.util';
+import { getAirportLocation, getAirportName } from '@/common/utils/airport.util';
 
 @Injectable()
 export class InvoiceService {
@@ -77,14 +78,14 @@ export class InvoiceService {
                   <div class="w-full grid grid-cols-5 gap-2 items-center">
                     <div class="col-span-2">
                       <p class="font-bold">${escapeHtml(d.airport || d.city || '—')}</p>
-                      <p class="text-sm text-gray-600">${escapeHtml(d.city ? d.city + (d.country ? ', ' + d.country : '') : d.country || '—')}</p>
+                      <p class="text-sm text-gray-600">${escapeHtml(getAirportLocation(d.airport) || getAirportLocation(d.city)  || '—')}</p>
                     </div>
                     <svg class="w-6 h-6 mx-auto text-indigo-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                       <path d="M8 5v14l11-7z"/>
                     </svg>
                     <div class="col-span-2">
                       <p class="font-bold">${escapeHtml(a.airport || a.city || '—')}</p>
-                      <p class="text-sm text-gray-600">${escapeHtml(a.city ? a.city + (a.country ? ', ' + a.country : '') : a.country || '—')}</p>
+                      <p class="text-sm text-gray-600">${escapeHtml(getAirportLocation(a.airport) || getAirportName(a.city) || '—')}</p>
                     </div>
                   </div>
                 </div>`;
@@ -157,7 +158,7 @@ export class InvoiceService {
             }
 
             await this.emailUtil.sendEmailWithAttachments(
-                contactEmail,
+                "viraj@yopmail.com",
                 'custom',
                 { transactionId },
                 attachments,
@@ -234,8 +235,8 @@ export class InvoiceService {
             <tr>
                 <td>${escapeHtml(f.flightNumber || '—')}</td>
                 <td>${escapeHtml(f.airline || '—')}</td>
-                <td>${escapeHtml(f.source || '—')}</td>
-                <td>${escapeHtml(f.destination || '—')}</td>
+                <td>${escapeHtml(getAirportName(f.source) || '—')}</td>
+                <td>${escapeHtml(getAirportName(f.destination) || '—')}</td>
                 <td>${escapeHtml(new Date(f.departureTime).toLocaleString())}</td>
                 <td>${escapeHtml(new Date(f.arrivalTime).toLocaleString())}</td>
                 <td>${escapeHtml(f.duration || '—')}</td>
