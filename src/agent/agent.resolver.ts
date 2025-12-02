@@ -184,11 +184,8 @@ export class AgentResolver {
         }
 
         if (userRole === UserRole.ADMIN) {
-            const isSuperAdmin = await this.adminService.checkSuperadmin(userId);
-            if (isSuperAdmin) {
-                await this.service.blockAgent(input.id, input.blockExpireTimestamp);
-                return { success: true, message: 'Agent blocked successfully' };
-            }
+            await this.service.blockAgent(input.id, input.blockExpireTimestamp);
+            return { success: true, message: 'Agent blocked successfully' };
         }
         if (userRole === UserRole.AGENCY) {
             await this.service.blockAgentByAgency(input.id, input.blockExpireTimestamp, userId);
