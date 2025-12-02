@@ -78,7 +78,7 @@ export class InvoiceService {
                   <div class="w-full grid grid-cols-5 gap-2 items-center">
                     <div class="col-span-2">
                       <p class="font-bold">${escapeHtml(d.airport || d.city || '—')}</p>
-                      <p class="text-sm text-gray-600">${escapeHtml(getAirportLocation(d.airport) || getAirportLocation(d.city)  || '—')}</p>
+                      <p class="text-sm text-gray-600">${escapeHtml(getAirportLocation(d.airport) || getAirportLocation(d.city) || '—')}</p>
                     </div>
                     <svg class="w-6 h-6 mx-auto text-indigo-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                       <path d="M8 5v14l11-7z"/>
@@ -158,7 +158,7 @@ export class InvoiceService {
             }
 
             await this.emailUtil.sendEmailWithAttachments(
-                "viraj@yopmail.com",
+                'viraj@yopmail.com',
                 'custom',
                 { transactionId },
                 attachments,
@@ -279,6 +279,18 @@ export class InvoiceService {
         html = replaceInner(html, 'passengerRows', passengerRowsHtml, true);
 
         html = replaceInner(html, 'totalAmount', String(totalFare));
+        const agency = (invoice.issuer as any)?.agency;
+        const issuerAddress = agency?.address || (invoice.issuer as any)?.address || '—';
+        const issuerName = agency?.name || (invoice.issuer as any)?.name || 'GOTRAVELPARTNER';
+        const issuerPhone = 'Phone: ' + (agency?.contact || '—');
+        const issuerEmail = 'Email: ' + (agency?.email || '—');
+
+        const agencyLogo = agency?.logo || '/logo.svg';
+        html = replaceAttribute(html, 'companyLogo', 'src', agencyLogo);
+        html = replaceInner(html, 'issuerAddress', issuerAddress);
+        html = replaceInner(html, 'issuerName', issuerName);
+        html = replaceInner(html, 'issuerPhone', issuerPhone);
+        html = replaceInner(html, 'issuerEmail', issuerEmail);
 
         return {
             html,

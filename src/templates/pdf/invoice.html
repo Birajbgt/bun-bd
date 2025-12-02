@@ -19,14 +19,25 @@
             border: 2px solid #1e293b;
             border-radius: 8px;
             padding: 24px;
+            position: relative;
         }
-        .vertical-spacing-large > * + * { margin-top: 1.5rem; }
+
+        .logo-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #1e293b;
+            padding-block-end: .75rem;
+        }
+        .logo-container img {
+            max-width: 150px;
+            height: auto;
+        }
+
         .title {
             text-align: center;
             font-size: 24px;
             font-weight: 600;
-            border-bottom: 2px solid #1e293b;
-            padding-bottom: 0.5rem;
         }
         .meta-info {
             display: flex;
@@ -56,12 +67,27 @@
             text-transform: uppercase;
             font-size: 12px;
         }
-        .total-amount { text-align: right; font-size: 16px; font-weight: 600; margin-top: 1.5rem; }
+
+        .total-amount {
+            text-align: right;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 1.5rem;
+        }
     </style>
 </head>
 <body>
-<div class="invoice-container vertical-spacing-large">
-    <h1 class="title">Flight Invoice</h1>
+<div class="invoice-container">
+    <div class="logo-container">
+        <img id="companyLogo" src="/logo.svg" alt="Logo">
+        <h1 class="title">Flight Invoice</h1>
+        <div class="agency-footer">
+            <p id="issuerName"><strong>Your Travel Agency Name</strong></p>
+            <p id="issuerPhone">Phone: +123 456 7890</p>
+            <p id="issuerEmail">Email: agency@example.com</p>
+        </div>
+    </div>
+
 
     <div class="meta-info">
         <p id="transactionId"></p>

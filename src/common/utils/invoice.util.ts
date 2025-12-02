@@ -1,4 +1,5 @@
 import { formatCurrency } from '@/common/utils/price.util';
+import { IssuerDetails } from '@/common/utils/ticket.util';
 
 export interface PdfInvoice {
     transactionId: string;
@@ -9,6 +10,7 @@ export interface PdfInvoice {
     tripType: string;
     flightDetails: FlightDetails[];
     passengerDetails: PassengerDetails[];
+    issuer: IssuerDetails;
 }
 
 export interface FlightDetails {
@@ -40,6 +42,30 @@ export interface FareDetails {
 }
 export function formatInvoiceDetail(pnr: any, transactionId: string): PdfInvoice {
     if (!pnr) throw new Error('Invalid PNR data');
+    const creator = pnr.creator;
+    const issuer: IssuerDetails = creator?.agencyId
+        ? {
+              issuerType: 'agent',
+              agency: {
+                  id: creator.agencyId,
+                  logo: creator.agencyLogo || '',
+                  name: creator.agencyName || '',
+                  contact: creator.agencyContact || '',
+                  address: creator.agencyAddress || '',
+                  email: creator.agencyEmail || '',
+              },
+          }
+        : {
+              issuerType: 'user',
+              agency: {
+                  id: 'static',
+                  logo: 'https://minio.gotravelpartner.com.au/uploads/2025-12-02/019ade61-c756-73d9-afb6-a905c4e36d30.webp',
+                  name: 'GoTravel Partner',
+                  contact: '+9779865391429',
+                  address: 'Bhaktapur',
+                  email: 'info@gotravelpartner.com',
+              },
+          };
 
     return {
         transactionId,
@@ -60,6 +86,7 @@ export function formatInvoiceDetail(pnr: any, transactionId: string): PdfInvoice
             duration: f.duration,
         })),
         passengerDetails: formatPassengersWithFare(pnr),
+        issuer
     };
 }
 function formatPassengersWithFare(pnr: any) {
