@@ -2,7 +2,6 @@ import { HttpService } from '@nestjs/axios';
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
-import { v7 as uuidv7 } from 'uuid';
 import { ConnectIpsUtil } from './connect-ips.util';
 import {
     InitiateConnectIpsPaymentInput,

@@ -65,7 +65,6 @@ export class FareRulesService {
             .replace(/{{SABRE_ORG}}/g, this.org)
             .replace(/{{SABRE_CLIENT_SECRET}}/g, this.client_secret)
             .replace(/{{SABRE_CLIENT_ID}}/g, this.client_id);
-        console.log(xml);
 
         return xml;
     }

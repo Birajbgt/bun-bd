@@ -63,7 +63,7 @@ export class SabreAdapterService {
             throw new Error('Sabre token missing');
         }
         try {
-            const soapXml = this.fareRulesService.generateFareRulesXml(
+            const soapXml = await this.fareRulesService.generateFareRulesXml(
                 token.access_token,
                 input.segments,
                 input.fareBasis
