@@ -193,21 +193,6 @@ export class AgencyResolver {
     @Mutation(() => BlockAgencyResponse)
     @RequiredPermissions(Permissions.AGENCY_MANAGE)
     async blockAgency(@Args('input') input: BlockAgencyInput, @Context() context: any): Promise<BlockAgencyResponse> {
-        const { req } = context;
-        const adminRole = req.user?.role;
-        const userId = req.user?.id;
-
-        if (!userId) {
-            throw new UnauthorizedException('User not authenticated.');
-        }
-        if (adminRole !== UserRole.ADMIN) {
-            throw new UnauthorizedException('Only super admin can block other admins.');
-        }
-        const isSuperAdmin = await this.adminService.checkSuperadmin(userId);
-        if (!isSuperAdmin) {
-            throw new UnauthorizedException('Only super admin can block other admins.');
-        }
-
         try {
             await this.service.blockAgency(input.id, input.blockExpireTimestamp);
             return {
@@ -226,20 +211,6 @@ export class AgencyResolver {
         @Args('input') input: UnblockAgencyInput,
         @Context() context: any
     ): Promise<UnblockAgencyResponse> {
-        const { req } = context;
-        const adminRole = req.user?.role;
-        const userId = req.user?.id;
-
-        if (!userId) {
-            throw new UnauthorizedException('User not authenticated.');
-        }
-        if (adminRole !== UserRole.ADMIN) {
-            throw new UnauthorizedException('Only super admin can block other admins.');
-        }
-        const isSuperAdmin = await this.adminService.checkSuperadmin(userId);
-        if (!isSuperAdmin) {
-            throw new UnauthorizedException('Only super admin can block other admins.');
-        }
         try {
             await this.service.unblockAgency(input.id);
             return {
