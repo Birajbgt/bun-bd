@@ -216,6 +216,18 @@ export class UpdateAgencyProfileInput {
 
     @Field(() => String, { nullable: true })
     @IsOptional()
+    @IsMobilePhone()
+    @MinLength(10)
+    @MaxLength(50)
+    secondaryPhone?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsEmail()
+    secondaryEmail?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
     @IsString()
     logo?: string;
 }
