@@ -223,7 +223,7 @@ export class UserRepository {
     async unblockUser(id: string): Promise<void> {
         try {
             const userRepo = this.dataSource.getRepository(UserEntity);
-            await userRepo.update(id, { isBlocked: false, blockExpireTimestamp: undefined });
+            await userRepo.update(id, { isBlocked: false, blockExpireTimestamp: null });
         } catch (error) {
             this.logger.error(`Error unblocking user ${id}:`, error);
             throw error;

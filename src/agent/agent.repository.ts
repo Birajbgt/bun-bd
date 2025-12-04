@@ -273,7 +273,7 @@ export class AgentRepository {
     async unblockAgent(id: string): Promise<void> {
         try {
             const agentRepo = this.dataSource.getRepository(AgentEntity);
-            await agentRepo.update(id, { isBlocked: false, blockExpireTimestamp: undefined });
+            await agentRepo.update(id, { isBlocked: false, blockExpireTimestamp: null });
         } catch (error) {
             this.logger.error(`Error unblocking agent ${id}:`, error);
             throw error;
@@ -292,7 +292,7 @@ export class AgentRepository {
             throw new Error('You cannot block an agent not belonging to your agency.');
         }
         try {
-            await agentRepo.update(id, { isBlocked: false, blockExpireTimestamp: undefined });
+            await agentRepo.update(id, { isBlocked: false, blockExpireTimestamp: null });
         } catch (error) {
             this.logger.error(`Error blocking agent ${id}:`, error);
             throw new Error('Failed to block agent');

@@ -361,7 +361,7 @@ export class AdminRepository {
     async unblockAdmin(id: string): Promise<void> {
         try {
             const adminRepo = this.dataSource.getRepository(AdminEntity);
-            await adminRepo.update(id, { isBlocked: false, blockExpireTimestamp: undefined });
+            await adminRepo.update(id, { isBlocked: false, blockExpireTimestamp: null });
         } catch (error) {
             this.logger.error(`Error unblocking admin ${id}:`, error);
             throw error;

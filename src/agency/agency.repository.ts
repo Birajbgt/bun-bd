@@ -313,7 +313,7 @@ export class AgencyRepository {
     async unblockAgency(id: string): Promise<void> {
         try {
             const agencyRepo = this.dataSource.getRepository(AgencyEntity);
-            await agencyRepo.update(id, { isBlocked: false, blockExpireTimestamp: undefined });
+            await agencyRepo.update(id, { isBlocked: false, blockExpireTimestamp: null });
         } catch (error) {
             this.logger.error(`Error unblocking agency ${id}:`, error);
             throw error;
