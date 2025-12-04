@@ -223,7 +223,7 @@ export class AdminRepository {
             const adminRepo = this.dataSource.getRepository(AdminEntity);
             const admin = await adminRepo.findOne({
                 where: { email },
-                select: ['id', 'hashedPassword', 'twoFactorEnabled', 'email'],
+                select: ['id', 'hashedPassword', 'twoFactorEnabled', 'email', 'blockExpireTimestamp', 'isBlocked'],
             });
             if (!admin) {
                 this.logger.error('Admin not found with email: ' + email + '');
