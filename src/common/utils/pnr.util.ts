@@ -146,12 +146,23 @@ export async function buildPnrQuery(
         }
         if (filters.paymentStatus !== undefined) qb.andWhere('pnr.isPaid = :isPaid', { isPaid: filters.paymentStatus });
         if (filters.issuer) {
-            qb.andWhere(
-                `(CONCAT_WS(' ', creatorUser.first_name, creatorUser.middle_name, creatorUser.last_name) ILIKE :issuer
-                  OR CONCAT_WS(' ', creatorAgent.first_name, creatorAgent.middle_name, creatorAgent.last_name) ILIKE :issuer)`,
-                { issuer: `%${filters.issuer}%` }
-            );
+            const nameParts = filters.issuer.trim().split(/\s+/); // split by spaces
+
+            nameParts.forEach((part, index) => {
+                qb.andWhere(
+                    `(
+                creatorUser.first_name ILIKE :p${index}
+                OR creatorUser.middle_name ILIKE :p${index}
+                OR creatorUser.last_name ILIKE :p${index}
+                OR creatorAgent.first_name ILIKE :p${index}
+                OR creatorAgent.middle_name ILIKE :p${index}
+                OR creatorAgent.last_name ILIKE :p${index}
+            )`,
+                    { [`p${index}`]: `%${part}%` }
+                );
+            });
         }
+
     }
 
     const normalize = (pnr: any) => {
