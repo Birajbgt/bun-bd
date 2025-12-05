@@ -74,7 +74,7 @@ export class SupportService {
         console.log({ ticket, user });
         console.log({ isOwner, isAdmin, isAssignedAdmin });
 
-        if (!isOwner && !isAssignedAdmin) {
+        if (!isOwner && !isAssignedAdmin && !isAdmin) {
             throw new UnauthorizedException('You do not have permission to send messages to this ticket.');
         }
 

@@ -210,7 +210,6 @@ export class PnrResolver {
         };
     }
 
-
     @Query(() => AgencyPnrResponseOutput)
     @UseGuards(JwtAuthGuard)
     async getAgencyPNRDetailByID(

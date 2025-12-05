@@ -14,13 +14,12 @@ import { UseGuards } from '@nestjs/common';
 import { SettlementEntity } from '@/settlement/settlement.entity';
 import { SettlementRepository } from '@/settlement/settlement.repository';
 import { SupportChatMessageEntity } from '@/support/entities/support-chat-message.entity';
-import { AssignTicketInput, SupportTicketResponse, TicketOwner } from '@/support/support.schema';
+import { AssignTicketInput, TicketOwner } from '@/support/support.schema';
 import { UserRole } from '@/common/enum/user.enum';
 import { UserService } from '@/user/user.service';
 import { AgentService } from '@/agent/agent.service';
 import { AdminService } from '@/admin/admin.service';
 import { AdminEntity } from '@/admin/admin.entity';
-import { Filter } from '@/pnr/pnr.schema';
 
 @Resolver(() => SettlementEntity)
 @UseGuards(JwtAuthGuard)
