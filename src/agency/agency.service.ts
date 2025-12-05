@@ -152,8 +152,13 @@ export class AgencyService {
 
     async updateAgencyProfile(id: string, input: UpdateAgencyProfileInput): Promise<AgencyEntity | null> {
         try {
-            const newProfile: Partial<AgencyEntity> = plainToClass(AgencyEntity, input);
-            return await this.repo.updateProfile(id, newProfile);
+            const mappedInput: Partial<AgencyEntity> = {
+                ...input,
+                logoUrl: input.logo,
+            };
+
+            delete (mappedInput as any).logo;
+            return await this.repo.updateProfile(id, mappedInput);
         } catch (error) {
             this.logger.error(`Error updating profile for agency ${id}:`, error);
             throw new InternalServerErrorException('Failed to update profile');
