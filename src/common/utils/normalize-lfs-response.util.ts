@@ -262,63 +262,71 @@ export class NormalizeLfsResponse {
         }
         return itineraries;
     }
-
     static getFareInputFromItinerary(
         itinerary: any,
-        fareBasis: string | null
-    ): { segments: FlightSegmentSimple[]; fareBasis?: string  } | null {
-        if (itinerary.schedules && itinerary.schedules.length > 0) {
-            const segments: FlightSegmentSimple[] = [];
+        fareBasisList: string[]
+    ): { segments: FlightSegmentSimple[]; fareBasis: string }[] | null {
+        if (!itinerary.schedules || itinerary.schedules.length === 0) return null;
 
-            for (const leg of itinerary.schedules) {
-                for (const sched of leg) {
-                    segments.push({
-                        origin: sched.departureAirport,
-                        destination: sched.arrivalAirport,
-                        carrier: sched.marketingCode || sched.operatingCode,
-                        departureDate: sched.departureDate?.slice(5, 10),
-                    });
-                }
+        const flatSegments: FlightSegmentSimple[] = [];
+
+        for (const leg of itinerary.schedules) {
+            for (const sched of leg) {
+                flatSegments.push({
+                    origin: sched.departureAirport,
+                    destination: sched.arrivalAirport,
+                    carrier: sched.marketingCode || sched.operatingCode,
+                    departureDate: sched.departureDate?.slice(5, 10),
+                });
             }
-
-            return { segments, fareBasis: fareBasis ?? undefined};
         }
 
-        const fareComponent =
-            itinerary.pricingInformation?.[0]?.fare?.passengerInfoList?.[0]?.passengerInfo?.fareComponents?.[0];
+        const requests: { segments: FlightSegmentSimple[]; fareBasis: string }[] = [];
 
-        if (!fareComponent) return null;
+        flatSegments.forEach((segment, index) => {
+            requests.push({
+                segments: [segment],
+                fareBasis: fareBasisList[index] || '',
+            });
+        });
 
-        const segments: FlightSegmentSimple[] = fareComponent.segments.map((s) => ({
-            origin: s.segment.departureAirport,
-            destination: s.segment.arrivalAirport,
-            carrier: s.segment.marketingCode || s.segment.operatingCode,
-            departureDate: s.segment.departureDate?.slice(5, 10),
-        }));
-
-        return { segments, fareBasis: fareComponent.fareBasisCode };
+        return requests;
     }
     static async fetchFareDetails(
         itinerary: any,
         fareService: SabreAdapterService,
-        fare: string | null
-    ): Promise<any | null> {
-        const fareInput = this.getFareInputFromItinerary(itinerary, fare);
-        if (!fareInput) return null;
-
-        try {
-            const fareResponse = await fareService.getFare(fareInput);
-            return fareResponse;
-        } catch (error) {
-            console.error('Error fetching fare details:', error);
-            return null;
+        fareBasisList: string[]
+    ): Promise<any[] | null> {
+        const requestList = this.getFareInputFromItinerary(itinerary, fareBasisList);
+        if (!requestList || requestList.length === 0) return null;
+        const responses: (any | null)[] = [];
+        for (const req of requestList) {
+            try {
+                const fareResponse = await fareService.getFare(req);
+                responses.push(fareResponse);
+            } catch (err) {
+                console.error("Fare request failed:", err);
+                responses.push(null);
+            }
         }
+
+        return responses;
     }
-    static getFareBasis(data: groupedItineraryResponseDto): string | null {
+
+    // static getFareBasis(data: groupedItineraryResponseDto): string | null {
+    //     try {
+    //         console.log(JSON.stringify(data?.fareComponentDescs));
+    //         return data?.fareComponentDescs?.[0]?.fareBasisCode;
+    //     } catch {
+    //         return null;
+    //     }
+    // }
+    static getFareBasis(data: groupedItineraryResponseDto): string[] {
         try {
-            return data?.fareComponentDescs?.[0]?.fareBasisCode;
+            console.log(JSON.stringify(data?.fareComponentDescs));
+            return data?.fareComponentDescs?.map((fc) => fc.fareBasisCode).filter(Boolean) || [];
         } catch {
-            return null;
+            return [];
         }
     }
 
@@ -341,7 +349,7 @@ export class NormalizeLfsResponse {
                 };
             })
         );
-        console.log(itinerariesWithFareDetails);
+        console.log(JSON.stringify(itinerariesWithFareDetails?.[0].externalFareDetails));
 
         return {
             statistics: data?.statistics?.itineraryCount || 0,

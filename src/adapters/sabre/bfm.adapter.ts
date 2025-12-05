@@ -58,6 +58,9 @@ export class SabreAdapterService {
         }
     }
     async getFare(input: any) {
+        if (!input?.segments || input.segments.length === 0) {
+            throw new Error("Segments missing for fare request");
+        }
         const token = await this.tokenService.getSoapToken();
         if (!token) {
             throw new Error('Sabre token missing');
