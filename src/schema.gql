@@ -1678,6 +1678,7 @@ type Query {
   getAgencyAnalyticsById(id: String!): AgencyAnalyticsResponse!
   getAgencyById(id: String!): GetAgencyByIdResponse!
   getAgencyPNRDetail(filter: Filter, limit: Float!, offset: Float!): AgencyPnrResponseOutput!
+  getAgencyPNRDetailByID(filter: Filter, id: String!, limit: Float!, offset: Float!): AgencyPnrResponseOutput!
   getAgent: GetAgentByIdResponse!
   getAgentAllPNRDetail(filter: Filter): AgentPnrResponseOutput!
   getAgentAnalytics: AgencyAnalyticsResponse!

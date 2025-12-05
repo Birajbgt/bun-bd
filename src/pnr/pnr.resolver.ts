@@ -210,6 +210,32 @@ export class PnrResolver {
         };
     }
 
+
+    @Query(() => AgencyPnrResponseOutput)
+    @UseGuards(JwtAuthGuard)
+    async getAgencyPNRDetailByID(
+        @Context() context: { req: any },
+        @Args('limit') limit: number,
+        @Args('offset') offset: number,
+        @Args('id') id: string,
+        @Args('filter', { nullable: true }) filter?: Filter
+    ): Promise<AgencyPnrResponseOutput> {
+        this.logger.log('Received filter:', filter);
+
+        const userId = id;
+        const role = UserRole.AGENCY;
+        const user = { id: userId, role: role };
+
+        const res: any = await this.pnrService.PnrDetailsByAgency(user, limit, offset, filter);
+
+        return {
+            success: true,
+            message: 'PNR Fetched Successfully',
+            pnr: res.data,
+            total: res.count,
+        };
+    }
+
     @Query(() => AgencyPnrResponseOutput)
     @UseGuards(JwtAuthGuard)
     async getAgencyAllPNRDetail(
