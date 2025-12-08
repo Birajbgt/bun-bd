@@ -71,12 +71,8 @@ export class NotificationResolver {
     }
 
     @Mutation(() => NotificationResponse)
-    async readNotification(
-        @Args('id') id: string,
-        @Context() context: ExecutionContext
-    ): Promise<NotificationResponse> {
-        const gqlContext = GqlExecutionContext.create(context);
-        const user = gqlContext.getContext().req.user as UserTokenPayload;
+    async readNotification(@Args('id') id: string, @Context() context: any): Promise<NotificationResponse> {
+        const user = context.req.user as UserTokenPayload;
         const notification = await this.notificationService.readNotification(id, user.id, user.role);
         return {
             success: true,
@@ -86,9 +82,8 @@ export class NotificationResolver {
     }
 
     @Mutation(() => CommonResponse)
-    async markAllAsRead(@Context() context: ExecutionContext): Promise<CommonResponse> {
-        const gqlContext = GqlExecutionContext.create(context);
-        const user = gqlContext.getContext().req.user as UserTokenPayload;
+    async markAllAsRead(@Context() context: any): Promise<CommonResponse> {
+        const user = context.req.user as UserTokenPayload;
         await this.notificationService.markAllAsRead(user.id, user.role);
         return {
             success: true,
@@ -97,9 +92,8 @@ export class NotificationResolver {
     }
 
     @Mutation(() => CommonResponse)
-    async deleteNotification(@Args('id') id: string, @Context() context: ExecutionContext): Promise<CommonResponse> {
-        const gqlContext = GqlExecutionContext.create(context);
-        const user = gqlContext.getContext().req.user as UserTokenPayload;
+    async deleteNotification(@Args('id') id: string, @Context() context: any): Promise<CommonResponse> {
+        const user = context.req.user as UserTokenPayload;
         const success = await this.notificationService.deleteNotification(id, user.id, user.role);
         if (!success) {
             throw new BadRequestException('Notification not found or you do not have permission to delete it.');
@@ -111,9 +105,8 @@ export class NotificationResolver {
     }
 
     @Mutation(() => CommonResponse)
-    async clearAllNotifications(@Context() context: ExecutionContext): Promise<CommonResponse> {
-        const gqlContext = GqlExecutionContext.create(context);
-        const user = gqlContext.getContext().req.user as UserTokenPayload;
+    async clearAllNotifications(@Context() context: any): Promise<CommonResponse> {
+        const user = context.req.user as UserTokenPayload;
         await this.notificationService.clearAllNotifications(user.id, user.role);
         return {
             success: true,
