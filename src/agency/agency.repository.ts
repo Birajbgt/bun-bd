@@ -45,6 +45,9 @@ export class AgencyRepository {
             const [agencies, total] = await agencyRepo.findAndCount({
                 skip: offset,
                 take: limit,
+                order: {
+                    createdAt: 'DESC',
+                },
                 select: [
                     'id',
                     'name',

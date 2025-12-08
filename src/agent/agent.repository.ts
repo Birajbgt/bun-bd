@@ -74,6 +74,9 @@ export class AgentRepository {
                 where: { agencyId },
                 skip: offset,
                 take: limit,
+                order: {
+                    createdAt: 'DESC',
+                },
                 select: [
                     'id',
                     'firstName',

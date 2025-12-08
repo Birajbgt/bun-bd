@@ -29,6 +29,9 @@ export class AdminRepository {
                 skip: offset,
                 take: limit,
                 where: { role: Not(AdminRole.SUPERADMIN) },
+                order: {
+                    createdAt: 'DESC',
+                },
                 select: [
                     'id',
                     'name',

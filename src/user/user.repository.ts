@@ -29,6 +29,9 @@ export class UserRepository {
             return await userRepo.findAndCount({
                 skip: offset,
                 take: limit,
+                order: {
+                    createdAt: 'DESC',
+                },
                 select: [
                     'id',
                     'firstName',
