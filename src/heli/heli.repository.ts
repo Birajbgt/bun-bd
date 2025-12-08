@@ -25,6 +25,7 @@ export class HeliRepository {
             price: input.price,
             numberOfPerson: input.numberOfPerson,
             dates: input.dates,
+            schedule: input.schedule,
             imageUrl: input.imageUrl,
         });
 
@@ -128,6 +129,9 @@ export class HeliRepository {
         if (input.numberOfPerson !== undefined) heliPackage.numberOfPerson = input.numberOfPerson;
         if (input.dates !== undefined) heliPackage.dates = input.dates;
         if (input.imageUrl !== undefined) heliPackage.imageUrl = input.imageUrl;
+        if (input.schedule !== undefined) heliPackage.schedule = input.schedule;
+
+        console.log(heliPackage)
 
         await repo.save(heliPackage);
 
