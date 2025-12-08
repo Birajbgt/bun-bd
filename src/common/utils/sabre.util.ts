@@ -111,6 +111,7 @@ export class SabreUtil {
             }
 
             let xmlPayload = await this.xmlFileReader.readXmlFile('/sabre/token.xml');
+            this.logger.log(xmlPayload);
             xmlPayload = xmlPayload
                 .replace(/{{SABRE_USERNAME}}/g, this.username)
                 .replace(/{{SABRE_PASSWORD}}/g, this.password)
