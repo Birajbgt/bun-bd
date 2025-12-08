@@ -5,6 +5,19 @@ import { HeliPackage } from '@/heli/entity/heli.entity';
 import { HeliPackageBooking } from '@/heli/entity/heli-booking.entity';
 
 @InputType()
+export class schedules {
+    @Field(() => String)
+    @IsOptional()
+    @IsString()
+    timeLine: string;
+
+    @Field(() => String)
+    @IsOptional()
+    @IsString()
+    activity: string;
+}
+
+@InputType()
 export class CreateHeliPackageRequest {
     @Field(() => String)
     @IsNotEmpty()
@@ -37,6 +50,10 @@ export class CreateHeliPackageRequest {
     @Field(() => Number)
     @IsNumber()
     numberOfPerson: number;
+
+    @Field(() => [schedules])
+    @IsArray()
+    schedule: schedules[];
 
     @Field(() => String)
     @IsNotEmpty()
@@ -97,6 +114,10 @@ export class UpdateHeliPackageRequest {
     @IsOptional()
     @IsNumber()
     numberOfPerson?: number;
+
+    @Field(() => [schedules], { nullable: true })
+    @IsArray()
+    schedule: schedules[];
 
     @Field(() => String, { nullable: true })
     @IsOptional()

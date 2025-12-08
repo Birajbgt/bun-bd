@@ -2,6 +2,7 @@ import { Field, ObjectType } from '@nestjs/graphql';
 import { IsNotEmpty, IsString, IsOptional, IsArray, IsDateString, IsNumber } from 'class-validator';
 import { CommonEntity } from '@/common/entities/common.entity';
 import { Column, Entity } from 'typeorm';
+import { ItineraryItem } from '@/trip/entity/trip.entity';
 
 @Entity('heli_packages')
 @ObjectType()
@@ -44,7 +45,20 @@ export class HeliPackage extends CommonEntity {
     @IsNumber()
     numberOfPerson: number;
 
+    @Column('jsonb', { default: [] })
+    @Field(() => [schedule])
+    schedule: schedule[];
+
     @Field(() => String, { nullable: true })
     @Column({ name: 'image_url', type: 'varchar', nullable: false, default: '' })
     imageUrl: string;
+}
+
+@ObjectType()
+export class schedule {
+    @Field(() => String)
+    timeLine: string;
+
+    @Field(() => String)
+    activity: string;
 }

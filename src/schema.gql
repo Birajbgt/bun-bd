@@ -747,6 +747,7 @@ input CreateHeliPackageRequest {
   numberOfPerson: Float!
   packageType: String
   price: Float!
+  schedule: [schedules!]!
   title: String!
 }
 
@@ -1310,6 +1311,7 @@ type HeliPackage {
   numberOfPerson: Float!
   packageType: String
   price: Float!
+  schedule: [schedule!]!
   title: String!
 }
 
@@ -2367,6 +2369,7 @@ input UpdateHeliPackageRequest {
   numberOfPerson: Float
   packageType: String
   price: Float
+  schedule: [schedules!]
   title: String
 }
 
@@ -2543,6 +2546,16 @@ input getTermPrivacyRequest {
 
 input markAsReadNoticeRequest {
   id: String!
+}
+
+type schedule {
+  activity: String!
+  timeLine: String!
+}
+
+input schedules {
+  activity: String!
+  timeLine: String!
 }
 
 type segmentDetailsDTO {
