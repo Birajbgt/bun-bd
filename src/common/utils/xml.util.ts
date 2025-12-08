@@ -7,7 +7,7 @@ export class XMLUtil {
     private readonly rootDir: string;
 
     constructor() {
-        this.rootDir = path.join(process.cwd(), 'src', 'xml');
+        this.rootDir = path.join(process.cwd(), 'src', 'xml', 'dist');
     }
     async readXmlFile(filename: string): Promise<string> {
         const filePath = path.join(this.rootDir, filename);
