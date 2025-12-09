@@ -34,6 +34,7 @@ export type PdfTicket = {
     eticketNumber: string;
     passengerName: string;
     pnrId: string;
+    airlinePnr: string;
     status: string;
     duration: number;
     distance: number;
@@ -70,7 +71,17 @@ export function formatTicketDetails(data: any | undefined): PdfTicket[] | undefi
     const pnr = pnrList?.[0];
     if (!pnr) return;
 
-    const { flights, baggageDetails, status, passengers, tickets, contactDetails: contact, creator, pnrNumber } = pnr;
+    const {
+        flights,
+        baggageDetails,
+        status,
+        passengers,
+        tickets,
+        contactDetails: contact,
+        creator,
+        pnrNumber,
+        airlinePnrNumber,
+    } = pnr;
 
     if (!tickets?.length || !passengers?.length) return;
 
@@ -185,6 +196,7 @@ export function formatTicketDetails(data: any | undefined): PdfTicket[] | undefi
                 baggage,
                 distance: totalDistance,
                 pnrId: pnrNumber,
+                airlinePnr: airlinePnrNumber,
                 meals,
                 aircraft,
                 contactDetails,

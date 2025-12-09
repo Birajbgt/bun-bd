@@ -8,16 +8,38 @@
     </head>
     <body class="bg-gray-100 p-6">
         <div class="container mx-auto bg-white p-6 space-y-6 max-w-4xl">
-            <header class="flex items-center justify-between">
-                <div>
-                    <h1 id="pnrNumber" class="text-2xl font-semibold">Booking: —</h1>
-                    <p id="issuedDate" class="text-sm text-gray-600">Issued: —</p>
-                </div>
-                <div class="text-right">
-                    <p class="font-semibold">Total Passenger(s): <span id="passengerCount">—</span></p>
-                    <p id="bookingStatus" class="text-sm text-gray-600">Status: —</p>
+            <header class="border-b border-gray-300 pb-4 mb-6">
+                <h1 class="text-lg font-semibold mb-4 uppercase border-b-2 pb-1">
+                    <span id="departDate">—</span> - <span id="returnDate">—</span>
+                    FROM <span id="origin">---</span> TO <span id="destination">---</span>
+                </h1>
+
+                <div class="flex justify-between items-start">
+                    <div class="uppercase">
+                        <p class="text-sm text-muted-foreground">PREPARED FOR</p>
+                        <p id="passengerName" class="font-semibold">—</p>
+
+                        <p class="text-sm text-muted-foreground mt-2">
+                            RESERVATION CODE: <span id="pnrNumber" class="text-primary font-bold">—</span>
+                        </p>
+
+                        <p class="text-sm text-muted-foreground">
+                            AIRLINE RESERVATION CODE:
+                            <span id="airlinePnr" class="text-primary font-bold">—</span>
+                        </p>
+                    </div>
+                    <div class="text-right flex gap-2 items-center">
+                        <img id="agencyLogo" src="/logo.svg" class="size-20" alt="Logo">
+
+                        <div>
+                            <p id="issuerName" class="text-sm text-muted-foreground uppercase">Agency Name</p>
+                            <p id="issuerPhone" class="text-sm text-muted-foreground uppercase">+977-0000000000</p>
+                            <p id="issuerAddress" class="text-xs text-muted-foreground">Address</p>
+                        </div>
+                    </div>
                 </div>
             </header>
+
 
             <article class="">
                 <div class="flex items-center gap-2 mb-4">
@@ -88,13 +110,13 @@
                     <div class="flex items-center gap-3">
                         <img id="companyLogo" src="/logo.svg" alt="Logo" class="w-10 h-10" />
                         <div>
-                            <p id="issuerName" class="font-semibold">GOTRAVELPARTNER</p>
-                            <p id="issuerAddress" class="text-gray-600">Saraswati Apartment, Nepal</p>
+                            <p id="footerIssuerName" class="font-semibold">GOTRAVELPARTNER</p>
+                            <p id="footerIssuerAddress" class="text-gray-600">Saraswati Apartment, Nepal</p>
                         </div>
                     </div>
                     <div class="text-right">
-                        <p id="issuerEmail">Email: email@gmail.com</p>
-                        <p id="issuerPhone">Phone: 977-1-4782347</p>
+                        <p id="footerIssuerEmail">Email: email@gmail.com</p>
+                        <p id="footerIssuerPhone">Phone: 977-1-4782347</p>
                     </div>
                 </div>
             </footer>

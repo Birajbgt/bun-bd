@@ -93,6 +93,7 @@ export class InvoiceService {
             .join('\n');
 
         html = replaceInner(html, 'pnrNumber', 'Booking: ' + (ticket.pnrId || ticket.eticketNumber || ''));
+        html = replaceInner(html, 'airlinePnr', 'Airline Pnr : ' + (ticket.pnrId || ticket.eticketNumber || ''));
         html = replaceInner(html, 'issuedDate', 'Issued: ' + new Date().toLocaleDateString());
         html = replaceInner(html, 'passengerCount', String(1));
         html = replaceInner(html, 'bookingStatus', ticket.status || '—');
@@ -116,6 +117,7 @@ export class InvoiceService {
         html = replaceInner(html, 'baggageCabin', 'Cabin Baggage: ' + (ticket.baggage?.cabin || '—'));
         html = replaceInner(html, 'baggageChecked', 'Checked Baggage: ' + (ticket.baggage?.checkin || '—'));
         html = replaceInner(html, 'preparedFor', ticket.passengerName || '—');
+        html = replaceInner(html, 'passengerName', ticket.passengerName || '—');
         html = replaceInner(html, 'seatInfo', 'CHECK - IN REQUIRED');
 
         const agency = (ticket.issuer as any)?.agency;
@@ -137,6 +139,11 @@ export class InvoiceService {
         html = replaceInner(html, 'issuerAddress', issuerAddress);
         html = replaceInner(html, 'issuerEmail', issuerEmail);
         html = replaceInner(html, 'issuerPhone', issuerPhone);
+
+        html = replaceInner(html, 'footerIssuerName', issuerName);
+        html = replaceInner(html, 'footerIssuerAddress', issuerAddress);
+        html = replaceInner(html, 'footerIssuerEmail', issuerEmail);
+        html = replaceInner(html, 'footerIssuerPhone', issuerPhone);
         return { html, ticket };
     }
     async invoiceAndTicket(input: Ticket, transactionId: string) {
