@@ -9,7 +9,7 @@ import {
 } from '@/agency/agency.schema';
 import { AgencyRepository } from '@/agency/agency.repository';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
-import { plainToClass, plainToInstance } from 'class-transformer';
+import { plainToInstance } from 'class-transformer';
 import { AdminRepository } from '@/admin/admin.repository';
 import { CacheUtil } from '@/common/utils/cache.utils';
 import { assignDefaultPermissions } from '@/common/utils/permission.util';
