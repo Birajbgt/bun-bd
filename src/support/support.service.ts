@@ -67,7 +67,7 @@ export class SupportService {
             throw new NotFoundException('Support ticket not found.');
         }
         if (ticket.status == SupportTicketStatus.CLOSED) {
-            throw new NotFoundException('ticket Closed .');
+            throw new NotFoundException('Ticket closed you cannot send the message.');
         }
 
         const isOwner = ticket.userId === user.id;
