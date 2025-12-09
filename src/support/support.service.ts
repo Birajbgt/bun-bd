@@ -16,7 +16,7 @@ import {
 } from '@/support/support.schema';
 import { NEW_SUPPORT_MESSAGE, PUB_SUB } from '@/support/support.constants';
 import { UserTokenPayload } from '@/common/utils/token.util';
-import { ChatType, SupportMessageSenderType } from '@/common/enum/support.enum';
+import { ChatType, SupportMessageSenderType, SupportTicketStatus } from '@/common/enum/support.enum';
 import { UserRole } from '@/common/enum/user.enum';
 import { AdminService } from '@/admin/admin.service';
 import { UserService } from '@/user/user.service';
@@ -65,6 +65,9 @@ export class SupportService {
         }
         if (!ticket) {
             throw new NotFoundException('Support ticket not found.');
+        }
+        if (ticket.status == SupportTicketStatus.CLOSED) {
+            throw new NotFoundException('ticket Closed .');
         }
 
         const isOwner = ticket.userId === user.id;
