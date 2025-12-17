@@ -56,7 +56,14 @@ export class TripResolver {
                 throw new UnauthorizedException('Invalid or expired token');
             }
         }
-        return await this.service.getAllTrips(isAdmin, input.publish, input.category, input.limit, input.offset);
+        return await this.service.getAllTrips(
+            isAdmin,
+            input.publish,
+            input.category,
+            input.domain,
+            input.limit,
+            input.offset
+        );
     }
 
     @Query(() => TripOutput)

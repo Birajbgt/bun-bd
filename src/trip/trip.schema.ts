@@ -15,6 +15,7 @@ import { CommonResponse, PaginationRequest } from '@/common/schemas/common.schem
 import { TripEntity } from '@/trip/entity/trip.entity';
 import { TripBooking } from '@/trip/entity/trip-booking.entity';
 import { TripCategory } from '@/common/enum/trip.enum';
+import { DomainEnum } from '@/common/enum/domain.enum';
 
 @InputType()
 export class ItineraryItemInput {
@@ -65,6 +66,10 @@ export class TripInput {
     @Field(() => TripCategory)
     @IsNotEmpty()
     category?: TripCategory;
+
+    @Field(() => DomainEnum)
+    @IsNotEmpty()
+    domain?: DomainEnum;
 
     @Field(() => Number)
     @IsNotEmpty()
@@ -200,6 +205,10 @@ export class GetTripInput extends PaginationRequest {
     @Field(() => TripCategory, { nullable: true })
     @IsOptional()
     category: TripCategory;
+
+    @Field(() => DomainEnum, { nullable: true })
+    @IsOptional()
+    domain: DomainEnum;
 }
 
 @InputType()
@@ -227,6 +236,10 @@ export class UpdateTripInput {
     @IsOptional()
     @IsNumber()
     price: number;
+
+    @Field(() => DomainEnum)
+    @IsOptional()
+    domain?: DomainEnum;
 
     @Field(() => String)
     @IsOptional()

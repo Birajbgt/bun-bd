@@ -2,10 +2,15 @@ import { Entity, Column } from 'typeorm';
 import { ObjectType, Field } from '@nestjs/graphql';
 import { CommonEntity } from '@/common/entities/common.entity';
 import { TripCategory } from '@/common/enum/trip.enum';
+import { DomainEnum } from '@/common/enum/domain.enum';
 
 @Entity('trips')
 @ObjectType()
 export class TripEntity extends CommonEntity {
+    @Column({ type: 'enum', enum: DomainEnum, default: DomainEnum.AU })
+    @Field(() => DomainEnum)
+    domain: DomainEnum;
+
     @Column()
     @Field(() => String)
     title: string;
@@ -126,4 +131,3 @@ export class FacilitiesItem {
     @Field(() => String)
     description: string;
 }
-

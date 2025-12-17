@@ -5,6 +5,7 @@ import { TripEntity } from '@/trip/entity/trip.entity';
 import { TripBooking } from '@/trip/entity/trip-booking.entity';
 import { UserRole } from '@/common/enum/user.enum';
 import { TripCategory } from '@/common/enum/trip.enum';
+import { DomainEnum } from '@/common/enum/domain.enum';
 
 @Injectable()
 export class TripRepository {
@@ -19,6 +20,7 @@ export class TripRepository {
                     title: input.title,
                     description: input.description,
                     category: input.category,
+                    domain: input.domain,
                     price: input.price,
                     currency: input.currency,
                     freeCancellation: input.freeCancellation || false,
@@ -48,6 +50,7 @@ export class TripRepository {
         isAdmin: boolean,
         publish?: boolean,
         category?: TripCategory,
+        domain?: DomainEnum,
         limit?: number,
         offset?: number
     ): Promise<{ data: TripEntity[]; total: number }> {
@@ -61,6 +64,9 @@ export class TripRepository {
             }
             if (category) {
                 where.category = category;
+            }
+            if (domain) {
+                where.domain = domain;
             }
 
             const [data, total] = await tripRepo.findAndCount({
@@ -113,6 +119,7 @@ export class TripRepository {
                 ...(input.title !== undefined && { title: input.title }),
                 ...(input.description !== undefined && { description: input.description }),
                 ...(input.category !== undefined && { category: input.category }),
+                ...(input.domain !== undefined && { domain: input.domain }),
                 ...(input.price !== undefined && { price: input.price }),
                 ...(input.currency !== undefined && { currency: input.currency }),
                 ...(input.freeCancellation !== undefined && { freeCancellation: input.freeCancellation }),

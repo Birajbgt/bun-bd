@@ -1203,6 +1203,7 @@ type GetSubAdminByIdResponse {
 
 input GetTripInput {
   category: TripCategory
+  domain: DomainEnum
   limit: Float!
   offset: Float!
   publish: Boolean
@@ -2081,6 +2082,7 @@ type TripEntity {
   description: String!
   destinationCity: String!
   destinationCountry: String!
+  domain: DomainEnum!
   duration: String
   facilities: [FacilitiesItem!]!
   faq: [FaqItem!]
@@ -2106,6 +2108,7 @@ input TripInput {
   description: String!
   destinationCity: String!
   destinationCountry: String!
+  domain: DomainEnum!
   duration: String!
   facilities: [FacilitiesItemInput!]!
   faq: [FaqItemInput!]
@@ -2395,6 +2398,7 @@ input UpdateTripInput {
   description: String!
   destinationCity: String!
   destinationCountry: String!
+  domain: DomainEnum!
   duration: String
   facilities: [FacilitiesItemInput!]!
   faq: [FaqItemInput!]

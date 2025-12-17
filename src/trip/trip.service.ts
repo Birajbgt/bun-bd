@@ -5,6 +5,7 @@ import { UserRole } from '@/common/enum/user.enum';
 import { TripBooking } from '@/trip/entity/trip-booking.entity';
 import { TripCategory } from '@/common/enum/trip.enum';
 import { NotificationService } from '@/notification/notification.service';
+import { DomainEnum } from '@/common/enum/domain.enum';
 
 @Injectable()
 export class TripService {
@@ -29,9 +30,16 @@ export class TripService {
         }
     }
 
-    async getAllTrips(isAdmin: boolean, publish?: boolean, category?: TripCategory, limit?: number, offset?: number) {
+    async getAllTrips(
+        isAdmin: boolean,
+        publish?: boolean,
+        category?: TripCategory,
+        domain?: DomainEnum,
+        limit?: number,
+        offset?: number
+    ) {
         try {
-            const result = await this.repo.findAll(isAdmin, publish, category, limit, offset);
+            const result = await this.repo.findAll(isAdmin, publish, category, domain, limit, offset);
 
             return {
                 success: true,
