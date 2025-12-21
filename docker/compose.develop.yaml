@@ -1,71 +1,58 @@
 services:
-    postgres:
-        image: postgres:17-alpine
-        secrets:
-            - source: develop_postgres_user
-              target: postgres_user
-            - source: develop_postgres_password
-              target: postgres_password
-        environment:
-            POSTGRES_USER_FILE: /run/secrets/postgres_user
-            POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
-        volumes:
-            - postgres-data:/var/lib/postgresql/data
-        networks:
-            - backend-network
-        deploy:
-            replicas: 1
-            placement:
-                constraints:
-                    - node.role == manager
-        labels:
-            - 'traefik.enable=false'
-            - 'traefik.http.services.gotravel_develop_postgres.loadbalancer.server.port=5432'
-        ports:
-            - target: 5432
-              published: 5432
-              protocol: tcp
-              mode: host
-        healthcheck:
-            test: ['CMD-SHELL', 'pg_isready']
-            interval: 30s
-            timeout: 10s
-            retries: 3
-            start_period: 60s
+  sales:
+    image: ${SALES_IMAGE_TAG:-ghcr.io/gotravel-partner/gotravel-sales:develop}
+    networks:
+      - traefik-public
+    env_file:
+      - .env.sales
+    deploy:
+      labels:
+        - "traefik.enable=true"
+        - "traefik.swarm.network=traefik-public"
 
-    backend:
-        image: ${IMAGE_TAG:-ghcr.io/gotravel-partner/gotravel-backend:develop}
-        env_file:
-            - .env
-        networks:
-            - backend-network
-            - traefik-public
-        depends_on:
-            - postgres
-        deploy:
-            replicas: 1
-            labels:
-                - 'traefik.enable=true'
-                - 'traefik.swarm.network=traefik-public'
+        - "traefik.http.routers.gotravel_develop_sales.rule=Host(`dev.gotravelpartner.com.au`,`dev.gotravelpartner.com`)"
+        - "traefik.http.routers.gotravel_develop_sales.entrypoints=websecure"
+        - "traefik.http.routers.gotravel_develop_sales.tls=true"
+        - "traefik.http.routers.gotravel_develop_sales.tls.certresolver=letsencrypt"
 
-                - 'traefik.http.routers.gotravel_develop_backend.rule=Host(`devapi.gotravelpartner.com.au`)'
-                - 'traefik.http.routers.gotravel_develop_backend.entrypoints=websecure'
-                - 'traefik.http.routers.gotravel_develop_backend.tls.certresolver=letsencrypt'
+        - "traefik.http.services.gotravel_develop_sales.loadbalancer.server.port=3000"
 
-                - 'traefik.http.services.gotravel_develop_backend.loadbalancer.server.port=3000'
+  agency-dashboard:
+    image: ${AGENCY_DASHBOARD_IMAGE_TAG:-ghcr.io/gotravel-partner/gotravel-agency-dashboard:develop}
+    networks:
+      - traefik-public
+    env_file:
+      - .env.agency
+    deploy:
+      labels:
+        - "traefik.enable=true"
+        - "traefik.swarm.network=traefik-public"
 
-volumes:
-    postgres-data:
+        - "traefik.http.routers.gotravel_develop_agency.rule=Host(`devagency.gotravelpartner.com.au`,`devagency.gotravelpartner.com`)"
+        - "traefik.http.routers.gotravel_develop_agency.entrypoints=websecure"
+        - "traefik.http.routers.gotravel_develop_agency.tls=true"
+        - "traefik.http.routers.gotravel_develop_agency.tls.certresolver=letsencrypt"
+
+        - "traefik.http.services.gotravel_develop_agency.loadbalancer.server.port=3000"
+
+  admin-dashboard:
+    image: ${ADMIN_DASHBOARD_IMAGE_TAG:-ghcr.io/gotravel-partner/gotravel-admin-dashboard:develop}
+    networks:
+      - traefik-public
+    env_file:
+      - .env.admin
+    deploy:
+      labels:
+        - "traefik.enable=true"
+        - "traefik.swarm.network=traefik-public"
+
+        - "traefik.http.routers.gotravel_develop_admin.rule=Host(`devadmin.gotravelpartner.com.au`,`devadmin.gotravelpartner.com`)"
+        - "traefik.http.routers.gotravel_develop_admin.entrypoints=websecure"
+        - "traefik.http.routers.gotravel_develop_admin.tls=true"
+        - "traefik.http.routers.gotravel_develop_admin.tls.certresolver=letsencrypt"
+
+        - "traefik.http.services.gotravel_develop_admin.loadbalancer.server.port=3000"
 
 networks:
-    traefik-public:
-        external: true
-    backend-network:
-        driver: overlay
-        internal: true
-
-secrets:
-    develop_postgres_user:
-        external: true
-    develop_postgres_password:
-        external: true
+  traefik-public:
+    external: true
