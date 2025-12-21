@@ -22,9 +22,7 @@ export class BlogService {
 
     async getAllBlogs(isAdmin: boolean, publish?: boolean, category?: BlogCategory, limit?: number, offset?: number) {
         try {
-            console.log('isAdmin', isAdmin);
             const { data, total } = await this.repo.findAllBlogs(isAdmin, publish, category, limit, offset);
-
             return {
                 success: true,
                 message: 'Blogs fetched successfully',
