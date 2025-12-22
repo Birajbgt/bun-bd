@@ -21,7 +21,6 @@ export class BlogService {
 
     async getAllBlogs(isAdmin: boolean, publish?: boolean, limit?: number, offset?: number) {
         try {
-            console.log('isAdmin', isAdmin);
             const { data, total } = await this.repo.findAllBlogs(isAdmin, publish, limit, offset);
 
             return {
