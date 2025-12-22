@@ -1,0 +1,20 @@
+name: Deploy Staging
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  packages: write
+  contents: read
+
+jobs:
+  deploy-main:
+    uses: ./.github/workflows/deploy.yaml
+    with:
+      environment: main
+      runner: main
+    secrets:
+      doppler_token: ${{ secrets.MAIN_DOPPLER_TOKEN }}
