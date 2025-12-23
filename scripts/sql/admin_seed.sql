@@ -9,8 +9,8 @@ INSERT INTO admins (
     updated_at
 )
 VALUES (
-           '4f3d2c1b9a8f7e6d5c4b3a2f1e0d9c8b',
-           'superadmin@gmail.com',
+           '4f3d2c1b9a8f7e6d5c4b3a2f1e0d9c8a',
+           'admin@gotravelpartner.com',
            '$2a$14$JeiWbhIpjE97t0akgbI/GOJ8psQ8ROPzovyQvj5zyiS9YjXTexamC', -- bcrypt of "Password@123"
            'Admin',
            'SUPERADMIN',
