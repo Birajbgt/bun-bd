@@ -9,6 +9,7 @@ import { UserModule } from '@/user/user.module';
 import { AdminModule } from '@/admin/admin.module';
 import { AgentModule } from '@/agent/agent.module';
 import { SettlementEntity } from '@/settlement/settlement.entity';
+import { NotificationModule } from '@/notification/notification.module';
 
 @Module({
     imports: [
@@ -17,6 +18,7 @@ import { SettlementEntity } from '@/settlement/settlement.entity';
         AdminModule,
         AgentModule,
         CommonModule,
+        NotificationModule,
     ],
     providers: [SettlementResolver, SettlementService, SettlementRepository],
     exports: [SettlementRepository],

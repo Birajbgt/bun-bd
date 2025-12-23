@@ -58,16 +58,18 @@ export class SabreAdapterService {
         }
     }
     async getFare(input: any) {
+        if (!input?.segments || input.segments.length === 0) {
+            throw new Error("Segments missing for fare request");
+        }
         const token = await this.tokenService.getSoapToken();
         if (!token) {
             throw new Error('Sabre token missing');
         }
-        this.logger.log('Sabre token ', token);
         try {
-            const soapXml = this.fareRulesService.generateFareRulesXml(
+            const soapXml = await this.fareRulesService.generateFareRulesXml(
+                token.access_token,
                 input.segments,
-                input.fareBasis,
-                token.access_token
+                input.fareBasis
             );
             const fareResponse = await axios.post(this.soapURL, soapXml, {
                 headers: {

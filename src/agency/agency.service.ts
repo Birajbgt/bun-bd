@@ -9,8 +9,13 @@ import {
 } from '@/agency/agency.schema';
 import { AgencyRepository } from '@/agency/agency.repository';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
-import { plainToClass, plainToInstance } from 'class-transformer';
+import { plainToInstance } from 'class-transformer';
 import { AdminRepository } from '@/admin/admin.repository';
+import { CacheUtil } from '@/common/utils/cache.utils';
+import { assignDefaultPermissions } from '@/common/utils/permission.util';
+import { UserRole } from '@/common/enum/user.enum';
+import { QueryFailedError } from 'typeorm';
+import { UpdatePermissionsInput } from '@/admin/admin.schema';
 
 @Injectable()
 export class AgencyService {
@@ -19,19 +24,30 @@ export class AgencyService {
     constructor(
         private readonly repo: AgencyRepository,
         private readonly bcryptUtil: BcryptUtil,
-        private readonly adminRepo: AdminRepository
+        private readonly adminRepo: AdminRepository,
+        private readonly cacheUtil: CacheUtil
     ) {}
 
     async createAgency(input: CreateAgencyRequest): Promise<string> {
         try {
             const hashedPassword = await this.bcryptUtil.hashPassword(input.password);
+            const defaultPermissions = assignDefaultPermissions(UserRole.AGENCY);
             const agency = plainToInstance(AgencyEntity, {
                 ...input,
                 hashedPassword,
+                permission: defaultPermissions,
             });
             return await this.repo.createAgency(agency);
         } catch (error) {
-            this.logger.error('Error creating agency:', error);
+            if (error instanceof QueryFailedError) {
+                if ((error as any).code === '23505') {
+                    const detail = (error as any).detail as string;
+                    const match = detail.match(/\(([^)]+)\)=\(([^)]+)\)/);
+                    const field = match?.[1] || 'value';
+                    const value = match?.[2] || '';
+                    throw new Error(`Agency with ${field} (${value}) already exists`);
+                }
+            }
             throw error;
         }
     }
@@ -104,7 +120,7 @@ export class AgencyService {
                 `Markup value (${input.MarkupValue}) exceeds agency limit (${agency.markupLimit})`
             );
         }
-
+        await this.cacheUtil.clearBfmCache();
         return await this.repo.updateMarkup(id, input);
     }
 
@@ -136,8 +152,13 @@ export class AgencyService {
 
     async updateAgencyProfile(id: string, input: UpdateAgencyProfileInput): Promise<AgencyEntity | null> {
         try {
-            const newProfile: Partial<AgencyEntity> = plainToClass(AgencyEntity, input);
-            return await this.repo.updateProfile(id, newProfile);
+            const mappedInput: Partial<AgencyEntity> = {
+                ...input,
+                logoUrl: input.logo,
+            };
+
+            delete (mappedInput as any).logo;
+            return await this.repo.updateProfile(id, mappedInput);
         } catch (error) {
             this.logger.error(`Error updating profile for agency ${id}:`, error);
             throw new InternalServerErrorException('Failed to update profile');
@@ -169,5 +190,9 @@ export class AgencyService {
             this.logger.error(`Error unblocking agency ${id}:`, error);
             throw new InternalServerErrorException('Failed to unblock agency');
         }
+    }
+
+    async updateAgencyPermission(input: UpdatePermissionsInput): Promise<AgencyEntity | null> {
+        return await this.repo.updatePermissions(input.id, input.permission ?? []);
     }
 }

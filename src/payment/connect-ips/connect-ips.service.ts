@@ -2,7 +2,6 @@ import { HttpService } from '@nestjs/axios';
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
-import { v7 as uuidv7 } from 'uuid';
 import { ConnectIpsUtil } from './connect-ips.util';
 import {
     InitiateConnectIpsPaymentInput,
@@ -16,6 +15,8 @@ import { PNRBookingsUtil } from '@/common/utils/pnr.util';
 import { PnrStatus } from '@/common/enum/pnr.enum';
 import { DataSource } from 'typeorm';
 import { TicketService } from '@/ticket/ticket.service';
+import { PnrService } from '@/pnr/pnr.service';
+import { InvoiceService } from '@/invoice/invoice.service';
 
 @Injectable()
 export class ConnectIpsService {
@@ -33,7 +34,8 @@ export class ConnectIpsService {
         private readonly util: ConnectIpsUtil,
         private readonly transactionService: TransactionService,
         private readonly dataSource: DataSource,
-        private readonly ticketService: TicketService
+        private readonly ticketService: TicketService,
+        private readonly invoiceService: InvoiceService
     ) {
         this.merchantId = this.getRequiredConfig('CIPS_MERCHANT_ID');
         this.appId = this.getRequiredConfig('CIPS_APP_ID');
@@ -167,6 +169,7 @@ export class ConnectIpsService {
 
                 try {
                     await this.ticketService.ticket({ PNR_Id: transaction.contextId });
+                    await this.invoiceService.invoiceAndTicket({ PNR_Id: transaction.contextId }, transaction.id);
                     return {
                         success: true,
                         message: 'Payment validated and ticket issued successfully.',

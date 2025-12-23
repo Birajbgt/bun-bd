@@ -7,6 +7,7 @@ import type { Cache } from 'cache-manager';
 import * as crypto from 'crypto';
 import { TokenUtil } from '@/common/utils/token.util';
 import { TravelClass } from '@/common/enum/sabre.enum';
+import { CacheUtil } from '@/common/utils/cache.utils';
 
 @Injectable()
 export class BmfService {
@@ -15,7 +16,8 @@ export class BmfService {
         private readonly sabreAdapterService: SabreAdapterService,
         @Inject(CACHE_MANAGER)
         private readonly cacheManager: Cache,
-        private readonly tokenUtil: TokenUtil
+        private readonly tokenUtil: TokenUtil,
+        private readonly CacheUtil: CacheUtil
     ) {}
 
     async searchFlights(input: BfmRequestInput, token: any): Promise<BFMResponse> {
@@ -49,6 +51,7 @@ export class BmfService {
                 response.airlines = Array.from(airlineMap.values());
 
                 await this.cacheManager.set(hashKey, response, 30 * 60 * 1000);
+                await this.CacheUtil.registerBfmKey(hashKey);
             }
 
             const filteredData: GroupedItineraryResponseDto = {

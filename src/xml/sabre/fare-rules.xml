@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <soap-env:Envelope xmlns:soap-env="http://schemas.xmlsoap.org/soap/envelope/"
                    xmlns:wsse="http://schemas.xmlsoap.org/ws/2002/12/secext">
     <soap-env:Header>
@@ -11,7 +12,7 @@
             </eb:To>
             <eb:CPAId>TZ9J</eb:CPAId>
             <eb:ConversationId>111@linkasia.com</eb:ConversationId>
-            <eb:Service eb:type="SabreXML">Air Fare Rules</eb:Service>
+            <eb:Service eb:type="SabreXML">OTA_AirRulesLLSRQ</eb:Service>
             <eb:Action>OTA_AirRulesLLSRQ</eb:Action>
             <eb:MessageData>
                 <eb:MessageId>2q04k93om</eb:MessageId>
@@ -25,13 +26,15 @@
         </wsse:Security>
     </soap-env:Header>
     <soap-env:Body>
-        <OTA_AirRulesRQ ReturnHostCommand="true" Version="2.3.0" xmlns="http://webservices.sabre.com/sabreXML/2011/10" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+        <OTA_AirRulesRQ xmlns="http://webservices.sabre.com/sabreXML/2011/10"
+                        xmlns:xs="http://www.w3.org/2001/XMLSchema"
+                        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ReturnHostCommand="true" Version="2.2.0">
         <OriginDestinationInformation>
-            {{FLIGHT_SEGMENTS}}
-        </OriginDestinationInformation>
-        <RuleReqInfo>
-            <FareBasis Code="{{FARE_BASIS}}"/>
-        </RuleReqInfo>
-    </OTA_AirRulesRQ>
+                {{FLIGHT_SEGMENTS}}
+    </OriginDestinationInformation>
+            <RuleReqInfo>
+                <FareBasis Code= "{{FARE_BASIS}}"/>
+            </RuleReqInfo>
+        </OTA_AirRulesRQ>
     </soap-env:Body>
 </soap-env:Envelope>

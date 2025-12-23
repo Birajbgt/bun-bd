@@ -1,16 +1,30 @@
-import { Args, Context, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { Logger, UseGuards } from '@nestjs/common';
+import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { TripService } from '@/trip/trip.service';
 import { UserRole } from '@/common/enum/user.enum';
-import { TripInput, TripListQueryOutput, TripOutput, UpdateTripInput } from '@/trip/trip.schema';
-import { CommonResponse, PaginationRequest } from '@/common/schemas/common.schema';
+import {
+    BookTripRequest,
+    GetAllBookedTripResponse,
+    GetBookedTripInput,
+    GetTripInput,
+    TripBookingOutput,
+    TripInput,
+    TripListQueryOutput,
+    TripOutput,
+    UpdateTripInput,
+} from '@/trip/trip.schema';
+import { CommonResponse } from '@/common/schemas/common.schema';
+import { TokenUtil } from '@/common/utils/token.util';
 
 @Resolver()
 export class TripResolver {
     private readonly logger = new Logger(TripResolver.name);
 
-    constructor(private readonly service: TripService) {}
+    constructor(
+        private readonly service: TripService,
+        private readonly tokenUtil: TokenUtil
+    ) {}
 
     @Mutation(() => TripOutput)
     @UseGuards(JwtAuthGuard)
@@ -25,18 +39,58 @@ export class TripResolver {
     }
 
     @Query(() => TripListQueryOutput)
-    async getAllTrips(@Args('pagination') pagination: PaginationRequest) {
-        return await this.service.getAllTrips(pagination.limit, pagination.offset);
+    async getAllTrips(@Args('input') input: GetTripInput, @Context() context: { req: any }) {
+        const authHeader = context.req.headers['authorization'] as string | undefined;
+        let isAdmin = false;
+
+        if (authHeader) {
+            try {
+                const token = authHeader.split(' ')[1];
+                const decoded = this.tokenUtil.decodeToken(token);
+
+                if (!decoded || !decoded.role) {
+                    throw new UnauthorizedException('Invalid token');
+                }
+                isAdmin = decoded.role === UserRole.ADMIN;
+            } catch (error) {
+                throw new UnauthorizedException('Invalid or expired token');
+            }
+        }
+        return await this.service.getAllTrips(
+            isAdmin,
+            input.publish,
+            input.category,
+            input.domain,
+            input.limit,
+            input.offset
+        );
     }
 
     @Query(() => TripOutput)
-    async getTripById(@Args('id') id: string) {
-        return await this.service.getTripById(id);
+    async getTripById(@Args('id') id: string, @Context() context: { req: any }) {
+        const authHeader = context.req.headers['authorization'] as string | undefined;
+        let isAdmin = false;
+
+        if (authHeader) {
+            try {
+                const token = authHeader.split(' ')[1];
+                const decoded = this.tokenUtil.decodeToken(token);
+
+                if (!decoded || !decoded.role) {
+                    throw new UnauthorizedException('Invalid token');
+                }
+
+                isAdmin = decoded.role === UserRole.ADMIN;
+            } catch (error) {
+                throw new UnauthorizedException('Invalid or expired token');
+            }
+        }
+        return await this.service.getTripById(id, isAdmin);
     }
 
     @Mutation(() => CommonResponse)
     @UseGuards(JwtAuthGuard)
-    async deleteTrip(@Args('id') id: string,@Context() context: { req: any }) {
+    async deleteTrip(@Args('id') id: string, @Context() context: { req: any }) {
         const { req } = context;
         const role = req.user.role;
         if (role !== UserRole.ADMIN) {
@@ -55,5 +109,34 @@ export class TripResolver {
         }
 
         return this.service.updateTrip(input);
+    }
+    @Mutation(() => TripOutput)
+    @UseGuards(JwtAuthGuard)
+    tripBooking(@Args('input') input: BookTripRequest, @Context() context: { req: any }): Promise<TripBookingOutput> {
+        const { req } = context;
+        const role = req.user.role;
+        if (role == UserRole.AGENCY) {
+            throw new Error("admins can't create trips");
+        }
+        const user = req.user;
+
+        return this.service.bookTrip(input, user);
+    }
+    @Query(() => GetAllBookedTripResponse)
+    @UseGuards(JwtAuthGuard)
+    async getAllBookedTrip(
+        @Args('input') input: GetBookedTripInput,
+        @Args('offset', { type: () => Number, nullable: true }) offset,
+        @Context() context: { req: any }
+    ): Promise<GetAllBookedTripResponse> {
+        const { req } = context;
+        const user = req.user;
+        const { booking, total } = await this.service.getAllBookedTrip(input, user);
+        return {
+            success: true,
+            message: 'Booked Trip fetched successfully',
+            booking,
+            total,
+        };
     }
 }

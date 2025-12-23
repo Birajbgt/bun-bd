@@ -5,11 +5,16 @@ import {
     AdminMarkup,
     CreateSubAdminRequest,
     UpdateAdminMarkupInput,
+    UpdatePermissionsInput,
     UpdateAdminProfileInput,
 } from '@/admin/admin.schema';
 import { AdminRole } from '@/common/enum/admin.enum';
 import { BcryptUtil } from '@/common/utils/bcrypt.util';
 import { AdminRepository } from '@/admin/admin.repository';
+import { CacheUtil } from '@/common/utils/cache.utils';
+import { assignDefaultPermissions } from '@/common/utils/permission.util';
+import { UserRole } from '@/common/enum/user.enum';
+import { QueryFailedError } from 'typeorm';
 
 @Injectable()
 export class AdminService {
@@ -17,21 +22,33 @@ export class AdminService {
 
     constructor(
         private readonly repo: AdminRepository,
-        private readonly bcryptUtil: BcryptUtil
+        private readonly bcryptUtil: BcryptUtil,
+        private readonly CacheUtil: CacheUtil
     ) {}
 
     async createSubAdmin(input: CreateSubAdminRequest): Promise<string> {
         try {
             const hashedPassword = await this.bcryptUtil.hashPassword(input.password);
+            const defaultPermissions = assignDefaultPermissions(UserRole.ADMIN);
+
             const admin: AdminEntity = plainToInstance(AdminEntity, {
                 ...input,
                 hashedPassword,
                 role: AdminRole.SUBADMIN,
+                permissions: input.permission ?? defaultPermissions,
             });
             return await this.repo.createSubAdmin(admin);
         } catch (error) {
-            this.logger.error('Error creating sub-admin:', error);
-            throw new InternalServerErrorException('Failed to create sub-admin');
+            if (error instanceof QueryFailedError) {
+                if ((error as any).code === '23505') {
+                    const detail = (error as any).detail as string;
+                    const match = detail.match(/\(([^)]+)\)=\(([^)]+)\)/);
+                    const field = match?.[1] || 'value';
+                    const value = match?.[2] || '';
+                    throw new Error(`Admin with ${field} (${value}) already exists`);
+                }
+            }
+            throw error;
         }
     }
 
@@ -100,7 +117,21 @@ export class AdminService {
             throw new InternalServerErrorException('Failed to update 2FA status');
         }
     }
+    async getSuperAdmin(): Promise<AdminEntity | null> {
+        try {
+            const admin = await this.repo.getSuperAdmin();
 
+            if (!admin) {
+                this.logger.error('Super-admin not found');
+                return null;
+            }
+
+            return admin;
+        } catch (error) {
+            this.logger.error('Error fetching super-admin:', error);
+            throw new InternalServerErrorException('Failed to retrieve super-admin');
+        }
+    }
     async updateMarkup(id: string, input: UpdateAdminMarkupInput): Promise<AdminEntity | null> {
         const admin = await this.repo.getAdminById(id);
         console.log(admin);
@@ -116,7 +147,19 @@ export class AdminService {
             admin.agencyMarkupValue = input.agencyMarkupValue;
         }
 
-        return await this.repo.updateMarkup(id, input);
+        const update = await this.repo.updateMarkup(id, input);
+        await this.CacheUtil.clearBfmCache();
+        return update;
+    }
+
+    async updatePermission(input: UpdatePermissionsInput): Promise<AdminEntity | null> {
+        const admin = await this.repo.getAllAdminById(input.id);
+        if (!admin) {
+            throw new InternalServerErrorException('admin not found');
+        }
+        const update = await this.repo.updatePermissions(input.id, input.permission ?? []);
+        await this.CacheUtil.clearBfmCache();
+        return update;
     }
 
     async findAllIds(): Promise<{ id: string }[]> {
@@ -176,5 +219,8 @@ export class AdminService {
             this.logger.error(`Error unblocking admin ${id}:`, error);
             throw new InternalServerErrorException('Failed to unblock admin');
         }
+    }
+    async checkSuperadmin(id: string): Promise<boolean> {
+        return this.repo.checkSuperAdmin(id);
     }
 }

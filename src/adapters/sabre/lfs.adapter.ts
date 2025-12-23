@@ -9,6 +9,7 @@ import { RevalidateRequestDto } from '@/lfs/dtos/lfs-request.dto';
 import { GroupedItineraryResponseDto } from '@/bfm/dtos/bfm.dto';
 import { TokenUtil } from '@/common/utils/token.util';
 import { MarkupUtil } from '@/common/utils/markup.util';
+import { SabreAdapterService } from '@/adapters/sabre/bfm.adapter';
 
 @Injectable()
 export class SabreLfsAdapterService {
@@ -21,7 +22,8 @@ export class SabreLfsAdapterService {
         private readonly tokenService: SabreUtil,
         private configService: ConfigService,
         private readonly tokenUtil: TokenUtil,
-        private readonly markupUtil: MarkupUtil
+        private readonly markupUtil: MarkupUtil,
+        private readonly sabreAdapterService: SabreAdapterService
     ) {
         const sabreRestApiUrl = this.configService.get<string>('SABRE_REST_API_URL');
         if (!sabreRestApiUrl) {
@@ -49,7 +51,8 @@ export class SabreLfsAdapterService {
 
             const res: groupedItineraryResponseDto = response.data.groupedItineraryResponse;
             const markups = await this.markupUtil.checkUser(decodedToken);
-            return NormalizeLfsResponse.normalizeLfsResponse(res, input, markups || null);
+            const fareService: SabreAdapterService = this.sabreAdapterService;
+            return NormalizeLfsResponse.normalizeLfsResponse(res, input, fareService, markups || null);
         } catch (error) {
             this.logger.error('Error during flight search:', error);
             throw new Error('Failed to search flights');

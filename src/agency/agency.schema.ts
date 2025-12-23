@@ -2,6 +2,7 @@ import { Field, Float, ID, InputType, ObjectType } from '@nestjs/graphql';
 import {
     IsEmail,
     IsEnum,
+    IsMobilePhone,
     IsNotEmpty,
     IsNumber,
     IsOptional,
@@ -38,7 +39,7 @@ export class CreateAgencyRequest {
 
     @Field(() => String)
     @IsNotEmpty()
-    @IsPhoneNumber()
+    @IsMobilePhone()
     @MinLength(10)
     @MaxLength(15)
     phone: string;
@@ -51,7 +52,7 @@ export class CreateAgencyRequest {
 
     @Field(() => String)
     @IsNotEmpty()
-    @IsPhoneNumber()
+    @IsMobilePhone()
     @MinLength(10)
     @MaxLength(50)
     contactPersonNumber: string;
@@ -184,7 +185,7 @@ export class UpdateAgencyProfileInput {
 
     @Field(() => String, { nullable: true })
     @IsOptional()
-    @IsPhoneNumber()
+    @IsMobilePhone()
     @MinLength(10)
     @MaxLength(15)
     phone?: string;
@@ -212,6 +213,18 @@ export class UpdateAgencyProfileInput {
     @MinLength(2)
     @MaxLength(255)
     address?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsMobilePhone()
+    @MinLength(10)
+    @MaxLength(50)
+    secondaryPhone?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsEmail()
+    secondaryEmail?: string;
 
     @Field(() => String, { nullable: true })
     @IsOptional()

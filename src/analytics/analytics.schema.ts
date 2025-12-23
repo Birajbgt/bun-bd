@@ -24,7 +24,23 @@ export class AgentPerformance {
     @Field(() => Int)
     issuedTickets: number;
 }
+@ObjectType()
+export class SettlementStatusSummary {
+    @Field(() => Int, { nullable: true })
+    OPEN?: number;
 
+    @Field(() => Int, { nullable: true })
+    CLOSED?: number;
+
+    @Field(() => Int, { nullable: true })
+    IN_PROGRESS?: number;
+
+    @Field(() => Int, { nullable: true })
+    RESOLVED?: number;
+
+    @Field(() => Int, { nullable: true })
+    ASSIGNED?: number;
+}
 @ObjectType()
 export class AirlineIssued {
     @Field(() => String)
@@ -47,8 +63,10 @@ export class SummaryResponse {
 
     @Field(() => [AirlineIssued])
     mostIssuedAirlines: AirlineIssued[];
-}
 
+    @Field(() => SettlementStatusSummary, { nullable: true })
+    settlementStatusSummary?: SettlementStatusSummary;
+}
 @ObjectType()
 export class AdminSummaryResponse extends SummaryResponse {
     @Field(() => [AgencyPerformance])

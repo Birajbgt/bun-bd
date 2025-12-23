@@ -23,12 +23,15 @@ export class UserRepository {
         }
     }
 
-    async getAllUsers(limit: number, offset: number): Promise<[users: UserEntity[], total: number]> {
+    async getAllUsers(limit?: number, offset?: number): Promise<[users: UserEntity[], total: number]> {
         try {
             const userRepo = this.dataSource.getRepository(UserEntity);
             return await userRepo.findAndCount({
                 skip: offset,
                 take: limit,
+                order: {
+                    createdAt: 'DESC',
+                },
                 select: [
                     'id',
                     'firstName',
@@ -42,9 +45,15 @@ export class UserRepository {
                     'address',
                     'dateOfBirth',
                     'gender',
+                    'secondaryPhone',
+                    'secondaryEmail',
                     'travelDocument',
                     'travelDocumentExpireTimestamp',
                     'createdAt',
+                    'isBlocked',
+                    'isPhoneVerified',
+                    'isEmailVerified',
+                    'twoFactorEnabled',
                 ],
             });
         } catch (error) {
@@ -85,6 +94,9 @@ export class UserRepository {
                     'travelDocument',
                     'travelDocumentExpireTimestamp',
                     'createdAt',
+                    'secondaryPhone',
+                    'secondaryEmail',
+                    'permissions',
                 ],
             });
 
@@ -109,7 +121,6 @@ export class UserRepository {
             throw error;
         }
     }
-
     async getUserIdAndHashedPasswordByEmail(
         email: string
     ): Promise<Pick<
@@ -120,7 +131,7 @@ export class UserRepository {
             const userRepo = this.dataSource.getRepository(UserEntity);
             const user = await userRepo.findOne({
                 where: { email },
-                select: ['id', 'hashedPassword', 'twoFactorEnabled', 'email'],
+                select: ['id', 'hashedPassword', 'twoFactorEnabled', 'email', 'isBlocked', 'blockExpireTimestamp'],
             });
             if (!user) {
                 this.logger.warn(`User not found with email: ${email}`);
@@ -169,12 +180,14 @@ export class UserRepository {
     async updateProfile(id: string, input: Partial<UserEntity>): Promise<UserEntity | null> {
         try {
             const userRepo = this.dataSource.getRepository(UserEntity);
-            const user = await userRepo.findOne({ where: { id } });
+            let user = await userRepo.findOne({ where: { id } });
             if (!user) {
                 this.logger.warn(`User with ID ${id} not found`);
                 return null;
             }
-            await userRepo.update(id, input);
+            userRepo.merge(user, input);
+            user = await userRepo.save(user);
+
             return user;
         } catch (error) {
             this.logger.error(`Error updating profile for user ${id}:`, error);
@@ -196,8 +209,13 @@ export class UserRepository {
     }
 
     async blockUser(id: string, blockExpireTimestamp: number): Promise<void> {
+        const userRepo = this.dataSource.getRepository(UserEntity);
+
+        const user = await userRepo.findOne({ where: { id } });
+        if (!user) {
+            throw Error(`User with id ${id} not found.`);
+        }
         try {
-            const userRepo = this.dataSource.getRepository(UserEntity);
             await userRepo.update(id, { isBlocked: true, blockExpireTimestamp });
         } catch (error) {
             this.logger.error(`Error blocking user ${id}:`, error);
@@ -208,7 +226,7 @@ export class UserRepository {
     async unblockUser(id: string): Promise<void> {
         try {
             const userRepo = this.dataSource.getRepository(UserEntity);
-            await userRepo.update(id, { isBlocked: false, blockExpireTimestamp: undefined });
+            await userRepo.update(id, { isBlocked: false, blockExpireTimestamp: null });
         } catch (error) {
             this.logger.error(`Error unblocking user ${id}:`, error);
             throw error;

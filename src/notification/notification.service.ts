@@ -1,6 +1,10 @@
 import { Injectable, Logger, BadRequestException, Inject } from '@nestjs/common';
 import { NotificationRepository } from '@/notification/notification.repository';
-import { CreateNotificationInput, BroadcastNotificationInput } from '@/notification/notification.schema';
+import {
+    CreateNotificationInput,
+    BroadcastNotificationInput,
+    CreateNotificationForAdminInput,
+} from '@/notification/notification.schema';
 import { PubSubEngine } from 'graphql-subscriptions';
 import { NOTIFICATION, PUB_SUB } from '@/notification/notification.constants';
 import { UserRole } from '@/common/enum/user.enum';
@@ -31,6 +35,30 @@ export class NotificationService {
                 notification: notification,
             });
             this.logger.log(`Notification sent to ${input.userType} ${input.userId}`);
+            return notification;
+        } catch (error) {
+            this.logger.error(`Failed to send notification: ${error.message}`, error.stack);
+            throw new BadRequestException('Failed to send notification');
+        }
+    }
+    async sendNotificationToSuperAdmin(input: CreateNotificationForAdminInput): Promise<NotificationEntity> {
+        const superAdmin = await this.adminService.getSuperAdmin();
+        if (!superAdmin) {
+            throw new BadRequestException('Super admin not found');
+        }
+        try {
+            const createInput: CreateNotificationInput = {
+                title: input.title,
+                body: input.body,
+                userId: superAdmin.id,
+                userType: UserRole.ADMIN,
+            };
+
+            const notification = await this.notificationRepository.createNotification(createInput);
+            await this.pubSub.publish(NOTIFICATION, {
+                notification: notification,
+            });
+            this.logger.log(`Notification sent to Admin `);
             return notification;
         } catch (error) {
             this.logger.error(`Failed to send notification: ${error.message}`, error.stack);

@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { DataSource, Not } from 'typeorm';
 import { AdminEntity } from '@/admin/admin.entity';
 import { AdminRole } from '@/common/enum/admin.enum';
-import { UpdateAdminMarkupInput } from '@/admin/admin.schema';
+import { UpdateAdminMarkupInput, UpdatePermissionsInput } from '@/admin/admin.schema';
 
 @Injectable()
 export class AdminRepository {
@@ -22,13 +22,16 @@ export class AdminRepository {
         }
     }
 
-    async getAllSubAdmins(limit: number, offset: number): Promise<[admins: AdminEntity[], total: number]> {
+    async getAllSubAdmins(limit?: number, offset?: number): Promise<[admins: AdminEntity[], total: number]> {
         try {
             const adminRepo = this.dataSource.getRepository(AdminEntity);
             return await adminRepo.findAndCount({
                 skip: offset,
                 take: limit,
                 where: { role: Not(AdminRole.SUPERADMIN) },
+                order: {
+                    createdAt: 'DESC',
+                },
                 select: [
                     'id',
                     'name',
@@ -41,6 +44,10 @@ export class AdminRepository {
                     'gender',
                     'dateOfBirth',
                     'address',
+                    'isBlocked',
+                    'isPhoneVerified',
+                    'isEmailVerified',
+                    'blockExpireTimestamp',
                 ],
             });
         } catch (error) {
@@ -68,7 +75,26 @@ export class AdminRepository {
                     id,
                     role: Not(AdminRole.SUPERADMIN),
                 },
-                select: ['id', 'name', 'email', 'phone', 'nationality', 'address', 'dateOfBirth', 'gender'],
+                select: [
+                    'id',
+                    'name',
+                    'email',
+                    'phone',
+                    'nationality',
+                    'address',
+                    'dateOfBirth',
+                    'gender',
+                    'permissions',
+                    'secondaryPhone',
+                    'secondaryEmail',
+                    'createdAt',
+                    'blockExpireTimestamp',
+                    'isBlocked',
+                    'isPhoneVerified',
+                    'isEmailVerified',
+                    'role',
+                    'twoFactorEnabled',
+                ],
             });
 
             if (!admin) {
@@ -104,6 +130,9 @@ export class AdminRepository {
                     'userMarkupValue',
                     'agencyMarkupValue',
                     'createdAt',
+                    'permissions',
+                    'secondaryPhone',
+                    'secondaryEmail',
                 ],
             });
 
@@ -128,7 +157,19 @@ export class AdminRepository {
                     id,
                     role: Not(AdminRole.SUBADMIN),
                 },
-                select: ['id', 'name', 'email', 'phone', 'nationality', 'address', 'dateOfBirth', 'gender'],
+                select: [
+                    'id',
+                    'name',
+                    'email',
+                    'phone',
+                    'nationality',
+                    'address',
+                    'dateOfBirth',
+                    'gender',
+                    'permissions',
+                    'secondaryPhone',
+                    'secondaryEmail',
+                ],
             });
 
             if (!admin) {
@@ -177,12 +218,15 @@ export class AdminRepository {
     }
     async getAdminIdAndHashedPasswordByEmail(
         email: string
-    ): Promise<Pick<AdminEntity, 'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email'> | null> {
+    ): Promise<Pick<
+        AdminEntity,
+        'id' | 'hashedPassword' | 'twoFactorEnabled' | 'email' | 'isBlocked' | 'blockExpireTimestamp'
+    > | null> {
         try {
             const adminRepo = this.dataSource.getRepository(AdminEntity);
             const admin = await adminRepo.findOne({
                 where: { email },
-                select: ['id', 'hashedPassword', 'twoFactorEnabled', 'email'],
+                select: ['id', 'hashedPassword', 'twoFactorEnabled', 'email', 'blockExpireTimestamp', 'isBlocked'],
             });
             if (!admin) {
                 this.logger.error('Admin not found with email: ' + email + '');
@@ -223,13 +267,13 @@ export class AdminRepository {
             }
 
             await adminRepo.save(admin);
+
             return admin;
         } catch (error) {
             this.logger.error(`Error updating markup for admin ${id}:`, error);
             throw error;
         }
     }
-
     async updatePassword(id: string, newPassword: string): Promise<AdminEntity | null> {
         try {
             const adminRepo = this.dataSource.getRepository(AdminEntity);
@@ -304,8 +348,12 @@ export class AdminRepository {
     }
 
     async blockAdmin(id: string, blockExpireTimestamp: number): Promise<void> {
+        const adminRepo = this.dataSource.getRepository(AdminEntity);
+        const admin = await adminRepo.findOne({ where: { id } });
+        if (!admin) {
+            throw new Error(`Admin with id ${id} not found.`);
+        }
         try {
-            const adminRepo = this.dataSource.getRepository(AdminEntity);
             await adminRepo.update(id, { isBlocked: true, blockExpireTimestamp });
         } catch (error) {
             this.logger.error(`Error blocking admin ${id}:`, error);
@@ -316,10 +364,23 @@ export class AdminRepository {
     async unblockAdmin(id: string): Promise<void> {
         try {
             const adminRepo = this.dataSource.getRepository(AdminEntity);
-            await adminRepo.update(id, { isBlocked: false, blockExpireTimestamp: undefined });
+            await adminRepo.update(id, { isBlocked: false, blockExpireTimestamp: null });
         } catch (error) {
             this.logger.error(`Error unblocking admin ${id}:`, error);
             throw error;
         }
+    }
+    async checkSuperAdmin(id: string): Promise<boolean> {
+        const adminRepo = this.dataSource.getRepository(AdminEntity);
+        const admin = await adminRepo.findOne({ where: { id } });
+        if (!admin) {
+            this.logger.warn(`Admin with ID ${id} not found`);
+            return false;
+        }
+        if (admin.role !== AdminRole.SUPERADMIN) {
+            return false;
+        }
+
+        return true;
     }
 }

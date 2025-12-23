@@ -307,9 +307,111 @@ export class PnrRepository {
         };
     }
 
+    async getAllPnrDetailByAgency(user?: any, filters?: any) {
+        const agentRepo = this.dataSource.getRepository(AgentEntity);
+        const agents = await agentRepo.find({ where: { agencyId: user.id } });
+        const agentIds = agents.map((a) => a.id);
+        if (!agentIds.length) return [];
+
+        const results = await buildPnrQuery(this.dataSource, {
+            agentIds: agentIds,
+            filters,
+        });
+        if (!results || !results.data) {
+            return { data: [], count: 0 };
+        }
+        if (!results || !results.data) {
+            return { data: [], count: 0 };
+        }
+        const cleanedData = results.data.map((r) => cleanPnr(r, user));
+
+        return {
+            data: cleanedData,
+            count: results.count,
+        };
+    }
+
     async getAllPnrByUser(user: any, limit: number, offset: number, filters?: any) {
         const userId = user.id;
         const results = await buildPnrQuery(this.dataSource, { userId: userId, limit: limit, offset: offset, filters });
+        this.logger.log('Successfully retrieve PNRrsByUser', results);
+        if (!results || !results.data) {
+            return { data: [], count: 0 };
+        }
+        if (!results || !results.data) {
+            return { data: [], count: 0 };
+        }
+        const cleanedData = results.data.map((r) => cleanPnr(r, user));
+        // this.logger.log('Successfully retrieve PNRrsByUser', cleanedData);
+
+        return {
+            data: cleanedData,
+            count: results.count,
+        };
+    }
+    async getAllPnrDetailByUser(user: any, filters?: any) {
+        const userId = user.id;
+        const results = await buildPnrQuery(this.dataSource, { userId: userId, filters });
+        this.logger.log('Successfully retrieve PNRrsByUser', results);
+        if (!results || !results.data) {
+            return { data: [], count: 0 };
+        }
+        if (!results || !results.data) {
+            return { data: [], count: 0 };
+        }
+        const cleanedData = results.data.map((r) => cleanPnr(r, user));
+        // this.logger.log('Successfully retrieve PNRrsByUser', cleanedData);
+
+        return {
+            data: cleanedData,
+            count: results.count,
+        };
+    }
+
+    async updateAirlinePnr(pnrNumber: string, airlinePnrNumber: string) {
+        const pnrRepo = this.dataSource.getRepository(PnrEntity);
+
+        try {
+            const pnrRecord = await pnrRepo.findOne({ where: { pnrNumber } });
+            if (!pnrRecord) {
+                this.logger.warn(`PNR not found in database: ${pnrNumber}`);
+                return {
+                    success: false,
+                    message: `PNR ${pnrNumber} not found`,
+                };
+            }
+
+            pnrRecord.airlinePnrNumber = airlinePnrNumber;
+            await pnrRepo.save(pnrRecord);
+
+            this.logger.log(`✅ Updated airline PNR for ${pnrNumber}: ${airlinePnrNumber}`);
+
+            return {
+                success: true,
+                message: `Airline PNR updated successfully`,
+                data: pnrRecord,
+            };
+        } catch (error) {
+            this.logger.error(`❌ Error updating airline PNR for ${pnrNumber}`, error.stack);
+            return {
+                success: false,
+                message: `Error updating airline PNR: ${error.message}`,
+            };
+        }
+    }
+    async getPnrBySabreNumber(pnrNumber: string): Promise<PnrEntity | null> {
+        const pnrRepo = this.dataSource.getRepository(PnrEntity);
+
+        return await pnrRepo.findOne({
+            where: { pnrNumber },
+        });
+    }
+    async getAllPnrs(isAdmin: boolean, user: any, filters: any) {
+        const results = await buildPnrQuery(this.dataSource, {
+            isAdmin: isAdmin,
+            filters,
+        });
+        this.logger.log('Successfully retrieve PNRDetailsByAgency', results);
         if (!results || !results.data) {
             return { data: [], count: 0 };
         }

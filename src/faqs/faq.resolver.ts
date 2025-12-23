@@ -10,6 +10,8 @@ import {
 } from '@/faqs/faq.schema';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { UserRole } from '@/common/enum/user.enum';
+import { RequiredPermissions } from '@/permissions/permissions.decorator';
+import { Permissions } from '@/permissions/permissions.constants';
 
 @Resolver()
 export class FaqResolver {
@@ -18,6 +20,7 @@ export class FaqResolver {
 
     @UseGuards(JwtAuthGuard)
     @Mutation(() => CreateFaqResponse)
+    @RequiredPermissions(Permissions.FAQS_CREATE)
     async createFaq(
         @Args('input') input: CreateFaqRequest,
         @Context() { req }: { req: { user: { role: UserRole } } }
@@ -55,6 +58,7 @@ export class FaqResolver {
 
     @UseGuards(JwtAuthGuard)
     @Mutation(() => DeleteFaqResponse)
+    @RequiredPermissions(Permissions.FAQS_DELETE)
     async deleteFaq(
         @Args('input') input: DeleteFaqRequest,
         @Context() { req }: { req: { user: { role: UserRole } } }

@@ -40,6 +40,14 @@ import { SettlementModule } from '@/settlement/settlement.module';
 import { ManualPaymentModule } from '@/payment/manual/manual-payment.module';
 import { PermissionsModule } from '@/permissions/permissions.module';
 import { ContactModule } from '@/contact/contact.module';
+import { HeliModule } from '@/heli/heli.module';
+import { NoticeModule } from '@/notice/notice.module';
+import { UnblockModule } from '@/unblock/unblock.module';
+import { ScheduleModule } from '@nestjs/schedule';
+import { BannerModule } from '@/banner/banner.module';
+import { InvoiceModule } from '@/invoice/invoice.module';
+import { BullModule } from '@nestjs/bullmq';
+import { PdfModule } from '@/pdf/pdf.module';
 
 @Module({
     imports: [
@@ -56,6 +64,7 @@ import { ContactModule } from '@/contact/contact.module';
         TicketModule,
         AdapterModule,
         UploadModule,
+        UnblockModule,
         AirportsModule,
         CommissionModule,
         DiscountModule,
@@ -81,6 +90,12 @@ import { ContactModule } from '@/contact/contact.module';
         ConnectIpsModule,
         PermissionsModule,
         ContactModule,
+        HeliModule,
+        NoticeModule,
+        BannerModule,
+        InvoiceModule,
+        BullModule,
+        PdfModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 // Database config
@@ -142,6 +157,7 @@ import { ContactModule } from '@/contact/contact.module';
             validationOptions: { abortEarly: true },
             isGlobal: true,
         }),
+        ScheduleModule.forRoot(),
         CacheModule.register(),
     ],
     controllers: [AppController],

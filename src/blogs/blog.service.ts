@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { BlogsRepository } from '@/blogs/blogs.repository';
 import { CreateBlog, UpdateBlog } from '@/blogs/blog.schema';
+import { BlogCategory } from '@/common/enum/blog.enum';
 
 @Injectable()
 export class BlogService {
@@ -19,10 +20,9 @@ export class BlogService {
         }
     }
 
-    async getAllBlogs(isAdmin: boolean, publish?: boolean, limit?: number, offset?: number) {
+    async getAllBlogs(isAdmin: boolean, publish?: boolean, category?: BlogCategory, limit?: number, offset?: number) {
         try {
-            const { data, total } = await this.repo.findAllBlogs(isAdmin, publish, limit, offset);
-
+            const { data, total } = await this.repo.findAllBlogs(isAdmin, publish, category, limit, offset);
             return {
                 success: true,
                 message: 'Blogs fetched successfully',

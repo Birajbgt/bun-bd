@@ -12,6 +12,7 @@ import { InitiateManualPaymentInput, ValidateManualPaymentInput } from '@/paymen
 import { EmailUtil } from '@/common/utils/email.util';
 import { ConfigService } from '@nestjs/config';
 import { CommonResponse } from '@/common/schemas/common.schema';
+import { InvoiceService } from '@/invoice/invoice.service';
 
 @Injectable()
 export class ManualPaymentService {
@@ -23,7 +24,8 @@ export class ManualPaymentService {
         private readonly transactionService: TransactionService,
         private readonly dataSource: DataSource,
         private readonly ticketService: TicketService,
-        private readonly emailUtil: EmailUtil
+        private readonly emailUtil: EmailUtil,
+        private readonly invoiceService: InvoiceService
     ) {
         this.adminEmail = this.getRequiredConfig('EMAIL_USER');
     }
@@ -91,11 +93,13 @@ export class ManualPaymentService {
 
                 try {
                     await this.ticketService.ticket({ PNR_Id: transaction.contextId });
+                    await this.invoiceService.invoiceAndTicket({ PNR_Id: transaction.contextId },transaction.id);
                     return {
                         success: true,
                         message: 'Payment validated and ticket issued successfully.',
                     };
                 } catch (ticketError) {
+                    await this.transactionService.updateStatus(transactionId, TransactionStatus.SUCCESS);
                     this.logger.error(`Ticketing failed for PNR ${transaction.contextId}:`, ticketError);
 
                     return {

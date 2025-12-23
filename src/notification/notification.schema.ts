@@ -27,6 +27,19 @@ export class CreateNotificationInput {
 }
 
 @InputType()
+export class CreateNotificationForAdminInput {
+    @Field()
+    @IsNotEmpty()
+    @IsString()
+    title: string;
+
+    @Field()
+    @IsNotEmpty()
+    @IsString()
+    body: string;
+}
+
+@InputType()
 export class BroadcastNotificationInput {
     @Field()
     @IsNotEmpty()

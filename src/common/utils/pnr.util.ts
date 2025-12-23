@@ -6,6 +6,7 @@ import { processTaxesByRole } from '@/common/utils/taxes.util';
 import { processPriceByRole } from '@/common/utils/price.util';
 import { getAirlineName } from '@/common/utils/airline.util';
 import { getAirportName } from '@/common/utils/airport.util';
+import { parseStringPromise } from 'xml2js';
 
 export async function PnrUtil(pnrNumber: string, pnrRepository: Repository<PnrEntity>): Promise<string | null> {
     const pnr = await pnrRepository.findOne({
@@ -74,8 +75,8 @@ export async function buildPnrQuery(
     {
         userId,
         agentIds,
-        limit = 10,
-        offset = 0,
+        limit,
+        offset,
         isAdmin = false,
         filters,
     }: {
@@ -90,6 +91,7 @@ export async function buildPnrQuery(
             createdAt?: bigint;
             departureDate?: bigint;
             paymentStatus?: boolean;
+            issuer?: string;
         };
     }
 ) {
@@ -103,11 +105,20 @@ export async function buildPnrQuery(
         .leftJoinAndMapMany('pnr.baggageDetails', 'pnr_baggage_details', 'baggage', 'baggage.pnr_id = pnr.id')
         .leftJoinAndMapMany('pnr.taxes', 'pnr_taxes', 'taxes', 'taxes.pnr_id = pnr.id')
         .leftJoinAndMapMany('pnr.tickets', 'ticket', 'pnr_ticket', 'pnr_ticket.pnr_id = pnr.id')
-        .leftJoinAndMapOne('pnr.settlement', 'settlement_tickets', 'settlement', 'settlement.pnr_id = pnr.id')
-        .take(limit)
-        .skip(offset)
+        .leftJoinAndMapOne(
+            'pnr.settlement_tickets',
+            'settlement_tickets',
+            'settlement',
+            'settlement.pnr_id = pnr.pnr_number'
+        )
         .orderBy('pnr.createdAt', 'DESC');
+    if (limit !== undefined) {
+        qb.take(limit);
+    }
 
+    if (offset !== undefined) {
+        qb.skip(offset);
+    }
     if (!isAdmin) {
         if (userId) qb.where('pnr.booked_by_id = :userId', { userId });
         else if (agentIds?.length) qb.where('pnr.booked_by_id IN (:...agentIds)', { agentIds });
@@ -118,12 +129,40 @@ export async function buildPnrQuery(
         .leftJoinAndMapOne('creatorAgent.agency', 'agencies', 'agency', 'agency.id = creatorAgent.agency_id');
 
     if (filters) {
-        if (filters.pnrId) qb.andWhere('pnr.pnr_number = :pnrId', { pnrId: filters.pnrId });
+        if (filters.pnrId) qb.andWhere('pnr.pnr_number ILIKE :pnrId', { pnrId: `%${filters.pnrId}%` });
         if (filters.status) qb.andWhere('pnr.status = :status', { status: filters.status });
         if (filters.createdAt) qb.andWhere('pnr.created_at = :createdAt', { createdAt: filters.createdAt });
-        if (filters.departureDate)
-            qb.andWhere('pnr.departure_date = :departureDate', { departureDate: filters.departureDate });
+        if (filters.departureDate) {
+            const date = new Date(Number(filters.departureDate));
+            const startOfDay = new Date(date);
+            startOfDay.setHours(0, 0, 0, 0);
+            const endOfDay = new Date(date);
+            endOfDay.setHours(23, 59, 59, 999);
+
+            qb.andWhere('flights.departure_time >= :startOfDay AND flights.departure_time <= :endOfDay', {
+                startOfDay: startOfDay.getTime(),
+                endOfDay: endOfDay.getTime(),
+            });
+        }
         if (filters.paymentStatus !== undefined) qb.andWhere('pnr.isPaid = :isPaid', { isPaid: filters.paymentStatus });
+        if (filters.issuer) {
+            const nameParts = filters.issuer.trim().split(/\s+/); // split by spaces
+
+            nameParts.forEach((part, index) => {
+                qb.andWhere(
+                    `(
+                creatorUser.first_name ILIKE :p${index}
+                OR creatorUser.middle_name ILIKE :p${index}
+                OR creatorUser.last_name ILIKE :p${index}
+                OR creatorAgent.first_name ILIKE :p${index}
+                OR creatorAgent.middle_name ILIKE :p${index}
+                OR creatorAgent.last_name ILIKE :p${index}
+            )`,
+                    { [`p${index}`]: `%${part}%` }
+                );
+            });
+        }
+
     }
 
     const normalize = (pnr: any) => {
@@ -178,6 +217,9 @@ export function cleanPnr(results: any, user?: { role?: string }) {
     }
     if (result.creator) {
         result.creator = processCreatorByRole(result.creator, user?.role);
+    }
+    if (result.settlement_tickets) {
+        result.settlement = result.settlement_tickets;
     }
     return result;
 }
@@ -240,4 +282,50 @@ export function filterAdminCreators(creator: any) {
         agencyName: creator?.agency?.name,
         agencyId: creator?.agencyId,
     };
+}
+
+export async function extractPnrInfo(xml: string): Promise<{
+    sabrePnr: string | null;
+    airlinePnr: string | null;
+}> {
+    try {
+        const parsed = await parseStringPromise(xml, {
+            explicitArray: false,
+            ignoreAttrs: false,
+            tagNameProcessors: [(name) => name.replace('tir310:', '')],
+        });
+
+        const itinerary = parsed['soap-env:Envelope']?.['soap-env:Body']?.['TravelItineraryReadRS']?.TravelItinerary;
+
+        if (!itinerary) {
+            console.warn('No itinerary found in PNR XML.');
+            return { sabrePnr: null, airlinePnr: null };
+        }
+
+        const sabrePnr = itinerary?.ItineraryRef?.['$']?.ID || itinerary?.ItineraryRef?.UniqueID?.['$']?.ID || null;
+
+        let airlinePnr: string | null = null;
+
+        const reservationItems =
+            itinerary?.ItineraryInfo?.ReservationItems?.Item || itinerary?.ItineraryInfo?.ReservationItems;
+
+        const items = Array.isArray(reservationItems) ? reservationItems : [reservationItems];
+
+        for (const item of items) {
+            const supplierRef = item?.FlightSegment?.SupplierRef?.['$']?.ID;
+            if (supplierRef && supplierRef.includes('*')) {
+                const parts = supplierRef.split('*');
+                const ref = parts[1];
+                if (ref) {
+                    airlinePnr = ref.trim();
+                    break;
+                }
+            }
+        }
+
+        return { sabrePnr, airlinePnr };
+    } catch (err) {
+        console.error('Error parsing PNR XML:', err);
+        return { sabrePnr: null, airlinePnr: null };
+    }
 }

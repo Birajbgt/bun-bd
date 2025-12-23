@@ -11,6 +11,8 @@ import { UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { UserRole } from '@/common/enum/user.enum';
 import { CommonResponse } from '@/common/schemas/common.schema';
+import { RequiredPermissions } from '@/permissions/permissions.decorator';
+import { Permissions } from '@/permissions/permissions.constants';
 
 @Resolver(() => EmailTemplateEntity)
 export class EmailTemplateResolver {
@@ -18,6 +20,7 @@ export class EmailTemplateResolver {
 
     @Mutation(() => EmailTemplateResponse)
     @UseGuards(JwtAuthGuard)
+    @RequiredPermissions(Permissions.EMAIL_CREATE)
     async createEmailTemplate(
         @Args('input') input: CreateEmailTemplateRequest,
         @Context() context: { req: any }
@@ -38,17 +41,20 @@ export class EmailTemplateResolver {
     }
 
     @Query(() => [EmailTemplateEntity])
+    @RequiredPermissions(Permissions.EMAIL_READ)
     async getAllEmailTemplates(): Promise<EmailTemplateEntity[]> {
         return await this.service.getAllTemplates();
     }
 
     @Query(() => EmailTemplateEntity, { nullable: true })
+    @RequiredPermissions(Permissions.EMAIL_READ)
     async getEmailTemplateById(@Args('id') id: string): Promise<EmailTemplateEntity | null> {
         return await this.service.getTemplateById(id);
     }
 
     @Query(() => EmailTemplatesResponse)
     @UseGuards(JwtAuthGuard)
+    @RequiredPermissions(Permissions.EMAIL_READ)
     async getTemplatesByCategory(@Args('categoryId') categoryId: string): Promise<EmailTemplatesResponse> {
         const templates = await this.service.getTemplatesByCategoryId(categoryId);
         return {
@@ -60,12 +66,14 @@ export class EmailTemplateResolver {
 
     @Mutation(() => CommonResponse)
     @UseGuards(JwtAuthGuard)
+    @RequiredPermissions(Permissions.EMAIL_DELETE)
     async deleteTemplate(@Args('id') id: string): Promise<CommonResponse> {
         return this.service.deleteTemplateById(id);
     }
 
     @Mutation(() => EmailTemplateResponse)
     @UseGuards(JwtAuthGuard)
+    @RequiredPermissions(Permissions.EMAIL_UPDATE)
     async updateTemplate(@Args('input') input: UpdateEmailTemplateRequest): Promise<EmailTemplateResponse> {
         const template = await this.service.updateTemplateById(input);
         return {

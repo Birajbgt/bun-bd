@@ -20,9 +20,18 @@ export class PnrEntity extends CommonEntity {
     @Column('varchar', { name: 'pnr_number', length: 10 })
     pnrNumber: string;
 
+    @Column('varchar', { name: 'airline_pnr_number', length: 10, nullable: true })
+    airlinePnrNumber: string;
+
     @Column('enum', { enum: TripType, name: 'trip_type' })
     tripType: TripType;
 
     @Column('bigint', { name: 'last_ticketing_date', nullable: true })
     lastTicketingDate: number;
+
+    @Column({ name: 'ticket_url', type: 'varchar', nullable: false, default: '' })
+    ticketUrl: string;
+
+    @Column({ name: 'invoice_url', type: 'varchar', nullable: false, default: '' })
+    invoiceUrl: string;
 }

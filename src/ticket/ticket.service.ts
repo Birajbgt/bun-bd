@@ -1,15 +1,22 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
-import { Ticket } from '@/ticket/ticket.schema';
+import { MailTicket, Ticket } from '@/ticket/ticket.schema';
 import { SabreTicketAdapterService } from '@/adapters/sabre/ticket.adapter';
 import { TicketRepository } from '@/ticket/ticket.repository';
+import { EmailUtil } from '@/common/utils/email.util';
+import { PnrRepository } from '@/pnr/pnr.repository';
+import { InvoiceService } from '@/invoice/invoice.service';
+import { PnrStatus } from '@/common/enum/pnr.enum';
 
 @Injectable()
 export class TicketService {
     private readonly logger = new Logger(TicketService.name);
     constructor(
         private readonly sabreAirTicketAdapter: SabreTicketAdapterService,
-        private readonly ticketRepository: TicketRepository
+        private readonly ticketRepository: TicketRepository,
+        private readonly pnrRepository: PnrRepository,
+        private readonly emailUtil: EmailUtil,
+        private invoiceService: InvoiceService
     ) {}
 
     async ticket(input: Ticket): Promise<any> {
@@ -41,5 +48,62 @@ export class TicketService {
             }
             throw error;
         }
+    }
+
+    async getTicketUrl(input: Ticket) {
+        const pnr = await this.pnrRepository.getPnrBySabreNumber(input.PNR_Id);
+
+        if (!pnr) {
+            throw new Error('No pnr found');
+        }
+        return {
+            success: true,
+            message: `ticket url for pnr ${pnr.pnrNumber}`,
+            ticketUrl: pnr.ticketUrl,
+            pnrNumber: pnr.pnrNumber,
+            airPnrNumber: pnr.airlinePnrNumber,
+            invoiceUrl: pnr.invoiceUrl,
+            pnrId: pnr.id,
+        };
+    }
+
+    async sendTicket(input: MailTicket) {
+        const { email, PNR_Id } = input;
+
+        const pnr = await this.pnrRepository.getPnrBySabreNumber(PNR_Id);
+
+        if (!pnr) {
+            return {
+                success: false,
+                message: 'PNR not found',
+            };
+        }
+
+        let ticketUrl = pnr.ticketUrl;
+
+        if (!ticketUrl) {
+            if (pnr.status == PnrStatus.BOOKED) {
+                const result = await this.invoiceService.ticketUpdate({ PNR_Id: PNR_Id });
+                ticketUrl = result.pdfUrl;
+            } else {
+                return {
+                    success: false,
+                    message: 'Ticket URL not found',
+                };
+            }
+        }
+        const attachments = [ticketUrl];
+
+        await this.emailUtil.sendEmailWithAttachments(
+            email,
+            'custom',
+            { pnrNumber: PNR_Id },
+            attachments,
+            'Your Ticket'
+        );
+        return {
+            success: true,
+            message: `Ticket sent successfully to ${email}`,
+        };
     }
 }

@@ -132,6 +132,61 @@ export class EmailUtil implements OnModuleInit {
             };
         }
     }
+    async sendEmailWithAttachments(
+        to: string | string[],
+        template: string,
+        context: Record<string, any> = {},
+        attachmentsURL: string[],
+        subjectOverride?: string
+    ) {
+        const compiled = this.compiledTemplates.get(template);
+        if (!compiled) {
+            this.logger.error(`Template '${template}' not found`);
+            throw new Error(`Template '${template}' not found`);
+        }
+
+        // Render template
+        const rendered = {
+            subject: compiled.subject(context),
+            html: compiled.html(context),
+            text: compiled.text ? compiled.text(context) : undefined,
+        };
+
+        const subject = subjectOverride || rendered.subject;
+        const attachments = (attachmentsURL || []).map((url) => ({
+            filename: path.basename(url),
+            path: url,
+        }));
+
+        const mailOptions = {
+            from: this.defaultFrom,
+            to: Array.isArray(to) ? to.join(', ') : to,
+            subject,
+            html: rendered.html,
+            text: rendered.text,
+            attachments,
+        };
+
+        try {
+            const info = await this.transporter.sendMail(mailOptions);
+            const toString = Array.isArray(to) ? to.join(', ') : to;
+            this.logger.log(
+                `Email with attachments sent to ${toString}, Message ID: ${info.messageId}`,
+            );
+            return {
+                success: true,
+                messageId: info.messageId,
+            };
+        } catch (error) {
+            const toString = Array.isArray(to) ? to.join(', ') : to;
+            this.logger.error(`Failed to send email with attachments to ${toString}`, error);
+            return {
+                success: false,
+                error: error instanceof Error ? error.message : 'Unknown error',
+            };
+        }
+    }
+
 
     getAvailableTemplates() {
         return Array.from(this.templates.keys());

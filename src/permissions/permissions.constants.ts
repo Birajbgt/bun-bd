@@ -1,19 +1,35 @@
 const modules = [
     'user',
     'admin',
-    'agency',
     'agent',
+    'admin',
+    'agency',
+    'banner',
+    'bookings',
+    'settlement',
     'commission',
     'discount',
     'notification',
+    'email',
     'payment',
+    'pnr',
     'upload',
-    'airport',
     'transaction',
+    'queries',
+    'blogs',
+    'tos',
+    'privacy',
+    'faqs',
+    'trip',
+    'heli',
     'permission',
-];
+    'notices',
+    'markup',
+    'ttl',
+    'support',
+] as const;
 
-const actions = ['create', 'read', 'update', 'delete'];
+const actions = ['create', 'read', 'update', 'delete', 'manage'] as const;
 
 const permissionsList: string[] = modules.flatMap((module) => actions.map((action) => `${module}.${action}`));
 

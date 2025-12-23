@@ -34,8 +34,8 @@ export class AgencyRepository {
     }
 
     async getAllAgencies(
-        limit: number,
-        offset: number
+        limit?: number,
+        offset?: number
     ): Promise<[(AgencyEntity & { agents: AgentEntity[]; ttl: TtlEntity[]; agentCount: number })[], number]> {
         try {
             const agencyRepo = this.dataSource.getRepository(AgencyEntity);
@@ -45,6 +45,9 @@ export class AgencyRepository {
             const [agencies, total] = await agencyRepo.findAndCount({
                 skip: offset,
                 take: limit,
+                order: {
+                    createdAt: 'DESC',
+                },
                 select: [
                     'id',
                     'name',
@@ -54,13 +57,17 @@ export class AgencyRepository {
                     'phone',
                     'contactPersonName',
                     'contactPersonNumber',
+                    'secondaryPhone',
+                    'secondaryEmail',
                     'createdAt',
                     'markupLimit',
                     'markupValue',
                     'licenseNumber',
+                    'isBlocked',
                     'isEmailVerified',
                     'isPhoneVerified',
                     'twoFactorEnabled',
+                    'blockExpireTimestamp',
                 ],
             });
 
@@ -111,6 +118,9 @@ export class AgencyRepository {
                     'markupLimit',
                     'licenseNumber',
                     'createdAt',
+                    'permissions',
+                    'secondaryPhone',
+                    'secondaryEmail',
                 ],
             });
 
@@ -290,8 +300,12 @@ export class AgencyRepository {
     }
 
     async blockAgency(id: string, blockExpireTimestamp: number): Promise<void> {
+        const agencyRepo = this.dataSource.getRepository(AgencyEntity);
+        const agency = await agencyRepo.findOne({ where: { id } });
+        if (!agency) {
+            throw new Error(`Agency with id ${id} not found.`);
+        }
         try {
-            const agencyRepo = this.dataSource.getRepository(AgencyEntity);
             await agencyRepo.update(id, { isBlocked: true, blockExpireTimestamp });
         } catch (error) {
             this.logger.error(`Error blocking agency ${id}:`, error);
@@ -302,7 +316,7 @@ export class AgencyRepository {
     async unblockAgency(id: string): Promise<void> {
         try {
             const agencyRepo = this.dataSource.getRepository(AgencyEntity);
-            await agencyRepo.update(id, { isBlocked: false, blockExpireTimestamp: undefined });
+            await agencyRepo.update(id, { isBlocked: false, blockExpireTimestamp: null });
         } catch (error) {
             this.logger.error(`Error unblocking agency ${id}:`, error);
             throw error;

@@ -1,6 +1,7 @@
 import { Entity, Column } from 'typeorm';
-import { ObjectType, Field, ID } from '@nestjs/graphql';
-import { CommonEntity } from '@/common/entities/common.entity'; // assuming you have a base entity with id, createdAt, updatedAt
+import { ObjectType, Field } from '@nestjs/graphql';
+import { CommonEntity } from '@/common/entities/common.entity';
+import { BlogCategory } from '@/common/enum/blog.enum';
 
 @ObjectType()
 @Entity('blogs')
@@ -17,12 +18,12 @@ export class BlogEntity extends CommonEntity {
     @Column({ type: 'varchar', length: 100 })
     tag: string;
 
-    @Field(() => String)
-    @Column({ type: 'varchar', length: 100 })
-    category: string;
+    @Field(() => BlogCategory)
+    @Column({ type: 'enum', enum: BlogCategory, default: BlogCategory.BLOGS })
+    category: BlogCategory;
 
     @Field(() => String)
-    @Column({ type: 'varchar', length: 255, name: 'thumbnail_image' })
+    @Column({ type: 'varchar', length: 1000, name: 'thumbnail_image' })
     thumbnailImage: string;
 
     @Field(() => String)

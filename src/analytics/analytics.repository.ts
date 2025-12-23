@@ -8,6 +8,7 @@ import { PnrStatus } from '@/common/enum/pnr.enum';
 import { PnrFlightDetailEntity } from '@/pnr-flight-details/pnr-flight-details.entity';
 import { AdminSummaryResponse } from '@/analytics/analytics.schema';
 import { UserRole } from '@/common/enum/user.enum';
+import { SettlementEntity } from '@/settlement/settlement.entity';
 
 @Injectable()
 export class AnalyticsRepository {
@@ -19,6 +20,7 @@ export class AnalyticsRepository {
         const userRepo = this.dataSource.getRepository(UserEntity);
         const pnrRepo = this.dataSource.getRepository(PnrEntity);
         const flightRepo = this.dataSource.getRepository(PnrFlightDetailEntity);
+        const settlementRepo = this.dataSource.getRepository(SettlementEntity);
 
         const agentCount = await agentRepo.count();
         const agencyCount = await agencyRepo.count();
@@ -99,6 +101,19 @@ export class AnalyticsRepository {
             airlineCode: airline.airline,
             issuedTickets: Number(airline.bookingcount),
         }));
+        const totalSettlementRequests = await settlementRepo.count();
+
+        const settlementStatusCounts = await settlementRepo
+            .createQueryBuilder('settlement')
+            .select('settlement.status', 'status')
+            .addSelect('COUNT(settlement.id)', 'count')
+            .groupBy('settlement.status')
+            .getRawMany();
+
+        const settlementStatusSummary = settlementStatusCounts.reduce((acc, row) => {
+            acc[row.status] = Number(row.count);
+            return acc;
+        }, {});
 
         return {
             totalIssuedTicketCount,
@@ -108,7 +123,8 @@ export class AnalyticsRepository {
             totalAgentCount: agentCount,
             highestPerformingAgencies,
             highestPerformingAgents,
-            totalSettlementRequests: 20,
+            totalSettlementRequests,
+            settlementStatusSummary,
             mostIssuedAirlines,
         };
     }
@@ -116,6 +132,7 @@ export class AnalyticsRepository {
         const agentRepo = this.dataSource.getRepository(AgentEntity);
         const pnrRepo = this.dataSource.getRepository(PnrEntity);
         const flightRepo = this.dataSource.getRepository(PnrFlightDetailEntity);
+        const settlementRepo = this.dataSource.getRepository(SettlementEntity);
 
         const [agentIds, count] = await agentRepo.findAndCount({
             where: { agencyId },
@@ -182,19 +199,40 @@ export class AnalyticsRepository {
             airlineCode: airline.airline,
             issuedTickets: Number(airline.bookingcount),
         }));
+        const totalSettlementRequests = await settlementRepo.count({
+            where: {
+                userType: UserRole.AGENT,
+                userId: In(agentIdList),
+            },
+        });
+        const settlementStatusCounts = await settlementRepo
+            .createQueryBuilder('settlement')
+            .select('settlement.status', 'status')
+            .addSelect('COUNT(settlement.id)', 'count')
+            .where('settlement.user_id IN (:...ids)', { ids: agentIdList })
+            .andWhere('settlement.user_type = :role', { role: UserRole.AGENT })
+            .groupBy('settlement.status')
+            .getRawMany();
+
+        const settlementStatusSummary = settlementStatusCounts.reduce((acc, row) => {
+            acc[row.status] = Number(row.count);
+            return acc;
+        }, {});
 
         return {
             totalIssuedTicketCount,
             totalBookedPnr: totalBookedPnrCount,
             totalAgentCount: agentCounts,
             highestPerformingAgents,
-            totalSettlementRequests: 20,
+            totalSettlementRequests,
+            settlementStatusSummary,
             mostIssuedAirlines,
         };
     }
     async agentAnalytics(agentId: string) {
         const pnrRepo = this.dataSource.getRepository(PnrEntity);
         const flightRepo = this.dataSource.getRepository(PnrFlightDetailEntity);
+        const settlementRepo = this.dataSource.getRepository(SettlementEntity);
 
         const totalIssuedTicketCount = await pnrRepo.count({
             where: {
@@ -230,11 +268,32 @@ export class AnalyticsRepository {
             airlineCode: airline.airline,
             issuedTickets: Number(airline.bookingcount),
         }));
+        const totalSettlementRequests = await settlementRepo.count({
+            where: {
+                userType: UserRole.AGENT,
+                userId: agentId,
+            },
+        });
+
+        const settlementStatusCounts = await settlementRepo
+            .createQueryBuilder('settlement')
+            .select('settlement.status', 'status')
+            .addSelect('COUNT(settlement.id)', 'count')
+            .where('settlement.user_id = :agentId', { agentId })
+            .andWhere('settlement.user_type = :role', { role: UserRole.AGENT })
+            .groupBy('settlement.status')
+            .getRawMany();
+
+        const settlementStatusSummary = settlementStatusCounts.reduce((acc, row) => {
+            acc[row.status] = Number(row.count);
+            return acc;
+        }, {});
 
         return {
             totalIssuedTicketCount,
             totalBookedPnr: totalBookedPnrCount,
-            totalSettlementRequests: 20,
+            totalSettlementRequests,
+            settlementStatusSummary,
             mostIssuedAirlines,
         };
     }

@@ -45,6 +45,7 @@ type AdminMarkupResponse {
 }
 
 type AdminPnrResponseDto {
+  airlinePnrNumber: String
   baggageDetails: JSONObject!
   bookedById: String!
   bookedByType: String!
@@ -52,6 +53,7 @@ type AdminPnrResponseDto {
   createdAt: String!
   creator: CreatorDto!
   flights: [FlightDto!]!
+  id: String!
   isPaid: Boolean!
   passengers: [PassengerDto!]!
   pnrNumber: String!
@@ -97,6 +99,7 @@ type AdminSummaryResponse {
   highestPerformingAgencies: [AgencyPerformance!]!
   highestPerformingAgents: [AgentPerformance!]!
   mostIssuedAirlines: [AirlineIssued!]!
+  settlementStatusSummary: SettlementStatusSummary
   totalAgencyCount: Int!
   totalAgentCount: Int!
   totalBookedPnr: Int!
@@ -156,6 +159,7 @@ type AgencyPerformance {
 }
 
 type AgencyPnrResponseDto {
+  airlinePnrNumber: String
   baggageDetails: JSONObject!
   bookedById: String!
   bookedByType: String!
@@ -163,6 +167,7 @@ type AgencyPnrResponseDto {
   createdAt: String!
   creator: CreatorDto!
   flights: [FlightDto!]!
+  id: String!
   isPaid: Boolean!
   passengers: [PassengerDto!]!
   pnrNumber: String!
@@ -192,6 +197,7 @@ type AgencyPriceDto {
 type AgencySummaryResponse {
   highestPerformingAgents: [AgentPerformance!]!
   mostIssuedAirlines: [AirlineIssued!]!
+  settlementStatusSummary: SettlementStatusSummary
   totalAgentCount: Int!
   totalBookedPnr: Int!
   totalIssuedTicketCount: Int!
@@ -256,6 +262,8 @@ type AgencyWithAgentCount {
 }
 
 type AgentEntity {
+  DocumentDate: Float
+  DocumentNumber: String
   address: String
   agencyId: String
   blockExpireTimestamp: Float
@@ -285,6 +293,7 @@ type AgentPerformance {
 }
 
 type AgentPnrResponseDto {
+  airlinePnrNumber: String
   baggageDetails: JSONObject!
   bookedById: String!
   bookedByType: String!
@@ -292,6 +301,7 @@ type AgentPnrResponseDto {
   createdAt: String!
   creator: CreatorDto!
   flights: [FlightDto!]!
+  id: String!
   isPaid: Boolean!
   passengers: [PassengerDto!]!
   pnrNumber: String!
@@ -314,6 +324,7 @@ type AgentPnrResponseOutput {
 
 type AgentSummaryResponse {
   mostIssuedAirlines: [AirlineIssued!]!
+  settlementStatusSummary: SettlementStatusSummary
   totalBookedPnr: Int!
   totalIssuedTicketCount: Int!
   totalSettlementRequests: Int!
@@ -357,6 +368,20 @@ type BaggageInfoDto {
   provisionType: String!
   unit: String!
   weight: Float
+}
+
+type BannerEntity {
+  bannerURL: String!
+  createdAt: Float!
+  domain: DomainEnum!
+  id: ID!
+}
+
+type BannerOutput {
+  banner: BannerEntity
+  errorCode: String
+  message: String!
+  success: Boolean!
 }
 
 type BaseFareDto {
@@ -426,9 +451,15 @@ type BlockUserResponse {
   success: Boolean!
 }
 
+enum BlogCategory {
+  BLOGS
+  FLIGHT_BOOKING_MANUAL
+  TRAVEL_BULLETIN
+}
+
 type BlogEntity {
   blog: String!
-  category: String!
+  category: BlogCategory!
   createdAt: Float!
   description: String!
   id: ID!
@@ -451,6 +482,28 @@ type BlogOutput {
   errorCode: String
   message: String!
   success: Boolean!
+}
+
+input BookHeliPackageRequest {
+  date: String!
+  email: String!
+  firstName: String!
+  lastName: String!
+  middleName: String
+  numberOfPerson: Float!
+  packageId: String!
+  phoneNumber: String!
+}
+
+input BookTripRequest {
+  date: String!
+  email: String!
+  firstName: String!
+  lastName: String!
+  middleName: String
+  numberOfPerson: Float!
+  phone: String!
+  tripId: String
 }
 
 input BulkEmailByRoleInput {
@@ -592,6 +645,8 @@ type CreateAgencyResponse {
 }
 
 input CreateAgentRequest {
+  DocumentDate: Float
+  DocumentNumber: String
   address: String!
   dateOfBirth: String!
   email: String!
@@ -611,9 +666,14 @@ type CreateAgentResponse {
   success: Boolean!
 }
 
+input CreateBanner {
+  bannerURL: String!
+  domain: DomainEnum!
+}
+
 input CreateBlog {
   blog: String!
-  category: String!
+  category: BlogCategory!
   description: String!
   publish: Boolean
   tag: String!
@@ -679,6 +739,26 @@ type CreateFaqResponse {
   success: Boolean!
 }
 
+input CreateHeliPackageRequest {
+  currency: String!
+  dates: [String!]!
+  description: String!
+  imageUrl: String!
+  numberOfPerson: Float!
+  packageType: String
+  price: Float!
+  schedule: [schedules!]!
+  title: String!
+}
+
+input CreateNoticeRequest {
+  agencies: [String!]
+  message: String!
+  title: String!
+  type: ENoticeTypes!
+  userRole: [UserRole!]
+}
+
 input CreateNotificationInput {
   body: String!
   title: String!
@@ -704,12 +784,11 @@ input CreateSettlementTicketInput {
 
 input CreateSubAdminRequest {
   address: String!
-  dateOfBirth: Float!
   email: String!
-  gender: UserGender!
   name: String!
   nationality: String!
   password: String!
+  permission: [String!]!
   phone: String!
 }
 
@@ -752,6 +831,7 @@ input CreateUserInput {
   lastName: String!
   middleName: String
   password: String!
+  phone: String
 }
 
 type CreateUserResponse {
@@ -793,6 +873,18 @@ type DiscountsUpdate {
   code: String!
   discountPercentage: Float!
   id: String!
+}
+
+enum DomainEnum {
+  AU
+  COM
+}
+
+enum ENoticeTypes {
+  AGENTS_OF_AGENCY
+  ALL
+  ROLE
+  UNKNOWN
 }
 
 type EmailCategoriesResponse {
@@ -883,6 +975,16 @@ type Faq {
   question: String!
 }
 
+type FaqItem {
+  answer: String!
+  question: String!
+}
+
+input FaqItemInput {
+  answer: String!
+  question: String!
+}
+
 type FareDetailDto {
   baseFare: Float!
   currency: String!
@@ -893,6 +995,7 @@ type FareDetailDto {
 input Filter {
   createdAt: Float
   departureDate: Float
+  issuer: String
   paymentStatus: Boolean
   pnrId: String
   status: PnrStatus
@@ -912,11 +1015,13 @@ type FlightDto {
   aircraftType: String!
   airline: String!
   arrivalAirport: String!
+  arrivalAirportName: String!
   arrivalTerminal: String!
   arrivalTime: String!
   bookingClass: String!
   cabinClass: String!
   departureAirport: String!
+  departureAirportName: String!
   departureTerminal: String!
   departureTime: String!
   distance: String!
@@ -962,6 +1067,22 @@ type GetAllAgentsResponse {
   total: Float!
 }
 
+type GetAllBookedHeliResponse {
+  booking: [HeliPackageBooking!]!
+  errorCode: String
+  message: String!
+  success: Boolean!
+  total: Float!
+}
+
+type GetAllBookedTripResponse {
+  booking: [TripBooking!]!
+  errorCode: String
+  message: String!
+  success: Boolean!
+  total: Float!
+}
+
 type GetAllCommissionsResponse {
   commissions: [CommissionUpdate!]!
   errorCode: String
@@ -986,6 +1107,22 @@ type GetAllDiscountsResponse {
   total: Float!
 }
 
+type GetAllHeliPackageResponse {
+  errorCode: String
+  message: String!
+  packages: [HeliPackage!]!
+  success: Boolean!
+  total: Float!
+}
+
+type GetAllNoticeResponse {
+  errorCode: String
+  message: String!
+  notice: [NoticeResponse!]!
+  success: Boolean!
+  total: Float!
+}
+
 type GetAllSubAdminsResponse {
   admins: [AdminEntity!]!
   errorCode: String
@@ -1003,9 +1140,23 @@ type GetAllUsersResponse {
 }
 
 input GetBlogsInput {
+  category: BlogCategory
   limit: Float!
   offset: Float!
   publish: Boolean
+}
+
+input GetBookedTripInput {
+  id: String
+  limit: Float!
+  offset: Float!
+}
+
+type GetBookingHeliByIdResponse {
+  errorCode: String
+  message: String!
+  package: HeliPackageBooking
+  success: Boolean!
 }
 
 type GetCommissionByIdResponse {
@@ -1036,11 +1187,26 @@ type GetFaqsResponse {
   success: Boolean!
 }
 
+type GetHeliPackageByIdResponse {
+  errorCode: String
+  message: String!
+  package: HeliPackage
+  success: Boolean!
+}
+
 type GetSubAdminByIdResponse {
   admin: AdminEntity!
   errorCode: String
   message: String!
   success: Boolean!
+}
+
+input GetTripInput {
+  category: TripCategory
+  domain: DomainEnum
+  limit: Float!
+  offset: Float!
+  publish: Boolean
 }
 
 type GetUserByIdResponse {
@@ -1057,6 +1223,16 @@ type GoogleLoginResponse {
   refreshToken: String!
   success: Boolean!
   user: UserTokenPayLoad!
+}
+
+type GroupDiscount {
+  numberOfPeople: String!
+  pricePerPerson: String!
+}
+
+input GroupDiscountInput {
+  numberOfPeople: String!
+  pricePerPerson: String!
 }
 
 type GroupQuery {
@@ -1123,6 +1299,39 @@ input GuestUser {
   firstName: String!
   lastName: String!
   middleName: String
+  phone: String!
+}
+
+type HeliPackage {
+  createdAt: Float!
+  currency: String!
+  dates: [String!]!
+  description: String!
+  id: ID!
+  imageUrl: String
+  numberOfPerson: Float!
+  packageType: String
+  price: Float!
+  schedule: [schedule!]!
+  title: String!
+}
+
+type HeliPackageBooking {
+  createdAt: Float!
+  currency: String
+  date: String!
+  description: String
+  email: String!
+  firstName: String!
+  id: ID!
+  lastName: String!
+  middleName: String
+  numberOfPerson: Float!
+  packageId: String!
+  packageType: String
+  phoneNumber: String!
+  price: Float
+  title: String
 }
 
 input InitiateConnectIpsPaymentInput {
@@ -1200,6 +1409,11 @@ type LoginResponse {
   success: Boolean!
 }
 
+input MailTicket {
+  PNR_Id: String!
+  email: String!
+}
+
 type MessageDto {
   code: String!
   severity: String!
@@ -1208,15 +1422,19 @@ type MessageDto {
 }
 
 type Mutation {
-  assignTicket(input: AssignTicketInput!): SupportTicketResponse!
+  Reissue(input: Ticket!): JSON!
+  assignSupportTicket(input: AssignTicketInput!): SupportTicketResponse!
+  assignTicket(input: AssignTicketInput!): SettlementTicketResponse!
   blockAdmin(input: BlockAdminInput!): BlockAdminResponse!
   blockAgency(input: BlockAgencyInput!): BlockAgencyResponse!
   blockAgent(input: BlockAgentInput!): BlockAgentResponse!
   blockUser(input: BlockUserInput!): BlockUserResponse!
+  bookHeli(input: BookHeliPackageRequest!): CommonResponse!
   changePassword(input: ChangePasswordRequest!): ChangePasswordResponse!
   clearAllNotifications: CommonResponse!
   createAgency(input: CreateAgencyRequest!): CreateAgencyResponse!
   createAgent(input: CreateAgentRequest!): CreateAgentResponse!
+  createBanner(input: CreateBanner!): BannerOutput!
   createBlogs(input: CreateBlog!): BlogOutput!
   createBulkEmail(input: BulkEmailInput!): BulkEmailResponse!
   createCommission(input: CreateCommissionRequest!): CreateCommissionResponse!
@@ -1227,6 +1445,8 @@ type Mutation {
   createFaq(input: CreateFaqRequest!): CreateFaqResponse!
   createGroupQuery(input: GroupQueryInput!): GroupQueryOutput!
   createGuest(input: GuestUser!): LoginResponse!
+  createHeliPackage(input: CreateHeliPackageRequest!): CommonResponse!
+  createNotice(input: CreateNoticeRequest!): CommonResponse!
   createSettlementTicket(input: CreateSettlementTicketInput!): SettlementTicketResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
   createSupportTicket(input: CreateSupportTicketInput!): SupportTicketResponse!
@@ -1253,34 +1473,55 @@ type Mutation {
   login(input: LoginInput!): LoginResponse!
   loginWithGoogle(token: String!): GoogleLoginResponse!
   markAllAsRead: CommonResponse!
+  markAsReadNotice(input: markAsReadNoticeRequest!): CommonResponse!
   readNotification(id: String!): NotificationResponse!
   refreshToken(input: RefreshTokenInput!): LoginResponse!
   resetPassword(input: ValidateForgotPasswordRequest!): String!
   sendChatMessage(input: SendChatMessageInput!): SupportChatMessageResponse!
   sendEmailByRole(input: BulkEmailByRoleInput!): BulkEmailResponse!
   sendTestPing(input: CreateNotificationInput!): CommonResponse!
+  sendTicket(input: MailTicket!): CommonResponse!
+  tripBooking(input: BookTripRequest!): TripOutput!
   unblockAdmin(input: UnblockAdminInput!): UnblockAdminResponse!
   unblockAgency(input: UnblockAgencyInput!): UnblockAgencyResponse!
   unblockAgent(input: UnblockAgentInput!): UnblockAgentResponse!
   unblockUser(input: UnblockUserInput!): UnblockUserResponse!
+  updateAdmin(input: UpdatePermissionsInput!): CommonResponse!
   updateAdminMarkup(input: UpdateAdminMarkupInput!): CommonResponse!
   updateAdminProfile(input: UpdateAdminProfileInput!): GetSubAdminByIdResponse!
   updateAgencyLimitMarkup(input: UpdateAgencyMarkupLimitInput!): GetAgencyResponse!
   updateAgencyMarkup(input: UpdateAgencyMarkupInput!): GetAgencyResponse!
+  updateAgencyPermission(input: UpdatePermissionsInput!): GetAgencyResponse!
   updateAgencyProfile(input: UpdateAgencyProfileInput!): GetAgencyResponse!
+  updateAgentPermission(input: UpdatePermissionsInput!): GetAgentByIdResponse!
   updateAgentProfile(input: UpdateAgentProfileInput!): GetAgentByIdResponse!
   updateBlogs(input: UpdateBlog!): BlogOutput!
   updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
+  updateDefaultPermissions: CommonResponse!
+  updateHeliPackage(input: UpdateHeliPackageRequest!): CommonResponse!
   updateSettlementTicketStatus(input: UpdateSettlementTicketStatusInput!): SettlementTicketResponse!
   updateSupportTicketStatus(input: UpdateSupportTicketStatusInput!): SupportTicketResponse!
   updateTemplate(input: UpdateEmailTemplateRequest!): EmailTemplateResponse!
   updateTrip(input: UpdateTripInput!): TripOutput!
   updateTripQuery(input: UpdateTripQueryInput!): TripQueryOutput!
+  updateUserPermission(input: UpdatePermissionsInput!): GetUserByIdResponse!
   updateUserPermissions(permissions: [String!]!, role: UserRole!, userId: String!): CommonResponse!
   updateUserProfile(input: UpdateUserProfileInput!): GetUserByIdResponse!
   validateConnectIpsPayment(input: ValidateConnectIpsPaymentInput!): ValidateConnectIpsPaymentResponse!
   validateManualPayment(input: ValidateManualPaymentInput!): CommonResponse!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
+}
+
+type NoticeResponse {
+  agencies: [String!]
+  audience: [UserRole!]
+  createdAt: Float!
+  id: String!
+  message: String!
+  readStatus: Boolean!
+  title: String!
+  type: ENoticeTypes
+  updatedAt: Float!
 }
 
 type NotificationEntity {
@@ -1430,15 +1671,19 @@ type PriceDto {
 type Query {
   fareDetail(input: String!): String!
   getAdmin: GetSubAdminByIdResponse!
+  getAdminAllPNRDetails(filter: Filter): AdminPnrResponseOutput!
   getAdminAnalytics: AdminAnalyticsResponse!
   getAdminMarkup: AdminMarkupResponse!
   getAdminPNRDetail(filter: Filter, limit: Float!, offset: Float!): AdminPnrResponseOutput!
   getAgency: GetAgencyByIdResponse!
+  getAgencyAllPNRDetail(filter: Filter): AgencyPnrResponseOutput!
   getAgencyAnalytics: AgencyAnalyticsResponse!
   getAgencyAnalyticsById(id: String!): AgencyAnalyticsResponse!
   getAgencyById(id: String!): GetAgencyByIdResponse!
   getAgencyPNRDetail(filter: Filter, limit: Float!, offset: Float!): AgencyPnrResponseOutput!
+  getAgencyPNRDetailByID(filter: Filter, id: String!, limit: Float!, offset: Float!): AgencyPnrResponseOutput!
   getAgent: GetAgentByIdResponse!
+  getAgentAllPNRDetail(filter: Filter): AgentPnrResponseOutput!
   getAgentAnalytics: AgencyAnalyticsResponse!
   getAgentAnalyticsById(id: String!): AgencyAnalyticsResponse!
   getAgentById(id: String!): GetAgentByIdResponse!
@@ -1446,25 +1691,33 @@ type Query {
   getAirports(input: AirportInputDto!): PaginatedAirportsDto!
   getAllAgencies(limit: Float!, offset: Float!): GetAllAgenciesResponse!
   getAllAgents(limit: Float!, offset: Float!): GetAllAgentsResponse!
+  getAllBanners: [BannerEntity!]!
   getAllBlogs(input: GetBlogsInput!): BlogListOutput!
+  getAllBookedHeli(limit: Float, offset: Float): GetAllBookedHeliResponse!
+  getAllBookedTrip(input: GetBookedTripInput!, offset: Float): GetAllBookedTripResponse!
   getAllCommissions(limit: Float, offset: Float): GetAllCommissionsResponse!
   getAllContact(limit: Float, offset: Float): GetAllContactResponse!
   getAllDiscounts(limit: Float, offset: Float): GetAllDiscountsResponse!
   getAllEmailCategories: EmailCategoriesResponse!
   getAllEmailTemplates: [EmailTemplateEntity!]!
   getAllGroupsQuery(limit: Int, offset: Int): GroupQueryListQueryOutput!
+  getAllHeliPackage(limit: Float, offset: Float): GetAllHeliPackageResponse!
+  getAllNotice(pagination: PaginationRequest!): GetAllNoticeResponse!
   getAllSubAdmins(limit: Float!, offset: Float!): GetAllSubAdminsResponse!
   getAllTransactions(filters: TransactionFilterInput): TransactionResponse!
   getAllTripQuery(limit: Int, offset: Int): TripQueryListQueryOutput!
-  getAllTrips(pagination: PaginationRequest!): TripListQueryOutput!
+  getAllTrips(input: GetTripInput!): TripListQueryOutput!
   getAllUsers(limit: Float!, offset: Float!): GetAllUsersResponse!
+  getBannerByDomain(domain: DomainEnum!): BannerEntity
   getBlogById(id: String!): BlogOutput!
+  getBookingHeliById(id: String!): GetBookingHeliByIdResponse!
   getCommissionById(id: String!): GetCommissionByIdResponse!
   getContactById(id: String!): GetContactByIdResponse!
   getDiscountById(id: String!): GetDiscountByIdResponse!
   getEmailCategoryById(id: String!): EmailCategoryResponseById!
   getEmailTemplateById(id: String!): EmailTemplateEntity
   getFaqs: GetFaqsResponse!
+  getHeliPackageById(id: String!): GetHeliPackageByIdResponse!
   getMyNotifications(pagination: PaginationRequest!): PaginatedNotificationResponse!
   getPNRDetailsByPnrId(input: Ticket!): AdminPnrResponseOutputById!
   getPnrRetrievalBody(input: Ticket!): JSON!
@@ -1477,6 +1730,7 @@ type Query {
   getTemplatesByCategory(categoryId: String!): EmailTemplatesResponse!
   getTermsPrivacy(input: getTermPrivacyRequest!): CreateTermAndPrivacyResponse!
   getTicketDetails(input: Ticket!): JSON!
+  getTicketUrlByPnrId(input: Ticket!): TicketUrlResponse!
   getTripById(id: String!): TripOutput!
   getTripQueryByTripId(input: String!): TripQueryOutput
   getTtl(agencyId: String, assignedTo: String, id: String): TtlOutputResponse!
@@ -1484,7 +1738,8 @@ type Query {
   getUser: GetUserByIdResponse!
   getUserById(id: String!): GetUserByIdResponse!
   getUserPNRDetail(filter: Filter, limit: Float!, offset: Float!): PnrResponseOutput!
-  listMySettlementTickets(pagination: PaginationRequest!): PaginatedSettlementTicketResponse!
+  getUserPNRDetails(filter: Filter): PnrResponseOutput!
+  listMySettlementTickets(filter: SettlementFilter, pagination: PaginationRequest!): PaginatedSettlementTicketResponse!
   listMySupportTickets(pagination: PaginationRequest!): PaginatedSupportTicketResponse!
   searchFlights(input: BfmRequestInput!): BFMResponse!
 }
@@ -1518,6 +1773,7 @@ input RevalidateFlightId {
 
 type ScheduleDto {
   arrivalAirport: String!
+  arrivalAirportLocation: String!
   arrivalCity: String!
   arrivalCountry: String!
   arrivalDate: String!
@@ -1525,6 +1781,7 @@ type ScheduleDto {
   arrivalTime: String!
   dateAdjustment: Float!
   departureAirport: String!
+  departureAirportLocation: String!
   departureCity: String!
   departureCountry: String!
   departureDate: String!
@@ -1562,6 +1819,20 @@ type SettlementEntity {
   title: String!
   user: TicketOwner
   userType: UserRole!
+}
+
+input SettlementFilter {
+  category: SettlementTicketCategory
+  pnrId: String
+  status: [SupportTicketStatus!]
+}
+
+type SettlementStatusSummary {
+  ASSIGNED: Int
+  CLOSED: Int
+  IN_PROGRESS: Int
+  OPEN: Int
+  RESOLVED: Int
 }
 
 """The support ticket category """
@@ -1709,6 +1980,17 @@ type TicketResponse {
   ticketNumber: String!
 }
 
+type TicketUrlResponse {
+  airPnrNumber: String!
+  errorCode: String
+  invoiceUrl: String!
+  message: String!
+  pnrId: String!
+  pnrNumber: String!
+  success: Boolean!
+  ticketUrl: String!
+}
+
 type TotalFareAmountDto {
   Amount: String!
 }
@@ -1764,33 +2046,83 @@ enum TravelClass {
   Y
 }
 
+type TripBooking {
+  bookedBy: String!
+  bookedByRole: UserRole!
+  createdAt: Float!
+  currency: String
+  date: String!
+  destination: String!
+  email: String!
+  firstName: String!
+  id: ID!
+  lastName: String!
+  meetingPoint: String
+  middleName: String
+  numberOfPerson: Float!
+  phone: String
+  price: Float
+  title: String!
+  tripId: String!
+}
+
+enum TripCategory {
+  EXPEDITION
+  LUXURY_TOUR
+  PEAK_CLIMBING
+  TREKKING
+  VACATION
+}
+
 type TripEntity {
+  activity: [String!]!
+  category: TripCategory!
   createdAt: Float!
   currency: String!
   description: String!
   destinationCity: String!
   destinationCountry: String!
+  domain: DomainEnum!
+  duration: String
   facilities: [FacilitiesItem!]!
+  faq: [FaqItem!]
   freeCancellation: Boolean
+  groupDiscounts: [GroupDiscount!]
   id: ID!
-  images: String!
+  images: [String!]!
+  include: [String!]!
   itinerary: [ItineraryItem!]!
+  meetingPoint: String
+  notInclude: [String!]!
   payLater: Boolean
   price: Float!
+  publish: Boolean
+  safety: [String!]!
   title: String!
 }
 
 input TripInput {
+  activity: [String!]!
+  category: TripCategory!
   currency: String!
   description: String!
   destinationCity: String!
   destinationCountry: String!
+  domain: DomainEnum!
+  duration: String!
   facilities: [FacilitiesItemInput!]!
+  faq: [FaqItemInput!]
   freeCancellation: Boolean
-  images: String!
+  groupDiscounts: [GroupDiscountInput!]
+  images: [String!]
+  include: [String!]!
   itinerary: [ItineraryItemInput!]!
+  meetingPoint: String!
+  notInclude: [String!]!
   payLater: Boolean
   price: Float!
+  publish: Boolean
+  safety: [String!]!
   title: String!
 }
 
@@ -1853,7 +2185,7 @@ input TripQueryInput {
   privateTransport: Boolean!
   specialRequest: String
   startingDate: Float!
-  ticketCategory: TravelClass!
+  ticketCategory: String!
 }
 
 type TripQueryListQueryOutput {
@@ -1982,9 +2314,13 @@ input UpdateAgencyProfileInput {
   name: String
   nationality: String
   phone: String
+  secondaryEmail: String
+  secondaryPhone: String
 }
 
 input UpdateAgentProfileInput {
+  DocumentDate: Float
+  DocumentNumber: String
   address: String
   dateOfBirth: Float
   firstName: String
@@ -1993,11 +2329,13 @@ input UpdateAgentProfileInput {
   middleName: String
   nationality: String
   phone: String
+  secondaryEmail: String
+  secondaryPhone: String
 }
 
 input UpdateBlog {
   blog: String
-  category: String
+  category: BlogCategory
   description: String
   id: String!
   publish: Boolean
@@ -2025,6 +2363,24 @@ input UpdateEmailTemplateRequest {
   subject: String!
 }
 
+input UpdateHeliPackageRequest {
+  currency: String
+  dates: [String!]
+  description: String
+  id: String!
+  imageUrl: String
+  numberOfPerson: Float
+  packageType: String
+  price: Float
+  schedule: [schedules!]
+  title: String
+}
+
+input UpdatePermissionsInput {
+  id: String!
+  permission: [String!]!
+}
+
 input UpdateSettlementTicketStatusInput {
   status: SupportTicketStatus!
   ticketId: ID!
@@ -2036,17 +2392,28 @@ input UpdateSupportTicketStatusInput {
 }
 
 input UpdateTripInput {
+  activity: [String!]
+  category: TripCategory
   currency: String!
   description: String!
   destinationCity: String!
   destinationCountry: String!
+  domain: DomainEnum!
+  duration: String
   facilities: [FacilitiesItemInput!]!
+  faq: [FaqItemInput!]
   freeCancellation: Boolean
+  groupDiscounts: [GroupDiscountInput!]
   id: String!
-  images: String!
+  images: [String!]
+  include: [String!]
   itinerary: [ItineraryItemInput!]!
+  meetingPoint: String
+  notInclude: [String!]
   payLater: Boolean
   price: Float!
+  publish: Boolean
+  safety: [String!]
   title: String!
 }
 
@@ -2064,8 +2431,10 @@ input UpdateUserProfileInput {
   middleName: String
   nationality: String
   phone: String
+  secondaryEmail: String
+  secondaryPhone: String
   travelDocument: String
-  travelDocumentExpireTimestamp: Float!
+  travelDocumentExpireTimestamp: Float
 }
 
 enum UserAccountType {
@@ -2112,6 +2481,7 @@ enum UserGender {
 }
 
 type UserPnrResponseDto {
+  airlinePnrNumber: String
   baggageDetails: JSONObject!
   bookedById: String!
   bookedByType: String!
@@ -2119,6 +2489,7 @@ type UserPnrResponseDto {
   createdAt: String!
   creator: UserCreatorDto!
   flights: [FlightDto!]!
+  id: String!
   isPaid: Boolean!
   passengers: [PassengerDto!]!
   pnrNumber: String!
@@ -2175,6 +2546,20 @@ input VerifyTwoFactorAuthInput {
 
 input getTermPrivacyRequest {
   assign: ConditionsEnum!
+}
+
+input markAsReadNoticeRequest {
+  id: String!
+}
+
+type schedule {
+  activity: String!
+  timeLine: String!
+}
+
+input schedules {
+  activity: String!
+  timeLine: String!
 }
 
 type segmentDetailsDTO {

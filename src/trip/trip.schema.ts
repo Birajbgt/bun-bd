@@ -1,30 +1,52 @@
 import { Field, InputType, Int, ObjectType } from '@nestjs/graphql';
-import { IsArray, IsBoolean, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
-import { CommonResponse } from '@/common/schemas/common.schema';
-import { TripEntity } from '@/trip/trip.entity';
+import {
+    IsArray,
+    IsBoolean,
+    IsDateString,
+    IsMobilePhone,
+    IsNotEmpty,
+    IsNumber,
+    IsOptional,
+    IsString,
+    MaxLength,
+    MinLength,
+} from 'class-validator';
+import { CommonResponse, PaginationRequest } from '@/common/schemas/common.schema';
+import { TripEntity } from '@/trip/entity/trip.entity';
+import { TripBooking } from '@/trip/entity/trip-booking.entity';
+import { TripCategory } from '@/common/enum/trip.enum';
+import { DomainEnum } from '@/common/enum/domain.enum';
 
 @InputType()
 export class ItineraryItemInput {
     @Field(() => String)
-    @IsNotEmpty()
+    @IsOptional()
     @IsString()
     title: string;
 
     @Field(() => String)
-    @IsNotEmpty()
+    @IsOptional()
     @IsString()
     description: string;
+}
+@ObjectType()
+export class FaqItem {
+    @Field(() => String)
+    question: string;
+
+    @Field(() => String, { nullable: true })
+    answer?: string;
 }
 
 @InputType()
 export class FacilitiesItemInput {
     @Field(() => String)
-    @IsNotEmpty()
+    @IsOptional()
     @IsString()
     title: string;
 
     @Field(() => String)
-    @IsNotEmpty()
+    @IsOptional()
     @IsString()
     description: string;
 }
@@ -40,6 +62,14 @@ export class TripInput {
     @IsNotEmpty()
     @IsString()
     description: string;
+
+    @Field(() => TripCategory)
+    @IsNotEmpty()
+    category?: TripCategory;
+
+    @Field(() => DomainEnum)
+    @IsNotEmpty()
+    domain?: DomainEnum;
 
     @Field(() => Number)
     @IsNotEmpty()
@@ -81,9 +111,104 @@ export class TripInput {
     @IsArray()
     itinerary: ItineraryItemInput[];
 
+    @Field(() => [String])
+    @IsArray()
+    @IsOptional()
+    activity?: string[];
+
+    @Field(() => [String])
+    @IsArray()
+    @IsOptional()
+    include?: string[];
+
+    @Field(() => [String])
+    @IsArray()
+    @IsOptional()
+    notInclude?: string[];
+
+    @Field(() => [String])
+    @IsArray()
+    @IsOptional()
+    safety?: string[];
+
     @Field(() => String)
+    @IsOptional()
     @IsString()
-    images: string;
+    meetingPoint: string;
+
+    @Field(() => String)
+    @IsOptional()
+    @IsString()
+    duration: string;
+
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    images?: string[];
+
+    @Field(() => Boolean, { nullable: true })
+    @IsOptional()
+    @IsBoolean()
+    publish?: boolean;
+    @Field(() => [FaqItemInput], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    faq?: FaqItemInput[];
+
+    @Field(() => [GroupDiscountInput], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    groupDiscounts?: GroupDiscountInput[];
+}
+
+@ObjectType()
+export class GroupDiscount {
+    @Field(() => String)
+    numberOfPeople: string;
+
+    @Field(() => String)
+    pricePerPerson: string;
+}
+
+@InputType()
+export class GroupDiscountInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    numberOfPeople: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    pricePerPerson: string;
+}
+
+@InputType()
+export class FaqItemInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    question: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    answer?: string;
+}
+
+@InputType()
+export class GetTripInput extends PaginationRequest {
+    @Field(() => Boolean, { nullable: true })
+    @IsOptional()
+    @IsBoolean()
+    publish?: boolean;
+
+    @Field(() => TripCategory, { nullable: true })
+    @IsOptional()
+    category: TripCategory;
+
+    @Field(() => DomainEnum, { nullable: true })
+    @IsOptional()
+    domain: DomainEnum;
 }
 
 @InputType()
@@ -94,22 +219,30 @@ export class UpdateTripInput {
     id: string;
 
     @Field(() => String)
-    @IsNotEmpty()
+    @IsOptional()
     @IsString()
     title: string;
 
     @Field(() => String)
-    @IsNotEmpty()
+    @IsOptional()
     @IsString()
     description: string;
 
+    @Field(() => TripCategory, { nullable: true })
+    @IsOptional()
+    category?: TripCategory;
+
     @Field(() => Number)
-    @IsNotEmpty()
+    @IsOptional()
     @IsNumber()
     price: number;
 
+    @Field(() => DomainEnum)
+    @IsOptional()
+    domain?: DomainEnum;
+
     @Field(() => String)
-    @IsNotEmpty()
+    @IsOptional()
     @IsString()
     currency: string;
 
@@ -124,12 +257,12 @@ export class UpdateTripInput {
     payLater?: boolean;
 
     @Field(() => String)
-    @IsNotEmpty()
+    @IsOptional()
     @IsString()
     destinationCity: string;
 
     @Field(() => String)
-    @IsNotEmpty()
+    @IsOptional()
     @IsString()
     destinationCountry: string;
 
@@ -141,9 +274,54 @@ export class UpdateTripInput {
     @IsArray()
     itinerary: ItineraryItemInput[];
 
-    @Field(() => String)
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    activity?: string[];
+
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    include?: string[];
+
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    notInclude?: string[];
+
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    safety?: string[];
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
     @IsString()
-    images: string;
+    meetingPoint?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    duration?: string;
+
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    images?: string[];
+
+    @Field(() => [FaqItemInput], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    faq?: FaqItemInput[];
+
+    @Field(() => [GroupDiscountInput], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    groupDiscounts?: GroupDiscountInput[];
+
+    @Field(() => Boolean, { nullable: true })
+    @IsOptional()
+    @IsBoolean()
+    publish?: boolean;
 }
 
 @ObjectType()
@@ -167,4 +345,67 @@ export class TripListQueryOutput extends CommonResponse {
 export class TripOutput extends CommonResponse {
     @Field(() => TripEntity, { nullable: true })
     trip?: TripEntity | null;
+}
+
+@InputType()
+export class BookTripRequest {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    firstName: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    middleName: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    lastName: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    email: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsMobilePhone()
+    @MinLength(10)
+    @MaxLength(50)
+    phone: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    tripId?: string;
+
+    @Field(() => String)
+    @IsDateString()
+    date: string;
+
+    @Field(() => Number)
+    @IsNumber()
+    numberOfPerson: number;
+}
+
+@InputType()
+export class GetBookedTripInput extends PaginationRequest {
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    id: string;
+}
+
+@ObjectType()
+export class TripBookingOutput extends CommonResponse {
+    @Field(() => TripBooking, { nullable: true })
+    booking?: TripBooking | null;
+}
+@ObjectType()
+export class GetAllBookedTripResponse extends CommonResponse {
+    @Field(() => [TripBooking])
+    booking: TripBooking[];
+    @Field(() => Number)
+    total: number;
 }

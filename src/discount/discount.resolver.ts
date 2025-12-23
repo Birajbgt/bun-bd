@@ -8,6 +8,8 @@ import {
 } from '@/discount/discount.schema';
 import { Logger, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
+import { RequiredPermissions } from '@/permissions/permissions.decorator';
+import { Permissions } from '@/permissions/permissions.constants';
 
 @Resolver()
 @UseGuards(JwtAuthGuard)
@@ -16,6 +18,7 @@ export class DiscountResolver {
     constructor(private readonly service: DiscountService) {}
 
     @Mutation(() => CreateDiscountResponse)
+    @RequiredPermissions(Permissions.DISCOUNT_CREATE)
     async createDiscount(@Args('input') input: CreateDiscountRequest): Promise<CreateDiscountResponse> {
         const discount = await this.service.createDiscount(input);
         return {
@@ -26,6 +29,7 @@ export class DiscountResolver {
     }
 
     @Query(() => GetDiscountByIdResponse)
+    @RequiredPermissions(Permissions.DISCOUNT_READ)
     async getDiscountById(@Args('id') id: string): Promise<GetDiscountByIdResponse> {
         const discount = await this.service.getById(id);
         return {
@@ -36,6 +40,7 @@ export class DiscountResolver {
     }
 
     @Query(() => GetAllDiscountsResponse)
+    @RequiredPermissions(Permissions.DISCOUNT_READ)
     async getAllDiscounts(
         @Args('limit', { type: () => Number, nullable: true }) limit = 10,
         @Args('offset', { type: () => Number, nullable: true }) offset = 0

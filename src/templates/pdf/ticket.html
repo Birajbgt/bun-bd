@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Booked Ticket (Dynamic)</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+    </head>
+    <body class="bg-gray-100 p-6">
+        <div class="container mx-auto bg-white p-6 space-y-6 max-w-4xl">
+            <header class="border-b border-gray-300 pb-4 mb-6">
+                <h1 class="text-lg font-semibold mb-4 uppercase border-b-2 pb-1">
+                    <span id="departDate">—</span> - <span id="returnDate">—</span>
+                    FROM <span id="origin">---</span> TO <span id="destination">---</span>
+                </h1>
+
+                <div class="flex justify-between items-start">
+                    <div class="uppercase">
+                        <p class="text-sm text-muted-foreground">PREPARED FOR</p>
+                        <p id="passengerName" class="font-semibold">—</p>
+
+                        <p class="text-sm text-muted-foreground mt-2">
+                            RESERVATION CODE: <span id="pnrNumber" class="text-primary font-bold">—</span>
+                        </p>
+
+                        <p class="text-sm text-muted-foreground">
+                            AIRLINE RESERVATION CODE:
+                            <span id="airlinePnr" class="text-primary font-bold">—</span>
+                        </p>
+                    </div>
+                    <div class="text-right flex gap-2 items-center">
+                        <img id="agencyLogo" src="/logo.svg" class="size-20" alt="Logo">
+
+                        <div>
+                            <p id="issuerName" class="text-sm text-muted-foreground uppercase">Agency Name</p>
+                            <p id="issuerPhone" class="text-sm text-muted-foreground uppercase">+977-0000000000</p>
+                            <p id="issuerAddress" class="text-xs text-muted-foreground">Address</p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+
+            <article class="">
+                <div class="flex items-center gap-2 mb-4">
+                    <svg class="w-6 h-6 text-indigo-600" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-1.5V21l-1 1v1h6v-1l-1-1v-6.5L21 16z" />
+                    </svg>
+                    <span id="departureInfo" class="font-semibold">DEPARTURE: —</span>
+                </div>
+
+                <div class="grid grid-cols-12 gap-4">
+                    <div class="col-span-3 flex gap-4">
+                        <div class="bg-[#2446FF]/5 p-4 rounded-xl w-full">
+                            <p id="airlineName" class="font-bold text-lg">—</p>
+                            <p id="airlineCode" class="text-blue-600 font-semibold">—</p>
+
+                            <div class="mt-4 text-sm">
+                                <p class="text-gray-600">Duration:</p>
+                                <p id="durationText">—</p>
+
+                                <p class="text-gray-600 mt-2">Cabin:</p>
+                                <p id="cabinText">—</p>
+
+                                <p class="text-gray-600 mt-2">Status:</p>
+                                <p id="statusText" class="uppercase">—</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Middle: segments -->
+                    <div id="segmentsContainer" class="col-span-6 h-full flex flex-col gap-6 divide-y-2">
+                        <!-- segments will be injected here -->
+                    </div>
+
+                    <div class="col-span-3 border-l-2 pl-4">
+                        <p class="text-sm text-gray-600">Aircraft:</p>
+                        <p id="aircraftDesk" class="font-semibold">—</p>
+
+                        <p class="text-sm mt-2 text-gray-600">Distance:</p>
+                        <p id="distanceDesk" class="font-semibold">—</p>
+
+                        <p class="text-sm mt-2 text-gray-600">Meals:</p>
+                        <p id="mealsDesk">—</p>
+                    </div>
+                </div>
+
+                <div class="bg-[#2446FF]/5 p-4 grid grid-cols-4 gap-4 mt-4 text-sm uppercase">
+                    <div>
+                        <p class="text-gray-600">Prepared For</p>
+                        <p id="preparedFor">—</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-600">Baggage</p>
+                        <p id="baggageCabin">Cabin Baggage: —</p>
+                        <p id="baggageChecked">Checked Baggage: —</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-600">SEATS</p>
+                        <p id="seatInfo">—</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-600">E-TICKET RECEIPT(S)</p>
+                        <div id="eticketList">—</div>
+                    </div>
+                </div>
+            </article>
+            <footer class="border-t pt-4 text-sm text-gray-700">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <img id="companyLogo" src="/logo.svg" alt="Logo" class="w-10 h-10" />
+                        <div>
+                            <p id="footerIssuerName" class="font-semibold">GOTRAVELPARTNER</p>
+                            <p id="footerIssuerAddress" class="text-gray-600">Saraswati Apartment, Nepal</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p id="footerIssuerEmail">Email: email@gmail.com</p>
+                        <p id="footerIssuerPhone">Phone: 977-1-4782347</p>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </body>
+</html>
+

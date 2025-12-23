@@ -25,4 +25,12 @@ export class PermissionsResolver {
             message: 'Permissions updated successfully.',
         };
     }
+    @Mutation(() => CommonResponse)
+    async updateDefaultPermissions(): Promise<CommonResponse> {
+        await this.permissionsService.updateDefaultPermissionsForAll();
+        return {
+            success: true,
+            message: 'Permissions updated successfully.',
+        };
+    }
 }

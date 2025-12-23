@@ -1,0 +1,179 @@
+import { Field, InputType, ObjectType } from '@nestjs/graphql';
+import { IsNotEmpty, IsString, IsNumber, IsArray, IsDateString, IsOptional, IsMobilePhone } from 'class-validator';
+import { CommonResponse } from '@/common/schemas/common.schema';
+import { HeliPackage } from '@/heli/entity/heli.entity';
+import { HeliPackageBooking } from '@/heli/entity/heli-booking.entity';
+
+@InputType()
+export class schedules {
+    @Field(() => String)
+    @IsOptional()
+    @IsString()
+    timeLine: string;
+
+    @Field(() => String)
+    @IsOptional()
+    @IsString()
+    activity: string;
+}
+
+@InputType()
+export class CreateHeliPackageRequest {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    title: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    description: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    packageType?: string;
+
+    @Field(() => [String])
+    @IsArray()
+    @IsDateString({}, { each: true })
+    dates: string[];
+
+    @Field()
+    @IsString()
+    currency: string;
+
+    @Field(() => Number)
+    @IsNumber()
+    price: number;
+
+    @Field(() => Number)
+    @IsNumber()
+    numberOfPerson: number;
+
+    @Field(() => [schedules])
+    @IsArray()
+    schedule: schedules[];
+
+    @Field(() => String)
+    @IsNotEmpty()
+    imageUrl: string;
+}
+
+@ObjectType()
+export class GetHeliPackageByIdResponse extends CommonResponse {
+    @Field(() => HeliPackage, { nullable: true })
+    package?: HeliPackage;
+}
+@ObjectType()
+export class GetAllHeliPackageResponse extends CommonResponse {
+    @Field(() => [HeliPackage])
+    packages: HeliPackage[];
+    @Field(() => Number)
+    total: number;
+}
+@InputType()
+export class UpdateHeliPackageRequest {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    id: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    title?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    description?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    packageType?: string;
+
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    @IsDateString({}, { each: true })
+    dates?: string[];
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    currency?: string;
+
+    @Field(() => Number, { nullable: true })
+    @IsOptional()
+    @IsNumber()
+    price?: number;
+
+    @Field(() => Number, { nullable: true })
+    @IsOptional()
+    @IsNumber()
+    numberOfPerson?: number;
+
+    @Field(() => [schedules], { nullable: true })
+    @IsArray()
+    schedule: schedules[];
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    imageUrl?: string;
+}
+
+@InputType()
+export class BookHeliPackageRequest {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    packageId: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    firstName: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    middleName: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    lastName: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    email: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsMobilePhone()
+    phoneNumber: string;
+
+    @Field(() => String)
+    @IsDateString()
+    date: string;
+
+    @Field(() => Number)
+    @IsNumber()
+    numberOfPerson: number;
+}
+
+@ObjectType()
+export class GetAllBookedHeliResponse extends CommonResponse {
+    @Field(() => [HeliPackageBooking])
+    booking: HeliPackageBooking[];
+    @Field(() => Number)
+    total: number;
+}
+@ObjectType()
+export class GetBookingHeliByIdResponse extends CommonResponse {
+    @Field(() => HeliPackageBooking, { nullable: true })
+    package?: HeliPackageBooking;
+}

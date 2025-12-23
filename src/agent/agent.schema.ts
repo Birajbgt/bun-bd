@@ -3,6 +3,7 @@ import {
     IsDateString,
     IsEmail,
     IsEnum,
+    IsMobilePhone,
     IsNotEmpty,
     IsNumber,
     IsOptional,
@@ -14,6 +15,7 @@ import {
 import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
 import { AgentEntity } from '@/agent/agent.entity';
 import { UserGender } from '@/common/enum/user.enum';
+import { Column } from 'typeorm';
 
 @InputType()
 export class CreateAgentRequest {
@@ -25,7 +27,6 @@ export class CreateAgentRequest {
 
     @Field(() => String, { nullable: true })
     @IsOptional()
-    @MinLength(2)
     @MaxLength(50)
     middleName?: string;
 
@@ -49,7 +50,7 @@ export class CreateAgentRequest {
 
     @Field(() => String)
     @IsNotEmpty()
-    @IsPhoneNumber()
+    @IsMobilePhone()
     @MinLength(10)
     @MaxLength(15)
     phone: string;
@@ -77,6 +78,15 @@ export class CreateAgentRequest {
     @IsOptional()
     @IsEnum(UserGender)
     gender?: UserGender;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    DocumentNumber: string;
+
+    @Field(() => Number, { nullable: true })
+    @IsOptional()
+    @IsNumber()
+    DocumentDate?: number;
 }
 
 @ObjectType()
@@ -134,7 +144,6 @@ export class UpdateAgentProfileInput {
 
     @Field(() => String, { nullable: true })
     @IsOptional()
-    @MinLength(2)
     @MaxLength(50)
     middleName?: string;
 
@@ -146,7 +155,7 @@ export class UpdateAgentProfileInput {
 
     @Field(() => String, { nullable: true })
     @IsOptional()
-    @IsPhoneNumber()
+    @IsMobilePhone()
     @MinLength(10)
     @MaxLength(15)
     phone?: string;
@@ -174,4 +183,25 @@ export class UpdateAgentProfileInput {
     @MinLength(2)
     @MaxLength(255)
     address?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsMobilePhone()
+    @MinLength(10)
+    @MaxLength(50)
+    secondaryPhone?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsEmail()
+    secondaryEmail?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    DocumentNumber: string;
+
+    @Field(() => Number, { nullable: true })
+    @IsOptional()
+    @IsNumber()
+    DocumentDate?: number;
 }

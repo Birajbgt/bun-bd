@@ -9,11 +9,13 @@ import {
     IsNotEmpty,
     IsEnum,
     ValidateNested,
+    Length,
+    IsMobilePhone,
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 import { PassengerType, PnrStatus, TripType } from '@/common/enum/pnr.enum';
 import { WarningDto } from '@/pnr/dtos/sabre-pnr-response.dto';
-import { NoDuplicatePassengers } from '@/common/validator/passenger.validator';
+import { NoDuplicatePassengers, ValidatePassengerAge } from '@/common/validator/passenger.validator';
 import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
 import { GraphQLJSONObject } from 'graphql-type-json';
 import { TicketResponse } from '@/ticket/ticket.schema';
@@ -36,6 +38,7 @@ export class PassengerInput {
 
     @Field()
     @IsDateString()
+    @ValidatePassengerAge()
     dob: string;
 
     @Field()
@@ -45,6 +48,7 @@ export class PassengerInput {
     @Field()
     @IsString()
     @Transform(({ value }: { value: string }) => value?.toUpperCase())
+    @Length(2, 2)
     nationality: string;
 
     @Field()
@@ -53,6 +57,8 @@ export class PassengerInput {
 
     @Field()
     @IsString()
+    @Transform(({ value }: { value: string }) => value?.toUpperCase())
+    @Length(2, 2)
     passportIssueCountry: string;
 
     @Field()
@@ -146,6 +152,11 @@ export class GuestUser {
     @Field()
     @IsEmail()
     email: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsMobilePhone()
+    phone: string;
 }
 @ObjectType()
 export class CreatorDto {
@@ -285,10 +296,16 @@ export class FlightDto {
     departureAirport: string;
 
     @Field()
+    departureAirportName: string;
+
+    @Field()
     departureTerminal: string;
 
     @Field()
     arrivalAirport: string;
+
+    @Field()
+    arrivalAirportName: string;
 
     @Field()
     arrivalTerminal: string;
@@ -381,6 +398,9 @@ export class AgencyPriceDto {
 @ObjectType()
 export class CommonPnrResponseDto {
     @Field()
+    id: string;
+
+    @Field()
     createdAt: string;
 
     @Field()
@@ -418,6 +438,9 @@ export class CommonPnrResponseDto {
 
     @Field(() => SettlementEntity, { nullable: true })
     settlement: SettlementEntity;
+
+    @Field({ nullable: true })
+    airlinePnrNumber: string;
 }
 
 @ObjectType()
@@ -618,4 +641,8 @@ export class Filter {
     @Field(() => Number, { nullable: true })
     @IsOptional()
     departureDate?: number;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    issuer?: string;
 }

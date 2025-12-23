@@ -1,7 +1,9 @@
 import { Field, Float, InputType, ObjectType } from '@nestjs/graphql';
 import {
+    IsArray,
     IsEmail,
     IsEnum,
+    IsMobilePhone,
     IsNotEmpty,
     IsNumber,
     IsOptional,
@@ -37,19 +39,10 @@ export class CreateSubAdminRequest {
 
     @Field(() => String)
     @IsNotEmpty()
-    @IsPhoneNumber()
+    @IsMobilePhone()
     @MinLength(10)
     @MaxLength(50)
     phone: string;
-
-    @Field(() => UserGender)
-    @IsNotEmpty()
-    @IsEnum(UserGender)
-    gender: UserGender;
-
-    @Field(() => Number)
-    @IsNumber({ allowInfinity: false, allowNaN: false, maxDecimalPlaces: 0 })
-    dateOfBirth: number;
 
     @Field(() => String)
     @IsString()
@@ -62,6 +55,11 @@ export class CreateSubAdminRequest {
     @MinLength(2)
     @MaxLength(255)
     address?: string;
+
+    @Field(() => [String])
+    @IsArray()
+    @IsOptional()
+    permission?: string[];
 }
 
 @ObjectType()
@@ -93,6 +91,17 @@ export class UpdateAdminMarkupInput {
     @IsNumber()
     agencyMarkupValue?: number;
 }
+@InputType()
+export class UpdatePermissionsInput {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
+    id: string;
+
+    @Field(() => [String])
+    @IsArray()
+    permission?: string[];
+}
 
 @ObjectType()
 export class AdminMarkupResponse extends CommonResponse {
@@ -119,7 +128,7 @@ export class UpdateAdminProfileInput {
 
     @Field(() => String, { nullable: true })
     @IsOptional()
-    @IsPhoneNumber()
+    @IsMobilePhone()
     @MinLength(10)
     @MaxLength(50)
     phone?: string;

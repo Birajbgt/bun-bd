@@ -2,6 +2,7 @@ import { Field, InputType, ObjectType } from '@nestjs/graphql';
 import {
     IsEmail,
     IsEnum,
+    IsMobilePhone,
     IsNotEmpty,
     IsNumber,
     IsOptional,
@@ -44,6 +45,11 @@ export class CreateUserInput {
     @MinLength(8)
     @MaxLength(255)
     password: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsMobilePhone()
+    phone: string;
 }
 
 @ObjectType()
@@ -85,7 +91,7 @@ export class UpdateUserProfileInput {
 
     @Field(() => String, { nullable: true })
     @IsOptional()
-    @IsPhoneNumber()
+    @IsMobilePhone()
     @MinLength(10)
     @MaxLength(50)
     phone?: string;
@@ -117,14 +123,25 @@ export class UpdateUserProfileInput {
     @Field(() => String, { nullable: true })
     @IsOptional()
     @IsString()
-    @MinLength(2)
     @MaxLength(255)
     travelDocument?: string;
 
-    @Field(() => Number)
-    @IsNotEmpty()
+    @Field(() => Number, { nullable: true })
+    @IsOptional()
     @IsNumber()
     travelDocumentExpireTimestamp: number;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsMobilePhone()
+    @MinLength(10)
+    @MaxLength(50)
+    secondaryPhone?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsEmail()
+    secondaryEmail?: string;
 }
 
 @InputType()

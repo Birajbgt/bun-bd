@@ -14,13 +14,20 @@ import {
 import { UserService } from '@/user/user.service';
 import { UserEntity } from '@/user/user.entity';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
-import { AdminRole } from '@/common/enum/admin.enum';
+import { UserRole } from '@/common/enum/user.enum';
+import { AdminService } from '@/admin/admin.service';
+import { RequiredPermissions } from '@/permissions/permissions.decorator';
+import { Permissions } from '@/permissions/permissions.constants';
+import { UpdatePermissionsInput } from '@/admin/admin.schema';
 
 @Resolver(() => UserEntity)
 export class UserResolver {
     private readonly logger = new Logger(UserResolver.name);
 
-    constructor(private readonly service: UserService) {}
+    constructor(
+        private readonly service: UserService,
+        private readonly adminService: AdminService
+    ) {}
 
     @Mutation(() => CreateUserResponse)
     async createUser(
@@ -43,6 +50,7 @@ export class UserResolver {
     }
 
     @Query(() => GetAllUsersResponse)
+    @RequiredPermissions(Permissions.USER_READ)
     @UseGuards(JwtAuthGuard)
     async getAllUsers(@Args('limit') limit: number, @Args('offset') offset: number): Promise<GetAllUsersResponse> {
         try {
@@ -60,6 +68,7 @@ export class UserResolver {
     }
 
     @Query(() => GetUserByIdResponse)
+    @RequiredPermissions(Permissions.USER_READ)
     @UseGuards(JwtAuthGuard)
     async getUserById(@Args('id') id: string): Promise<GetUserByIdResponse | null> {
         try {
@@ -81,6 +90,7 @@ export class UserResolver {
 
     @Query(() => GetUserByIdResponse)
     @UseGuards(JwtAuthGuard)
+    @RequiredPermissions(Permissions.USER_READ)
     async getUser(@Context() { req }: { req: { user: { id: string } } }): Promise<GetUserByIdResponse> {
         const userId = req.user.id;
 
@@ -99,6 +109,7 @@ export class UserResolver {
 
     @Mutation(() => GetUserByIdResponse)
     @UseGuards(JwtAuthGuard)
+    @RequiredPermissions(Permissions.USER_UPDATE)
     async updateUserProfile(
         @Context() { req }: { req: { user: { id: string } } },
         @Args('input') input: UpdateUserProfileInput
@@ -120,14 +131,8 @@ export class UserResolver {
 
     @Mutation(() => BlockUserResponse)
     @UseGuards(JwtAuthGuard)
+    @RequiredPermissions(Permissions.USER_MANAGE)
     async blockUser(@Args('input') input: BlockUserInput, @Context() context: any): Promise<BlockUserResponse> {
-        const { req } = context;
-        const adminRole = req.user?.role;
-
-        if (adminRole !== AdminRole.SUPERADMIN) {
-            throw new UnauthorizedException('Only super admin can block users.');
-        }
-
         try {
             await this.service.blockUser(input.id, input.blockExpireTimestamp);
             return {
@@ -142,14 +147,8 @@ export class UserResolver {
 
     @Mutation(() => UnblockUserResponse)
     @UseGuards(JwtAuthGuard)
+    @RequiredPermissions(Permissions.USER_MANAGE)
     async unblockUser(@Args('input') input: UnblockUserInput, @Context() context: any): Promise<UnblockUserResponse> {
-        const { req } = context;
-        const adminRole = req.user?.role;
-
-        if (adminRole !== AdminRole.SUPERADMIN) {
-            throw new UnauthorizedException('Only super admin can unblock users.');
-        }
-
         try {
             await this.service.unblockUser(input.id);
             return {
@@ -161,4 +160,27 @@ export class UserResolver {
             throw new InternalServerErrorException('Could not unblock user');
         }
     }
+
+    @Mutation(() => GetUserByIdResponse)
+    @UseGuards(JwtAuthGuard)
+    @RequiredPermissions(Permissions.USER_MANAGE)
+    async updateUserPermission(
+        @Context() { req }: { req: { user: { id: string } } },
+        @Args('input') input: UpdatePermissionsInput
+    ): Promise<GetUserByIdResponse> {
+        const userId = req.user.id;
+
+        const res = await this.service.updateUserPermission(input);
+        if (!res) {
+            this.logger.error(`User not found with id from token: ${userId}`);
+            throw new UnauthorizedException('User not found');
+        }
+
+        return {
+            success: true,
+            message: 'User updated successfully',
+            user: res,
+        };
+    }
+
 }

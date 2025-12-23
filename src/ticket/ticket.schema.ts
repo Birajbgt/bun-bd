@@ -1,8 +1,21 @@
 import { InputType, Field, ObjectType } from '@nestjs/graphql';
-import { IsString } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { CommonResponse } from '@/common/schemas/common.schema';
 
 @InputType()
 export class Ticket {
+    @Field()
+    @IsString()
+    PNR_Id: string;
+}
+
+@InputType()
+export class MailTicket {
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsEmail()
+    @MaxLength(255)
+    email: string;
     @Field()
     @IsString()
     PNR_Id: string;
@@ -73,4 +86,22 @@ export class TicketDetailsResponseDto {
 
     @Field(() => Object, { nullable: true })
     agencyDetails: AgencyDetails | null;
+}
+
+@ObjectType()
+export class TicketUrlResponse extends CommonResponse {
+    @Field()
+    ticketUrl: string;
+
+    @Field()
+    invoiceUrl: string;
+
+    @Field()
+    pnrNumber: string;
+
+    @Field()
+    airPnrNumber: string;
+
+    @Field()
+    pnrId: string;
 }

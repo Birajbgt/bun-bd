@@ -5,9 +5,10 @@ import { UserResolver } from '@/user/user.resolver';
 import { UserService } from '@/user/user.service';
 import { CommonModule } from '@/common/common.module';
 import { UserRepository } from '@/user/user.repository';
+import { AdminModule } from '@/admin/admin.module';
 
 @Module({
-    imports: [TypeOrmModule.forFeature([UserEntity]), CommonModule],
+    imports: [TypeOrmModule.forFeature([UserEntity]), CommonModule, AdminModule],
     providers: [UserResolver, UserService, UserRepository],
     exports: [UserService, UserRepository],
 })

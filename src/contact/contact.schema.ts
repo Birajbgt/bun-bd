@@ -1,6 +1,15 @@
 import { Field, InputType, ObjectType } from '@nestjs/graphql';
 import { CommonResponse } from '@/common/schemas/common.schema';
-import { IsEmail, IsNotEmpty, IsOptional, IsPhoneNumber, IsString, MaxLength, MinLength } from 'class-validator';
+import {
+    IsEmail,
+    IsMobilePhone,
+    IsNotEmpty,
+    IsOptional,
+    IsPhoneNumber,
+    IsString,
+    MaxLength,
+    MinLength,
+} from 'class-validator';
 import { Contact } from '@/contact/contact.entity';
 
 @InputType()
@@ -18,7 +27,7 @@ export class CreateContactRequest {
 
     @Field(() => String)
     @IsOptional()
-    @IsPhoneNumber()
+    @IsMobilePhone()
     @MinLength(10)
     @MaxLength(50)
     phone: string;

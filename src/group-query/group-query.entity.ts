@@ -1,7 +1,7 @@
 import { Column, Entity } from 'typeorm';
 import { Field, ObjectType } from '@nestjs/graphql';
 import { CommonEntity } from '@/common/entities/common.entity';
-import { IsEmail, IsOptional, IsPhoneNumber, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsEmail, IsMobilePhone, IsOptional, IsPhoneNumber, IsString, MaxLength, MinLength } from 'class-validator';
 import { UserRole } from '@/common/enum/user.enum';
 
 @Entity('group_query')
@@ -21,7 +21,7 @@ export class GroupQuery extends CommonEntity {
     @Field(() => String, { nullable: true })
     @Column({ name: 'contact_number', type: 'varchar', nullable: true })
     @IsOptional()
-    @IsPhoneNumber()
+    @IsMobilePhone()
     contactNumber?: string;
 
     @Field(() => Number)

@@ -4,9 +4,9 @@ import { CommonEntity } from '@/common/entities/common.entity';
 import {
     IsEmail,
     IsEnum,
+    IsMobilePhone,
     IsNumber,
     IsOptional,
-    IsPhoneNumber,
     IsString,
     Length,
     MaxLength,
@@ -32,7 +32,7 @@ export abstract class CommonUserEntity extends CommonEntity {
     @Field(() => String, { nullable: true })
     @Column({ name: 'phone', type: 'varchar', nullable: true })
     @IsOptional()
-    @IsPhoneNumber()
+    @IsMobilePhone()
     phone?: string;
 
     @Field(() => String, { nullable: true })
@@ -44,7 +44,7 @@ export abstract class CommonUserEntity extends CommonEntity {
     @Field(() => String, { nullable: true })
     @Column({ name: 'secondary_phone', type: 'varchar', nullable: true })
     @IsOptional()
-    @IsPhoneNumber()
+    @IsMobilePhone()
     secondaryPhone?: string;
 
     @Field(() => Boolean, { nullable: true })
@@ -57,11 +57,15 @@ export abstract class CommonUserEntity extends CommonEntity {
     @IsOptional()
     isBlocked?: boolean;
 
+    // @Field(() => Number, { nullable: true })
+    // @Column({ name: 'block_expire_timestamp', type: 'bigint', nullable: true })
+    // @IsOptional()
+    // @IsNumber()
+    // blockExpireTimestamp?: number | null;
+
     @Field(() => Number, { nullable: true })
     @Column({ name: 'block_expire_timestamp', type: 'bigint', nullable: true })
-    @IsOptional()
-    @IsNumber()
-    blockExpireTimestamp?: number;
+    blockExpireTimestamp: number | null;
 
     @Field(() => Boolean, { nullable: true })
     @Column({ name: 'is_phone_verified', type: 'boolean', nullable: false, default: false })
@@ -100,6 +104,6 @@ export abstract class CommonUserEntity extends CommonEntity {
     address?: string;
 
     @Field(() => [String], { nullable: true })
-    @Column({ type: 'simple-array', nullable: true })
+    @Column({ type: 'simple-array', nullable: true})
     permissions?: string[];
 }

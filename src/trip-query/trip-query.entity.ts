@@ -1,7 +1,17 @@
 import { Column, Entity } from 'typeorm';
 import { Field, ObjectType } from '@nestjs/graphql';
 import { CommonEntity } from '@/common/entities/common.entity';
-import { IsEmail, IsOptional, IsPhoneNumber, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
+import {
+    IsEmail,
+    IsMobilePhone,
+    IsOptional,
+    IsPhoneNumber,
+    IsString,
+    Max,
+    MaxLength,
+    Min,
+    MinLength,
+} from 'class-validator';
 import { UserRole } from '@/common/enum/user.enum';
 import { TravelClass } from '@/common/enum/sabre.enum';
 
@@ -22,7 +32,7 @@ export class TripQueryEntity extends CommonEntity {
     @Field(() => String, { nullable: true })
     @Column({ name: 'contact_number', type: 'varchar', nullable: true })
     @IsOptional()
-    @IsPhoneNumber()
+    @IsMobilePhone()
     contactNumber?: string;
 
     @Field(() => Number)

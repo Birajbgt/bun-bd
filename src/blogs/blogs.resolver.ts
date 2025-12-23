@@ -6,6 +6,8 @@ import { TokenUtil } from '@/common/utils/token.util';
 import { UserRole } from '@/common/enum/user.enum';
 import { CommonResponse } from '@/common/schemas/common.schema';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
+import { RequiredPermissions } from '@/permissions/permissions.decorator';
+import { Permissions } from '@/permissions/permissions.constants';
 
 @Resolver()
 export class BlogsResolver {
@@ -15,6 +17,7 @@ export class BlogsResolver {
     ) {}
     @Mutation(() => BlogOutput)
     @UseGuards(JwtAuthGuard)
+    @RequiredPermissions(Permissions.BLOGS_CREATE)
     createBlogs(@Args('input') input: CreateBlog, @Context() context: { req: any }) {
         const { req } = context;
         const role = req.user.role;
@@ -42,7 +45,7 @@ export class BlogsResolver {
                 throw new UnauthorizedException('Invalid or expired token');
             }
         }
-        return await this.service.getAllBlogs(isAdmin, input.publish, input.limit, input.offset);
+        return await this.service.getAllBlogs(isAdmin, input.publish, input.category, input.limit, input.offset);
     }
 
     @Query(() => BlogOutput)
@@ -70,6 +73,7 @@ export class BlogsResolver {
 
     @Mutation(() => CommonResponse)
     @UseGuards(JwtAuthGuard)
+    @RequiredPermissions(Permissions.BLOGS_DELETE)
     async deleteBlog(@Args('id') id: string, @Context() context: { req: any }) {
         const { req } = context;
         const role = req.user.role;
@@ -81,6 +85,7 @@ export class BlogsResolver {
 
     @Mutation(() => BlogOutput)
     @UseGuards(JwtAuthGuard)
+    @RequiredPermissions(Permissions.BLOGS_UPDATE)
     updateBlogs(@Args('input') input: UpdateBlog, @Context() context: { req: any }) {
         const { req } = context;
         const role = req.user.role;

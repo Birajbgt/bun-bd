@@ -37,6 +37,90 @@ export class ScheduleDescsDto {
     @Field(() => CarrierDto)
     carrier: CarrierDto;
 }
+@ObjectType()
+export class SurchargeDto {
+    @Field(() => Float)
+    amount: number;
+
+    @Field()
+    currency: string;
+
+    @Field()
+    description: string;
+
+    @Field()
+    type: string;
+}
+
+@ObjectType()
+export class SegmentDetailDto {
+    @Field()
+    stopover: boolean;
+
+    @Field(() => [SurchargeDto], { nullable: true })
+    surcharges?: SurchargeDto[];
+}
+
+@ObjectType()
+export class SegmentDto {
+    @Field(() => SegmentDetailDto)
+    segment: SegmentDetailDto;
+}
+
+@ObjectType()
+export class FareComponentDescDto {
+    @Field(() => Int)
+    id: number;
+
+    @Field()
+    governingCarrier: string;
+
+    @Field(() => Float)
+    fareAmount: number;
+
+    @Field()
+    fareCurrency: string;
+
+    @Field()
+    fareBasisCode: string;
+
+    @Field()
+    farePassengerType: string;
+
+    @Field(() => Float)
+    publishedFareAmount: number;
+
+    @Field()
+    publishedFareCurrency: string;
+
+    @Field()
+    directionality: string;
+
+    @Field()
+    applicablePricingCategories: string;
+
+    @Field()
+    vendorCode: string;
+
+    @Field()
+    fareTypeBitmap: string;
+
+    @Field()
+    fareType: string;
+
+    @Field()
+    fareTariff: string;
+
+    @Field()
+    fareRule: string;
+
+    @Field()
+    cabinCode: string;
+
+    @Field(() => [SegmentDto])
+    segments: SegmentDto[];
+}
+
 
 @ObjectType()
 export class DepartureArrivalDto {
@@ -228,6 +312,7 @@ export class fareComponentsDto {
     endAirport: string;
     @Field(() => [segmentDTO])
     segments: segmentDTO[];
+
 }
 @ObjectType()
 export class baggageInformationDto {
@@ -343,6 +428,9 @@ export class groupedItineraryResponseDto {
     };
     @Field(() => [ScheduleDescsDto])
     scheduleDescs: ScheduleDescsDto[];
+
+    @Field(() => [FareComponentDescDto])
+    fareComponentDescs: FareComponentDescDto[];
 
     @Field(() => [BaggageAllowanceDescDto])
     baggageAllowanceDescs: BaggageAllowanceDescDto[];

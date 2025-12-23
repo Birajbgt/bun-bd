@@ -106,17 +106,33 @@ export class SabrePnrAdapterService {
     }
 
     async retrievalPnr(input: Ticket): Promise<any> {
-        const token = await this.tokenService.getSoapToken();
+        let token = await this.tokenService.getSoapToken();
         this.logger.log('Sabre token:', token);
-        if (!token) {
-            this.logger.error('Sabre token missing');
-            throw new Error('Sabre token missing');
+        if (!token || !token.access_token) {
+            this.logger.warn('Sabre token missing or invalid — fetching new token...');
+            token = await this.tokenService.getSoapToken();
+
+            if (!token || !token.access_token) {
+                throw new Error('Failed to obtain Sabre SOAP token');
+            }
         }
+
         if (!this.xmlFileReader) {
             this.logger.error('xmlFileReader is not initialized');
             throw new Error('Internal server error');
         }
         try {
+            let Payload = await this.xmlFileReader.readXmlFile('sabre/ignore-transaction.xml');
+            Payload = Payload.replace(/{{token}}/g, token?.access_token).replace(/{{confirmationId}}/g, input.PNR_Id);
+            this.logger.log('ignore payload:', Payload);
+
+            await axios.post(this.soapURL, Payload, {
+                headers: {
+                    'Content-Type': 'text/xml',
+                    Accept: 'text/xml',
+                    Action: 'IgnoreTransactionRQ',
+                },
+            });
             let xmlPayload = await this.xmlFileReader.readXmlFile('sabre/pnr-retrival.xml');
             xmlPayload = xmlPayload
                 .replace(/{{token}}/g, token?.access_token)
@@ -130,6 +146,7 @@ export class SabrePnrAdapterService {
                     Action: 'GetReservationRQ',
                 },
             });
+            console.log(response);
             return response.data;
         } catch (e) {
             this.logger.error('Error during flight search:', e);

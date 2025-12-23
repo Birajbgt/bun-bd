@@ -1,7 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { DataSource } from 'typeorm';
-import { TripInput, UpdateTripInput } from '@/trip/trip.schema';
-import { TripEntity } from '@/trip/trip.entity';
+import { DataSource, DeepPartial } from 'typeorm';
+import { BookTripRequest, GetBookedTripInput, TripInput, UpdateTripInput } from '@/trip/trip.schema';
+import { TripEntity } from '@/trip/entity/trip.entity';
+import { TripBooking } from '@/trip/entity/trip-booking.entity';
+import { UserRole } from '@/common/enum/user.enum';
+import { TripCategory } from '@/common/enum/trip.enum';
+import { DomainEnum } from '@/common/enum/domain.enum';
 
 @Injectable()
 export class TripRepository {
@@ -15,6 +19,8 @@ export class TripRepository {
                 tripRepo.create({
                     title: input.title,
                     description: input.description,
+                    category: input.category,
+                    domain: input.domain,
                     price: input.price,
                     currency: input.currency,
                     freeCancellation: input.freeCancellation || false,
@@ -23,7 +29,16 @@ export class TripRepository {
                     destinationCountry: input.destinationCountry,
                     facilities: input.facilities || [],
                     itinerary: input.itinerary || [],
-                    images: input.images,
+                    activity: input.activity || [],
+                    include: input.include || [],
+                    notInclude: input.notInclude || [],
+                    safety: input.safety || [],
+                    images: input.images || [],
+                    meetingPoint: input.meetingPoint,
+                    faq: input.faq || [],
+                    publish: input.publish,
+                    groupDiscounts: input.groupDiscounts || [],
+                    duration: input.duration || '',
                 })
             );
         } catch (error) {
@@ -31,11 +46,31 @@ export class TripRepository {
             throw error;
         }
     }
-
-    async findAll(limit: number = 0, offset: number = 10): Promise<{ data: TripEntity[]; total: number }> {
+    async findAll(
+        isAdmin: boolean,
+        publish?: boolean,
+        category?: TripCategory,
+        domain?: DomainEnum,
+        limit?: number,
+        offset?: number
+    ): Promise<{ data: TripEntity[]; total: number }> {
         try {
             const tripRepo = this.dataSource.getRepository(TripEntity);
+            const where: any = {};
+            if (!isAdmin) {
+                where.publish = true;
+            } else if (publish !== undefined) {
+                where.publish = publish;
+            }
+            if (category) {
+                where.category = category;
+            }
+            if (domain) {
+                where.domain = domain;
+            }
+
             const [data, total] = await tripRepo.findAndCount({
+                where,
                 skip: offset,
                 take: limit,
                 order: { createdAt: 'DESC' },
@@ -48,10 +83,14 @@ export class TripRepository {
         }
     }
 
-    async findOne(id: string): Promise<TripEntity | null> {
+    async findOne(id: string, isAdmin: boolean): Promise<TripEntity | null> {
         try {
             const tripRepo = this.dataSource.getRepository(TripEntity);
-            return await tripRepo.findOne({ where: { id } });
+            const where: any = { id };
+            if (!isAdmin) {
+                where.publish = true;
+            }
+            return await tripRepo.findOne({ where });
         } catch (error) {
             this.logger.error('Error finding trip', error);
             throw error;
@@ -79,6 +118,8 @@ export class TripRepository {
             const updatedTrip = tripRepo.merge(existingTrip, {
                 ...(input.title !== undefined && { title: input.title }),
                 ...(input.description !== undefined && { description: input.description }),
+                ...(input.category !== undefined && { category: input.category }),
+                ...(input.domain !== undefined && { domain: input.domain }),
                 ...(input.price !== undefined && { price: input.price }),
                 ...(input.currency !== undefined && { currency: input.currency }),
                 ...(input.freeCancellation !== undefined && { freeCancellation: input.freeCancellation }),
@@ -87,7 +128,16 @@ export class TripRepository {
                 ...(input.destinationCountry !== undefined && { destinationCountry: input.destinationCountry }),
                 ...(input.facilities !== undefined && { facilities: input.facilities }),
                 ...(input.itinerary !== undefined && { itinerary: input.itinerary }),
+                ...(input.activity !== undefined && { activity: input.activity }),
+                ...(input.include !== undefined && { include: input.include }),
+                ...(input.notInclude !== undefined && { notInclude: input.notInclude }),
+                ...(input.safety !== undefined && { safety: input.safety }),
+                ...(input.meetingPoint !== undefined && { meetingPoint: input.meetingPoint }),
                 ...(input.images !== undefined && { images: input.images }),
+                ...(input.publish !== undefined && { publish: input.publish }),
+                ...(input.faq !== undefined && { faq: input.faq }),
+                ...(input.groupDiscounts !== undefined && { groupDiscounts: input.groupDiscounts }),
+                ...(input.duration !== undefined && { duration: input.duration }),
             });
 
             return await tripRepo.save(updatedTrip);
@@ -95,5 +145,85 @@ export class TripRepository {
             this.logger.error('Error creating trip', error);
             throw error;
         }
+    }
+    async bookTrip(input: BookTripRequest, user: any): Promise<TripBooking> {
+        const userRole = user.role;
+        const userId = user.id;
+        const tripRepo = this.dataSource.getRepository(TripEntity);
+        const bookingRepo = this.dataSource.getRepository(TripBooking);
+        let trip: TripEntity | null = null;
+
+        if (input.tripId) {
+            trip = await tripRepo.findOne({ where: { id: input.tripId } });
+            if (!trip) {
+                throw new Error(`Trip not found with id: ${input.tripId}`);
+            }
+        }
+
+        try {
+            const destination = trip ? `${trip.destinationCity}, ${trip.destinationCountry}` : undefined;
+
+            const bookings: DeepPartial<TripBooking> = bookingRepo.create({
+                firstName: input.firstName,
+                middleName: input.middleName,
+                lastName: input.lastName,
+                email: input.email,
+                phone: input.phone,
+                date: input.date,
+                numberOfPerson: input.numberOfPerson,
+                bookedByRole: userRole,
+                bookedBy: userId,
+                title: trip?.title ?? undefined,
+                destination,
+                meetingPoint: trip?.meetingPoint ?? undefined,
+                price: trip?.price ?? undefined,
+                currency: trip?.currency ?? undefined,
+                tripId: trip?.id,
+            });
+
+            return await bookingRepo.save(bookings);
+        } catch (error) {
+            this.logger.error('Error creating trip', error);
+            throw new Error('Failed to create trip booking');
+        }
+    }
+    async getAllBookingTrip(input: GetBookedTripInput): Promise<{ booking: TripBooking[]; total: number }> {
+        const where: any = {};
+        if (input.id) {
+            where.id = input.id;
+        }
+
+        const repo = this.dataSource.getRepository(TripBooking);
+        const [booking, total] = await repo.findAndCount({
+            where,
+            skip: input.offset,
+            take: input.limit,
+            order: { createdAt: 'DESC' },
+        });
+        return { booking, total };
+    }
+    async getAllBookingTripByUser(
+        userId: string,
+        userRole: UserRole,
+        input: GetBookedTripInput
+    ): Promise<{ booking: TripBooking[]; total: number }> {
+        const where: any = {
+            bookedBy: userId,
+            bookedByRole: userRole,
+        };
+
+        if (input.id) {
+            where.id = input.id;
+        }
+        const repo = this.dataSource.getRepository(TripBooking);
+
+        const [booking, total] = await repo.findAndCount({
+            where,
+            skip: input.offset,
+            take: input.limit,
+            order: { createdAt: 'DESC' },
+        });
+
+        return { booking, total };
     }
 }

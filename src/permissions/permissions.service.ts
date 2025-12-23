@@ -14,6 +14,7 @@ import { AdminEntity } from '@/admin/admin.entity';
 import { AgencyEntity } from '@/agency/agency.entity';
 import { AgentEntity } from '@/agent/agent.entity';
 import { UserEntity } from '@/user/user.entity';
+import { DEFAULT_ROLE_PERMISSIONS } from '@/permissions/permission.default';
 
 @Injectable()
 export class PermissionsService {
@@ -91,5 +92,63 @@ export class PermissionsService {
             default:
                 return null;
         }
+    }
+    async updateDefaultPermissionsForAll() {
+        const roles = [UserRole.ADMIN, UserRole.AGENCY, UserRole.AGENT, UserRole.USER];
+
+        for (const role of roles) {
+            let users: (AdminEntity | AgencyEntity | AgentEntity | UserEntity)[] = [];
+            switch (role) {
+                case UserRole.ADMIN:
+                    [users] = await this.adminRepo.getAllSubAdmins();
+                    break;
+                case UserRole.AGENCY:
+                    [users] = await this.agencyRepo.getAllAgencies();
+                    break;
+                case UserRole.AGENT:
+                    [users] = await this.agentRepo.getAllAgents();
+                    break;
+                case UserRole.USER:
+                    [users] = await this.userRepo.getAllUsers();
+                    break;
+            }
+            // Skip if no users found
+            if (!users.length) continue;
+
+            const defaultPermissions = DEFAULT_ROLE_PERMISSIONS[role];
+
+            // Update permissions for each user
+            for (const user of users) {
+                // Pass role explicitly since UserEntity doesn't have it
+                await this.updatePermissions(user, role, defaultPermissions);
+            }
+        }
+
+        return { success: true, message: 'Default permissions updated for all users.' };
+    }
+
+    private async updatePermissions(
+        user: AdminEntity | AgencyEntity | AgentEntity | UserEntity,
+        role: UserRole,
+        permissions: string[]
+    ) {
+        const cacheKey = `permissions_${user.id}`;
+
+        switch (role) {
+            case UserRole.ADMIN:
+                await this.adminRepo.updatePermissions(user.id, permissions);
+                break;
+            case UserRole.AGENCY:
+                await this.agencyRepo.updatePermissions(user.id, permissions);
+                break;
+            case UserRole.AGENT:
+                await this.agentRepo.updatePermissions(user.id, permissions);
+                break;
+            case UserRole.USER:
+                await this.userRepo.updatePermissions(user.id, permissions);
+                break;
+        }
+
+        await this.cacheManager.del(cacheKey);
     }
 }

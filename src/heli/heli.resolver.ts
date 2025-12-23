@@ -1,0 +1,100 @@
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Logger } from '@nestjs/common';
+import { CommonResponse } from '@/common/schemas/common.schema';
+import {
+    BookHeliPackageRequest,
+    CreateHeliPackageRequest,
+    GetAllBookedHeliResponse,
+    GetAllHeliPackageResponse,
+    GetBookingHeliByIdResponse,
+    GetHeliPackageByIdResponse,
+    UpdateHeliPackageRequest,
+} from '@/heli/heli.schema';
+import { HeliService } from '@/heli/heli.service';
+
+@Resolver()
+export class HeliResolver {
+    private readonly logger = new Logger(HeliResolver.name);
+
+    constructor(private readonly service: HeliService) {}
+    @Mutation(() => CommonResponse)
+    async createHeliPackage(@Args('input') input: CreateHeliPackageRequest): Promise<CommonResponse> {
+        await this.service.createHeliPackage(input);
+        return {
+            success: true,
+            message: 'Heli Package  created successfully',
+        };
+    }
+
+    @Query(() => GetHeliPackageByIdResponse)
+    async getHeliPackageById(@Args('id') id: string): Promise<GetHeliPackageByIdResponse> {
+        const heliPackage = await this.service.getHeliPackageById(id);
+        return {
+            success: true,
+            message: heliPackage ? 'Heli Package fetched successfully' : 'Package not found',
+            package: heliPackage ?? undefined,
+        };
+    }
+    @Query(() => GetAllHeliPackageResponse)
+    async getAllHeliPackage(
+        @Args('limit', { type: () => Number, nullable: true }) limit = 10,
+        @Args('offset', { type: () => Number, nullable: true }) offset = 0
+    ): Promise<GetAllHeliPackageResponse> {
+        const { packages, total } = await this.service.getAllHeliPackage(limit, offset);
+        return {
+            success: true,
+            message: 'Heli Package fetched successfully',
+            packages,
+            total,
+        };
+    }
+
+    @Mutation(() => CommonResponse)
+    async bookHeli(@Args('input') input: BookHeliPackageRequest): Promise<CommonResponse> {
+        const bookingDate = new Date(input.date);
+        const now = new Date();
+        if (bookingDate < now) {
+            throw Error('Booking date and time cannot be in the past');
+        }
+
+        await this.service.bookHeli(input);
+        return {
+            success: true,
+            message: 'Heli Package  booked successfully',
+        };
+    }
+
+    @Query(() => GetAllBookedHeliResponse)
+    async getAllBookedHeli(
+        @Args('limit', { type: () => Number, nullable: true }) limit = 10,
+        @Args('offset', { type: () => Number, nullable: true }) offset = 0
+    ): Promise<GetAllBookedHeliResponse> {
+        const { booking, total } = await this.service.getAllBookedHeli(limit, offset);
+        return {
+            success: true,
+            message: 'Booked Heli fetched successfully',
+            booking,
+            total,
+        };
+    }
+
+    @Query(() => GetBookingHeliByIdResponse)
+    async getBookingHeliById(@Args('id') id: string): Promise<GetBookingHeliByIdResponse> {
+        const heliPackage = await this.service.getBookingHeliById(id);
+        return {
+            success: true,
+            message: heliPackage ? 'Booking Heli Package fetched successfully' : 'Package not found',
+            package: heliPackage ?? undefined,
+        };
+    }
+
+    @Mutation(() => CommonResponse)
+    async updateHeliPackage(@Args('input') input: UpdateHeliPackageRequest): Promise<CommonResponse> {
+        this.logger.log('Updating Heli Package');
+        await this.service.updateHeliPackage(input);
+        return {
+            success: true,
+            message: 'Heli Package updated successfully',
+        };
+    }
+}

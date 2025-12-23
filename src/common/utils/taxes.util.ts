@@ -59,6 +59,9 @@ export function filterAgencyTaxes(taxes: any[]): any[] {
 
 export function processTaxesByRole(taxes: any[], userRole?: string): any[] | undefined {
     if (!taxes?.length) return undefined;
+    if (!userRole) {
+        return taxes;
+    }
 
     const cleaned = cleanTaxes(taxes);
 

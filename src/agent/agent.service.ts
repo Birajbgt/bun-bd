@@ -6,6 +6,10 @@ import { AgentEntity } from '@/agent/agent.entity';
 import { CreateAgentRequest, UpdateAgentProfileInput } from '@/agent/agent.schema';
 import { UserRole } from '@/common/enum/user.enum';
 import { UserTokenPayload } from '@/common/utils/token.util';
+import { assignDefaultPermissions } from '@/common/utils/permission.util';
+import { QueryFailedError } from 'typeorm';
+import { UpdatePermissionsInput } from '@/admin/admin.schema';
+import { AgencyEntity } from '@/agency/agency.entity';
 
 @Injectable()
 export class AgentService {
@@ -19,15 +23,26 @@ export class AgentService {
     async createAgent(input: CreateAgentRequest, agencyId: string): Promise<string> {
         try {
             const hashedPassword = await this.bcryptUtil.hashPassword(input.password);
+            const defaultPermissions = assignDefaultPermissions(UserRole.AGENT);
+
             const agency = plainToInstance(AgentEntity, {
                 ...input,
                 dateOfBirth: input.dateOfBirth ? new Date(input.dateOfBirth).getTime() : null,
                 hashedPassword,
                 agencyId: agencyId,
+                permission: defaultPermissions,
             });
             return await this.repo.createAgent(agency);
         } catch (error) {
-            this.logger.error('Error creating agent:', error);
+            if (error instanceof QueryFailedError) {
+                if ((error as any).code === '23505') {
+                    const detail = (error as any).detail as string;
+                    const match = detail.match(/\(([^)]+)\)=\(([^)]+)\)/);
+                    const field = match?.[1] || 'value';
+                    const value = match?.[2] || '';
+                    throw new Error(`Agent with ${field} (${value}) already exists`);
+                }
+            }
             throw error;
         }
     }
@@ -137,6 +152,14 @@ export class AgentService {
             throw new InternalServerErrorException('Failed to block agent');
         }
     }
+    async blockAgentByAgency(id: string, blockExpireTimestamp: number, agencyId: string): Promise<void> {
+        try {
+            await this.repo.blockAgentByAgency(id, blockExpireTimestamp, agencyId);
+        } catch (error) {
+            this.logger.error(`Error blocking agent ${id}:`, error);
+            throw new InternalServerErrorException('Failed to block agent');
+        }
+    }
 
     async unblockAgent(id: string): Promise<void> {
         try {
@@ -145,5 +168,16 @@ export class AgentService {
             this.logger.error(`Error unblocking agent ${id}:`, error);
             throw new InternalServerErrorException('Failed to unblock agent');
         }
+    }
+    async unblockAgentByAgency(id: string, agencyId: string): Promise<void> {
+        try {
+            await this.repo.unblockAgentByAgency(id, agencyId);
+        } catch (error) {
+            this.logger.error(`Error blocking agent ${id}:`, error);
+            throw new InternalServerErrorException('Failed to block agent');
+        }
+    }
+    async updateAgentPermission(input: UpdatePermissionsInput): Promise<AgentEntity | null> {
+        return await this.repo.updatePermissions(input.id, input.permission ?? []);
     }
 }

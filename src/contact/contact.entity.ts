@@ -1,5 +1,5 @@
 import { Field, ObjectType } from '@nestjs/graphql';
-import { IsEmail, MinLength, MaxLength, IsOptional, IsPhoneNumber } from 'class-validator';
+import { IsEmail, MinLength, MaxLength, IsOptional, IsPhoneNumber, IsMobilePhone } from 'class-validator';
 import { CommonEntity } from '@/common/entities/common.entity';
 import { Column, Entity, Index } from 'typeorm';
 
@@ -21,7 +21,7 @@ export class Contact extends CommonEntity {
     @Field(() => String, { nullable: true })
     @Column({ name: 'phone', type: 'varchar', nullable: true })
     @IsOptional()
-    @IsPhoneNumber()
+    @IsMobilePhone()
     phone?: string;
 
     @Field(() => String)

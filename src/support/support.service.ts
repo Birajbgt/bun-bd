@@ -16,7 +16,7 @@ import {
 } from '@/support/support.schema';
 import { NEW_SUPPORT_MESSAGE, PUB_SUB } from '@/support/support.constants';
 import { UserTokenPayload } from '@/common/utils/token.util';
-import { ChatType, SupportMessageSenderType } from '@/common/enum/support.enum';
+import { ChatType, SupportMessageSenderType, SupportTicketStatus } from '@/common/enum/support.enum';
 import { UserRole } from '@/common/enum/user.enum';
 import { AdminService } from '@/admin/admin.service';
 import { UserService } from '@/user/user.service';
@@ -66,6 +66,9 @@ export class SupportService {
         if (!ticket) {
             throw new NotFoundException('Support ticket not found.');
         }
+        if (ticket.status == SupportTicketStatus.CLOSED) {
+            throw new NotFoundException('Ticket closed you cannot send the message.');
+        }
 
         const isOwner = ticket.userId === user.id;
         const isAdmin = user.role === UserRole.ADMIN || user.role === UserRole.SUPERADMIN;
@@ -74,7 +77,7 @@ export class SupportService {
         console.log({ ticket, user });
         console.log({ isOwner, isAdmin, isAssignedAdmin });
 
-        if (!isOwner && !isAssignedAdmin) {
+        if (!isOwner && !isAssignedAdmin && !isAdmin) {
             throw new UnauthorizedException('You do not have permission to send messages to this ticket.');
         }
 

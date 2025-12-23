@@ -46,8 +46,8 @@ export class TripQueryInput {
     @IsNotEmpty({ each: true })
     city: string[];
 
-    @Field(() => TravelClass)
-    @IsEnum(TravelClass)
+    @Field(() => String)
+    @IsString()
     ticketCategory: TravelClass;
 
     @Field(() => Number)

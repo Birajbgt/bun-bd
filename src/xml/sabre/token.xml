@@ -23,6 +23,8 @@
                       <Password>{{SABRE_PASSWORD}}</Password>
                       <Organization>{{SABRE_ORG}}</Organization>
                       <Domain>DEFAULT</Domain>
+                      <ClientId>{{SABRE_CLIENT_ID}}</ClientId>
+                      <ClientSecret>{{SABRE_CLIENT_SECRET}}</ClientSecret>
                   </UsernameToken>
               </Security>
           </soap-env:Header>

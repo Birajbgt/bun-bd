@@ -65,6 +65,8 @@ export class ScheduleDto {
     @Field() arrivalAirport: string;
     @Field() arrivalCity: string;
     @Field() arrivalCountry: string;
+    @Field() departureAirportLocation: string;
+    @Field() arrivalAirportLocation: string;
     @Field() arrivalDate: string;
     @Field() arrivalTime: string;
     @Field() arrivalTerminal: string;

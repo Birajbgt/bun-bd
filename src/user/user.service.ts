@@ -3,8 +3,12 @@ import { BcryptUtil } from '@/common/utils/bcrypt.util';
 import { CreateUserInput, UpdateUserProfileInput } from '@/user/user.schema';
 import { UserEntity } from '@/user/user.entity';
 import { UserRepository } from '@/user/user.repository';
-import { UserAccountType } from '@/common/enum/user.enum';
+import { UserAccountType, UserRole } from '@/common/enum/user.enum';
 import { plainToClass } from 'class-transformer';
+import { assignDefaultPermissions } from '@/common/utils/permission.util';
+import { QueryFailedError } from 'typeorm';
+import { UpdatePermissionsInput } from '@/admin/admin.schema';
+import { AgentEntity } from '@/agent/agent.entity';
 
 @Injectable()
 export class UserService {
@@ -18,17 +22,29 @@ export class UserService {
     async createUser(input: CreateUserInput): Promise<string> {
         try {
             const hashedPassword = await this.bcryptUtil.hashPassword(input.password);
+            const defaultPermissions = assignDefaultPermissions(UserRole.USER);
+
             const user = await this.userRepo.createUser({
                 email: input.email,
                 firstName: input.firstName,
                 middleName: input.middleName,
                 lastName: input.lastName,
+                phone: input.phone,
                 accountType: UserAccountType.WEB,
                 hashedPassword,
+                permissions: defaultPermissions,
             });
             return user.id;
         } catch (error) {
-            this.logger.error('Error creating user:', error);
+            if (error instanceof QueryFailedError) {
+                if ((error as any).code === '23505') {
+                    const detail = (error as any).detail as string;
+                    const match = detail.match(/\(([^)]+)\)=\(([^)]+)\)/);
+                    const field = match?.[1] || 'value';
+                    const value = match?.[2] || '';
+                    throw new Error(`User with ${field} (${value}) already exists`);
+                }
+            }
             throw error;
         }
     }
@@ -86,6 +102,8 @@ export class UserService {
 
     async create(data: Partial<UserEntity>) {
         try {
+            const defaultPermissions = assignDefaultPermissions(UserRole.USER);
+
             return await this.userRepo.createUser({
                 email: data.email,
                 firstName: data.firstName,
@@ -94,6 +112,7 @@ export class UserService {
                 accountType: data.accountType || UserAccountType.GOOGLE,
                 hashedPassword: 'Google_LOGIN',
                 isEmailVerified: data.isEmailVerified || true,
+                permissions: defaultPermissions,
             });
         } catch (error) {
             this.logger.error('Error creating user:', error);
@@ -149,5 +168,8 @@ export class UserService {
             this.logger.error(`Error unblocking user ${id}:`, error);
             throw new InternalServerErrorException('Failed to unblock user');
         }
+    }
+    async updateUserPermission(input: UpdatePermissionsInput): Promise<UserEntity | null> {
+        return await this.userRepo.updatePermissions(input.id, input.permission ?? []);
     }
 }

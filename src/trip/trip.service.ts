@@ -1,12 +1,20 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { TripRepository } from '@/trip/trip.repository';
-import { TripInput, UpdateTripInput } from '@/trip/trip.schema';
+import { BookTripRequest, GetBookedTripInput, TripInput, UpdateTripInput } from '@/trip/trip.schema';
+import { UserRole } from '@/common/enum/user.enum';
+import { TripBooking } from '@/trip/entity/trip-booking.entity';
+import { TripCategory } from '@/common/enum/trip.enum';
+import { NotificationService } from '@/notification/notification.service';
+import { DomainEnum } from '@/common/enum/domain.enum';
 
 @Injectable()
 export class TripService {
     private logger = new Logger(TripService.name);
 
-    constructor(private readonly repo: TripRepository) {}
+    constructor(
+        private readonly repo: TripRepository,
+        private readonly notification: NotificationService
+    ) {}
 
     async createTrip(input: TripInput) {
         try {
@@ -22,9 +30,16 @@ export class TripService {
         }
     }
 
-    async getAllTrips(limit: number = 0, offset: number = 10) {
+    async getAllTrips(
+        isAdmin: boolean,
+        publish?: boolean,
+        category?: TripCategory,
+        domain?: DomainEnum,
+        limit?: number,
+        offset?: number
+    ) {
         try {
-            const result = await this.repo.findAll(limit, offset);
+            const result = await this.repo.findAll(isAdmin, publish, category, domain, limit, offset);
 
             return {
                 success: true,
@@ -42,9 +57,9 @@ export class TripService {
         }
     }
 
-    async getTripById(id: string) {
+    async getTripById(id: string, isAdmin: boolean) {
         try {
-            const trip = await this.repo.findOne(id);
+            const trip = await this.repo.findOne(id, isAdmin);
 
             if (!trip) {
                 return {
@@ -99,6 +114,44 @@ export class TripService {
                 message: 'Trip updated successfully',
                 trip: res,
             };
+        } catch (error) {
+            this.logger.error(error);
+            throw error;
+        }
+    }
+    async bookTrip(input: BookTripRequest, user: any) {
+        try {
+            const res = await this.repo.bookTrip(input, user);
+            const fullName = [input.firstName, input.middleName, input.lastName].filter(Boolean).join(' ');
+
+            const notification = {
+                title: `Booking Trip: ${res?.title ?? ''}`,
+                body: `${fullName} booked trip for ${input.numberOfPerson} person(s). Phone: ${input.phone}`,
+            };
+
+            await this.notification.sendNotificationToSuperAdmin(notification);
+            return {
+                success: true,
+                message: 'Trip booked successfully',
+                booking: res,
+            };
+        } catch (error) {
+            this.logger.error(error);
+            throw error;
+        }
+    }
+    async getAllBookedTrip(input: GetBookedTripInput, user: any): Promise<{ booking: TripBooking[]; total: number }> {
+        const userRole = user.role;
+        const userId = user.id;
+        if (!userRole) {
+            throw new Error('User role is required');
+        }
+        try {
+            if (userRole == UserRole.ADMIN) {
+                return await this.repo.getAllBookingTrip(input);
+            } else {
+                return await this.repo.getAllBookingTripByUser(userId, userRole, input);
+            }
         } catch (error) {
             this.logger.error(error);
             throw error;

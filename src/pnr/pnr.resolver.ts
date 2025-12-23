@@ -61,6 +61,19 @@ export class PnrResolver {
         }
     }
 
+    @Mutation(() => GraphQLJSON)
+    @UseGuards(JwtAuthGuard)
+    async Reissue(@Args('input') input: Ticket, @Context() context: { req: any }): Promise<any> {
+        const { req } = context;
+        const user = req.user;
+        try {
+            return await this.pnrService.reissue(input, user);
+        } catch (error) {
+            this.logger.error('Error in getSabrePnrBody:', error);
+            throw error;
+        }
+    }
+
     @Query(() => GraphQLJSON)
     getPnrRetrievalBody(@Args('input') input: Ticket): any {
         return this.pnrService.PnrRetrieval(input);
@@ -110,6 +123,26 @@ export class PnrResolver {
             total: res.count,
         };
     }
+    @Query(() => PnrResponseOutput)
+    @UseGuards(JwtAuthGuard)
+    async getUserPNRDetails(
+        @Context() context: { req: any },
+        @Args('filter', { nullable: true }) filter?: Filter
+    ): Promise<PnrResponseOutput> {
+        const { req } = context;
+        const userId = req.user.id;
+        const role = req.user.role;
+        const user = { id: userId, role: role };
+
+        const res = await this.pnrService.AllPnrDetailsByUser(user, filter);
+
+        return {
+            success: true,
+            message: 'PNR Fetched Successfully',
+            pnr: res.data,
+            total: res.count,
+        };
+    }
     @Query(() => AgentPnrResponseOutput)
     @UseGuards(JwtAuthGuard)
     async getAgentPNRDetail(
@@ -124,6 +157,26 @@ export class PnrResolver {
         const user = { id: userId, role: role };
 
         const res = await this.pnrService.PnrDetailsByAgent(user, limit, offset, filter);
+        this.logger.log('Successfully retrieve PNRDetail:', res);
+        return {
+            success: true,
+            message: 'PNR Fetched Successfully',
+            pnr: res.data,
+            total: res.count,
+        };
+    }
+    @Query(() => AgentPnrResponseOutput)
+    @UseGuards(JwtAuthGuard)
+    async getAgentAllPNRDetail(
+        @Context() context: { req: any },
+        @Args('filter', { nullable: true }) filter?: Filter
+    ): Promise<AgentPnrResponseOutput> {
+        const { req } = context;
+        const userId = req.user.id;
+        const role = req.user.role;
+        const user = { id: userId, role: role };
+
+        const res = await this.pnrService.AllPnrDetailsByAgent(user, filter);
         this.logger.log('Successfully retrieve PNRDetail:', res);
         return {
             success: true,
@@ -156,6 +209,54 @@ export class PnrResolver {
             total: res.count,
         };
     }
+
+    @Query(() => AgencyPnrResponseOutput)
+    @UseGuards(JwtAuthGuard)
+    async getAgencyPNRDetailByID(
+        @Context() context: { req: any },
+        @Args('limit') limit: number,
+        @Args('offset') offset: number,
+        @Args('id') id: string,
+        @Args('filter', { nullable: true }) filter?: Filter
+    ): Promise<AgencyPnrResponseOutput> {
+        this.logger.log('Received filter:', filter);
+
+        const userId = id;
+        const role = UserRole.AGENCY;
+        const user = { id: userId, role: role };
+
+        const res: any = await this.pnrService.PnrDetailsByAgency(user, limit, offset, filter);
+
+        return {
+            success: true,
+            message: 'PNR Fetched Successfully',
+            pnr: res.data,
+            total: res.count,
+        };
+    }
+
+    @Query(() => AgencyPnrResponseOutput)
+    @UseGuards(JwtAuthGuard)
+    async getAgencyAllPNRDetail(
+        @Context() context: { req: any },
+        @Args('filter', { nullable: true }) filter?: Filter
+    ): Promise<AgencyPnrResponseOutput> {
+        this.logger.log('Received filter:', filter);
+
+        const { req } = context;
+        const userId = req.user.id;
+        const role = req.user.role;
+        const user = { id: userId, role: role };
+
+        const res: any = await this.pnrService.AllPnrDetailsByAgency(user,filter);
+
+        return {
+            success: true,
+            message: 'PNR Fetched Successfully',
+            pnr: res.data,
+            total: res.count,
+        };
+    }
     @Query(() => AdminPnrResponseOutput)
     @UseGuards(JwtAuthGuard)
     async getAdminPNRDetail(
@@ -172,6 +273,28 @@ export class PnrResolver {
             throw new UnauthorizedException('Not authorized');
         }
         const res = await this.pnrService.PnrDetailsByAdmin(true, limit, offset, user, filter);
+        this.logger.log('Successfully retrieve PNRDetail:', res);
+        return {
+            success: true,
+            message: 'PNR Fetched Successfully',
+            pnr: res.data,
+            total: res.count,
+        };
+    }
+    @Query(() => AdminPnrResponseOutput)
+    @UseGuards(JwtAuthGuard)
+    async getAdminAllPNRDetails(
+        @Context() context: { req: any },
+        @Args('filter', { type: () => Filter, nullable: true }) filter?: Filter
+    ): Promise<AdminPnrResponseOutput> {
+        const { req } = context;
+        const userId = req.user.id;
+        const role = req.user.role;
+        const user = { id: userId, role: role };
+        if (role !== UserRole.ADMIN) {
+            throw new UnauthorizedException('Not authorized');
+        }
+        const res = await this.pnrService.PnrDetailByAdmin(true, user, filter);
         this.logger.log('Successfully retrieve PNRDetail:', res);
         return {
             success: true,

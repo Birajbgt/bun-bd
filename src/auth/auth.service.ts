@@ -28,7 +28,7 @@ interface AuthDetails {
     hashedPassword: string;
     twoFactorEnabled: boolean;
     email: string;
-    blockExpireTimestamp?: number;
+    blockExpireTimestamp?: number | null;
 }
 
 type TokenResponse = {
@@ -66,21 +66,21 @@ export class AuthService {
             this.logger.error('Invalid login credentials: User not found.');
             throw new UnauthorizedException('Invalid credentials');
         }
+        this.logger.log(userDetails);
 
         const { id, hashedPassword, twoFactorEnabled, email, blockExpireTimestamp } = userDetails;
 
         const now = Date.now();
+        const blockExpire = blockExpireTimestamp ? Number(blockExpireTimestamp) : null;
 
-        // Check block status
-        if (blockExpireTimestamp && blockExpireTimestamp > now) {
+        if (blockExpire && blockExpire > now) {
             this.logger.error(
-                `Invalid login credentials: User is blocked until ${new Date(blockExpireTimestamp).toISOString()}`
+                `Invalid login credentials: User is blocked until ${new Date(blockExpire).toISOString()}`
             );
-            throw new UnauthorizedException('Invalid credentials');
+            throw new UnauthorizedException(`Your account is blocked until ${new Date(blockExpire).toISOString()}`);
         }
 
-        // If previously blocked but expired, unblock by role
-        if (blockExpireTimestamp && blockExpireTimestamp <= now) {
+        if (blockExpire && blockExpire <= now) {
             switch (input.role) {
                 case UserRole.ADMIN:
                     await this.adminService.unblockAdmin(id);
@@ -456,6 +456,7 @@ export class AuthService {
                 middleName: input.middleName,
                 lastName: input.lastName,
                 password: password,
+                phone: input.phone,
             });
 
             const accessToken = this.tokenUtil.generateAccessToken({

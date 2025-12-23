@@ -1,21 +1,36 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <style></style>
+    <meta charset="UTF-8" />
+    <title>New Contact Inquiry</title>
 </head>
-<body>
-<div style="font-family: Arial, sans-serif;">
-    <h2>New Contact Inquiry</h2>
+<body style="margin:0; padding:0; background-color:#f6f6f6; font-family: Arial, sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0" style="background-color:#f6f6f6; padding: 20px 0;">
+    <tr>
+        <td>
+            <table width="600" cellpadding="0" cellspacing="0" align="center" style="background:#ffffff; border-radius:8px; padding: 20px; border:1px solid #eaeaea;">
+                <tr>
+                    <td>
+                        <h2 style="margin:0 0 10px; color:#333;">📩 New Contact Inquiry</h2>
+                        <p style="margin:0; font-size:14px; color:#555;">You have received a new message from your website contact form.</p>
 
-    <p><strong>Name:</strong> {{contact.name}}</p>
-    <p><strong>Email:</strong> {{contact.email}}</p>
-    <p><strong>Phone:</strong> {{contact.phone}}</p>
-    <p><strong>Message:</strong></p>
-    <p>{{contact.message}}</p>
+                        <hr style="border:none; border-top:1px solid #eee; margin:20px 0;" />
 
-    <hr />
-    <small>Received at: {{contact.createdAt}}</small>
-</div>
+                        <p style="margin:5px 0; font-size:15px;"><strong>Name:</strong> {{contact.name}}</p>
+                        <p style="margin:5px 0; font-size:15px;"><strong>Email:</strong> {{contact.email}}</p>
+                        <p style="margin:5px 0; font-size:15px;"><strong>Phone:</strong> {{contact.phone}}</p>
 
+                        <p style="margin-top:20px; font-size:15px;"><strong>Message:</strong></p>
+                        <p style="white-space:pre-line; font-size:14px; line-height:1.5; color:#333;">{{contact.message}}</p>
+
+                        <hr style="border:none; border-top:1px solid #eee; margin:20px 0;" />
+
+                        <small style="color:#777; font-size:12px;">Received at: {{contact.createdAt}}</small>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
 </body>
 </html>

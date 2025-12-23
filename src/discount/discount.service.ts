@@ -2,14 +2,20 @@ import { Injectable, Logger } from '@nestjs/common';
 import { DiscountRepository } from '@/discount/discount.repository';
 import { Discount } from '@/discount/discount.entity';
 import { CreateDiscountRequest } from '@/discount/discount.schema';
+import { CacheUtil } from '@/common/utils/cache.utils';
 
 @Injectable()
 export class DiscountService {
     private logger = new Logger(DiscountService.name);
-    constructor(private readonly repo: DiscountRepository) {}
+    constructor(
+        private readonly repo: DiscountRepository,
+        private readonly CacheUtil: CacheUtil
+    ) {}
     async createDiscount(input: CreateDiscountRequest): Promise<Discount> {
         try {
-            return await this.repo.createOrUpdateDiscount(input);
+            const res = await this.repo.createOrUpdateDiscount(input);
+            await this.CacheUtil.clearBfmCache();
+            return res;
         } catch (error) {
             this.logger.error(error);
             throw error;

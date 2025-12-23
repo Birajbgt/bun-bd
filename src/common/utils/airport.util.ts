@@ -28,6 +28,15 @@ export function getAirportName(code: string | undefined): string {
     return `${airport.airport}, ${airport.location} (${upperCode})`;
 }
 
+export function getAirportLocation(code: string | undefined): string {
+    if (!code) return '';
+    const upperCode = code.toUpperCase();
+    const airport = airportCodeToDataMap[upperCode];
+
+    if (!airport) return upperCode;
+
+    return `${airport.location} `;
+}
 export function getAirportData(code: string | undefined): Airport | null {
     if (!code) return null;
     const upperCode = code.toUpperCase();

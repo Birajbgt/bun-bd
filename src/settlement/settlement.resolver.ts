@@ -3,6 +3,7 @@ import { UserTokenPayload } from '@/common/utils/token.util';
 import {
     CreateSettlementTicketInput,
     PaginatedSettlementTicketResponse,
+    SettlementFilter,
     SettlementTicketResponse,
     UpdateSettlementTicketStatusInput,
 } from '@/settlement/settlement.schema';
@@ -13,7 +14,7 @@ import { UseGuards } from '@nestjs/common';
 import { SettlementEntity } from '@/settlement/settlement.entity';
 import { SettlementRepository } from '@/settlement/settlement.repository';
 import { SupportChatMessageEntity } from '@/support/entities/support-chat-message.entity';
-import { TicketOwner } from '@/support/support.schema';
+import { AssignTicketInput, TicketOwner } from '@/support/support.schema';
 import { UserRole } from '@/common/enum/user.enum';
 import { UserService } from '@/user/user.service';
 import { AgentService } from '@/agent/agent.service';
@@ -49,15 +50,26 @@ export class SettlementResolver {
         if (!ticket) return { success: false, message: 'Ticket not found or you do not have permission to update it.' };
         return { success: true, message: 'Settlement ticket status updated successfully.', data: ticket };
     }
+    @Mutation(() => SettlementTicketResponse)
+    async assignTicket(
+        @Args('input') input: AssignTicketInput,
+        @Context() context: { req: { user: UserTokenPayload } }
+    ): Promise<SettlementTicketResponse> {
+        const ticket = await this.settlementService.assignTicket(input, context.req.user);
+        if (!ticket) return { success: false, message: 'Ticket not found or you do not have permission to assign it.' };
+        return { success: true, message: 'Ticket assigned successfully.', data: ticket };
+    }
     @Query(() => PaginatedSettlementTicketResponse)
     async listMySettlementTickets(
         @Context() context: { req: { user: UserTokenPayload } },
-        @Args('pagination') pagination: PaginationRequest
+        @Args('pagination') pagination: PaginationRequest,
+        @Args('filter', { type: () => SettlementFilter, nullable: true }) filter?: SettlementFilter
     ): Promise<PaginatedSettlementTicketResponse> {
         const [data, total] = await this.settlementService.listMyTickets(
             context.req.user,
             pagination.limit,
-            pagination.offset
+            pagination.offset,
+            filter
         );
         return { success: true, message: 'Support tickets fetched successfully.', data, total };
     }
