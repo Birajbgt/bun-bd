@@ -23,7 +23,7 @@ services:
       - 'traefik.http.services.gotravel_main_postgres.loadbalancer.server.port=5432'
     ports:
       - target: 5432
-        published: 5432
+        published: 5434
         protocol: tcp
         mode: host
     healthcheck:
