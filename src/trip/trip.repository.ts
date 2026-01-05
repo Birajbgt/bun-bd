@@ -25,6 +25,7 @@ export class TripRepository {
                     currency: input.currency,
                     freeCancellation: input.freeCancellation || false,
                     payLater: input.payLater || false,
+                    dates: input.dates,
                     destinationCity: input.destinationCity,
                     destinationCountry: input.destinationCountry,
                     facilities: input.facilities || [],
@@ -40,6 +41,7 @@ export class TripRepository {
                     groupDiscounts: input.groupDiscounts || [],
                     duration: input.duration || '',
                     review: input.review ? input.review : undefined,
+                    notes: input.notes,
                 })
             );
         } catch (error) {
@@ -123,6 +125,7 @@ export class TripRepository {
                 ...(input.domain !== undefined && { domain: input.domain }),
                 ...(input.price !== undefined && { price: input.price }),
                 ...(input.currency !== undefined && { currency: input.currency }),
+                ...(input.dates !== undefined && { date: input.dates }),
                 ...(input.freeCancellation !== undefined && { freeCancellation: input.freeCancellation }),
                 ...(input.payLater !== undefined && { payLater: input.payLater }),
                 ...(input.destinationCity !== undefined && { destinationCity: input.destinationCity }),
@@ -140,6 +143,7 @@ export class TripRepository {
                 ...(input.groupDiscounts !== undefined && { groupDiscounts: input.groupDiscounts }),
                 ...(input.duration !== undefined && { duration: input.duration }),
                 ...(input.review !== undefined && { review: input.review }),
+                ...(input.notes !== undefined && { notes: input.notes }),
             });
 
             return await tripRepo.save(updatedTrip);

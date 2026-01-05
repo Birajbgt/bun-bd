@@ -103,6 +103,19 @@ export class TripReviewInput {
 }
 
 @InputType()
+export class Notes {
+    @Field(() => String)
+    @IsOptional()
+    @IsString()
+    title: string;
+
+    @Field(() => String)
+    @IsOptional()
+    @IsString()
+    description: string;
+}
+
+@InputType()
 export class TripInput {
     @Field(() => String)
     @IsNotEmpty()
@@ -133,6 +146,12 @@ export class TripInput {
     @MaxLength(3)
     @MinLength(3)
     currency: string;
+
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    @IsDateString({}, { each: true })
+    dates?: string[];
 
     @Field(() => Boolean, { nullable: true })
     @IsOptional()
@@ -212,6 +231,10 @@ export class TripInput {
     @Field(() => TripReviewInput, { nullable: true })
     @IsOptional()
     review?: TripReviewInput;
+
+    @Field(() => [Notes])
+    @IsOptional()
+    notes: Notes[];
 }
 @ObjectType()
 export class GroupDiscount {
@@ -299,6 +322,12 @@ export class UpdateTripInput {
     @IsString()
     currency: string;
 
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    @IsDateString({}, { each: true })
+    dates?: string[];
+
     @Field(() => Boolean, { nullable: true })
     @IsOptional()
     @IsBoolean()
@@ -377,7 +406,12 @@ export class UpdateTripInput {
     publish?: boolean;
 
     @Field(() => TripReviewInput, { nullable: true })
+    @IsOptional()
     review?: TripReviewInput;
+
+    @Field(() => [Notes])
+    @IsOptional()
+    notes: Notes[];
 }
 
 @ObjectType()

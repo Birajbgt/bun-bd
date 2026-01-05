@@ -2091,6 +2091,7 @@ type TripEntity {
   category: TripCategory!
   createdAt: Float!
   currency: String!
+  dates: [String!]!
   description: String!
   destinationCity: String!
   destinationCountry: String!
@@ -2106,6 +2107,7 @@ type TripEntity {
   itinerary: [ItineraryItem!]!
   meetingPoint: String
   notInclude: [String!]!
+  notes: String!
   payLater: Boolean
   price: Float!
   publish: Boolean
@@ -2118,6 +2120,7 @@ input TripInput {
   activity: [String!]!
   category: TripCategory!
   currency: String!
+  dates: [String!]
   description: String!
   destinationCity: String!
   destinationCountry: String!
@@ -2132,6 +2135,7 @@ input TripInput {
   itinerary: [ItineraryItemInput!]!
   meetingPoint: String!
   notInclude: [String!]!
+  notes: String!
   payLater: Boolean
   price: Float!
   publish: Boolean
@@ -2429,6 +2433,7 @@ input UpdateTripInput {
   activity: [String!]
   category: TripCategory
   currency: String!
+  dates: [String!]
   description: String!
   destinationCity: String!
   destinationCountry: String!
@@ -2444,6 +2449,7 @@ input UpdateTripInput {
   itinerary: [ItineraryItemInput!]!
   meetingPoint: String
   notInclude: [String!]
+  notes: String!
   payLater: Boolean
   price: Float!
   publish: Boolean

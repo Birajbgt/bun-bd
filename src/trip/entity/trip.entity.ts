@@ -3,6 +3,7 @@ import { ObjectType, Field } from '@nestjs/graphql';
 import { CommonEntity } from '@/common/entities/common.entity';
 import { TripCategory } from '@/common/enum/trip.enum';
 import { DomainEnum } from '@/common/enum/domain.enum';
+import { IsArray, IsDateString } from 'class-validator';
 
 @ObjectType()
 export class TripReview {
@@ -55,6 +56,15 @@ export class Review {
     image: string[];
 }
 
+@ObjectType()
+export class Note {
+    @Field(() => String)
+    title: string;
+
+    @Field(() => String)
+    description: string;
+}
+
 @Entity('trips')
 @ObjectType()
 export class TripEntity extends CommonEntity {
@@ -70,6 +80,12 @@ export class TripEntity extends CommonEntity {
     @Field(() => String)
     description: string;
 
+    @Field(() => [String])
+    @Column({ type: 'text', array: true, default: [] })
+    @IsArray()
+    @IsDateString({}, { each: true })
+    dates: string[];
+
     @Field(() => TripCategory)
     @Column({ type: 'enum', enum: TripCategory, default: TripCategory.TREKKING })
     category: TripCategory;
@@ -81,6 +97,10 @@ export class TripEntity extends CommonEntity {
     @Column({ type: 'varchar', name: 'currency', length: 3 })
     @Field(() => String)
     currency: string;
+
+    @Column({ type: 'jsonb', name: 'notes', default:[]})
+    @Field(() => [Note])
+    notes: Note[];
 
     @Column({ nullable: true, default: false, name: 'free_cancellation' })
     @Field(() => Boolean, { nullable: true })
