@@ -1771,6 +1771,18 @@ input RevalidateFlightId {
   student: Float!
 }
 
+type Review {
+  description: String!
+  image: [String!]!
+  title: String!
+}
+
+input ReviewInput {
+  description: String!
+  image: [String!]
+  title: String!
+}
+
 type ScheduleDto {
   arrivalAirport: String!
   arrivalAirportLocation: String!
@@ -2097,6 +2109,7 @@ type TripEntity {
   payLater: Boolean
   price: Float!
   publish: Boolean
+  review: TripReview
   safety: [String!]!
   title: String!
 }
@@ -2122,6 +2135,7 @@ input TripInput {
   payLater: Boolean
   price: Float!
   publish: Boolean
+  review: TripReviewInput
   safety: [String!]!
   title: String!
 }
@@ -2201,6 +2215,26 @@ type TripQueryOutput {
   message: String!
   success: Boolean!
   tripQuery: TripQueryEntity
+}
+
+type TripReview {
+  averageRating: Float!
+  guideRating: String!
+  safetyRating: Float!
+  totalReview: Float!
+  transport: Float!
+  userReview: [UserReview!]!
+  valueForMoney: Float!
+}
+
+input TripReviewInput {
+  averageRating: Float!
+  guideRating: String!
+  safetyRating: Float!
+  totalReview: Float!
+  transport: Float!
+  userReview: [UserReviewInput!]
+  valueForMoney: Float!
 }
 
 enum TripType {
@@ -2413,6 +2447,7 @@ input UpdateTripInput {
   payLater: Boolean
   price: Float!
   publish: Boolean
+  review: TripReviewInput
   safety: [String!]
   title: String!
 }
@@ -2499,6 +2534,20 @@ type UserPnrResponseDto {
   tickets: [TicketResponse!]
   tripType: String!
   updatedAt: String!
+}
+
+type UserReview {
+  rating: Float!
+  review: [Review!]!
+  userImage: String!
+  userName: String!
+}
+
+input UserReviewInput {
+  rating: Float!
+  review: [ReviewInput!]!
+  userImage: String!
+  userName: String!
 }
 
 enum UserRole {

@@ -52,6 +52,57 @@ export class FacilitiesItemInput {
 }
 
 @InputType()
+export class ReviewInput {
+    @Field(() => String)
+    title: string;
+
+    @Field(() => String)
+    description: string;
+
+    @Field(() => [String], { nullable: true })
+    image?: string[];
+}
+
+@InputType()
+export class UserReviewInput {
+    @Field(() => String)
+    userName: string;
+
+    @Field(() => String)
+    userImage: string;
+
+    @Field(() => Number)
+    rating: number;
+
+    @Field(() => [ReviewInput])
+    review: ReviewInput[];
+}
+
+@InputType()
+export class TripReviewInput {
+    @Field(() => Number)
+    totalReview: number;
+
+    @Field(() => String)
+    guideRating: string;
+
+    @Field(() => Number)
+    averageRating: number;
+
+    @Field(() => Number)
+    transport: number;
+
+    @Field(() => Number)
+    valueForMoney: number;
+
+    @Field(() => Number)
+    safetyRating: number;
+
+    @Field(() => [UserReviewInput], { nullable: true })
+    userReview?: UserReviewInput[];
+}
+
+@InputType()
 export class TripInput {
     @Field(() => String)
     @IsNotEmpty()
@@ -158,8 +209,10 @@ export class TripInput {
     @IsOptional()
     @IsArray()
     groupDiscounts?: GroupDiscountInput[];
+    @Field(() => TripReviewInput, { nullable: true })
+    @IsOptional()
+    review?: TripReviewInput;
 }
-
 @ObjectType()
 export class GroupDiscount {
     @Field(() => String)
@@ -322,6 +375,9 @@ export class UpdateTripInput {
     @IsOptional()
     @IsBoolean()
     publish?: boolean;
+
+    @Field(() => TripReviewInput, { nullable: true })
+    review?: TripReviewInput;
 }
 
 @ObjectType()

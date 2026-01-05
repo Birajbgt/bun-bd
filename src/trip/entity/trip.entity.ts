@@ -4,6 +4,57 @@ import { CommonEntity } from '@/common/entities/common.entity';
 import { TripCategory } from '@/common/enum/trip.enum';
 import { DomainEnum } from '@/common/enum/domain.enum';
 
+@ObjectType()
+export class TripReview {
+    @Field(() => Number)
+    totalReview: number;
+
+    @Field(() => String)
+    guideRating: string;
+
+    @Field(() => Number)
+    averageRating: number;
+
+    @Field(() => Number)
+    transport: number;
+
+    @Field(() => Number)
+    valueForMoney: number;
+
+    @Field(() => Number)
+    safetyRating: number;
+
+    @Field(() => [UserReview])
+    userReview: UserReview[];
+}
+
+@ObjectType()
+export class UserReview {
+    @Field(() => String)
+    userName: string;
+
+    @Field(() => String)
+    userImage: string;
+
+    @Field(() => [Review])
+    review: Review[];
+
+    @Field(() => Number)
+    rating: number;
+}
+
+@ObjectType()
+export class Review {
+    @Field(() => String)
+    title: string;
+
+    @Field(() => String)
+    description: string;
+
+    @Field(() => [String])
+    image: string[];
+}
+
 @Entity('trips')
 @ObjectType()
 export class TripEntity extends CommonEntity {
@@ -90,6 +141,10 @@ export class TripEntity extends CommonEntity {
     @Column('jsonb', { nullable: true, default: [], name: 'group_discount' })
     @Field(() => [GroupDiscount], { nullable: true })
     groupDiscounts?: GroupDiscount[];
+
+    @Column('jsonb', { nullable: true, default: [], name: 'review' })
+    @Field(() => TripReview, { nullable: true })
+    review?: TripReview;
 
     @Field(() => Boolean, { nullable: true })
     @Column({ type: 'boolean', default: false })

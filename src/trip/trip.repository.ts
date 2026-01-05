@@ -39,6 +39,7 @@ export class TripRepository {
                     publish: input.publish,
                     groupDiscounts: input.groupDiscounts || [],
                     duration: input.duration || '',
+                    review: input.review ? input.review : undefined,
                 })
             );
         } catch (error) {
@@ -138,6 +139,7 @@ export class TripRepository {
                 ...(input.faq !== undefined && { faq: input.faq }),
                 ...(input.groupDiscounts !== undefined && { groupDiscounts: input.groupDiscounts }),
                 ...(input.duration !== undefined && { duration: input.duration }),
+                ...(input.review !== undefined && { review: input.review }),
             });
 
             return await tripRepo.save(updatedTrip);
