@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { TripRepository } from '@/trip/trip.repository';
-import { BookTripRequest, GetBookedTripInput, TripInput, UpdateTripInput } from '@/trip/trip.schema';
+import { BookTripRequest, GetBookedTripInput, TripInput, UpdateReview, UpdateTripInput } from '@/trip/trip.schema';
 import { UserRole } from '@/common/enum/user.enum';
 import { TripBooking } from '@/trip/entity/trip-booking.entity';
 import { TripCategory } from '@/common/enum/trip.enum';
@@ -152,6 +152,20 @@ export class TripService {
             } else {
                 return await this.repo.getAllBookingTripByUser(userId, userRole, input);
             }
+        } catch (error) {
+            this.logger.error(error);
+            throw error;
+        }
+    }
+
+    async updateReviewTrip(input: UpdateReview) {
+        try {
+            const res = await this.repo.updateReview(input);
+            return {
+                success: true,
+                message: 'Trip Review created successfully',
+                trip: res,
+            };
         } catch (error) {
             this.logger.error(error);
             throw error;

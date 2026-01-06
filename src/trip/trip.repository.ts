@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource, DeepPartial } from 'typeorm';
-import { BookTripRequest, GetBookedTripInput, TripInput, UpdateTripInput } from '@/trip/trip.schema';
+import { BookTripRequest, GetBookedTripInput, TripInput, UpdateReview, UpdateTripInput } from '@/trip/trip.schema';
 import { TripEntity } from '@/trip/entity/trip.entity';
 import { TripBooking } from '@/trip/entity/trip-booking.entity';
 import { UserRole } from '@/common/enum/user.enum';
@@ -231,5 +231,43 @@ export class TripRepository {
         });
 
         return { booking, total };
+    }
+
+    async updateReview(input: UpdateReview): Promise<TripEntity> {
+        const tripRepo = this.dataSource.getRepository(TripEntity);
+
+        const trip = await tripRepo.findOne({
+            where: { id: input.id },
+        });
+
+        if (!trip) {
+            throw new Error('Trip not found');
+        }
+
+        if (input.review) {
+            trip.review = {
+                totalReview: input.review.totalReview,
+                guideRating: input.review.guideRating,
+                averageRating: input.review.averageRating,
+                transport: input.review.transport,
+                valueForMoney: input.review.valueForMoney,
+                safetyRating: input.review.safetyRating,
+
+                userReview:
+                    input.review.userReview?.map((ur) => ({
+                        userName: ur.userName,
+                        userImage: ur.userImage,
+                        rating: ur.rating,
+
+                        review: ur.review.map((r) => ({
+                            title: r.title,
+                            description: r.description,
+                            image: r.image ?? [],
+                        })),
+                    })) ?? [],
+            };
+        }
+
+        return await tripRepo.save(trip);
     }
 }

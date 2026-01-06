@@ -12,6 +12,7 @@ import {
     TripInput,
     TripListQueryOutput,
     TripOutput,
+    UpdateReview,
     UpdateTripInput,
 } from '@/trip/trip.schema';
 import { CommonResponse } from '@/common/schemas/common.schema';
@@ -36,6 +37,18 @@ export class TripResolver {
         }
 
         return this.service.createTrip(input);
+    }
+
+    @Mutation(() => TripOutput)
+    @UseGuards(JwtAuthGuard)
+    updateReviewTrip(@Args('input') input: UpdateReview, @Context() context: { req: any }){
+        const { req } = context;
+        const role = req.user.role;
+        if (role !== UserRole.ADMIN) {
+            throw new Error('Only admins can create trips');
+        }
+
+        return this.service.updateReviewTrip(input);
     }
 
     @Query(() => TripListQueryOutput)

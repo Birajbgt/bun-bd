@@ -499,3 +499,12 @@ export class GetAllBookedTripResponse extends CommonResponse {
     @Field(() => Number)
     total: number;
 }
+
+@InputType()
+export class UpdateReview {
+    @Field(() => String)
+    id: string;
+
+    @Field(() => TripReviewInput)
+    review?: TripReviewInput;
+}

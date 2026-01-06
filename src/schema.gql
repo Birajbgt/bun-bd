@@ -1499,6 +1499,7 @@ type Mutation {
   updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
   updateDefaultPermissions: CommonResponse!
   updateHeliPackage(input: UpdateHeliPackageRequest!): CommonResponse!
+  updateReviewTrip(input: UpdateReview!): TripOutput!
   updateSettlementTicketStatus(input: UpdateSettlementTicketStatusInput!): SettlementTicketResponse!
   updateSupportTicketStatus(input: UpdateSupportTicketStatusInput!): SupportTicketResponse!
   updateTemplate(input: UpdateEmailTemplateRequest!): EmailTemplateResponse!
@@ -1510,6 +1511,16 @@ type Mutation {
   validateConnectIpsPayment(input: ValidateConnectIpsPaymentInput!): ValidateConnectIpsPaymentResponse!
   validateManualPayment(input: ValidateManualPaymentInput!): CommonResponse!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
+}
+
+type Note {
+  description: String!
+  title: String!
+}
+
+input Notes {
+  description: String!
+  title: String!
 }
 
 type NoticeResponse {
@@ -2107,7 +2118,7 @@ type TripEntity {
   itinerary: [ItineraryItem!]!
   meetingPoint: String
   notInclude: [String!]!
-  notes: String!
+  notes: [Note!]!
   payLater: Boolean
   price: Float!
   publish: Boolean
@@ -2135,7 +2146,7 @@ input TripInput {
   itinerary: [ItineraryItemInput!]!
   meetingPoint: String!
   notInclude: [String!]!
-  notes: String!
+  notes: [Notes!]!
   payLater: Boolean
   price: Float!
   publish: Boolean
@@ -2419,6 +2430,11 @@ input UpdatePermissionsInput {
   permission: [String!]!
 }
 
+input UpdateReview {
+  id: String!
+  review: TripReviewInput!
+}
+
 input UpdateSettlementTicketStatusInput {
   status: SupportTicketStatus!
   ticketId: ID!
@@ -2449,7 +2465,7 @@ input UpdateTripInput {
   itinerary: [ItineraryItemInput!]!
   meetingPoint: String
   notInclude: [String!]
-  notes: String!
+  notes: [Notes!]!
   payLater: Boolean
   price: Float!
   publish: Boolean
