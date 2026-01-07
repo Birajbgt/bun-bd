@@ -42,6 +42,8 @@ export class TripRepository {
                     duration: input.duration || '',
                     review: input.review ? input.review : undefined,
                     notes: input.notes,
+                    featured: input.featured,
+                    altitudeImages: input.altitudeImages || [],
                 })
             );
         } catch (error) {
@@ -54,6 +56,7 @@ export class TripRepository {
         publish?: boolean,
         category?: TripCategory,
         domain?: DomainEnum,
+        featured?: boolean,
         limit?: number,
         offset?: number
     ): Promise<{ data: TripEntity[]; total: number }> {
@@ -70,6 +73,9 @@ export class TripRepository {
             }
             if (domain) {
                 where.domain = domain;
+            }
+            if (featured) {
+                where.featured = featured;
             }
 
             const [data, total] = await tripRepo.findAndCount({
@@ -144,6 +150,8 @@ export class TripRepository {
                 ...(input.duration !== undefined && { duration: input.duration }),
                 ...(input.review !== undefined && { review: input.review }),
                 ...(input.notes !== undefined && { notes: input.notes }),
+                ...(input.featured !== undefined && { featured: input.featured }),
+                ...(input.altitudeImages !== undefined && { altitudeImages: input.altitudeImages }),
             });
 
             return await tripRepo.save(updatedTrip);

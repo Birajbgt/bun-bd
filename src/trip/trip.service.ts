@@ -35,11 +35,12 @@ export class TripService {
         publish?: boolean,
         category?: TripCategory,
         domain?: DomainEnum,
+        featured?: boolean,
         limit?: number,
         offset?: number
     ) {
         try {
-            const result = await this.repo.findAll(isAdmin, publish, category, domain, limit, offset);
+            const result = await this.repo.findAll(isAdmin, publish, category, domain, featured, limit, offset);
 
             return {
                 success: true,

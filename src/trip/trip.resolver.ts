@@ -74,6 +74,7 @@ export class TripResolver {
             input.publish,
             input.category,
             input.domain,
+            input.featured,
             input.limit,
             input.offset
         );

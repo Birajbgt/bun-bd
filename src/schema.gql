@@ -1312,6 +1312,7 @@ type HeliPackage {
   numberOfPerson: Float!
   packageType: String
   price: Float!
+  safety: [String!]!
   schedule: [schedule!]!
   title: String!
 }

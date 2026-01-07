@@ -98,7 +98,7 @@ export class TripEntity extends CommonEntity {
     @Field(() => String)
     currency: string;
 
-    @Column({ type: 'jsonb', name: 'notes', default:[]})
+    @Column({ type: 'jsonb', name: 'notes', default: [] })
     @Field(() => [Note])
     notes: Note[];
 
@@ -169,6 +169,14 @@ export class TripEntity extends CommonEntity {
     @Field(() => Boolean, { nullable: true })
     @Column({ type: 'boolean', default: false })
     publish?: boolean;
+
+    @Field(() => Boolean, { nullable: true })
+    @Column({ type: 'boolean', default: false })
+    featured?: boolean;
+
+    @Column({ type: 'jsonb', default: [], name: 'altitude_images' })
+    @Field(() => [String])
+    altitudeImages: string[];
 }
 
 @ObjectType()

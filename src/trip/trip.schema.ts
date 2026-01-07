@@ -235,6 +235,15 @@ export class TripInput {
     @Field(() => [Notes])
     @IsOptional()
     notes: Notes[];
+
+    @Field(() => Boolean, { nullable: true })
+    @IsOptional()
+    @IsBoolean()
+    featured?: boolean;
+
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    altitudeImages?: string[];
 }
 @ObjectType()
 export class GroupDiscount {
@@ -277,6 +286,11 @@ export class GetTripInput extends PaginationRequest {
     @IsOptional()
     @IsBoolean()
     publish?: boolean;
+
+    @Field(() => Boolean, { nullable: true })
+    @IsOptional()
+    @IsBoolean()
+    featured?: boolean;
 
     @Field(() => TripCategory, { nullable: true })
     @IsOptional()
@@ -412,6 +426,15 @@ export class UpdateTripInput {
     @Field(() => [Notes])
     @IsOptional()
     notes: Notes[];
+
+    @Field(() => Boolean, { nullable: true })
+    @IsOptional()
+    @IsBoolean()
+    featured?: boolean;
+
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    altitudeImages?: string[];
 }
 
 @ObjectType()

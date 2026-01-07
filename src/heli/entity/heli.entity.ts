@@ -2,7 +2,7 @@ import { Field, ObjectType } from '@nestjs/graphql';
 import { IsNotEmpty, IsString, IsOptional, IsArray, IsDateString, IsNumber } from 'class-validator';
 import { CommonEntity } from '@/common/entities/common.entity';
 import { Column, Entity } from 'typeorm';
-import { ItineraryItem } from '@/trip/entity/trip.entity';
+import { FaqItem, GroupDiscount, Note } from '@/trip/entity/trip.entity';
 
 @Entity('heli_packages')
 @ObjectType()
@@ -45,13 +45,41 @@ export class HeliPackage extends CommonEntity {
     @IsNumber()
     numberOfPerson: number;
 
+    @Column('jsonb', { default: [], nullable: true })
+    @Field(() => [String])
+    safety: string[];
+
     @Column('jsonb', { default: [] })
     @Field(() => [schedule])
     schedule: schedule[];
 
-    @Field(() => String, { nullable: true })
+    @Column('jsonb', { nullable: true, default: [], name: 'group_discount' })
+    @Field(() => [GroupDiscount], { nullable: true })
+    groupDiscounts?: GroupDiscount[];
+
+    @Field(() => [String], { nullable: true })
     @Column({ name: 'image_url', type: 'varchar', nullable: false, default: '' })
-    imageUrl: string;
+    imageUrl: string[];
+
+    @Column({ type: 'jsonb', name: 'notes', default: [] })
+    @Field(() => [Note])
+    notes: Note[];
+
+    @Column('jsonb', { default: [], nullable: true })
+    @Field(() => [String])
+    include: string[];
+
+    @Column('jsonb', { default: [], name: 'not_include', nullable: true })
+    @Field(() => [String])
+    notInclude: string[];
+
+    @Column('jsonb', { default: [], nullable: true })
+    @Field(() => [FaqItem], { nullable: true })
+    faq?: FaqItem[];
+
+    @Field(() => Boolean, { nullable: true })
+    @Column({ type: 'boolean', default: false })
+    featured?: boolean;
 }
 
 @ObjectType()
