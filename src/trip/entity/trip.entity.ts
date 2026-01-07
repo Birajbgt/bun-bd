@@ -177,6 +177,10 @@ export class TripEntity extends CommonEntity {
     @Column({ type: 'jsonb', default: [], name: 'altitude_images' })
     @Field(() => [String])
     altitudeImages: string[];
+
+    @Column({ type: 'jsonb', default: [], name: 'route_images' })
+    @Field(() => [String])
+    routeImages: string[];
 }
 
 @ObjectType()

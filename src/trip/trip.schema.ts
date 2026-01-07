@@ -244,6 +244,10 @@ export class TripInput {
     @Field(() => [String], { nullable: true })
     @IsOptional()
     altitudeImages?: string[];
+
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    routeImages?: string[];
 }
 @ObjectType()
 export class GroupDiscount {
@@ -435,6 +439,10 @@ export class UpdateTripInput {
     @Field(() => [String], { nullable: true })
     @IsOptional()
     altitudeImages?: string[];
+
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    routeImages?: string[];
 }
 
 @ObjectType()

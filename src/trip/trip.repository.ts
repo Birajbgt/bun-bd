@@ -44,6 +44,7 @@ export class TripRepository {
                     notes: input.notes,
                     featured: input.featured,
                     altitudeImages: input.altitudeImages || [],
+                    routeImages: input.routeImages || [],
                 })
             );
         } catch (error) {
@@ -152,6 +153,7 @@ export class TripRepository {
                 ...(input.notes !== undefined && { notes: input.notes }),
                 ...(input.featured !== undefined && { featured: input.featured }),
                 ...(input.altitudeImages !== undefined && { altitudeImages: input.altitudeImages }),
+                ...(input.routeImages !== undefined && { routeImages: input.routeImages }),
             });
 
             return await tripRepo.save(updatedTrip);
