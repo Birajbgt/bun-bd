@@ -1,6 +1,6 @@
 import { Field, InputType, ObjectType } from '@nestjs/graphql';
 import { IsNotEmpty, IsString, IsNumber, IsArray, IsDateString, IsOptional, IsMobilePhone } from 'class-validator';
-import { CommonResponse } from '@/common/schemas/common.schema';
+import { CommonResponse, PaginationRequest } from '@/common/schemas/common.schema';
 import { HeliPackage } from '@/heli/entity/heli.entity';
 import { HeliPackageBooking } from '@/heli/entity/heli-booking.entity';
 
@@ -55,9 +55,9 @@ export class CreateHeliPackageRequest {
     @IsArray()
     schedule: schedules[];
 
-    @Field(() => String)
+    @Field(() => [String])
     @IsNotEmpty()
-    imageUrl: string;
+    imageUrl: string[];
 }
 
 @ObjectType()
@@ -119,9 +119,9 @@ export class UpdateHeliPackageRequest {
     @IsArray()
     schedule: schedules[];
 
-    @Field(() => String, { nullable: true })
+    @Field(() => [String], { nullable: true })
     @IsOptional()
-    imageUrl?: string;
+    imageUrl?: string[];
 }
 
 @InputType()
@@ -176,4 +176,11 @@ export class GetAllBookedHeliResponse extends CommonResponse {
 export class GetBookingHeliByIdResponse extends CommonResponse {
     @Field(() => HeliPackageBooking, { nullable: true })
     package?: HeliPackageBooking;
+}
+
+@InputType()
+export class GetBookedHeliInput extends PaginationRequest {
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    id: string;
 }

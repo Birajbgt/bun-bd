@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { EmailUtil } from '@/common/utils/email.util';
 import { AdminEntity } from '@/admin/admin.entity';
@@ -6,6 +6,7 @@ import { AdminRole } from '@/common/enum/admin.enum';
 import { BookHeliPackageRequest, CreateHeliPackageRequest, UpdateHeliPackageRequest } from '@/heli/heli.schema';
 import { HeliPackage } from '@/heli/entity/heli.entity';
 import { HeliPackageBooking } from '@/heli/entity/heli-booking.entity';
+import { GetBookedTripInput } from '@/trip/trip.schema';
 
 @Injectable()
 export class HeliRepository {
@@ -96,11 +97,16 @@ export class HeliRepository {
 
         return heliPackage;
     }
-    async getAllBookingHeli(limit: number, offset: number): Promise<{ booking: HeliPackageBooking[]; total: number }> {
+    async getAllBookingHeli(input: GetBookedTripInput): Promise<{ booking: HeliPackageBooking[]; total: number }> {
+        const where: any = {};
+        if (input.id) {
+            where.id = input.id;
+        }
         const repo = this.dataSource.getRepository(HeliPackageBooking);
         const [booking, total] = await repo.findAndCount({
-            skip: offset,
-            take: limit,
+            where,
+            skip: input.offset,
+            take: input.limit,
             order: { createdAt: 'DESC' },
         });
         return { booking, total };
@@ -131,7 +137,7 @@ export class HeliRepository {
         if (input.imageUrl !== undefined) heliPackage.imageUrl = input.imageUrl;
         if (input.schedule !== undefined) heliPackage.schedule = input.schedule;
 
-        console.log(heliPackage)
+        console.log(heliPackage);
 
         await repo.save(heliPackage);
 

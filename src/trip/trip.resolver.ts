@@ -140,7 +140,6 @@ export class TripResolver {
     @UseGuards(JwtAuthGuard)
     async getAllBookedTrip(
         @Args('input') input: GetBookedTripInput,
-        @Args('offset', { type: () => Number, nullable: true }) offset,
         @Context() context: { req: any }
     ): Promise<GetAllBookedTripResponse> {
         const { req } = context;

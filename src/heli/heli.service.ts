@@ -4,6 +4,7 @@ import { HeliRepository } from '@/heli/heli.repository';
 import { HeliPackage } from '@/heli/entity/heli.entity';
 import { HeliPackageBooking } from '@/heli/entity/heli-booking.entity';
 import { NotificationService } from '@/notification/notification.service';
+import { GetBookedTripInput } from '@/trip/trip.schema';
 
 @Injectable()
 export class HeliService {
@@ -59,9 +60,9 @@ export class HeliService {
             throw error;
         }
     }
-    async getAllBookedHeli(limit: number, offset: number): Promise<{ booking: HeliPackageBooking[]; total: number }> {
+    async getAllBookedHeli(input: GetBookedTripInput): Promise<{ booking: HeliPackageBooking[]; total: number }> {
         try {
-            return await this.repo.getAllBookingHeli(limit, offset);
+            return await this.repo.getAllBookingHeli(input);
         } catch (error) {
             this.logger.error(error);
             throw error;

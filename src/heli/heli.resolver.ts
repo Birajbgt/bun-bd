@@ -11,6 +11,7 @@ import {
     UpdateHeliPackageRequest,
 } from '@/heli/heli.schema';
 import { HeliService } from '@/heli/heli.service';
+import { GetBookedTripInput } from '@/trip/trip.schema';
 
 @Resolver()
 export class HeliResolver {
@@ -65,11 +66,8 @@ export class HeliResolver {
     }
 
     @Query(() => GetAllBookedHeliResponse)
-    async getAllBookedHeli(
-        @Args('limit', { type: () => Number, nullable: true }) limit = 10,
-        @Args('offset', { type: () => Number, nullable: true }) offset = 0
-    ): Promise<GetAllBookedHeliResponse> {
-        const { booking, total } = await this.service.getAllBookedHeli(limit, offset);
+    async getAllBookedHeli(@Args('input') input: GetBookedTripInput): Promise<GetAllBookedHeliResponse> {
+        const { booking, total } = await this.service.getAllBookedHeli(input);
         return {
             success: true,
             message: 'Booked Heli fetched successfully',
