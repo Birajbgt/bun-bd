@@ -743,7 +743,7 @@ input CreateHeliPackageRequest {
   currency: String!
   dates: [String!]!
   description: String!
-  imageUrl: String!
+  imageUrl: [String!]!
   numberOfPerson: Float!
   packageType: String
   price: Float!
@@ -1204,6 +1204,7 @@ type GetSubAdminByIdResponse {
 input GetTripInput {
   category: TripCategory
   domain: DomainEnum
+  featured: Boolean
   limit: Float!
   offset: Float!
   publish: Boolean
@@ -1307,8 +1308,14 @@ type HeliPackage {
   currency: String!
   dates: [String!]!
   description: String!
+  faq: [FaqItem!]
+  featured: Boolean
+  groupDiscounts: [GroupDiscount!]
   id: ID!
-  imageUrl: String
+  imageUrl: [String!]
+  include: [String!]!
+  notInclude: [String!]!
+  notes: [Note!]!
   numberOfPerson: Float!
   packageType: String
   price: Float!
@@ -1705,8 +1712,8 @@ type Query {
   getAllAgents(limit: Float!, offset: Float!): GetAllAgentsResponse!
   getAllBanners: [BannerEntity!]!
   getAllBlogs(input: GetBlogsInput!): BlogListOutput!
-  getAllBookedHeli(limit: Float, offset: Float): GetAllBookedHeliResponse!
-  getAllBookedTrip(input: GetBookedTripInput!, offset: Float): GetAllBookedTripResponse!
+  getAllBookedHeli(input: GetBookedTripInput!): GetAllBookedHeliResponse!
+  getAllBookedTrip(input: GetBookedTripInput!): GetAllBookedTripResponse!
   getAllCommissions(limit: Float, offset: Float): GetAllCommissionsResponse!
   getAllContact(limit: Float, offset: Float): GetAllContactResponse!
   getAllDiscounts(limit: Float, offset: Float): GetAllDiscountsResponse!
@@ -2100,6 +2107,7 @@ enum TripCategory {
 
 type TripEntity {
   activity: [String!]!
+  altitudeImages: [String!]!
   category: TripCategory!
   createdAt: Float!
   currency: String!
@@ -2111,6 +2119,7 @@ type TripEntity {
   duration: String
   facilities: [FacilitiesItem!]!
   faq: [FaqItem!]
+  featured: Boolean
   freeCancellation: Boolean
   groupDiscounts: [GroupDiscount!]
   id: ID!
@@ -2124,12 +2133,14 @@ type TripEntity {
   price: Float!
   publish: Boolean
   review: TripReview
+  routeImages: [String!]!
   safety: [String!]!
   title: String!
 }
 
 input TripInput {
   activity: [String!]!
+  altitudeImages: [String!]
   category: TripCategory!
   currency: String!
   dates: [String!]
@@ -2140,6 +2151,7 @@ input TripInput {
   duration: String!
   facilities: [FacilitiesItemInput!]!
   faq: [FaqItemInput!]
+  featured: Boolean
   freeCancellation: Boolean
   groupDiscounts: [GroupDiscountInput!]
   images: [String!]
@@ -2152,6 +2164,7 @@ input TripInput {
   price: Float!
   publish: Boolean
   review: TripReviewInput
+  routeImages: [String!]
   safety: [String!]!
   title: String!
 }
@@ -2235,7 +2248,7 @@ type TripQueryOutput {
 
 type TripReview {
   averageRating: Float!
-  guideRating: String!
+  guideRating: Float!
   safetyRating: Float!
   totalReview: Float!
   transport: Float!
@@ -2245,7 +2258,7 @@ type TripReview {
 
 input TripReviewInput {
   averageRating: Float!
-  guideRating: String!
+  guideRating: Float!
   safetyRating: Float!
   totalReview: Float!
   transport: Float!
@@ -2418,7 +2431,7 @@ input UpdateHeliPackageRequest {
   dates: [String!]
   description: String
   id: String!
-  imageUrl: String
+  imageUrl: [String!]
   numberOfPerson: Float
   packageType: String
   price: Float
@@ -2448,6 +2461,7 @@ input UpdateSupportTicketStatusInput {
 
 input UpdateTripInput {
   activity: [String!]
+  altitudeImages: [String!]
   category: TripCategory
   currency: String!
   dates: [String!]
@@ -2458,6 +2472,7 @@ input UpdateTripInput {
   duration: String
   facilities: [FacilitiesItemInput!]!
   faq: [FaqItemInput!]
+  featured: Boolean
   freeCancellation: Boolean
   groupDiscounts: [GroupDiscountInput!]
   id: String!
@@ -2471,6 +2486,7 @@ input UpdateTripInput {
   price: Float!
   publish: Boolean
   review: TripReviewInput
+  routeImages: [String!]
   safety: [String!]
   title: String!
 }

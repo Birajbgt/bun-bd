@@ -10,8 +10,8 @@ export class TripReview {
     @Field(() => Number)
     totalReview: number;
 
-    @Field(() => String)
-    guideRating: string;
+    @Field(() => Number)
+    guideRating: number;
 
     @Field(() => Number)
     averageRating: number;
