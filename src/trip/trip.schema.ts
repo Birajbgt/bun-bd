@@ -10,12 +10,14 @@ import {
     IsString,
     MaxLength,
     MinLength,
+    ValidateNested,
 } from 'class-validator';
 import { CommonResponse, PaginationRequest } from '@/common/schemas/common.schema';
 import { TripEntity } from '@/trip/entity/trip.entity';
 import { TripBooking } from '@/trip/entity/trip-booking.entity';
 import { TripCategory } from '@/common/enum/trip.enum';
 import { DomainEnum } from '@/common/enum/domain.enum';
+import { Type } from 'class-transformer';
 
 @InputType()
 export class ItineraryItemInput {
@@ -57,48 +59,64 @@ export class ReviewInput {
     title: string;
 
     @Field(() => String)
+    @IsString()
     description: string;
 
     @Field(() => [String], { nullable: true })
+    @IsArray()
+    @IsOptional()
     image?: string[];
 }
 
 @InputType()
 export class UserReviewInput {
     @Field(() => String)
+    @IsOptional()
     userName: string;
 
     @Field(() => String)
+    @IsString()
     userImage: string;
 
     @Field(() => Number)
+    @IsNumber()
     rating: number;
 
     @Field(() => [ReviewInput])
+    @IsArray()
+    @IsOptional()
     review: ReviewInput[];
 }
-
 @InputType()
 export class TripReviewInput {
     @Field(() => Number)
+    @IsNumber()
     totalReview: number;
 
     @Field(() => Number)
+    @IsNumber()
     guideRating: number;
 
     @Field(() => Number)
+    @IsNumber()
     averageRating: number;
 
     @Field(() => Number)
+    @IsNumber()
     transport: number;
 
     @Field(() => Number)
+    @IsNumber()
     valueForMoney: number;
 
     @Field(() => Number)
+    @IsNumber()
     safetyRating: number;
 
     @Field(() => [UserReviewInput], { nullable: true })
+    @IsOptional()
+    @ValidateNested({ each: true })
+    @Type(() => UserReviewInput)
     userReview?: UserReviewInput[];
 }
 
@@ -534,8 +552,12 @@ export class GetAllBookedTripResponse extends CommonResponse {
 @InputType()
 export class UpdateReview {
     @Field(() => String)
+    @IsString()
     id: string;
 
     @Field(() => TripReviewInput)
+    @IsOptional()
+    @ValidateNested()
+    @Type(() => TripReviewInput)
     review?: TripReviewInput;
 }

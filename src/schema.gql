@@ -1791,9 +1791,9 @@ input RevalidateFlightId {
 }
 
 type Review {
-  description: String!
-  image: [String!]!
-  title: String!
+  description: String
+  image: [String!]
+  title: String
 }
 
 input ReviewInput {
@@ -2247,13 +2247,13 @@ type TripQueryOutput {
 }
 
 type TripReview {
-  averageRating: Float!
-  guideRating: Float!
-  safetyRating: Float!
-  totalReview: Float!
-  transport: Float!
-  userReview: [UserReview!]!
-  valueForMoney: Float!
+  averageRating: Float
+  guideRating: Float
+  safetyRating: Float
+  totalReview: Float
+  transport: Float
+  userReview: [UserReview!]
+  valueForMoney: Float
 }
 
 input TripReviewInput {
@@ -2576,10 +2576,10 @@ type UserPnrResponseDto {
 }
 
 type UserReview {
-  rating: Float!
-  review: [Review!]!
-  userImage: String!
-  userName: String!
+  rating: Float
+  review: [Review!]
+  userImage: String
+  userName: String
 }
 
 input UserReviewInput {

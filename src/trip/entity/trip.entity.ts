@@ -7,52 +7,52 @@ import { IsArray, IsDateString } from 'class-validator';
 
 @ObjectType()
 export class TripReview {
-    @Field(() => Number)
+    @Field(() => Number, { nullable: true })
     totalReview: number;
 
-    @Field(() => Number)
+    @Field(() => Number, { nullable: true })
     guideRating: number;
 
-    @Field(() => Number)
+    @Field(() => Number, { nullable: true })
     averageRating: number;
 
-    @Field(() => Number)
+    @Field(() => Number, { nullable: true })
     transport: number;
 
-    @Field(() => Number)
+    @Field(() => Number, { nullable: true })
     valueForMoney: number;
 
-    @Field(() => Number)
+    @Field(() => Number, { nullable: true })
     safetyRating: number;
 
-    @Field(() => [UserReview])
+    @Field(() => [UserReview], { nullable: true })
     userReview: UserReview[];
 }
 
 @ObjectType()
 export class UserReview {
-    @Field(() => String)
+    @Field(() => String, { nullable: true })
     userName: string;
 
-    @Field(() => String)
+    @Field(() => String, { nullable: true })
     userImage: string;
 
-    @Field(() => [Review])
+    @Field(() => [Review], { nullable: true })
     review: Review[];
 
-    @Field(() => Number)
+    @Field(() => Number, { nullable: true })
     rating: number;
 }
 
 @ObjectType()
 export class Review {
-    @Field(() => String)
+    @Field(() => String, { nullable: true })
     title: string;
 
-    @Field(() => String)
+    @Field(() => String, { nullable: true })
     description: string;
 
-    @Field(() => [String])
+    @Field(() => [String], { nullable: true })
     image: string[];
 }
 
