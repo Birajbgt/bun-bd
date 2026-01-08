@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource, DeepPartial } from 'typeorm';
 import { BookTripRequest, GetBookedTripInput, TripInput, UpdateReview, UpdateTripInput } from '@/trip/trip.schema';
-import { TripEntity } from '@/trip/entity/trip.entity';
+import { TripEntity, TripReview } from '@/trip/entity/trip.entity';
 import { TripBooking } from '@/trip/entity/trip-booking.entity';
 import { UserRole } from '@/common/enum/user.enum';
 import { TripCategory } from '@/common/enum/trip.enum';
@@ -279,5 +279,24 @@ export class TripRepository {
         }
 
         return await tripRepo.save(trip);
+    }
+
+    async findOneReview(id: string, isAdmin: boolean): Promise<TripReview | null> {
+        try {
+            const tripRepo = this.dataSource.getRepository(TripEntity);
+            const where: any = { id };
+            if (!isAdmin) {
+                where.publish = true;
+            }
+            const trip = await tripRepo.findOne({
+                where,
+                select: ['review'],
+            });
+
+            return trip?.review ?? null;
+        } catch (error) {
+            this.logger.error('Error finding trip', error);
+            throw error;
+        }
     }
 }

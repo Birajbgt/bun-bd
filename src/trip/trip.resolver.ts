@@ -41,7 +41,7 @@ export class TripResolver {
 
     @Mutation(() => TripOutput)
     @UseGuards(JwtAuthGuard)
-    updateReviewTrip(@Args('input') input: UpdateReview, @Context() context: { req: any }){
+    updateReviewTrip(@Args('input') input: UpdateReview, @Context() context: { req: any }) {
         const { req } = context;
         const role = req.user.role;
         if (role !== UserRole.ADMIN) {
@@ -151,5 +151,27 @@ export class TripResolver {
             booking,
             total,
         };
+    }
+
+    @Query(() => TripOutput)
+    async getTripReviewById(@Args('id') id: string, @Context() context: { req: any }) {
+        const authHeader = context.req.headers['authorization'] as string | undefined;
+        let isAdmin = false;
+
+        if (authHeader) {
+            try {
+                const token = authHeader.split(' ')[1];
+                const decoded = this.tokenUtil.decodeToken(token);
+
+                if (!decoded || !decoded.role) {
+                    throw new UnauthorizedException('Invalid token');
+                }
+
+                isAdmin = decoded.role === UserRole.ADMIN;
+            } catch (error) {
+                throw new UnauthorizedException('Invalid or expired token');
+            }
+        }
+        return await this.service.getTripReviewByById(id, isAdmin);
     }
 }

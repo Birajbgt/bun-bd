@@ -172,4 +172,28 @@ export class TripService {
             throw error;
         }
     }
+    async getTripReviewByById(id: string, isAdmin: boolean) {
+        try {
+            const trip = await this.repo.findOneReview(id, isAdmin);
+
+            if (!trip) {
+                return {
+                    success: false,
+                    message: 'Trip not found',
+                    trip: null,
+                };
+            }
+            return {
+                success: true,
+                message: 'Trip retrieved successfully',
+                trip: trip,
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error.message,
+                trip: null,
+            };
+        }
+    }
 }
