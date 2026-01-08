@@ -42,6 +42,9 @@ export class UserReview {
 
     @Field(() => Number, { nullable: true })
     rating: number;
+
+    @Field(() => String, { nullable: true })
+    createdAt: string;
 }
 
 @ObjectType()

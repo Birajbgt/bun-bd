@@ -268,6 +268,7 @@ export class TripRepository {
                         userName: ur.userName,
                         userImage: ur.userImage,
                         rating: ur.rating,
+                        createdAt: ur.createdAt,
 
                         review: ur.review.map((r) => ({
                             title: r.title,

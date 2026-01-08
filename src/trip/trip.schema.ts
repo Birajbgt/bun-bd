@@ -86,6 +86,10 @@ export class UserReviewInput {
     @IsArray()
     @IsOptional()
     review: ReviewInput[];
+
+    @Field(() => String)
+    @IsString()
+    createdAt: string;
 }
 @InputType()
 export class TripReviewInput {
