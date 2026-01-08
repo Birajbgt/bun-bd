@@ -1752,6 +1752,7 @@ type Query {
   getTicketUrlByPnrId(input: Ticket!): TicketUrlResponse!
   getTripById(id: String!): TripOutput!
   getTripQueryByTripId(input: String!): TripQueryOutput
+  getTripReviewById(id: String!): TripOutput!
   getTtl(agencyId: String, assignedTo: String, id: String): TtlOutputResponse!
   getUnreadCount: UnreadCountResponse!
   getUser: GetUserByIdResponse!
@@ -2576,15 +2577,17 @@ type UserPnrResponseDto {
 }
 
 type UserReview {
+  createdAt: String
   rating: Float
-  review: [Review!]
+  review: Review
   userImage: String
   userName: String
 }
 
 input UserReviewInput {
+  createdAt: String!
   rating: Float!
-  review: [ReviewInput!]!
+  review: ReviewInput!
   userImage: String!
   userName: String!
 }

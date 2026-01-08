@@ -82,10 +82,10 @@ export class UserReviewInput {
     @IsNumber()
     rating: number;
 
-    @Field(() => [ReviewInput])
-    @IsArray()
+    @Field(() => ReviewInput)
     @IsOptional()
-    review: ReviewInput[];
+    @Type(() => ReviewInput)
+    review: ReviewInput;
 
     @Field(() => String)
     @IsString()

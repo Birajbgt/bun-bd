@@ -269,12 +269,13 @@ export class TripRepository {
                         userImage: ur.userImage,
                         rating: ur.rating,
                         createdAt: ur.createdAt,
-
-                        review: ur.review.map((r) => ({
-                            title: r.title,
-                            description: r.description,
-                            image: r.image ?? [],
-                        })),
+                        review: ur.review
+                            ? {
+                                  title: ur.review.title,
+                                  description: ur.review.description,
+                                  image: ur.review.image ?? [],
+                              }
+                            : null,
                     })) ?? [],
             };
         }

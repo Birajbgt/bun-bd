@@ -37,8 +37,8 @@ export class UserReview {
     @Field(() => String, { nullable: true })
     userImage: string;
 
-    @Field(() => [Review], { nullable: true })
-    review: Review[];
+    @Field(() => Review, { nullable: true })
+    review: Review | null;
 
     @Field(() => Number, { nullable: true })
     rating: number;
