@@ -58,7 +58,7 @@ export class HeliPackage extends CommonEntity {
     groupDiscounts?: GroupDiscount[];
 
     @Field(() => [String], { nullable: true })
-    @Column({ name: 'image_url', type: 'varchar', nullable: false, default: '' })
+    @Column({ name: 'image_url', type: 'jsonb', nullable: false, default: [] })
     imageUrl: string[];
 
     @Column({ type: 'jsonb', name: 'notes', default: [] })
