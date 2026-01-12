@@ -3,6 +3,7 @@ import {
     IsArray,
     IsBoolean,
     IsDateString,
+    IsEnum,
     IsMobilePhone,
     IsNotEmpty,
     IsNumber,
@@ -18,6 +19,7 @@ import { TripBooking } from '@/trip/entity/trip-booking.entity';
 import { TripCategory } from '@/common/enum/trip.enum';
 import { DomainEnum } from '@/common/enum/domain.enum';
 import { Type } from 'class-transformer';
+import { FaqCategoryEnum } from '@/common/enum/faq.enum';
 
 @InputType()
 export class ItineraryItemInput {
@@ -304,6 +306,10 @@ export class FaqItemInput {
     @IsNotEmpty()
     @IsString()
     answer?: string;
+
+    @Field(() => FaqCategoryEnum)
+    @IsEnum(FaqCategoryEnum)
+    category?: FaqCategoryEnum;
 }
 
 @InputType()

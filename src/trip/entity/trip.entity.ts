@@ -4,6 +4,7 @@ import { CommonEntity } from '@/common/entities/common.entity';
 import { TripCategory } from '@/common/enum/trip.enum';
 import { DomainEnum } from '@/common/enum/domain.enum';
 import { IsArray, IsDateString } from 'class-validator';
+import { FaqCategoryEnum } from '@/common/enum/faq.enum';
 
 @ObjectType()
 export class TripReview {
@@ -211,6 +212,9 @@ export class FaqItem {
 
     @Field(() => String)
     answer?: string;
+
+    @Field(() => FaqCategoryEnum)
+    category?: FaqCategoryEnum;
 }
 
 @ObjectType()
