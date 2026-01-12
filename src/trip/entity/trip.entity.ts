@@ -213,7 +213,7 @@ export class FaqItem {
     @Field(() => String)
     answer?: string;
 
-    @Field(() => FaqCategoryEnum)
+    @Field(() => FaqCategoryEnum, { nullable: true })
     category?: FaqCategoryEnum;
 }
 
