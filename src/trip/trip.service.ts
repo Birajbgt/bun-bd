@@ -174,19 +174,19 @@ export class TripService {
     }
     async getTripReviewByById(id: string, isAdmin: boolean) {
         try {
-            const trip = await this.repo.findOneReview(id, isAdmin);
+            const review = await this.repo.findOneReview(id, isAdmin);
 
-            if (!trip) {
+            if (!review) {
                 return {
                     success: false,
-                    message: 'Trip not found',
-                    trip: null,
+                    message: 'Trip review not found',
+                    review: null,
                 };
             }
             return {
                 success: true,
                 message: 'Trip retrieved successfully',
-                trip: trip,
+                review: review,
             };
         } catch (error) {
             return {

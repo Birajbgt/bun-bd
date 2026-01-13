@@ -14,7 +14,7 @@ import {
     ValidateNested,
 } from 'class-validator';
 import { CommonResponse, PaginationRequest } from '@/common/schemas/common.schema';
-import { TripEntity } from '@/trip/entity/trip.entity';
+import { TripEntity, TripReview } from '@/trip/entity/trip.entity';
 import { TripBooking } from '@/trip/entity/trip-booking.entity';
 import { TripCategory } from '@/common/enum/trip.enum';
 import { DomainEnum } from '@/common/enum/domain.enum';
@@ -496,6 +496,11 @@ export class TripOutput extends CommonResponse {
     trip?: TripEntity | null;
 }
 
+@ObjectType()
+export class TripReviewOutput extends CommonResponse {
+    @Field(() => TripReview, { nullable: true })
+    review?: TripReview | null;
+}
 @InputType()
 export class BookTripRequest {
     @Field(() => String)

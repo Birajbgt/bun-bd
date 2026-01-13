@@ -12,6 +12,7 @@ import {
     TripInput,
     TripListQueryOutput,
     TripOutput,
+    TripReviewOutput,
     UpdateReview,
     UpdateTripInput,
 } from '@/trip/trip.schema';
@@ -153,7 +154,7 @@ export class TripResolver {
         };
     }
 
-    @Query(() => TripOutput)
+    @Query(() => TripReviewOutput)
     async getTripReviewById(@Args('id') id: string, @Context() context: { req: any }) {
         const authHeader = context.req.headers['authorization'] as string | undefined;
         let isAdmin = false;
