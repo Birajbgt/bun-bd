@@ -6,6 +6,7 @@ export enum SettlementTicketCategory {
     MEAL_REQUEST = 'MEAL_REQUEST',
     WHEEL_CHAIR_REQUEST = 'WHEEL_CHAIR_REQUEST',
     BAGGAGE_ADDITION = 'BAGGAGE_ADDITION',
+    'VOID_CLAIM_REQUEST' = 'VOID_CLAIM_REQUEST',
 }
 
 export enum SupportTicketStatus {

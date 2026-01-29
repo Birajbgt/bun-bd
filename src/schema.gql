@@ -975,13 +975,31 @@ type Faq {
   question: String!
 }
 
+enum FaqCategoryEnum {
+  ARRIVAL_AND_VISA
+  BOOKING_AND_PAYMENTS
+  CULTURAL_INSIGHTS
+  FOOD_AND_DRINKS
+  GENERAL_INFORMATION
+  GUIDES_AND_SUPPORT_STAFF
+  INSURANCE_HEALTH_AND_SAFETY
+  PACKAGING_AND_GEAR
+  PERMITS_AND_ENTRY_FEES
+  PREPARATION_AND_FITNESS
+  TRANSPORTATION_AND_FLIGHTS
+  TRIP_ACCOMMODATION_AND_FACILITIES
+  WEATHER_AND_TEMPERATURE
+}
+
 type FaqItem {
   answer: String!
+  category: FaqCategoryEnum
   question: String!
 }
 
 input FaqItemInput {
   answer: String!
+  category: FaqCategoryEnum!
   question: String!
 }
 
@@ -1752,7 +1770,7 @@ type Query {
   getTicketUrlByPnrId(input: Ticket!): TicketUrlResponse!
   getTripById(id: String!): TripOutput!
   getTripQueryByTripId(input: String!): TripQueryOutput
-  getTripReviewById(id: String!): TripOutput!
+  getTripReviewById(id: String!): TripReviewOutput!
   getTtl(agencyId: String, assignedTo: String, id: String): TtlOutputResponse!
   getUnreadCount: UnreadCountResponse!
   getUser: GetUserByIdResponse!
@@ -1873,6 +1891,7 @@ enum SettlementTicketCategory {
   CANCELLATION
   DATE_CHANGE_REQUEST
   MEAL_REQUEST
+  VOID_CLAIM_REQUEST
   WHEEL_CHAIR_REQUEST
 }
 
@@ -2265,6 +2284,13 @@ input TripReviewInput {
   transport: Float!
   userReview: [UserReviewInput!]
   valueForMoney: Float!
+}
+
+type TripReviewOutput {
+  errorCode: String
+  message: String!
+  review: TripReview
+  success: Boolean!
 }
 
 enum TripType {
