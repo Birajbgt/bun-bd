@@ -466,7 +466,7 @@ export class CommonPnrResponseDto {
     @Field({ nullable: true })
     airlinePnrNumber: string;
 
-    @Field({ nullable: true })
+    @Field(() => TicketStatus, { nullable: true })
     ticketStatus: TicketStatus;
 }
 
