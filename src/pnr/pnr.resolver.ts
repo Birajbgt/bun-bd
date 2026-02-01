@@ -9,6 +9,7 @@ import {
     Filter,
     PnrResponseOutput,
     UpdateBookingStatusRequest,
+    UpdateSellingPriceRequest,
 } from '@/pnr/pnr.schema';
 import { PnrService } from '@/pnr/pnr.service';
 import { Ticket } from '@/ticket/ticket.schema';
@@ -116,6 +117,24 @@ export class PnrResolver {
             throw new UnauthorizedException('Invalid token');
         }
         const res = await this.pnrService.updateBookingStatus(input);
+        return {
+            success: true,
+            message: 'PNR Fetched Successfully',
+        };
+    }
+    @Mutation(() => CommonResponse)
+    async updateSellingPrice(
+        @Args('input') input: UpdateSellingPriceRequest,
+        @Context() context: { req: any }
+    ): Promise<CommonResponse> {
+        const authHeader = context.req.headers['authorization'];
+        if (!authHeader) throw new UnauthorizedException('No Authorization header');
+        const token = authHeader.split(' ')[1];
+        const decoded = this.tokenUtil.decodeToken(token);
+        if (!decoded || !decoded.role) {
+            throw new UnauthorizedException('Invalid token');
+        }
+        const res = await this.pnrService.updateSellingPriceStatus(input);
         return {
             success: true,
             message: 'PNR Fetched Successfully',

@@ -4,6 +4,7 @@ import {
     CreatePnrOutput,
     TransactionOutput,
     UpdateBookingStatusRequest,
+    UpdateSellingPriceRequest,
 } from '@/pnr/pnr.schema';
 import { Ticket } from '@/ticket/ticket.schema';
 import { SabrePnrAdapterService } from '@/adapters/sabre/pnr.adapter';
@@ -259,6 +260,22 @@ export class PnrService {
             return {
                 success: true,
                 message: 'PNR updated from Sabre successfully',
+                data: res,
+            };
+        } catch (err) {
+            return {
+                success: false,
+                message: `Error updating Ticket URL: ${err.message}`,
+            };
+        }
+    }
+    async updateSellingPriceStatus(input: UpdateSellingPriceRequest) {
+        try {
+            const res = await this.pnrRepository.updateSellingPrice(input.PNR_Id, input.sellingPrice);
+
+            return {
+                success: true,
+                message: 'Selling price updated in PNR ',
                 data: res,
             };
         } catch (err) {

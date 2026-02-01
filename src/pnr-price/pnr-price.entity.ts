@@ -21,6 +21,9 @@ export class PnrPriceEntity extends CommonEntity {
     @Column('decimal', { name: 'booking_price' })
     bookingPrice: number;
 
+    @Column('decimal', { name: 'selling_price', nullable: true })
+    sellingPrice: number;
+
     @Column('varchar', { name: 'currency' })
     currency: string;
 }

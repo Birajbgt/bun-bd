@@ -233,6 +233,16 @@ export class UpdateBookingStatusRequest {
     @IsEnum(TicketStatus)
     ticketStatus: TicketStatus;
 }
+@InputType()
+export class UpdateSellingPriceRequest {
+    @Field()
+    @IsString()
+    PNR_Id: string;
+
+    @Field()
+    @IsNumber()
+    sellingPrice: number;
+}
 
 @ObjectType()
 export class CreatePnrOutput {
@@ -389,6 +399,9 @@ export class AdminPriceDto {
 
     @Field()
     bookingPrice: string;
+
+    @Field({ nullable: true })
+    sellingPrice?: string;
 
     @Field()
     currency: string;

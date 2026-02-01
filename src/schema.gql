@@ -89,6 +89,7 @@ type AdminPriceDto {
   currency: String!
   discount: String!
   pnrPrice: Float!
+  sellingPrice: String
 }
 
 enum AdminRole {
@@ -1529,6 +1530,7 @@ type Mutation {
   updateDefaultPermissions: CommonResponse!
   updateHeliPackage(input: UpdateHeliPackageRequest!): CommonResponse!
   updateReviewTrip(input: UpdateReview!): TripOutput!
+  updateSellingPrice(input: UpdateSellingPriceRequest!): CommonResponse!
   updateSettlementTicketStatus(input: UpdateSettlementTicketStatusInput!): SettlementTicketResponse!
   updateSupportTicketStatus(input: UpdateSupportTicketStatusInput!): SupportTicketResponse!
   updateTemplate(input: UpdateEmailTemplateRequest!): EmailTemplateResponse!
@@ -2489,6 +2491,11 @@ input UpdatePermissionsInput {
 input UpdateReview {
   id: String!
   review: TripReviewInput!
+}
+
+input UpdateSellingPriceRequest {
+  PNR_Id: String!
+  sellingPrice: Float!
 }
 
 input UpdateSettlementTicketStatusInput {

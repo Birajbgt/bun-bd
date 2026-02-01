@@ -425,4 +425,53 @@ export class PnrRepository {
             count: results.count,
         };
     }
+
+    async updateSellingPrice(pnrNumber: string, sellingPrice: number) {
+        const pnrRepo = this.dataSource.getRepository(PnrEntity);
+        const priceRepo = this.dataSource.getRepository(PnrPriceEntity);
+
+        try {
+            const pnrRecord = await pnrRepo.findOne({
+                where: { pnrNumber },
+            });
+
+            if (!pnrRecord) {
+                this.logger.warn(`PNR not found: ${pnrNumber}`);
+                return {
+                    success: false,
+                    message: `PNR ${pnrNumber} not found`,
+                };
+            }
+
+            let priceRecord = await priceRepo.findOne({
+                where: { pnrId: pnrRecord.id },
+            });
+
+            if (!priceRecord) {
+                priceRecord = priceRepo.create({
+                    pnrId: pnrRecord.id,
+                    sellingPrice,
+                });
+            } else {
+                priceRecord.sellingPrice = sellingPrice;
+            }
+
+            await priceRepo.save(priceRecord);
+
+            this.logger.log(`✅ Updated selling price for PNR ${pnrNumber}: ${sellingPrice}`);
+
+            return {
+                success: true,
+                message: `Selling price updated successfully`,
+                data: priceRecord,
+            };
+        } catch (error) {
+            this.logger.error(`❌ Error updating selling price for PNR ${pnrNumber}`, error.stack);
+
+            return {
+                success: false,
+                message: `Error updating selling price: ${error.message}`,
+            };
+        }
+    }
 }
