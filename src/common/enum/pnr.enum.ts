@@ -16,6 +16,11 @@ export enum PnrStatus {
     PENDING = 'pending',
     BOOKED = 'booked',
 }
+export enum TicketStatus {
+    VOIDCLAIM = 'voidclaim',
+    CANCELLED = 'cancelled',
+    BOOKED = 'booked',
+}
 
 export enum TripType {
     ONE_WAY = 'one-way',
@@ -42,6 +47,7 @@ export enum PassengerType {
 }
 
 registerEnumType(PnrStatus, { name: 'PnrStatus' });
+registerEnumType(TicketStatus, { name: 'TicketStatus' });
 registerEnumType(TtlUserRole, { name: 'TtlUserRole' });
 registerEnumType(TripType, { name: 'TripType' });
 registerEnumType(MarkupType, { name: 'MarkupType' });

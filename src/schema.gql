@@ -1529,6 +1529,7 @@ type Mutation {
   updateSettlementTicketStatus(input: UpdateSettlementTicketStatusInput!): SettlementTicketResponse!
   updateSupportTicketStatus(input: UpdateSupportTicketStatusInput!): SupportTicketResponse!
   updateTemplate(input: UpdateEmailTemplateRequest!): EmailTemplateResponse!
+  updateTicketBookingStatus(input: UpdateBookingStatusRequest!): CommonResponse!
   updateTrip(input: UpdateTripInput!): TripOutput!
   updateTripQuery(input: UpdateTripQueryInput!): TripQueryOutput!
   updateUserPermission(input: UpdatePermissionsInput!): GetUserByIdResponse!
@@ -2031,6 +2032,12 @@ type TicketResponse {
   ticketNumber: String!
 }
 
+enum TicketStatus {
+  BOOKED
+  CANCELLED
+  VOIDCLAIM
+}
+
 type TicketUrlResponse {
   airPnrNumber: String!
   errorCode: String
@@ -2432,6 +2439,11 @@ input UpdateBlog {
   tag: String
   thumbnailImage: String
   title: String
+}
+
+input UpdateBookingStatusRequest {
+  PNR_Id: String!
+  ticketStatus: TicketStatus!
 }
 
 input UpdateCommissionRequest {

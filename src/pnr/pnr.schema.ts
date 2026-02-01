@@ -13,7 +13,7 @@ import {
     IsMobilePhone,
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
-import { PassengerType, PnrStatus, TripType } from '@/common/enum/pnr.enum';
+import { PassengerType, PnrStatus, TicketStatus, TripType } from '@/common/enum/pnr.enum';
 import { WarningDto } from '@/pnr/dtos/sabre-pnr-response.dto';
 import { NoDuplicatePassengers, ValidatePassengerAge } from '@/common/validator/passenger.validator';
 import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
@@ -221,6 +221,17 @@ export class CreatePnrInput {
     @Field(() => TripType)
     @IsEnum(TripType)
     tripType: TripType;
+}
+
+@InputType()
+export class UpdateBookingStatusRequest {
+    @Field()
+    @IsString()
+    PNR_Id: string;
+
+    @Field(() => TicketStatus)
+    @IsEnum(TicketStatus)
+    ticketStatus: TicketStatus;
 }
 
 @ObjectType()

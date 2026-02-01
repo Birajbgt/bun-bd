@@ -1,7 +1,7 @@
 import { Entity, Column } from 'typeorm';
 import { CommonEntity } from '@/common/entities/common.entity';
 import { UserRole } from '@/common/enum/user.enum';
-import { PnrStatus, TripType } from '@/common/enum/pnr.enum';
+import { PnrStatus, TicketStatus, TripType } from '@/common/enum/pnr.enum';
 
 @Entity('pnrs')
 export class PnrEntity extends CommonEntity {
@@ -34,4 +34,7 @@ export class PnrEntity extends CommonEntity {
 
     @Column({ name: 'invoice_url', type: 'varchar', nullable: false, default: '' })
     invoiceUrl: string;
+
+    @Column('enum', { enum: TicketStatus, name: 'ticket_status', nullable : true })
+    ticketStatus: TicketStatus;
 }

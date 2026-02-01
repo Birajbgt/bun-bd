@@ -8,6 +8,7 @@ import {
     CreatePnrInput,
     Filter,
     PnrResponseOutput,
+    UpdateBookingStatusRequest,
 } from '@/pnr/pnr.schema';
 import { PnrService } from '@/pnr/pnr.service';
 import { Ticket } from '@/ticket/ticket.schema';
@@ -17,6 +18,7 @@ import { TokenUtil } from '@/common/utils/token.util';
 import { ValidPnrRole } from '@/common/enum/pnr.enum';
 import { UserRole } from '@/common/enum/user.enum';
 import { AuthService } from '@/auth/auth.service';
+import { CommonResponse } from '@/common/schemas/common.schema';
 
 @Resolver()
 @UseGuards(JwtAuthGuard)
@@ -99,6 +101,24 @@ export class PnrResolver {
             success: true,
             message: 'PNR Fetched Successfully',
             pnr: res.data,
+        };
+    }
+    @Mutation(() => CommonResponse)
+    async updateTicketBookingStatus(
+        @Args('input') input: UpdateBookingStatusRequest,
+        @Context() context: { req: any }
+    ): Promise<CommonResponse> {
+        const authHeader = context.req.headers['authorization'];
+        if (!authHeader) throw new UnauthorizedException('No Authorization header');
+        const token = authHeader.split(' ')[1];
+        const decoded = this.tokenUtil.decodeToken(token);
+        if (!decoded || !decoded.role) {
+            throw new UnauthorizedException('Invalid token');
+        }
+        const res = await this.pnrService.updateBookingStatus(input);
+        return {
+            success: true,
+            message: 'PNR Fetched Successfully',
         };
     }
     @Query(() => PnrResponseOutput)
@@ -248,7 +268,7 @@ export class PnrResolver {
         const role = req.user.role;
         const user = { id: userId, role: role };
 
-        const res: any = await this.pnrService.AllPnrDetailsByAgency(user,filter);
+        const res: any = await this.pnrService.AllPnrDetailsByAgency(user, filter);
 
         return {
             success: true,

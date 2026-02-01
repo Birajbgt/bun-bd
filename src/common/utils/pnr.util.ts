@@ -1,6 +1,6 @@
 import { DataSource, Repository } from 'typeorm';
 import { PnrEntity } from '@/pnr/pnr.entity';
-import { PnrStatus } from '@/common/enum/pnr.enum';
+import { PnrStatus, TicketStatus } from '@/common/enum/pnr.enum';
 import { processBaggageDetails } from '@/common/utils/baggage.util';
 import { processTaxesByRole } from '@/common/utils/taxes.util';
 import { processPriceByRole } from '@/common/utils/price.util';
@@ -27,8 +27,35 @@ export async function PNRBookingsUtil(
     if (!pnr) {
         throw new Error(`PNR not found for number: ${pnrNumber}`);
     }
-
     pnr.status = status;
+    if (status === PnrStatus.BOOKED) {
+        pnr.ticketStatus = TicketStatus.BOOKED;
+    }
+    if (status === PnrStatus.CANCELLED) {
+        pnr.ticketStatus = TicketStatus.CANCELLED;
+    }
+    await pnrRepository.save(pnr);
+    return pnr;
+}
+
+export async function PNRTicketBookingsUtil(
+    pnrNumber: string,
+    pnrRepository: Repository<PnrEntity>,
+    ticketStatus: TicketStatus
+): Promise<PnrEntity> {
+    const pnr = await pnrRepository.findOne({ where: { pnrNumber } });
+
+    if (!pnr) {
+        throw new Error(`PNR not found for number: ${pnrNumber}`);
+    }
+    pnr.ticketStatus = ticketStatus;
+
+    if (ticketStatus === TicketStatus.BOOKED) {
+        pnr.status = PnrStatus.BOOKED;
+    }
+    if (ticketStatus === TicketStatus.CANCELLED) {
+        pnr.status = PnrStatus.CANCELLED;
+    }
     await pnrRepository.save(pnr);
     return pnr;
 }
@@ -162,7 +189,6 @@ export async function buildPnrQuery(
                 );
             });
         }
-
     }
 
     const normalize = (pnr: any) => {

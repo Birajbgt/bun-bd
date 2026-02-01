@@ -1,5 +1,10 @@
 import { BadRequestException, forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
-import { CreatePnrInput, CreatePnrOutput, TransactionOutput } from '@/pnr/pnr.schema';
+import {
+    CreatePnrInput,
+    CreatePnrOutput,
+    TransactionOutput,
+    UpdateBookingStatusRequest,
+} from '@/pnr/pnr.schema';
 import { Ticket } from '@/ticket/ticket.schema';
 import { SabrePnrAdapterService } from '@/adapters/sabre/pnr.adapter';
 import { PnrRepository } from '@/pnr/pnr.repository';
@@ -8,7 +13,7 @@ import { DataSource } from 'typeorm';
 import { Commission } from '@/commission/commission.entity';
 import { checkDuplicatePnr } from '@/common/utils/duplicate-data.util';
 import { TtlService } from '@/ttl/ttl.service';
-import { extractPnrInfo, PNRBookingsUtil } from '@/common/utils/pnr.util';
+import { extractPnrInfo, PNRBookingsUtil, PNRTicketBookingsUtil } from '@/common/utils/pnr.util';
 import { PnrStatus } from '@/common/enum/pnr.enum';
 import { PnrEntity } from '@/pnr/pnr.entity';
 import { TransactionType } from '@/transaction/transaction.enums';
@@ -243,6 +248,23 @@ export class PnrService {
             return {
                 success: false,
                 message: `Error updating airline PNR: ${error.message}`,
+            };
+        }
+    }
+    async updateBookingStatus(input: UpdateBookingStatusRequest) {
+        const repo = this.dataSource.getRepository(PnrEntity);
+        try {
+            const res = await PNRTicketBookingsUtil(input.PNR_Id, repo, input.ticketStatus);
+
+            return {
+                success: true,
+                message: 'PNR updated from Sabre successfully',
+                data: res,
+            };
+        } catch (err) {
+            return {
+                success: false,
+                message: `Error updating Ticket URL: ${err.message}`,
             };
         }
     }
