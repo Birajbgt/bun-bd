@@ -61,6 +61,7 @@ type AdminPnrResponseDto {
   settlement: SettlementEntity
   status: String!
   taxes: [AdminTaxes!]!
+  ticketStatus: String
   tickets: [TicketResponse!]
   tripType: String!
   updatedAt: String!
@@ -175,6 +176,7 @@ type AgencyPnrResponseDto {
   settlement: SettlementEntity
   status: String!
   taxes: [Taxes!]!
+  ticketStatus: String
   tickets: [TicketResponse!]
   tripType: String!
   updatedAt: String!
@@ -309,6 +311,7 @@ type AgentPnrResponseDto {
   settlement: SettlementEntity
   status: String!
   taxes: [Taxes!]!
+  ticketStatus: String
   tickets: [TicketResponse!]
   tripType: String!
   updatedAt: String!
@@ -2609,6 +2612,7 @@ type UserPnrResponseDto {
   price: PriceDto!
   settlement: SettlementEntity
   status: String!
+  ticketStatus: String
   tickets: [TicketResponse!]
   tripType: String!
   updatedAt: String!
