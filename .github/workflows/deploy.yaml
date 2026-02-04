@@ -96,7 +96,7 @@ jobs:
               run: ./scripts/check_stack.sh "${{ inputs.environment }}"
 
             - name: Check Service Running Status
-              run: ./scripts/check_services.sh "${{ inputs.environment }}" "${{ needs.build.outputs.image_tag }}"
+              run: ./scripts/check_services.sh "${{ inputs.environment }}"
 
 
             - name: Cleanup Unused Docker Images
