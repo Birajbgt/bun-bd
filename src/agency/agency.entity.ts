@@ -35,6 +35,10 @@ export class AgencyEntity extends CommonUserEntity {
     logoUrl: string;
 
     @Field(() => Number, { nullable: true })
+    @Column({ name: 'markup_balance', type: 'float', nullable: true, default: 0 })
+    walletBalance?: number;
+
+    @Field(() => Number, { nullable: true })
     @Column({ name: 'markup_value', type: 'float', nullable: true, default: 0 })
     markupValue?: number;
 

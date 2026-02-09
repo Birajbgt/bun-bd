@@ -48,6 +48,7 @@ import { BannerModule } from '@/banner/banner.module';
 import { InvoiceModule } from '@/invoice/invoice.module';
 import { BullModule } from '@nestjs/bullmq';
 import { PdfModule } from '@/pdf/pdf.module';
+import { WalletModule } from '@/payment/wallet/wallet.module';
 
 @Module({
     imports: [
@@ -70,7 +71,7 @@ import { PdfModule } from '@/pdf/pdf.module';
         DiscountModule,
         NotificationModule,
         TransactionModule,
-        ConnectIpsModule,
+        WalletModule,
         TtlModule,
         TermsPrivacyModule,
         GroupQueryModule,
