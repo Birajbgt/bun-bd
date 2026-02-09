@@ -36,7 +36,7 @@ export class ConnectIpsService {
         private readonly dataSource: DataSource,
         private readonly ticketService: TicketService,
         private readonly invoiceService: InvoiceService,
-        private readonly  walletService: WalletService,
+        private readonly walletService: WalletService
     ) {
         this.merchantId = this.getRequiredConfig('CIPS_MERCHANT_ID');
         this.appId = this.getRequiredConfig('CIPS_APP_ID');
