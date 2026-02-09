@@ -10,6 +10,7 @@ import { AdapterModule } from '@/adapters/adapter.module';
 import { CommonModule } from '@/common/common.module';
 import { TicketModule } from '@/ticket/ticket.module';
 import { InvoiceModule } from '@/invoice/invoice.module';
+import { WalletModule } from '@/payment/wallet/wallet.module';
 
 @Module({
     imports: [
@@ -21,6 +22,7 @@ import { InvoiceModule } from '@/invoice/invoice.module';
         CommonModule,
         TicketModule,
         InvoiceModule,
+        WalletModule,
     ],
     providers: [ConnectIpsResolver, ConnectIpsService, ConnectIpsUtil],
     exports: [ConnectIpsService],

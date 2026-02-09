@@ -4,6 +4,7 @@ import { DataSource } from 'typeorm';
 import { AgencyWithAgent, UpdateAgencyMarkupInput } from '@/agency/agency.schema';
 import { AgentEntity } from '@/agent/agent.entity';
 import { TtlEntity } from '@/ttl/ttl.entity';
+import { WalletAction } from '@/common/enum/wallet.enum';
 
 @Injectable()
 export class AgencyRepository {
@@ -321,5 +322,29 @@ export class AgencyRepository {
             this.logger.error(`Error unblocking agency ${id}:`, error);
             throw error;
         }
+    }
+    async updateBalance(id: string, amount: number, action: WalletAction): Promise<AgencyEntity> {
+        if (amount <= 0) {
+            throw new Error('Amount must be greater than 0');
+        }
+
+        const agencyRepo = this.dataSource.getRepository(AgencyEntity);
+
+        if (action === WalletAction.SUB) {
+            const agency = await agencyRepo.findOne({ where: { id } });
+            if (!agency) throw new Error('Agency not found');
+            if (agency.walletBalance < amount) {
+                throw new Error('Insufficient wallet balance');
+            }
+        }
+
+        await agencyRepo.increment({ id }, 'walletBalance', action === WalletAction.ADD ? amount : -amount);
+
+        const updatedAgency = await agencyRepo.findOne({ where: { id } });
+        if (!updatedAgency) {
+            throw new Error('Agency not found after update');
+        }
+
+        return updatedAgency;
     }
 }

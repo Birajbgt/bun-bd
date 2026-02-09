@@ -61,7 +61,7 @@ type AdminPnrResponseDto {
   settlement: SettlementEntity
   status: String!
   taxes: [AdminTaxes!]!
-  ticketStatus: String
+  ticketStatus: TicketStatus
   tickets: [TicketResponse!]
   tripType: String!
   updatedAt: String!
@@ -152,6 +152,7 @@ type AgencyEntity {
   secondaryEmail: String
   secondaryPhone: String
   twoFactorEnabled: Boolean
+  walletBalance: Float
 }
 
 type AgencyPerformance {
@@ -177,7 +178,7 @@ type AgencyPnrResponseDto {
   settlement: SettlementEntity
   status: String!
   taxes: [Taxes!]!
-  ticketStatus: String
+  ticketStatus: TicketStatus
   tickets: [TicketResponse!]
   tripType: String!
   updatedAt: String!
@@ -234,6 +235,7 @@ type AgencyWithAgent {
   secondaryPhone: String
   ttlTime: Float
   twoFactorEnabled: Boolean
+  walletBalance: Float
 }
 
 type AgencyWithAgentCount {
@@ -262,6 +264,7 @@ type AgencyWithAgentCount {
   secondaryPhone: String
   ttlTime: Float
   twoFactorEnabled: Boolean
+  walletBalance: Float
 }
 
 type AgentEntity {
@@ -312,7 +315,7 @@ type AgentPnrResponseDto {
   settlement: SettlementEntity
   status: String!
   taxes: [Taxes!]!
-  ticketStatus: String
+  ticketStatus: TicketStatus
   tickets: [TicketResponse!]
   tripType: String!
   updatedAt: String!
@@ -2619,7 +2622,7 @@ type UserPnrResponseDto {
   price: PriceDto!
   settlement: SettlementEntity
   status: String!
-  ticketStatus: String
+  ticketStatus: TicketStatus
   tickets: [TicketResponse!]
   tripType: String!
   updatedAt: String!

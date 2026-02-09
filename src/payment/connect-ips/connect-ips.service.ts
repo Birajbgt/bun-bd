@@ -8,15 +8,15 @@ import {
     ValidateConnectIpsPaymentInput,
 } from '@/payment/connect-ips/connect-ips.schema';
 import { TransactionService } from '@/transaction/transaction.service';
-import { PaymentGateway, TransactionStatus } from '@/transaction/transaction.enums';
+import { PaymentGateway, TransactionStatus, TransactionType } from '@/transaction/transaction.enums';
 import { UserRole } from '@/common/enum/user.enum';
 import { PnrEntity } from '@/pnr/pnr.entity';
 import { PNRBookingsUtil } from '@/common/utils/pnr.util';
 import { PnrStatus } from '@/common/enum/pnr.enum';
 import { DataSource } from 'typeorm';
 import { TicketService } from '@/ticket/ticket.service';
-import { PnrService } from '@/pnr/pnr.service';
 import { InvoiceService } from '@/invoice/invoice.service';
+import { WalletService } from '@/payment/wallet/wallet.service';
 
 @Injectable()
 export class ConnectIpsService {
@@ -35,7 +35,8 @@ export class ConnectIpsService {
         private readonly transactionService: TransactionService,
         private readonly dataSource: DataSource,
         private readonly ticketService: TicketService,
-        private readonly invoiceService: InvoiceService
+        private readonly invoiceService: InvoiceService,
+        private readonly  walletService: WalletService,
     ) {
         this.merchantId = this.getRequiredConfig('CIPS_MERCHANT_ID');
         this.appId = this.getRequiredConfig('CIPS_APP_ID');
@@ -163,6 +164,14 @@ export class ConnectIpsService {
 
             if (responseData.status === 'SUCCESS') {
                 await this.transactionService.updateStatus(transactionId, TransactionStatus.SUCCESS);
+
+                if (transaction.transactionType === TransactionType.WALLET_RECHARGE) {
+                    await this.walletService.processTopupSuccess(transactionId);
+                    return {
+                        success: true,
+                        message: 'Wallet balance load successfully',
+                    };
+                }
 
                 const pnrRepo = this.dataSource.getRepository(PnrEntity);
                 await PNRBookingsUtil(transaction.contextId, pnrRepo, PnrStatus.PENDING);

@@ -16,6 +16,7 @@ import { assignDefaultPermissions } from '@/common/utils/permission.util';
 import { UserRole } from '@/common/enum/user.enum';
 import { QueryFailedError } from 'typeorm';
 import { UpdatePermissionsInput } from '@/admin/admin.schema';
+import { WalletAction } from '@/common/enum/wallet.enum';
 
 @Injectable()
 export class AgencyService {
@@ -55,7 +56,6 @@ export class AgencyService {
     async getAllAgencies(limit: number, offset: number): Promise<{ agency: any; total: number }> {
         try {
             const [agencies, total] = await this.repo.getAllAgencies(limit, offset);
-            this.logger.log(`agencies ${agencies}`);
             return { agency: agencies, total };
         } catch (error) {
             this.logger.error('Error fetching agencies:', error);
@@ -194,5 +194,9 @@ export class AgencyService {
 
     async updateAgencyPermission(input: UpdatePermissionsInput): Promise<AgencyEntity | null> {
         return await this.repo.updatePermissions(input.id, input.permission ?? []);
+    }
+
+    async updateWalletBalance(userId: string, amount: number, action: WalletAction) {
+        return await this.repo.updateBalance(userId, amount, action);
     }
 }
