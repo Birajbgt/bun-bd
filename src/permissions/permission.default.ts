@@ -125,6 +125,11 @@ export const DEFAULT_ROLE_PERMISSIONS = {
         Permissions.SUPPORT_READ,
         Permissions.SUPPORT_UPDATE,
         Permissions.SUPPORT_DELETE,
+
+        // wallet
+        Permissions.WALLET_MANAGE,
+        Permissions.WALLET_READ,
+        Permissions.WALLET_DELETE,
     ],
 
     [UserRole.AGENCY]: [
@@ -206,6 +211,10 @@ export const DEFAULT_ROLE_PERMISSIONS = {
         Permissions.SUPPORT_READ,
         Permissions.SUPPORT_UPDATE,
         Permissions.SUPPORT_DELETE,
+
+        //     wallet
+        Permissions.WALLET_CREATE,
+        Permissions.WALLET_READ,
     ],
 
     [UserRole.AGENT]: [
@@ -304,6 +313,8 @@ export const DEFAULT_ROLE_PERMISSIONS = {
         Permissions.SUPPORT_READ,
         Permissions.SUPPORT_UPDATE,
         Permissions.SUPPORT_DELETE,
+
+        Permissions.WALLET_READ,
     ],
 
     [UserRole.USER]: [

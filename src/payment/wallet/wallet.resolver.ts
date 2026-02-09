@@ -4,12 +4,15 @@ import { InitiateWalletPaymentInput } from '@/payment/wallet/wallet.schema';
 import { UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { InitiateConnectIpsPaymentResponse } from '@/payment/connect-ips/connect-ips.schema';
+import { RequiredPermissions } from '@/permissions/permissions.decorator';
+import { Permissions } from '@/permissions/permissions.constants';
 
 @Resolver(() => InitiateConnectIpsPaymentResponse)
 export class WalletResolver {
     constructor(private readonly service: WalletService) {}
-    @Mutation()
+    @Mutation(() => InitiateConnectIpsPaymentResponse)
     @UseGuards(JwtAuthGuard)
+    @RequiredPermissions(Permissions.WALLET_CREATE)
     async initiateWalletTopUp(@Args('input') input: InitiateWalletPaymentInput, @Context() context: { req: any }) {
         const userId = context.req.user.id;
         const userRole = context.req.user.role;

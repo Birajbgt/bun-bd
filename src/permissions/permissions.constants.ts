@@ -27,6 +27,7 @@ const modules = [
     'markup',
     'ttl',
     'support',
+    'wallet',
 ] as const;
 
 const actions = ['create', 'read', 'update', 'delete', 'manage'] as const;
