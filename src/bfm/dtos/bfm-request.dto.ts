@@ -122,9 +122,9 @@ export class RequestDto {
         const childrenCount = Number(this.input.children || 0);
         const infantCount = Number(this.input.infant || 0);
         const labourCount = Number(this.input.labour || 0);
-        const studenCount = Number(this.input.labour || 0);
+        const studentCount = Number(this.input.student || 0);
 
-        this.seatRequested = adultCount + childrenCount + infantCount;
+        this.seatRequested = adultCount + childrenCount + infantCount + labourCount + studentCount;
 
         const OriginDestinationInformation = this.input.segments.map((segment, index) => ({
             RPH: (index + 1).toString(),
@@ -235,8 +235,8 @@ export class RequestDto {
         if (labourCount > 0) {
             ptq.push({ Quantity: labourCount, Code: 'LBR' });
         }
-        if (studenCount > 0) {
-            ptq.push({ Quantity: studenCount, Code: 'STU' });
+        if (studentCount > 0) {
+            ptq.push({ Quantity: studentCount, Code: 'STU' });
         }
     }
 }
