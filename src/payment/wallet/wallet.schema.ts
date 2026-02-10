@@ -54,8 +54,7 @@ export class UpdateWalletBalanceInput {
     @IsPositive()
     amount: number;
 
-    @Field()
+    @Field(() => WalletAction)
     @IsEnum(WalletAction)
-    @IsNotEmpty()
     action: WalletAction;
 }

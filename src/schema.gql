@@ -1549,7 +1549,7 @@ type Mutation {
   updateUserPermission(input: UpdatePermissionsInput!): GetUserByIdResponse!
   updateUserPermissions(permissions: [String!]!, role: UserRole!, userId: String!): CommonResponse!
   updateUserProfile(input: UpdateUserProfileInput!): GetUserByIdResponse!
-  updateWalletBalance(input: InitiateWalletPaymentInput!): InitiateConnectIpsPaymentResponse!
+  updateWalletBalance(input: UpdateWalletBalanceInput!): InitiateConnectIpsPaymentResponse!
   validateConnectIpsPayment(input: ValidateConnectIpsPaymentInput!): ValidateConnectIpsPaymentResponse!
   validateManualPayment(input: ValidateManualPaymentInput!): CommonResponse!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
@@ -2571,6 +2571,12 @@ input UpdateUserProfileInput {
   travelDocumentExpireTimestamp: Float
 }
 
+input UpdateWalletBalanceInput {
+  action: WalletAction!
+  agencyId: String!
+  amount: Float!
+}
+
 enum UserAccountType {
   GOOGLE
   WEB
@@ -2693,6 +2699,11 @@ input VerifyTwoFactorAuthInput {
   code: String!
   email: String!
   role: UserRole!
+}
+
+enum WalletAction {
+  ADD
+  SUB
 }
 
 input getTermPrivacyRequest {
