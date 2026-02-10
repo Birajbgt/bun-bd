@@ -1395,6 +1395,11 @@ input InitiateManualPaymentInput {
   transactionType: TransactionType!
 }
 
+input InitiateWalletPaymentInput {
+  amount: Float!
+  currency: String!
+}
+
 type ItineraryItem {
   description: String!
   title: String!
@@ -1503,6 +1508,7 @@ type Mutation {
   initiateConnectIpsPayment(input: InitiateConnectIpsPaymentInput!): InitiateConnectIpsPaymentResponse!
   initiateForgetPassword(input: InitiateForgotPasswordRequest!): String!
   initiateManualPayment(input: InitiateManualPaymentInput!): CommonResponse!
+  initiateWalletTopUp(input: InitiateWalletPaymentInput!): InitiateConnectIpsPaymentResponse!
   login(input: LoginInput!): LoginResponse!
   loginWithGoogle(token: String!): GoogleLoginResponse!
   markAllAsRead: CommonResponse!
@@ -1543,6 +1549,7 @@ type Mutation {
   updateUserPermission(input: UpdatePermissionsInput!): GetUserByIdResponse!
   updateUserPermissions(permissions: [String!]!, role: UserRole!, userId: String!): CommonResponse!
   updateUserProfile(input: UpdateUserProfileInput!): GetUserByIdResponse!
+  updateWalletBalance(input: InitiateWalletPaymentInput!): InitiateConnectIpsPaymentResponse!
   validateConnectIpsPayment(input: ValidateConnectIpsPaymentInput!): ValidateConnectIpsPaymentResponse!
   validateManualPayment(input: ValidateManualPaymentInput!): CommonResponse!
   verifyTwoFactorAuth(input: VerifyTwoFactorAuthInput!): LoginResponse!
@@ -1675,6 +1682,7 @@ enum PaymentGateway {
   CONNECT_IPS
   ESEWA
   MANUAL
+  WALLET
 }
 
 type PnrResponseOutput {

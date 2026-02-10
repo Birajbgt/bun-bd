@@ -1,18 +1,23 @@
-import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
-import { InitiateWalletPaymentInput } from '@/payment/wallet/wallet.schema';
+import { forwardRef, HttpException, Inject, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
+import { DeductWalletPaymentInput, InitiateWalletPaymentInput } from '@/payment/wallet/wallet.schema';
 import { AgencyService } from '@/agency/agency.service';
 import { ConnectIpsService } from '@/payment/connect-ips/connect-ips.service';
-import { TransactionStatus, TransactionType } from '@/transaction/transaction.enums';
+import { PaymentGateway, TransactionStatus, TransactionType } from '@/transaction/transaction.enums';
 import { UserRole } from '@/common/enum/user.enum';
 import { TransactionService } from '@/transaction/transaction.service';
 import { WalletAction } from '@/common/enum/wallet.enum';
+import { AgencyEntity } from '@/agency/agency.entity';
+import { TransactionEntity } from '@/transaction/transaction.entity';
+import { DataSource } from 'typeorm';
 
 @Injectable()
 export class WalletService {
     private readonly logger = new Logger(WalletService.name);
     constructor(
         private readonly agencyService: AgencyService,
+        @Inject(forwardRef(() => ConnectIpsService))
         private readonly connectIpsService: ConnectIpsService,
+        private readonly dataSource: DataSource,
         private readonly transactionService: TransactionService
     ) {}
 
@@ -59,5 +64,65 @@ export class WalletService {
             throw new InternalServerErrorException('agency not found.');
         }
         return await this.agencyService.updateWalletBalance(agency.id, transaction.amount, WalletAction.ADD);
+    }
+
+    async processTopupByAdmin(agency: string, amount: number, action: WalletAction) {
+        return await this.agencyService.updateWalletBalance(agency, amount, action);
+    }
+
+    async deductWalletPayment(userId: string, input: DeductWalletPaymentInput, userRole: UserRole) {
+        const queryRunner = this.dataSource.createQueryRunner();
+
+        await queryRunner.connect();
+        await queryRunner.startTransaction();
+
+        try {
+            const agency = await this.agencyService.getAgencyById(userId);
+
+            if (!agency) {
+                throw new Error('Agency not found');
+            }
+
+            const currentBalance = agency.walletBalance ?? 0;
+
+            if (currentBalance < input.amount) {
+                throw new Error(
+                    `Insufficient wallet balance. Required: Rs. ${input.amount}, Available: Rs. ${currentBalance}`
+                );
+            }
+
+            agency.walletBalance = currentBalance - input.amount;
+            await queryRunner.manager.save(AgencyEntity, agency);
+
+            const transaction = queryRunner.manager.create(TransactionEntity, {
+                userId,
+                transactionType: TransactionType.FLIGHT_BOOKING,
+                gateway: PaymentGateway.WALLET,
+                amount: input.amount * 100,
+                currency: input.currency,
+                transactionStatus: TransactionStatus.SUCCESS,
+                context: 'PNR',
+                contextId: input.pnrId,
+            });
+
+            await queryRunner.manager.save(TransactionEntity, transaction);
+
+            await queryRunner.commitTransaction();
+
+            return {
+                success: true,
+                message: 'Payment successful using wallet',
+                walletBalance: agency.walletBalance,
+                transactionId: transaction.id,
+            };
+        } catch (error) {
+            await queryRunner.rollbackTransaction();
+
+            this.logger.error('Error deducting wallet payment', error?.stack || error);
+
+            throw error instanceof HttpException ? error : new InternalServerErrorException('Wallet deduction failed');
+        } finally {
+            await queryRunner.release();
+        }
     }
 }

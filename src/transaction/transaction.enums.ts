@@ -11,6 +11,7 @@ export enum PaymentGateway {
     CONNECT_IPS = 'CONNECT_IPS',
     ESEWA = 'ESEWA',
     MANUAL = 'MANUAL',
+    WALLET = 'WALLET',
 }
 
 export enum TransactionType {

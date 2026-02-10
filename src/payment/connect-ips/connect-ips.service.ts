@@ -1,5 +1,5 @@
 import { HttpService } from '@nestjs/axios';
-import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
+import { forwardRef, Inject, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
 import { ConnectIpsUtil } from './connect-ips.util';
@@ -36,6 +36,7 @@ export class ConnectIpsService {
         private readonly dataSource: DataSource,
         private readonly ticketService: TicketService,
         private readonly invoiceService: InvoiceService,
+        @Inject(forwardRef(() => WalletService))
         private readonly walletService: WalletService
     ) {
         this.merchantId = this.getRequiredConfig('CIPS_MERCHANT_ID');

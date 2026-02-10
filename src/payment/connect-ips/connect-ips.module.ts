@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { HttpModule } from '@nestjs/axios';
 import { ConfigModule } from '@nestjs/config';
 import { ConnectIpsResolver } from '@/payment/connect-ips/connect-ips.resolver';
@@ -22,7 +22,7 @@ import { WalletModule } from '@/payment/wallet/wallet.module';
         CommonModule,
         TicketModule,
         InvoiceModule,
-        WalletModule,
+        forwardRef(() => WalletModule),
     ],
     providers: [ConnectIpsResolver, ConnectIpsService, ConnectIpsUtil],
     exports: [ConnectIpsService],
