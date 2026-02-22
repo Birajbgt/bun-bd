@@ -857,6 +857,12 @@ type CreatorDto {
   middleName: String
 }
 
+input DeductWalletPaymentInput {
+  amount: Float!
+  currency: String!
+  pnrId: String!
+}
+
 input DeleteFaqRequest {
   id: String!
 }
@@ -1513,6 +1519,7 @@ type Mutation {
   loginWithGoogle(token: String!): GoogleLoginResponse!
   markAllAsRead: CommonResponse!
   markAsReadNotice(input: markAsReadNoticeRequest!): CommonResponse!
+  payThroughWallet(input: DeductWalletPaymentInput!): CommonResponse!
   readNotification(id: String!): NotificationResponse!
   refreshToken(input: RefreshTokenInput!): LoginResponse!
   resetPassword(input: ValidateForgotPasswordRequest!): String!

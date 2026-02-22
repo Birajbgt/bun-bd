@@ -88,7 +88,6 @@ export class SabreUtil {
                     Authorization: `Basic ${this.credentials}`,
                 },
                 data: data,
-
             };
             const res: AxiosResponse<SabreTokenResponse> = await axios.request(config);
             const token = res.data.access_token;

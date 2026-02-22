@@ -2,19 +2,12 @@ import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import {
-    InitiateConnectIpsPaymentResponse,
-    ValidateConnectIpsPaymentResponse,
-} from '@/payment/connect-ips/connect-ips.schema';
-import {
     InitiateManualPaymentInput,
     TransactionFilterInput,
     TransactionResponse,
     ValidateManualPaymentInput,
 } from '@/payment/manual/manual-payment.schema';
 import { ManualPaymentService } from '@/payment/manual/manual-payment.service';
-import { TransactionEntity } from '@/transaction/transaction.entity';
-import { PaymentGateway } from '@/transaction/transaction.enums';
-import { AppService } from '@/app.service';
 import { TransactionService } from '@/transaction/transaction.service';
 import { CommonResponse } from '@/common/schemas/common.schema';
 
