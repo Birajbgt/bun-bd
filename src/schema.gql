@@ -1518,7 +1518,6 @@ type Mutation {
   deleteTtl(id: String!): Boolean!
   enableTwoFactorAuth(input: TwoFactorAuthInput!): CommonResponse!
   getAirTicket(input: Ticket!): JSON!
-  getBalance: BalanceCheckResponse!
   getSabrePnrBody(input: CreatePnrInput!): JSON!
   initiateConnectIpsPayment(input: InitiateConnectIpsPaymentInput!): InitiateConnectIpsPaymentResponse!
   initiateForgetPassword(input: InitiateForgotPasswordRequest!): String!
@@ -1778,6 +1777,7 @@ type Query {
   getAllTripQuery(limit: Int, offset: Int): TripQueryListQueryOutput!
   getAllTrips(input: GetTripInput!): TripListQueryOutput!
   getAllUsers(limit: Float!, offset: Float!): GetAllUsersResponse!
+  getBalance: BalanceCheckResponse!
   getBannerByDomain(domain: DomainEnum!): BannerEntity
   getBlogById(id: String!): BlogOutput!
   getBookingHeliById(id: String!): GetBookingHeliByIdResponse!

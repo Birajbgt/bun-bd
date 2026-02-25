@@ -1,4 +1,4 @@
-import { Args, Context, Mutation, Resolver } from '@nestjs/graphql';
+import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { WalletService } from '@/payment/wallet/wallet.service';
 import { UnauthorizedException, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
@@ -55,7 +55,7 @@ export class WalletResolver {
         return await this.service.deductWalletPayment(userId, input, userRole);
     }
 
-    @Mutation(() => BalanceCheckResponse)
+    @Query(() => BalanceCheckResponse)
     @UseGuards(JwtAuthGuard)
     async getBalance(@Context() context: { req: any }) {
         const userId = context.req.user.id;
