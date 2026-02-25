@@ -81,7 +81,7 @@ export class WalletService {
         await queryRunner.startTransaction();
 
         try {
-            const agency = await this.agencyService.getAgencyById(userId);
+            const agency = await this.agencyService.findAgencyByAgent(userId);
 
             if (!agency) {
                 throw new Error('Agency not found');
