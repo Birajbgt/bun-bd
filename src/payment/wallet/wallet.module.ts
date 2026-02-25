@@ -5,9 +5,18 @@ import { TransactionModule } from '@/transaction/transaction.module';
 import { ConnectIpsModule } from '@/payment/connect-ips/connect-ips.module';
 import { WalletResolver } from '@/payment/wallet/wallet.resolver';
 import { CommonModule } from '@/common/common.module';
+import { TicketModule } from '@/ticket/ticket.module';
+import { InvoiceModule } from '@/invoice/invoice.module';
 
 @Module({
-    imports: [AgencyModule, TransactionModule, forwardRef(() => ConnectIpsModule),CommonModule],
+    imports: [
+        AgencyModule,
+        TransactionModule,
+        TicketModule,
+        InvoiceModule,
+        forwardRef(() => ConnectIpsModule),
+        CommonModule,
+    ],
     providers: [WalletService, WalletResolver],
     exports: [WalletService],
 })

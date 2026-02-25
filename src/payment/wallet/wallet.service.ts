@@ -13,6 +13,11 @@ import { WalletAction } from '@/common/enum/wallet.enum';
 import { AgencyEntity } from '@/agency/agency.entity';
 import { TransactionEntity } from '@/transaction/transaction.entity';
 import { DataSource } from 'typeorm';
+import { PnrEntity } from '@/pnr/pnr.entity';
+import { PNRBookingsUtil } from '@/common/utils/pnr.util';
+import { PnrStatus } from '@/common/enum/pnr.enum';
+import { TicketService } from '@/ticket/ticket.service';
+import { InvoiceService } from '@/invoice/invoice.service';
 
 @Injectable()
 export class WalletService {
@@ -22,7 +27,9 @@ export class WalletService {
         @Inject(forwardRef(() => ConnectIpsService))
         private readonly connectIpsService: ConnectIpsService,
         private readonly dataSource: DataSource,
-        private readonly transactionService: TransactionService
+        private readonly transactionService: TransactionService,
+        private readonly ticketService: TicketService,
+        private readonly invoiceService: InvoiceService
     ) {}
 
     async initiatePayment(userId: string, input: InitiateWalletPaymentInput, userRole: UserRole) {
@@ -75,6 +82,13 @@ export class WalletService {
     }
 
     async deductWalletPayment(userId: string, input: DeductWalletPaymentInput, userRole: UserRole) {
+        const pnrRepo = this.dataSource.getRepository(PnrEntity);
+        const existingPnr = await PNRBookingsUtil(input.pnrId, pnrRepo, PnrStatus.PENDING);
+
+        if (!existingPnr) throw new Error('Invalid PNR');
+        if (existingPnr.isPaid === true && existingPnr.status !== PnrStatus.ACTIVE)
+            throw new Error('PNR is not active, or is already paid.');
+
         const queryRunner = this.dataSource.createQueryRunner();
 
         await queryRunner.connect();
@@ -98,6 +112,8 @@ export class WalletService {
             agency.walletBalance = currentBalance - input.amount;
             await queryRunner.manager.save(AgencyEntity, agency);
 
+            existingPnr.isPaid = true;
+
             const transaction = queryRunner.manager.create(TransactionEntity, {
                 userId,
                 transactionType: TransactionType.FLIGHT_BOOKING,
@@ -107,8 +123,18 @@ export class WalletService {
                 transactionStatus: TransactionStatus.SUCCESS,
                 context: 'PNR',
                 contextId: input.pnrId,
+                userRole: userRole,
             });
 
+            try {
+                await this.ticketService.ticket({ PNR_Id: input.pnrId });
+                await this.invoiceService.invoiceAndTicket({ PNR_Id: input.pnrId }, transaction.id);
+                existingPnr.status = PnrStatus.BOOKED;
+            } catch (ticketError) {
+                this.logger.error(`Ticketing failed for PNR ${input.pnrId}:`, ticketError);
+            }
+
+            await queryRunner.manager.save(PnrEntity, existingPnr);
             await queryRunner.manager.save(TransactionEntity, transaction);
 
             await queryRunner.commitTransaction();
