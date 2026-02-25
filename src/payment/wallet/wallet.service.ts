@@ -1,5 +1,9 @@
 import { forwardRef, HttpException, Inject, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
-import { DeductWalletPaymentInput, InitiateWalletPaymentInput } from '@/payment/wallet/wallet.schema';
+import {
+    BalanceCheckResponse,
+    DeductWalletPaymentInput,
+    InitiateWalletPaymentInput,
+} from '@/payment/wallet/wallet.schema';
 import { AgencyService } from '@/agency/agency.service';
 import { ConnectIpsService } from '@/payment/connect-ips/connect-ips.service';
 import { PaymentGateway, TransactionStatus, TransactionType } from '@/transaction/transaction.enums';
@@ -124,5 +128,51 @@ export class WalletService {
         } finally {
             await queryRunner.release();
         }
+    }
+
+    async getBalance(userId: string, userRole: UserRole): Promise<BalanceCheckResponse> {
+        if (userRole === UserRole.AGENT) {
+            const agency = await this.agencyService.findAgencyByAgent(userId);
+
+            if (!agency) {
+                return {
+                    success: false,
+                    message: 'Agency not found for this agent',
+                    errorCode: 'AGENCY_NOT_FOUND',
+                };
+            }
+
+            return {
+                success: true,
+                message: 'Balance fetched successfully',
+                agencyId: agency.id,
+                walletBalance: agency.walletBalance,
+            };
+        }
+
+        if (userRole === UserRole.AGENCY) {
+            const agency = await this.agencyService.getAgencyById(userId);
+
+            if (!agency) {
+                return {
+                    success: false,
+                    message: 'Agency not found',
+                    errorCode: 'AGENCY_NOT_FOUND',
+                };
+            }
+
+            return {
+                success: true,
+                message: 'Balance fetched successfully',
+                agencyId: agency.id,
+                walletBalance: agency.walletBalance,
+            };
+        }
+
+        return {
+            success: false,
+            message: 'Invalid user role',
+            errorCode: 'INVALID_ROLE',
+        };
     }
 }

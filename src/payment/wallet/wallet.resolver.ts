@@ -8,6 +8,7 @@ import { Permissions } from '@/permissions/permissions.constants';
 import { CommonResponse } from '@/common/schemas/common.schema';
 import { UserRole } from '@/common/enum/user.enum';
 import {
+    BalanceCheckResponse,
     DeductWalletPaymentInput,
     InitiateWalletPaymentInput,
     UpdateWalletBalanceInput,
@@ -52,5 +53,16 @@ export class WalletResolver {
             throw new UnauthorizedException('Invalid user role');
         }
         return await this.service.deductWalletPayment(userId, input, userRole);
+    }
+
+    @Mutation(() => BalanceCheckResponse)
+    @UseGuards(JwtAuthGuard)
+    async getBalance(@Context() context: { req: any }) {
+        const userId = context.req.user.id;
+        const userRole = context.req.user.role;
+        if (!userRole || userRole !== UserRole.AGENT) {
+            throw new UnauthorizedException('Invalid user role');
+        }
+        return await this.service.getBalance(userId, userRole);
     }
 }

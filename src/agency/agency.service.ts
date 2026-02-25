@@ -199,4 +199,7 @@ export class AgencyService {
     async updateWalletBalance(userId: string, amount: number, action: WalletAction) {
         return await this.repo.updateBalance(userId, amount, action);
     }
+    async findAgencyByAgent(agentId: string): Promise<AgencyEntity | null> {
+        return this.repo.findAgencyByAgent(agentId);
+    }
 }

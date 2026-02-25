@@ -7,7 +7,6 @@ import {
     IsNotEmpty,
     IsNumber,
     IsOptional,
-    IsPhoneNumber,
     IsString,
     MaxLength,
     MinLength,
@@ -15,7 +14,6 @@ import {
 import { CommonResponse, PaginationResponse } from '@/common/schemas/common.schema';
 import { AgentEntity } from '@/agent/agent.entity';
 import { UserGender } from '@/common/enum/user.enum';
-import { Column } from 'typeorm';
 
 @InputType()
 export class CreateAgentRequest {

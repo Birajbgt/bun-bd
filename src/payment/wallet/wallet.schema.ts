@@ -1,6 +1,7 @@
-import { Field, Float, InputType } from '@nestjs/graphql';
+import { Field, Float, InputType, ObjectType } from '@nestjs/graphql';
 import { IsEnum, IsNotEmpty, IsNumber, IsPositive, IsString } from 'class-validator';
 import { WalletAction } from '@/common/enum/wallet.enum';
+import { CommonResponse } from '@/common/schemas/common.schema';
 
 @InputType()
 export class InitiateWalletPaymentInput {
@@ -57,4 +58,14 @@ export class UpdateWalletBalanceInput {
     @Field(() => WalletAction)
     @IsEnum(WalletAction)
     action: WalletAction;
+}
+
+@ObjectType()
+export class BalanceCheckResponse extends CommonResponse {
+    @Field()
+    @IsString()
+    agencyId?: string;
+
+    @Field(() => Float, { nullable: true })
+    walletBalance?: number;
 }

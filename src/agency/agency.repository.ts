@@ -122,7 +122,7 @@ export class AgencyRepository {
                     'permissions',
                     'secondaryPhone',
                     'secondaryEmail',
-                    'walletBalance'
+                    'walletBalance',
                 ],
             });
 
@@ -240,6 +240,13 @@ export class AgencyRepository {
             this.logger.error(`Error updating markup for agency ${id}:`, error);
             throw error;
         }
+    }
+    async findAgencyByAgent(id: string): Promise<AgencyEntity | null> {
+        const agent = await this.dataSource.getRepository(AgentEntity).findOne({ where: { id } });
+
+        if (!agent?.agencyId) return null;
+
+        return this.dataSource.getRepository(AgencyEntity).findOne({ where: { id: agent.agencyId } });
     }
 
     async updatePassword(id: string, newPassword: string): Promise<AgencyEntity | null> {

@@ -377,6 +377,14 @@ type BaggageInfoDto {
   weight: Float
 }
 
+type BalanceCheckResponse {
+  agencyId: String!
+  errorCode: String
+  message: String!
+  success: Boolean!
+  walletBalance: Float
+}
+
 type BannerEntity {
   bannerURL: String!
   createdAt: Float!
@@ -1510,6 +1518,7 @@ type Mutation {
   deleteTtl(id: String!): Boolean!
   enableTwoFactorAuth(input: TwoFactorAuthInput!): CommonResponse!
   getAirTicket(input: Ticket!): JSON!
+  getBalance: BalanceCheckResponse!
   getSabrePnrBody(input: CreatePnrInput!): JSON!
   initiateConnectIpsPayment(input: InitiateConnectIpsPaymentInput!): InitiateConnectIpsPaymentResponse!
   initiateForgetPassword(input: InitiateForgotPasswordRequest!): String!
