@@ -77,7 +77,6 @@ export class WalletService {
     }
 
     async deductWalletPayment(userId: string, input: DeductWalletPaymentInput, userRole: UserRole) {
-        // check pnr
         const pnrRepo = this.dataSource.getRepository(PnrEntity);
         const pnr = await PnrUtil(input.pnrId, pnrRepo);
         if (!pnr) {

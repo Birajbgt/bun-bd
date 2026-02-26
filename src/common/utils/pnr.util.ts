@@ -7,6 +7,8 @@ import { processPriceByRole } from '@/common/utils/price.util';
 import { getAirlineName } from '@/common/utils/airline.util';
 import { getAirportName } from '@/common/utils/airport.util';
 import { parseStringPromise } from 'xml2js';
+import { UserRole } from '../enum/user.enum';
+import { PnrService } from '@/pnr/pnr.service';
 
 export async function PnrUtil(pnrNumber: string, pnrRepository: Repository<PnrEntity>): Promise<string | null> {
     const pnr = await pnrRepository.findOne({
@@ -354,4 +356,32 @@ export async function extractPnrInfo(xml: string): Promise<{
         console.error('Error parsing PNR XML:', err);
         return { sabrePnr: null, airlinePnr: null };
     }
+}
+
+export async function validatePnrPaymentAmount(
+    pnrService: PnrService,
+    pnrId: string,
+    inputAmount: number,
+    userId: string,
+    userRole: UserRole
+): Promise<number> {
+    const pnrDetailResponse = await pnrService.PnrDetail({ PNR_Id: pnrId }, { id: userId, role: userRole });
+
+    if (!pnrDetailResponse?.data?.length) {
+        throw new Error('PNR not found');
+    }
+
+    const pnr = pnrDetailResponse.data[0];
+
+    if (!pnr?.price?.bookingPrice) {
+        throw new Error('PNR price not found');
+    }
+
+    const actualAmount = Number(pnr.price.bookingPrice);
+
+    if (Number(inputAmount) !== actualAmount) {
+        throw new Error(`Amount mismatch. Required: Rs. ${actualAmount}, Got: Rs. ${inputAmount}`);
+    }
+
+    return actualAmount;
 }

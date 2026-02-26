@@ -2,7 +2,6 @@ import { Field, Float, InputType, ObjectType } from '@nestjs/graphql';
 import { IsEnum, IsNotEmpty, IsNumber, IsOptional } from 'class-validator';
 import { PaymentGateway, TransactionStatus, TransactionType } from '@/transaction/transaction.enums';
 import { CommonResponse } from '@/common/schemas/common.schema';
-import { number } from 'joi';
 import { TransactionEntity } from '@/transaction/transaction.entity';
 
 @InputType()
