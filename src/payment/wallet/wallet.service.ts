@@ -14,10 +14,11 @@ import { AgencyEntity } from '@/agency/agency.entity';
 import { TransactionEntity } from '@/transaction/transaction.entity';
 import { DataSource } from 'typeorm';
 import { PnrEntity } from '@/pnr/pnr.entity';
-import { PNRBookingsUtil } from '@/common/utils/pnr.util';
+import { PNRBookingsUtil, validatePnrPaymentAmount } from '@/common/utils/pnr.util';
 import { PnrStatus } from '@/common/enum/pnr.enum';
 import { TicketService } from '@/ticket/ticket.service';
 import { InvoiceService } from '@/invoice/invoice.service';
+import { PnrService } from '@/pnr/pnr.service';
 
 @Injectable()
 export class WalletService {
@@ -29,7 +30,8 @@ export class WalletService {
         private readonly dataSource: DataSource,
         private readonly transactionService: TransactionService,
         private readonly ticketService: TicketService,
-        private readonly invoiceService: InvoiceService
+        private readonly invoiceService: InvoiceService,
+        private readonly pnrService: PnrService
     ) {}
 
     async initiatePayment(userId: string, input: InitiateWalletPaymentInput, userRole: UserRole) {
@@ -83,11 +85,19 @@ export class WalletService {
 
     async deductWalletPayment(userId: string, input: DeductWalletPaymentInput, userRole: UserRole) {
         const pnrRepo = this.dataSource.getRepository(PnrEntity);
-        const existingPnr = await PNRBookingsUtil(input.pnrId, pnrRepo, PnrStatus.PENDING);
+        const existingPnr = await PNRBookingsUtil(input.pnrId, pnrRepo, PnrStatus.ACTIVE);
 
         if (!existingPnr) throw new Error('Invalid PNR');
-        if (existingPnr.isPaid === true && existingPnr.status !== PnrStatus.ACTIVE)
-            throw new Error('PNR is not active, or is already paid.');
+        if (existingPnr.isPaid === true) throw new Error('PNR already paid');
+        if (existingPnr.status !== PnrStatus.ACTIVE) throw new Error('PNR is not active');
+
+        const actualAmount = await validatePnrPaymentAmount(
+            this.pnrService,
+            input.pnrId,
+            input.amount,
+            userId,
+            userRole
+        );
 
         const queryRunner = this.dataSource.createQueryRunner();
 
@@ -103,13 +113,13 @@ export class WalletService {
 
             const currentBalance = agency.walletBalance ?? 0;
 
-            if (currentBalance < input.amount) {
+            if (currentBalance < actualAmount) {
                 throw new Error(
                     `Insufficient wallet balance. Required: Rs. ${input.amount}, Available: Rs. ${currentBalance}`
                 );
             }
 
-            agency.walletBalance = currentBalance - input.amount;
+            agency.walletBalance = currentBalance - actualAmount;
             await queryRunner.manager.save(AgencyEntity, agency);
 
             existingPnr.isPaid = true;
@@ -127,9 +137,12 @@ export class WalletService {
             });
 
             try {
-                await this.ticketService.ticket({ PNR_Id: input.pnrId });
+                const ticketResponse = await this.ticketService.ticket({ PNR_Id: input.pnrId });
                 await this.invoiceService.invoiceAndTicket({ PNR_Id: input.pnrId }, transaction.id);
-                existingPnr.status = PnrStatus.BOOKED;
+                this.pnrService.updateBookingStatus({
+                    PNR_Id: input.pnrId,
+                    ticketStatus: ticketResponse.status,
+                });
             } catch (ticketError) {
                 this.logger.error(`Ticketing failed for PNR ${input.pnrId}:`, ticketError);
             }

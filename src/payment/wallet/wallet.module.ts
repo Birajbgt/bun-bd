@@ -7,6 +7,7 @@ import { WalletResolver } from '@/payment/wallet/wallet.resolver';
 import { CommonModule } from '@/common/common.module';
 import { TicketModule } from '@/ticket/ticket.module';
 import { InvoiceModule } from '@/invoice/invoice.module';
+import { PnrModule } from '@/pnr/pnr.module';
 
 @Module({
     imports: [
@@ -14,6 +15,7 @@ import { InvoiceModule } from '@/invoice/invoice.module';
         TransactionModule,
         TicketModule,
         InvoiceModule,
+        PnrModule,
         forwardRef(() => ConnectIpsModule),
         CommonModule,
     ],
