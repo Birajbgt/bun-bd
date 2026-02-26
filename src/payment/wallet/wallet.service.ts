@@ -13,6 +13,8 @@ import { WalletAction } from '@/common/enum/wallet.enum';
 import { AgencyEntity } from '@/agency/agency.entity';
 import { TransactionEntity } from '@/transaction/transaction.entity';
 import { DataSource } from 'typeorm';
+import { PnrUtil } from '@/common/utils/pnr.util';
+import { PnrEntity } from '@/pnr/pnr.entity';
 
 @Injectable()
 export class WalletService {
@@ -75,6 +77,14 @@ export class WalletService {
     }
 
     async deductWalletPayment(userId: string, input: DeductWalletPaymentInput, userRole: UserRole) {
+        // check pnr
+        const pnrRepo = this.dataSource.getRepository(PnrEntity);
+        const pnr = await PnrUtil(input.pnrId, pnrRepo);
+        if (!pnr) {
+            throw new Error(
+                `Insufficient wallet balance. Required: Rs. ${input.amount}, Available: Rs.iuhfdiu`
+            );
+        }
         const queryRunner = this.dataSource.createQueryRunner();
 
         await queryRunner.connect();
@@ -107,6 +117,7 @@ export class WalletService {
                 transactionStatus: TransactionStatus.SUCCESS,
                 context: 'PNR',
                 contextId: input.pnrId,
+                userRole: userRole,
             });
 
             await queryRunner.manager.save(TransactionEntity, transaction);

@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { TransactionEntity } from './transaction.entity';
 import { TransactionStatus } from './transaction.enums';
+import { UserRole } from '@/common/enum/user.enum';
 
 @Injectable()
 export class TransactionRepository {
@@ -63,4 +64,29 @@ export class TransactionRepository {
         }
     }
 
+    async findByAgent(filters: Record<string, any> = {}, agentId: string): Promise<TransactionEntity[]> {
+        try {
+            const transactionRepo = this.dataSource.getRepository(TransactionEntity);
+
+            const where: Record<string, any> = {
+                userRole: UserRole.AGENT,
+                userId: agentId,
+            };
+            for (const [key, value] of Object.entries(filters)) {
+                if (value !== undefined && value !== null && value !== '') {
+                    where[key] = value;
+                }
+            }
+
+            const transactions = await transactionRepo.find({
+                where,
+                order: { createdAt: 'DESC' },
+            });
+
+            return transactions;
+        } catch (error) {
+            this.logger.error('Error fetching transactions:', error);
+            throw Error('Failed to fetch transactions');
+        }
+    }
 }

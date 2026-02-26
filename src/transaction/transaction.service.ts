@@ -2,6 +2,7 @@ import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common
 import { TransactionRepository } from './transaction.repository';
 import { TransactionEntity } from './transaction.entity';
 import { TransactionStatus } from './transaction.enums';
+import { UserRole } from '@/common/enum/user.enum';
 
 @Injectable()
 export class TransactionService {
@@ -38,6 +39,15 @@ export class TransactionService {
     async findAll(filters: Record<string, any> = {}): Promise<TransactionEntity[]> {
         try {
             const transactions = await this.repo.findAll(filters);
+            return transactions;
+        } catch (error) {
+            this.logger.error('Failed to fetch transactions', error);
+            throw new InternalServerErrorException('Failed to fetch transactions');
+        }
+    }
+    async findByAgent(filters: Record<string, any> = {}, agentId: string): Promise<TransactionEntity[]> {
+        try {
+            const transactions = await this.repo.findByAgent(filters, agentId);
             return transactions;
         } catch (error) {
             this.logger.error('Failed to fetch transactions', error);

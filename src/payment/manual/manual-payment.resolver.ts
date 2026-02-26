@@ -62,4 +62,34 @@ export class ManualPaymentResolver {
             throw Error('Failed to fetch manual transactions', error);
         }
     }
+    @Query(() => TransactionResponse)
+    @UseGuards(JwtAuthGuard)
+    async getAllTransactionsByUser(
+        @Args('filters', { type: () => TransactionFilterInput, nullable: true })
+        filters?: TransactionFilterInput,
+        @Context() context: { req: any }
+    ): Promise<TransactionResponse> {
+        try {
+            const userId = context.req.user.id;
+            const userRole = context.req.user.role;
+            const effectiveFilters: Record<string, any> = {};
+            if (filters) {
+                for (const [key, value] of Object.entries(filters)) {
+                    if (value !== null && value !== undefined) {
+                        effectiveFilters[key] = value;
+                    }
+                }
+            }
+            const transactions = await this.transactionService.findByAgent(effectiveFilters, userId);
+
+            return {
+                success: true,
+                message: 'Transactions fetched successfully',
+                transaction: transactions,
+                total: transactions.length,
+            };
+        } catch (error) {
+            throw Error('Failed to fetch transactions', error);
+        }
+    }
 }
