@@ -60,7 +60,9 @@ export class WalletResolver {
     async getBalance(@Context() context: { req: any }) {
         const userId = context.req.user.id;
         const userRole = context.req.user.role;
-        if (!userRole || userRole !== UserRole.AGENT) {
+        const allowedRoles = [UserRole.AGENT, UserRole.AGENCY];
+
+        if (!userRole && !allowedRoles.includes(userRole)) {
             throw new UnauthorizedException('Invalid user role');
         }
         return await this.service.getBalance(userId, userRole);
