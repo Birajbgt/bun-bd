@@ -20,7 +20,6 @@ services:
                     - node.role == manager
         labels:
             - 'traefik.enable=false'
-            - 'traefik.http.services.gotravel_develop_postgres.loadbalancer.server.port=5432'
         ports:
             - target: 5432
               published: 5432
