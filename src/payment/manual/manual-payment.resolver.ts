@@ -1,15 +1,10 @@
 import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
-import {
-    InitiateManualPaymentInput,
-    TransactionFilterInput,
-    TransactionResponse,
-    ValidateManualPaymentInput,
-} from '@/payment/manual/manual-payment.schema';
+import { InitiateManualPaymentInput, TransactionFilterInput, TransactionResponse, ValidateManualPaymentInput } from '@/payment/manual/manual-payment.schema';
 import { ManualPaymentService } from '@/payment/manual/manual-payment.service';
-import { TransactionService } from '@/transaction/transaction.service';
 import { CommonResponse } from '@/common/schemas/common.schema';
+import { TransactionService } from '@/transaction/transaction.service';
 
 @Resolver()
 export class ManualPaymentResolver {

@@ -1774,6 +1774,7 @@ type Query {
   getAllNotice(pagination: PaginationRequest!): GetAllNoticeResponse!
   getAllSubAdmins(limit: Float!, offset: Float!): GetAllSubAdminsResponse!
   getAllTransactions(filters: TransactionFilterInput): TransactionResponse!
+  getAllTransactionsByUser(filters: TransactionFilterInput): TransactionResponse!
   getAllTripQuery(limit: Int, offset: Int): TripQueryListQueryOutput!
   getAllTrips(input: GetTripInput!): TripListQueryOutput!
   getAllUsers(limit: Float!, offset: Float!): GetAllUsersResponse!
