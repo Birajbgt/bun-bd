@@ -60,9 +60,9 @@ export class ManualPaymentResolver {
     @Query(() => TransactionResponse)
     @UseGuards(JwtAuthGuard)
     async getAllTransactionsByUser(
+        @Context() context: { req: any },
         @Args('filters', { type: () => TransactionFilterInput, nullable: true })
         filters?: TransactionFilterInput,
-        @Context() context: { req: any }
     ): Promise<TransactionResponse> {
         try {
             const userId = context.req.user.id;
