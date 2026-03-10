@@ -55,7 +55,15 @@ services:
         - traefik.http.routers.minio-console.tls.certresolver=letsencrypt
         - traefik.http.routers.minio-console.service=minio-console
         - traefik.http.services.minio-console.loadbalancer.server.port=9001
-
+      ports:
+        - target: 9000
+          published: 9000
+          protocol: tcp
+          mode: host
+        - target: 9001
+          published: 9001
+          protocol: tcp
+          mode: host
 volumes:
   minio-data:
     driver: local
