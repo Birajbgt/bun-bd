@@ -64,12 +64,16 @@ export class TransactionRepository {
         }
     }
 
-    async findByAgent(filters: Record<string, any> = {}, agentId: string): Promise<TransactionEntity[]> {
+    async findByUser(
+        filters: Record<string, any> = {},
+        agentId: string,
+        userRole: UserRole
+    ): Promise<TransactionEntity[]> {
         try {
             const transactionRepo = this.dataSource.getRepository(TransactionEntity);
 
             const where: Record<string, any> = {
-                userRole: UserRole.AGENT,
+                userRole: userRole,
                 userId: agentId,
             };
             for (const [key, value] of Object.entries(filters)) {

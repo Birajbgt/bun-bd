@@ -8,7 +8,7 @@ import { UserRole } from '@/common/enum/user.enum';
 export class TransactionService {
     private readonly logger = new Logger(TransactionService.name);
 
-    constructor(private readonly repo: TransactionRepository) {}
+    constructor(private readonly repo: TransactionRepository) { }
 
     async create(input: Partial<TransactionEntity>): Promise<TransactionEntity> {
         try {
@@ -45,9 +45,13 @@ export class TransactionService {
             throw new InternalServerErrorException('Failed to fetch transactions');
         }
     }
-    async findByAgent(filters: Record<string, any> = {}, agentId: string): Promise<TransactionEntity[]> {
+    async findByUser(
+        filters: Record<string, any> = {},
+        agentId: string,
+        userRole: UserRole
+    ): Promise<TransactionEntity[]> {
         try {
-            const transactions = await this.repo.findByAgent(filters, agentId);
+            const transactions = await this.repo.findByUser(filters, agentId, userRole);
             return transactions;
         } catch (error) {
             this.logger.error('Failed to fetch transactions', error);

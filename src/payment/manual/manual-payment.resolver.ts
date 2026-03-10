@@ -16,7 +16,7 @@ export class ManualPaymentResolver {
     constructor(
         private readonly service: ManualPaymentService,
         private readonly transactionService: TransactionService
-    ) {}
+    ) { }
 
     @Mutation(() => CommonResponse)
     @UseGuards(JwtAuthGuard)
@@ -80,7 +80,7 @@ export class ManualPaymentResolver {
                     }
                 }
             }
-            const transactions = await this.transactionService.findByAgent(effectiveFilters, userId);
+            const transactions = await this.transactionService.findByUser(effectiveFilters, userId, userRole);
 
             return {
                 success: true,
