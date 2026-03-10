@@ -6,7 +6,7 @@ import { TransactionService } from './transaction.service';
 
 @Resolver()
 export class TransactionResolver {
-    constructor(private readonly transactionService: TransactionService) {}
+    constructor(private readonly transactionService: TransactionService) { }
 
     @Query(() => TransactionResponse)
     @UseGuards(JwtAuthGuard)
@@ -54,7 +54,7 @@ export class TransactionResolver {
                     }
                 }
             }
-            const transactions = await this.transactionService.findByAgent(effectiveFilters, userId);
+            const transactions = await this.transactionService.findByUser(effectiveFilters, userId, userRole);
 
             return {
                 success: true,
