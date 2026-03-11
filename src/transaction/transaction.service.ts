@@ -3,12 +3,13 @@ import { TransactionRepository } from './transaction.repository';
 import { TransactionEntity } from './transaction.entity';
 import { TransactionStatus } from './transaction.enums';
 import { UserRole } from '@/common/enum/user.enum';
+import { TransactionFilterInput } from '@/payment/manual/manual-payment.schema';
 
 @Injectable()
 export class TransactionService {
     private readonly logger = new Logger(TransactionService.name);
 
-    constructor(private readonly repo: TransactionRepository) { }
+    constructor(private readonly repo: TransactionRepository) {}
 
     async create(input: Partial<TransactionEntity>): Promise<TransactionEntity> {
         try {
@@ -36,7 +37,7 @@ export class TransactionService {
             throw new InternalServerErrorException('Failed to update transaction status');
         }
     }
-    async findAll(filters: Record<string, any> = {}): Promise<TransactionEntity[]> {
+    async findAll(filters: Partial<TransactionFilterInput> = {}): Promise<TransactionEntity[]> {
         try {
             const transactions = await this.repo.findAll(filters);
             return transactions;

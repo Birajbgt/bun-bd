@@ -3,6 +3,7 @@ import { DataSource } from 'typeorm';
 import { TransactionEntity } from './transaction.entity';
 import { TransactionStatus } from './transaction.enums';
 import { UserRole } from '@/common/enum/user.enum';
+import { TransactionFilterInput } from '@/payment/manual/manual-payment.schema';
 
 @Injectable()
 export class TransactionRepository {
@@ -41,21 +42,28 @@ export class TransactionRepository {
             throw error;
         }
     }
-    async findAll(filters: Record<string, any> = {}): Promise<TransactionEntity[]> {
+    async findAll(filters: Partial<TransactionFilterInput> = {}): Promise<TransactionEntity[]> {
         try {
             const transactionRepo = this.dataSource.getRepository(TransactionEntity);
 
             const where: Record<string, any> = {};
             for (const [key, value] of Object.entries(filters)) {
                 if (value !== undefined && value !== null && value !== '') {
+                    if (key === 'contextId') continue;
                     where[key] = value;
                 }
             }
 
-            const transactions = await transactionRepo.find({
-                where,
-                order: { createdAt: 'DESC' },
-            });
+            const qb = transactionRepo
+                .createQueryBuilder('transaction')
+                .where(where)
+                .orderBy('transaction.createdAt', 'DESC');
+
+            if (filters.contextId && filters.contextId.trim() !== '') {
+                qb.andWhere('transaction.contextId ILIKE :contextId', { contextId: `%${filters.contextId.trim()}%` });
+            }
+
+            const transactions = await qb.getMany();
 
             return transactions;
         } catch (error) {

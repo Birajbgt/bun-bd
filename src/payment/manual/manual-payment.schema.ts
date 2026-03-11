@@ -49,6 +49,10 @@ export class TransactionFilterInput {
     @IsOptional()
     @IsEnum(PaymentGateway)
     gateway?: PaymentGateway;
+
+    @Field({ nullable: true })
+    @IsOptional()
+    contextId?: string;
 }
 
 @ObjectType()
