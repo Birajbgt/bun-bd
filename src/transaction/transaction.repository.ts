@@ -86,14 +86,21 @@ export class TransactionRepository {
             };
             for (const [key, value] of Object.entries(filters)) {
                 if (value !== undefined && value !== null && value !== '') {
+                    if (key === 'contextId') continue;
                     where[key] = value;
                 }
             }
 
-            const transactions = await transactionRepo.find({
-                where,
-                order: { createdAt: 'DESC' },
-            });
+            const qb = transactionRepo
+                .createQueryBuilder('transaction')
+                .where(where)
+                .orderBy('transaction.createdAt', 'DESC');
+
+            if (filters.contextId && filters.contextId.trim() !== '') {
+                qb.andWhere('transaction.contextId ILIKE :contextId', { contextId: `%${filters.contextId.trim()}%` });
+            }
+
+            const transactions = await qb.getMany();
 
             return transactions;
         } catch (error) {
