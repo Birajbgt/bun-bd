@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
 import { ConnectIpsUtil } from './connect-ips.util';
 import {
+    ConnectIpsTransactionPayload,
     InitiateConnectIpsPaymentInput,
     ValidateConnectIpsPaymentInput,
 } from '@/payment/connect-ips/connect-ips.schema';
@@ -65,7 +66,10 @@ export class ConnectIpsService {
             status: TransactionStatus.INITIATED,
             userRole: userRole,
         });
-        const transactionId = transaction.id;
+
+        // `transactionId` has to be 20 chars at max for the connectIPS to work.
+        // Checkout the documentation for more detail: https://doc.connectips.com/docs_gw/connectIPS-Gateway/merchant-interface
+        const transactionId = transaction.id.replace(/-/g, '').slice(0, 20);
 
         try {
             const transactionDate = new Date()
@@ -98,9 +102,8 @@ export class ConnectIpsService {
                 REFERENCEID: transactionId,
                 REMARKS: `Payment for ${input.transactionType}`,
                 PARTICULARS: `PNR: ${input.contextId}`,
-                successUrl,
-                failUrl,
-            };
+                TOKEN: '',
+            } satisfies ConnectIpsTransactionPayload;
 
             const message = this.util.buildMessage(payload);
             const token = this.util.generateSignature(message);
@@ -109,6 +112,8 @@ export class ConnectIpsService {
             return {
                 payload: finalPayload,
                 paymentUrl: this.loginUrl,
+                successUrl,
+                failUrl,
             };
         } catch (error) {
             this.logger.error('Error initiating ConnectIPS payment:', error);

@@ -612,8 +612,6 @@ type ConnectIpsTransactionPayload {
   TXNCRNCY: String!
   TXNDATE: String!
   TXNID: String!
-  failUrl: String!
-  successUrl: String!
 }
 
 type Contact {
@@ -1390,10 +1388,12 @@ input InitiateConnectIpsPaymentInput {
 
 type InitiateConnectIpsPaymentResponse {
   errorCode: String
+  failUrl: String!
   message: String!
   payload: ConnectIpsTransactionPayload
   paymentUrl: String
   success: Boolean!
+  successUrl: String!
 }
 
 input InitiateForgotPasswordRequest {

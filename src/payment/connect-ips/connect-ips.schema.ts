@@ -30,7 +30,7 @@ export class ValidateConnectIpsPaymentInput {
 }
 
 @ObjectType()
-class ConnectIpsTransactionPayload {
+export class ConnectIpsTransactionPayload {
     @Field()
     MERCHANTID: string;
 
@@ -63,12 +63,6 @@ class ConnectIpsTransactionPayload {
 
     @Field()
     TOKEN: string;
-
-    @Field()
-    successUrl: string;
-
-    @Field()
-    failUrl: string;
 }
 
 @ObjectType()
@@ -78,6 +72,12 @@ export class InitiateConnectIpsPaymentResponse extends CommonResponse {
 
     @Field({ nullable: true })
     paymentUrl?: string;
+
+    @Field()
+    successUrl: string;
+
+    @Field()
+    failUrl: string;
 }
 
 @ObjectType()
