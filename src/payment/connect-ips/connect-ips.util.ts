@@ -51,9 +51,13 @@ export class ConnectIpsUtil {
     }
 
     buildMessage(data: Record<string, string | number>, separator = ','): string {
-        return Object.entries(data)
-            .map(([key, value]) => `${key}=${value}`)
-            .join(separator);
+        const parts = Object.entries(data)
+            .filter(([key]) => key !== 'TOKEN')
+            .map(([key, value]) => `${key}=${value}`);
+
+        parts.push('TOKEN=TOKEN');
+
+        return parts.join(separator);
     }
 
     generateSignature(message: string): string {
