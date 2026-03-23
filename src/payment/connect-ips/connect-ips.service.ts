@@ -105,7 +105,7 @@ export class ConnectIpsService {
                 TOKEN: '',
             } satisfies ConnectIpsTransactionPayload;
 
-            const message = this.util.buildMessage(payload);
+            const message = this.util.buildMessage(payload, true);
             const token = this.util.generateSignature(message);
 
             const finalPayload = { ...payload, TOKEN: token };
