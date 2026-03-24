@@ -66,9 +66,6 @@ export class ConnectIpsService {
             status: TransactionStatus.INITIATED,
             userRole: userRole,
         });
-
-        // `transactionId` has to be 20 chars at max for the connectIPS to work.
-        // Checkout the documentation for more detail: https://doc.connectips.com/docs_gw/connectIPS-Gateway/merchant-interface
         const transactionId = transaction.id.replace(/-/g, '').slice(0, 20);
 
         try {
