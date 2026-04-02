@@ -2103,6 +2103,7 @@ type TransactionEntity {
   screenshotURL: String
   status: TransactionStatus!
   transactionType: TransactionType!
+  txnID: ID!
   userId: String!
   userRole: UserRole!
 }

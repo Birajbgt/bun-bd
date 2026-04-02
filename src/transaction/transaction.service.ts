@@ -28,6 +28,14 @@ export class TransactionService {
             throw new InternalServerErrorException('Failed to find transaction');
         }
     }
+    async findByTxnId(id: string): Promise<TransactionEntity | null> {
+        try {
+            return await this.repo.findByTxnId(id);
+        } catch (error) {
+            this.logger.error('Failed to find transaction', error);
+            throw new InternalServerErrorException('Failed to find transaction');
+        }
+    }
 
     async updateStatus(TransactionId: string, status: TransactionStatus): Promise<void> {
         try {
