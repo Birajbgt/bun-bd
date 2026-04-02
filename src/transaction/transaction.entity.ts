@@ -1,5 +1,5 @@
 import { Column, Entity } from 'typeorm';
-import { Field, ObjectType } from '@nestjs/graphql';
+import { Field, ID, ObjectType } from '@nestjs/graphql';
 import { PaymentGateway, TransactionStatus, TransactionType } from './transaction.enums';
 import { CommonEntity } from '@/common/entities/common.entity';
 import { UserRole } from '@/common/enum/user.enum';
@@ -42,4 +42,8 @@ export class TransactionEntity extends CommonEntity {
     @Field(() => String, { nullable: true })
     @Column({ name: 'screen_shot_URL', type: 'varchar', nullable: true })
     screenshotURL: string;
+
+    @Field(() => ID)
+    @Column({ name: 'txn_id', type: 'char', length: 20, unique: true })
+    txnID: string;
 }

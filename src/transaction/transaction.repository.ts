@@ -33,12 +33,35 @@ export class TransactionRepository {
         }
     }
 
-    async updateStatus(TransactionId: string, status: TransactionStatus): Promise<void> {
+    async findByTxnId(id: string): Promise<TransactionEntity | null> {
         try {
             const transactionRepo = this.dataSource.getRepository(TransactionEntity);
-            await transactionRepo.update({ id: TransactionId }, { status });
+            return await transactionRepo.findOne({ where: { txnID: id } });
         } catch (error) {
-            this.logger.error('Error updating transaction status:', error);
+            this.logger.error('Error finding transaction by gateway ID:', error);
+            throw error;
+        }
+    }
+    async updateStatus(transactionId: string, status: TransactionStatus): Promise<void> {
+        try {
+            const transactionRepo = this.dataSource.getRepository(TransactionEntity);
+            const transaction = await transactionRepo.findOne({
+                where: { id: transactionId },
+            });
+            if (!transaction) {
+                throw new Error(`Transaction not found: ${transactionId}`);
+            }
+            if (transaction.status === TransactionStatus.SUCCESS) {
+                this.logger.warn(`Transaction already SUCCESS, skipping update. txnID=${transaction.txnID}`);
+                return;
+            }
+            transaction.status = status;
+            await transactionRepo.save(transaction);
+            this.logger.log(
+                `Transaction status updated: txnID=${transaction.txnID}, ${transaction.status} -> ${status}`
+            );
+        } catch (error) {
+            this.logger.error(`Error updating transaction status for ${transactionId}`, error.stack);
             throw error;
         }
     }

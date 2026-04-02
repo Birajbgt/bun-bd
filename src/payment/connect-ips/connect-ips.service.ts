@@ -18,6 +18,7 @@ import { DataSource } from 'typeorm';
 import { TicketService } from '@/ticket/ticket.service';
 import { InvoiceService } from '@/invoice/invoice.service';
 import { WalletService } from '@/payment/wallet/wallet.service';
+import { randomBytes } from 'node:crypto';
 
 @Injectable()
 export class ConnectIpsService {
@@ -65,8 +66,9 @@ export class ConnectIpsService {
             gateway: PaymentGateway.CONNECT_IPS,
             status: TransactionStatus.INITIATED,
             userRole: userRole,
+            txnID: generateTxnId(),
         });
-        const transactionId = transaction.id.replace(/-/g, '').slice(0, 20);
+        const transactionId = transaction.txnID;
 
         try {
             const transactionDate = new Date()
@@ -121,7 +123,7 @@ export class ConnectIpsService {
 
     async validatePayment(input: ValidateConnectIpsPaymentInput) {
         const { transactionId } = input;
-        const transaction = await this.transactionService.findById(transactionId);
+        const transaction = await this.transactionService.findByTxnId(transactionId);
 
         if (!transaction) {
             this.logger.error(`Transaction not found for gateway ID: ${transactionId}`);
@@ -163,13 +165,12 @@ export class ConnectIpsService {
             );
 
             const responseData = response.data;
-            this.logger.log('ConnectIPS validation response:', responseData);
 
             if (responseData.status === 'SUCCESS') {
-                await this.transactionService.updateStatus(transactionId, TransactionStatus.SUCCESS);
+                await this.transactionService.updateStatus(transaction.id, TransactionStatus.SUCCESS);
 
                 if (transaction.transactionType === TransactionType.WALLET_RECHARGE) {
-                    await this.walletService.processTopupSuccess(transactionId);
+                    await this.walletService.processTopupSuccess(transaction.id);
                     return {
                         success: true,
                         message: 'Wallet balance load successfully',
@@ -213,4 +214,8 @@ export class ConnectIpsService {
             throw new InternalServerErrorException('Failed to validate payment');
         }
     }
+}
+
+export function generateTxnId(): string {
+    return 'TXN' + randomBytes(8).toString('hex').toUpperCase();
 }
