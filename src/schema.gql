@@ -1962,6 +1962,7 @@ type SortedItineraryDto {
 type Subscription {
   notification: NotificationEntity!
   onNewMessage(ticketId: String!): SupportChatMessageEntity!
+  walletBalanceUpdated(agencyId: String!): BalanceCheckResponse!
 }
 
 type SupportChatMessageEntity {
@@ -2111,6 +2112,7 @@ input TransactionFilterInput {
   contextId: String
   gateway: PaymentGateway
   status: TransactionStatus
+  transactionType: String
 }
 
 type TransactionResponse {

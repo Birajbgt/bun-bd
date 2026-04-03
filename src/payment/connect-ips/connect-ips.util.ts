@@ -50,14 +50,12 @@ export class ConnectIpsUtil {
         this.privateKey = extractedKey;
     }
 
-    buildMessage(data: Record<string, string | number>, appendTokenPlaceholder = false, separator = ','): string {
+    buildMessage(data: Record<string, string | number>, separator = ','): string {
         const parts = Object.entries(data)
             .filter(([key]) => key !== 'TOKEN')
             .map(([key, value]) => `${key}=${value}`);
 
-        if (appendTokenPlaceholder) {
-            parts.push('TOKEN=TOKEN');
-        }
+        parts.push('TOKEN=TOKEN');
 
         return parts.join(separator);
     }
