@@ -434,7 +434,7 @@ export class PnrRequestDto {
                     },
                 },
                 PostProcessing: {
-                    EndTransaction: { Source: { ReceivedFrom: 'SP TEST' } },
+                    EndTransaction: { Source: { ReceivedFrom: 'Go travel' } },
                     RedisplayReservation: { waitInterval: 100 },
                 },
             },
