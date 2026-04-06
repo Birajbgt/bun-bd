@@ -65,7 +65,8 @@ export class WalletService {
         if (transaction.status !== TransactionStatus.SUCCESS) {
             throw new InternalServerErrorException('transaction status not found');
         }
-        const agency = await this.agencyService.getAgencyById(transaction.userId);
+        const cleanedUserId = transaction.userId.replace(/-/g, '');
+        const agency = await this.agencyService.getAgencyById(cleanedUserId);
         if (!agency) {
             throw new InternalServerErrorException('agency not found.');
         }
@@ -80,9 +81,7 @@ export class WalletService {
         const pnrRepo = this.dataSource.getRepository(PnrEntity);
         const pnr = await PnrUtil(input.pnrId, pnrRepo);
         if (!pnr) {
-            throw new Error(
-                `Insufficient wallet balance. Required: Rs. ${input.amount}, Available: Rs.iuhfdiu`
-            );
+            throw new Error(`Insufficient wallet balance. Required: Rs. ${input.amount}, Available: Rs.iuhfdiu`);
         }
         const queryRunner = this.dataSource.createQueryRunner();
 

@@ -32,8 +32,10 @@ export class ConnectIpsResolver {
     @Mutation(() => ValidateConnectIpsPaymentResponse)
     @UseGuards(JwtAuthGuard)
     async validateConnectIpsPayment(
-        @Args('input') input: ValidateConnectIpsPaymentInput
+        @Args('input') input: ValidateConnectIpsPaymentInput,
+        @Context() context: { req: any }
     ): Promise<ValidateConnectIpsPaymentResponse> {
-        return this.service.validatePayment(input);
+        const userRole = context.req.user.role;
+        return this.service.validatePayment(input, userRole);
     }
 }

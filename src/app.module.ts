@@ -129,7 +129,7 @@ import { WalletModule } from '@/payment/wallet/wallet.module';
 
                 // ConnectIPS config
                 CIPS_MERCHANT_ID: joiInstance.string().required(),
-                CIPS_APP_ID: joiInstance.string().required(),
+                CIPS_USER_APP_ID: joiInstance.string().required(),
                 CIPS_APP_NAME: joiInstance.string().required(),
                 CIPS_MERCHANT_PASSWORD: joiInstance.string().required(),
                 CIPS_LOGIN_URL: joiInstance.string().required(),
