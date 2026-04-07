@@ -72,8 +72,19 @@ export class WalletService {
         return await this.agencyService.updateWalletBalance(agency.id, transaction.amount, WalletAction.ADD);
     }
 
-    async processTopupByAdmin(agency: string, amount: number, action: WalletAction) {
-        return await this.agencyService.updateWalletBalance(agency, amount, action);
+    async processTopupByAdmin(agencyId: string, amount: number, action: WalletAction) {
+        const result = await this.agencyService.updateWalletBalance(agencyId, amount, action);
+
+        await this.transactionService.create({
+            userId: agencyId,
+            amount,
+            transactionType:
+                action === WalletAction.ADD ? TransactionType.WALLET_RECHARGE : TransactionType.WALLET_DISCHARGE,
+            gateway: PaymentGateway.MANUAL,
+            status: TransactionStatus.SUCCESS,
+        });
+
+        return result;
     }
 
     async deductWalletPayment(userId: string, input: DeductWalletPaymentInput, userRole: UserRole) {
