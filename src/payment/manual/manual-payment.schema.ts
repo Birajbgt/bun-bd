@@ -53,6 +53,10 @@ export class TransactionFilterInput {
     @Field({ nullable: true })
     @IsOptional()
     contextId?: string;
+
+    @Field({ nullable: true })
+    @IsOptional()
+    transactionType?: TransactionType;
 }
 
 @ObjectType()
