@@ -77,7 +77,7 @@ export class MarkupUtil {
             const num = p?.passengerInfo?.passengerNumber ?? 1;
             return sum + Number(num || 0);
         }, 0);
-        return totalPassengers > 0 ? totalMarkup / totalPassengers : 0;
+        return totalPassengers > 0 ? totalMarkup * totalPassengers : 0;
     }
 
     static applyMarkupToPassengerFare(

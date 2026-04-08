@@ -2133,6 +2133,7 @@ enum TransactionStatus {
 
 enum TransactionType {
   FLIGHT_BOOKING
+  WALLET_DISCHARGE
   WALLET_RECHARGE
 }
 
