@@ -15,6 +15,7 @@ import { TransactionEntity } from '@/transaction/transaction.entity';
 import { DataSource } from 'typeorm';
 import { PnrUtil } from '@/common/utils/pnr.util';
 import { PnrEntity } from '@/pnr/pnr.entity';
+import { PaymentProcessingService } from '@/payment/payment-processing.service';
 
 @Injectable()
 export class WalletService {
@@ -24,7 +25,8 @@ export class WalletService {
         @Inject(forwardRef(() => ConnectIpsService))
         private readonly connectIpsService: ConnectIpsService,
         private readonly dataSource: DataSource,
-        private readonly transactionService: TransactionService
+        private readonly transactionService: TransactionService,
+        private readonly paymentProcessingService: PaymentProcessingService // ✅ add this
     ) {}
 
     async initiatePayment(userId: string, input: InitiateWalletPaymentInput, userRole: UserRole) {
@@ -92,32 +94,34 @@ export class WalletService {
         const pnrRepo = this.dataSource.getRepository(PnrEntity);
         const pnr = await PnrUtil(input.pnrId, pnrRepo);
         if (!pnr) {
-            throw new Error(`Insufficient wallet balance. Required: Rs. ${input.amount}, Available: Rs.iuhfdiu`);
+            throw new Error(`PNR not found for id: ${input.pnrId}`);
         }
-        const queryRunner = this.dataSource.createQueryRunner();
 
+        const queryRunner = this.dataSource.createQueryRunner();
         await queryRunner.connect();
         await queryRunner.startTransaction();
 
+        let transaction: TransactionEntity;
+        let newWalletBalance: number;
+
         try {
             const agency = await this.agencyService.findAgencyByAgent(userId);
-
             if (!agency) {
                 throw new Error('Agency not found');
             }
 
             const currentBalance = agency.walletBalance ?? 0;
-
             if (currentBalance < input.amount) {
                 throw new Error(
                     `Insufficient wallet balance. Required: Rs. ${input.amount}, Available: Rs. ${currentBalance}`
                 );
             }
 
-            agency.walletBalance = currentBalance - input.amount;
+            newWalletBalance = currentBalance - input.amount;
+            agency.walletBalance = newWalletBalance;
             await queryRunner.manager.save(AgencyEntity, agency);
 
-            const transaction = queryRunner.manager.create(TransactionEntity, {
+            transaction = queryRunner.manager.create(TransactionEntity, {
                 userId,
                 transactionType: TransactionType.FLIGHT_BOOKING,
                 gateway: PaymentGateway.WALLET,
@@ -128,26 +132,26 @@ export class WalletService {
                 contextId: input.pnrId,
                 userRole: userRole,
             });
-
             await queryRunner.manager.save(TransactionEntity, transaction);
-
             await queryRunner.commitTransaction();
-
-            return {
-                success: true,
-                message: 'Payment successful using wallet',
-                walletBalance: agency.walletBalance,
-                transactionId: transaction.id,
-            };
         } catch (error) {
             await queryRunner.rollbackTransaction();
-
             this.logger.error('Error deducting wallet payment', error?.stack || error);
-
             throw error instanceof HttpException ? error : new InternalServerErrorException('Wallet deduction failed');
         } finally {
             await queryRunner.release();
         }
+
+        const ticketingResult = await this.paymentProcessingService.processSuccessfulPayment(
+            transaction.id,
+            input.pnrId
+        );
+
+        return {
+            ...ticketingResult,
+            walletBalance: newWalletBalance,
+            transactionId: transaction.id,
+        };
     }
 
     async getBalance(userId: string, userRole: UserRole): Promise<BalanceCheckResponse> {

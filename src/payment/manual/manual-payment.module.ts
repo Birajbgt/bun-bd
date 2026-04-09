@@ -9,6 +9,7 @@ import { TicketModule } from '@/ticket/ticket.module';
 import { ManualPaymentResolver } from '@/payment/manual/manual-payment.resolver';
 import { ManualPaymentService } from '@/payment/manual/manual-payment.service';
 import { InvoiceModule } from '@/invoice/invoice.module';
+import { PaymentModule } from '@/payment/payment.module';
 
 @Module({
     imports: [
@@ -20,6 +21,7 @@ import { InvoiceModule } from '@/invoice/invoice.module';
         CommonModule,
         TicketModule,
         InvoiceModule,
+        PaymentModule,
     ],
     providers: [ManualPaymentResolver, ManualPaymentService],
     exports: [ManualPaymentService],

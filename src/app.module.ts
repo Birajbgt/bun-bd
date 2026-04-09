@@ -49,6 +49,7 @@ import { InvoiceModule } from '@/invoice/invoice.module';
 import { BullModule } from '@nestjs/bullmq';
 import { PdfModule } from '@/pdf/pdf.module';
 import { WalletModule } from '@/payment/wallet/wallet.module';
+import { PaymentModule } from '@/payment/payment.module';
 
 @Module({
     imports: [
@@ -72,6 +73,7 @@ import { WalletModule } from '@/payment/wallet/wallet.module';
         NotificationModule,
         TransactionModule,
         WalletModule,
+        PaymentModule,
         TtlModule,
         TermsPrivacyModule,
         GroupQueryModule,

@@ -19,6 +19,7 @@ import { TicketService } from '@/ticket/ticket.service';
 import { InvoiceService } from '@/invoice/invoice.service';
 import { WalletService } from '@/payment/wallet/wallet.service';
 import { randomBytes } from 'node:crypto';
+import { PaymentProcessingService } from '@/payment/payment-processing.service';
 
 @Injectable()
 export class ConnectIpsService {
@@ -34,9 +35,7 @@ export class ConnectIpsService {
         private readonly httpService: HttpService,
         private readonly util: ConnectIpsUtil,
         private readonly transactionService: TransactionService,
-        private readonly dataSource: DataSource,
-        private readonly ticketService: TicketService,
-        private readonly invoiceService: InvoiceService,
+        private readonly paymentProcessingService: PaymentProcessingService,
         @Inject(forwardRef(() => WalletService))
         private readonly walletService: WalletService
     ) {
@@ -182,28 +181,11 @@ export class ConnectIpsService {
                     };
                 }
 
-                const pnrRepo = this.dataSource.getRepository(PnrEntity);
-                await PNRBookingsUtil(transaction.contextId, pnrRepo, PnrStatus.PENDING);
-
-                try {
-                    await this.ticketService.ticket({ PNR_Id: transaction.contextId });
-                    await this.invoiceService.invoiceAndTicket({ PNR_Id: transaction.contextId }, transaction.id);
-                    return {
-                        success: true,
-                        message: 'Payment validated and ticket issued successfully.',
-                        status: responseData.status,
-                        detail: responseData.statusDesc,
-                    };
-                } catch (ticketError) {
-                    this.logger.error(`Ticketing failed for PNR ${transaction.contextId}:`, ticketError);
-
-                    return {
-                        success: true,
-                        message: 'Payment successful, but automated ticketing failed. Please contact support.',
-                        status: responseData.status,
-                        detail: responseData.statusDesc,
-                    };
-                }
+                return await this.paymentProcessingService.processSuccessfulPayment(
+                    transaction.id,
+                    transaction.contextId,
+                    { status: responseData.status, detail: responseData.statusDesc }
+                );
             } else {
                 await this.transactionService.updateStatus(transactionId, TransactionStatus.FAILED);
                 return {
