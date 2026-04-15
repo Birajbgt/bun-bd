@@ -17,6 +17,7 @@ export enum PaymentGateway {
 export enum TransactionType {
     FLIGHT_BOOKING = 'FLIGHT_BOOKING',
     WALLET_RECHARGE = 'WALLET_RECHARGE',
+    WALLET_DISCHARGE = 'WALLET_DISCHARGE',
 }
 
 registerEnumType(TransactionType, { name: 'TransactionType' });

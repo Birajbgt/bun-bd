@@ -49,6 +49,7 @@ import { InvoiceModule } from '@/invoice/invoice.module';
 import { BullModule } from '@nestjs/bullmq';
 import { PdfModule } from '@/pdf/pdf.module';
 import { WalletModule } from '@/payment/wallet/wallet.module';
+import { PaymentModule } from '@/payment/payment.module';
 
 @Module({
     imports: [
@@ -72,6 +73,7 @@ import { WalletModule } from '@/payment/wallet/wallet.module';
         NotificationModule,
         TransactionModule,
         WalletModule,
+        PaymentModule,
         TtlModule,
         TermsPrivacyModule,
         GroupQueryModule,
@@ -129,7 +131,7 @@ import { WalletModule } from '@/payment/wallet/wallet.module';
 
                 // ConnectIPS config
                 CIPS_MERCHANT_ID: joiInstance.string().required(),
-                CIPS_APP_ID: joiInstance.string().required(),
+                CIPS_USER_APP_ID: joiInstance.string().required(),
                 CIPS_APP_NAME: joiInstance.string().required(),
                 CIPS_MERCHANT_PASSWORD: joiInstance.string().required(),
                 CIPS_LOGIN_URL: joiInstance.string().required(),

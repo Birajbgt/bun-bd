@@ -2,6 +2,8 @@ import { CreatePnrInput } from '@/pnr/pnr.schema';
 import { DateUtil } from '@/common/utils/date-format.util';
 import { BadRequestException } from '@nestjs/common';
 import { PassengerType } from '@/common/enum/pnr.enum';
+import { ConfigService } from '@nestjs/config';
+import { AppConfigService } from '@/common/service/appConfig.service';
 
 interface PriceComparison {
     AmountSpecified: number;
@@ -162,10 +164,14 @@ interface PnrRequest {
 export class PnrRequestDto {
     input: CreatePnrInput;
     requestBody: PnrRequest;
+    targetCity: string;
 
-    constructor(input: CreatePnrInput) {
+    constructor(
+        input: CreatePnrInput,
+        private readonly appConfig: AppConfigService
+    ) {
         this.input = input;
-
+        this.targetCity = this.appConfig.targetCity;
         const adults = input.passengers.filter((p) => p.passengerType === PassengerType.ADT);
         const children = input.passengers.filter((p) => p.passengerType === PassengerType.CNN);
         const infants = input.passengers.filter((p) => p.passengerType === PassengerType.INF);
@@ -360,7 +366,7 @@ export class PnrRequestDto {
         this.requestBody = {
             CreatePassengerNameRecordRQ: {
                 version: '2.5.0',
-                targetCity: 'TZ9J',
+                targetCity: this.targetCity,
                 haltOnAirPriceError: true,
                 TravelItineraryAddInfo: {
                     AgencyInfo: {
@@ -434,7 +440,7 @@ export class PnrRequestDto {
                     },
                 },
                 PostProcessing: {
-                    EndTransaction: { Source: { ReceivedFrom: 'SP TEST' } },
+                    EndTransaction: { Source: { ReceivedFrom: 'Go travel' } },
                     RedisplayReservation: { waitInterval: 100 },
                 },
             },

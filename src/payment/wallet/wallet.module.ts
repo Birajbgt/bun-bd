@@ -8,6 +8,10 @@ import { CommonModule } from '@/common/common.module';
 import { TicketModule } from '@/ticket/ticket.module';
 import { InvoiceModule } from '@/invoice/invoice.module';
 import { PnrModule } from '@/pnr/pnr.module';
+import { PubSub } from 'graphql-subscriptions';
+import { WALLET_PUB_SUB } from './wallet.constants';
+import { PaymentProcessingService } from '@/payment/payment-processing.service';
+import { PaymentModule } from '@/payment/payment.module';
 
 @Module({
     imports: [
@@ -18,8 +22,16 @@ import { PnrModule } from '@/pnr/pnr.module';
         PnrModule,
         forwardRef(() => ConnectIpsModule),
         CommonModule,
+        PaymentModule,
     ],
-    providers: [WalletService, WalletResolver],
+    providers: [
+        WalletService,
+        WalletResolver,
+        {
+            provide: WALLET_PUB_SUB,
+            useValue: new PubSub(),
+        },
+    ],
     exports: [WalletService],
 })
 export class WalletModule {}

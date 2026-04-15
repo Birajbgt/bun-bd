@@ -7,7 +7,7 @@
             <eb:To>
                 <eb:PartyId eb:type="URI">H5WL-SabreJVNplOTA</eb:PartyId>
             </eb:To>
-            <eb:CPAId>TZ9J</eb:CPAId>
+            <eb:CPAId>35SL</eb:CPAId>
             <eb:ConversationId>SessionTest</eb:ConversationId>
             <eb:Service eb:type="sabreXML">TravelItineraryReadRQ</eb:Service>
             <eb:Action>TravelItineraryReadRQ</eb:Action>

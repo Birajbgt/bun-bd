@@ -19,13 +19,13 @@ import { TicketService } from '@/ticket/ticket.service';
 import { InvoiceService } from '@/invoice/invoice.service';
 import { WalletService } from '@/payment/wallet/wallet.service';
 import { randomBytes } from 'node:crypto';
+import { PaymentProcessingService } from '@/payment/payment-processing.service';
 
 @Injectable()
 export class ConnectIpsService {
     private readonly logger = new Logger(ConnectIpsService.name);
 
     private readonly merchantId: string;
-    private readonly appId: string;
     private readonly appName: string;
     private readonly validationUrl: string;
     private readonly loginUrl: string;
@@ -35,17 +35,19 @@ export class ConnectIpsService {
         private readonly httpService: HttpService,
         private readonly util: ConnectIpsUtil,
         private readonly transactionService: TransactionService,
-        private readonly dataSource: DataSource,
-        private readonly ticketService: TicketService,
-        private readonly invoiceService: InvoiceService,
+        private readonly paymentProcessingService: PaymentProcessingService,
         @Inject(forwardRef(() => WalletService))
         private readonly walletService: WalletService
     ) {
         this.merchantId = this.getRequiredConfig('CIPS_MERCHANT_ID');
-        this.appId = this.getRequiredConfig('CIPS_APP_ID');
         this.appName = this.getRequiredConfig('CIPS_APP_NAME');
         this.validationUrl = this.getRequiredConfig('CIPS_VALIDATION_URL');
         this.loginUrl = this.getRequiredConfig('CIPS_LOGIN_URL');
+    }
+    private getAppId(userRole: UserRole): string {
+        return userRole === UserRole.USER
+            ? this.getRequiredConfig('CIPS_USER_APP_ID')
+            : this.getRequiredConfig('CIPS_AGENCY_APP_ID');
     }
 
     private getRequiredConfig(key: string): string {
@@ -57,6 +59,7 @@ export class ConnectIpsService {
     }
 
     async initiatePayment(userId: string, input: InitiateConnectIpsPaymentInput, userRole: UserRole) {
+        const appId = this.getAppId(userRole);
         const transaction = await this.transactionService.create({
             userId,
             amount: input.amount,
@@ -92,7 +95,7 @@ export class ConnectIpsService {
 
             const payload = {
                 MERCHANTID: this.merchantId,
-                APPID: this.appId,
+                APPID: appId,
                 APPNAME: this.appName,
                 TXNID: transactionId,
                 TXNDATE: transactionDate,
@@ -121,7 +124,8 @@ export class ConnectIpsService {
         }
     }
 
-    async validatePayment(input: ValidateConnectIpsPaymentInput) {
+    async validatePayment(input: ValidateConnectIpsPaymentInput, userRole) {
+        const appId = this.getAppId(userRole);
         const { transactionId } = input;
         const transaction = await this.transactionService.findByTxnId(transactionId);
 
@@ -139,7 +143,7 @@ export class ConnectIpsService {
         try {
             const validationPayload = {
                 MERCHANTID: this.merchantId,
-                APPID: this.appId,
+                APPID: appId,
                 REFERENCEID: transactionId,
                 TXNAMT: String(transaction.amount * 100),
             };
@@ -149,7 +153,7 @@ export class ConnectIpsService {
 
             const requestPayload = {
                 merchantId: parseInt(this.merchantId, 10),
-                appId: this.appId,
+                appId: appId,
                 referenceId: transactionId,
                 txnAmt: transaction.amount * 100,
                 token,
@@ -158,7 +162,7 @@ export class ConnectIpsService {
             const response = await firstValueFrom(
                 this.httpService.post(this.validationUrl, requestPayload, {
                     auth: {
-                        username: this.appId,
+                        username: appId,
                         password: cipsPassword,
                     },
                 })
@@ -177,28 +181,11 @@ export class ConnectIpsService {
                     };
                 }
 
-                const pnrRepo = this.dataSource.getRepository(PnrEntity);
-                await PNRBookingsUtil(transaction.contextId, pnrRepo, PnrStatus.PENDING);
-
-                try {
-                    await this.ticketService.ticket({ PNR_Id: transaction.contextId });
-                    await this.invoiceService.invoiceAndTicket({ PNR_Id: transaction.contextId }, transaction.id);
-                    return {
-                        success: true,
-                        message: 'Payment validated and ticket issued successfully.',
-                        status: responseData.status,
-                        detail: responseData.statusDesc,
-                    };
-                } catch (ticketError) {
-                    this.logger.error(`Ticketing failed for PNR ${transaction.contextId}:`, ticketError);
-
-                    return {
-                        success: true,
-                        message: 'Payment successful, but automated ticketing failed. Please contact support.',
-                        status: responseData.status,
-                        detail: responseData.statusDesc,
-                    };
-                }
+                return await this.paymentProcessingService.processSuccessfulPayment(
+                    transaction.id,
+                    transaction.contextId,
+                    { status: responseData.status, detail: responseData.statusDesc }
+                );
             } else {
                 await this.transactionService.updateStatus(transactionId, TransactionStatus.FAILED);
                 return {

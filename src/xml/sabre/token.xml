@@ -31,7 +31,7 @@
           <soap-env:Body>
               <SessionCreateRQ xmlns="http://www.opentravel.org/OTA/2002/11">
                   <POS>
-                      <Source PseudoCityCode="TZ9J"/>
+                      <Source PseudoCityCode="35SL"/>
                   </POS>
               </SessionCreateRQ>
           </soap-env:Body>

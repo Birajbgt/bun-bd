@@ -13,6 +13,7 @@ import { EmailUtil } from '@/common/utils/email.util';
 import { ConfigService } from '@nestjs/config';
 import { CommonResponse } from '@/common/schemas/common.schema';
 import { InvoiceService } from '@/invoice/invoice.service';
+import { PaymentProcessingService } from '@/payment/payment-processing.service';
 
 @Injectable()
 export class ManualPaymentService {
@@ -25,8 +26,10 @@ export class ManualPaymentService {
         private readonly dataSource: DataSource,
         private readonly ticketService: TicketService,
         private readonly emailUtil: EmailUtil,
-        private readonly invoiceService: InvoiceService
-    ) {
+        private readonly invoiceService: InvoiceService,
+        private readonly paymentProcessingService: PaymentProcessingService,
+
+) {
         this.adminEmail = this.getRequiredConfig('EMAIL_USER');
     }
 
@@ -88,25 +91,10 @@ export class ManualPaymentService {
             if (input.transactionStatus === TransactionStatus.SUCCESS) {
                 await this.transactionService.updateStatus(transactionId, TransactionStatus.SUCCESS);
 
-                const pnrRepo = this.dataSource.getRepository(PnrEntity);
-                await PNRBookingsUtil(transaction.contextId, pnrRepo, PnrStatus.PENDING);
-
-                try {
-                    await this.ticketService.ticket({ PNR_Id: transaction.contextId });
-                    await this.invoiceService.invoiceAndTicket({ PNR_Id: transaction.contextId },transaction.id);
-                    return {
-                        success: true,
-                        message: 'Payment validated and ticket issued successfully.',
-                    };
-                } catch (ticketError) {
-                    await this.transactionService.updateStatus(transactionId, TransactionStatus.SUCCESS);
-                    this.logger.error(`Ticketing failed for PNR ${transaction.contextId}:`, ticketError);
-
-                    return {
-                        success: true,
-                        message: 'Payment successful, but automated ticketing failed. Please contact support.',
-                    };
-                }
+                return await this.paymentProcessingService.processSuccessfulPayment(
+                    transactionId,
+                    transaction.contextId
+                );
             } else {
                 await this.transactionService.updateStatus(transactionId, TransactionStatus.FAILED);
                 return {

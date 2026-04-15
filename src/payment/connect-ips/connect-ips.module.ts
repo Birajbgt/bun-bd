@@ -11,6 +11,7 @@ import { CommonModule } from '@/common/common.module';
 import { TicketModule } from '@/ticket/ticket.module';
 import { InvoiceModule } from '@/invoice/invoice.module';
 import { WalletModule } from '@/payment/wallet/wallet.module';
+import { PaymentModule } from '@/payment/payment.module';
 
 @Module({
     imports: [
@@ -23,6 +24,7 @@ import { WalletModule } from '@/payment/wallet/wallet.module';
         TicketModule,
         InvoiceModule,
         forwardRef(() => WalletModule),
+        PaymentModule,
     ],
     providers: [ConnectIpsResolver, ConnectIpsService, ConnectIpsUtil],
     exports: [ConnectIpsService],

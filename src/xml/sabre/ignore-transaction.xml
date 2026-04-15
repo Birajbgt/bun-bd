@@ -11,7 +11,7 @@
             <eb:To>
                 <eb:PartyId eb:type="urn:x12.org.IO5:01">info@linkasia.com</eb:PartyId>
             </eb:To>
-            <eb:CPAId>TZ9J</eb:CPAId>
+            <eb:CPAId>35SL</eb:CPAId>
             <eb:ConversationId>111@linkasia.com</eb:ConversationId>
             <eb:Service eb:type="SabreXML">IgnoreTransactionLLSRQ</eb:Service>
             <eb:Action>IgnoreTransactionLLSRQ</eb:Action>
