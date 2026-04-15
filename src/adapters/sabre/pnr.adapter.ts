@@ -10,6 +10,7 @@ import { NormalizePnrResponse } from '@/common/utils/normalize-pnr-response.util
 import { SabrePnrResponseDto } from '@/pnr/dtos/sabre-pnr-response.dto';
 import { PnrErrorResponseDto, PnrSuccessResponseDto } from '@/pnr/dtos/pnr-response.dto';
 import { MarkupUtil } from '@/common/utils/markup.util';
+import { AppConfigService } from '@/common/service/appConfig.service';
 
 @Injectable()
 export class SabrePnrAdapterService {
@@ -25,7 +26,8 @@ export class SabrePnrAdapterService {
         private configService: ConfigService,
         private normalizeResponse: NormalizePnrResponse,
         private readonly xmlFileReader: XMLUtil,
-        private readonly markupUtil: MarkupUtil
+        private readonly markupUtil: MarkupUtil,
+        private readonly appConfig: AppConfigService
     ) {
         const sabreRestApiUrl = this.configService.get<'string'>('SABRE_REST_API_URL');
         if (!sabreRestApiUrl) {
@@ -42,7 +44,7 @@ export class SabrePnrAdapterService {
     async createPnr(input: CreatePnrInput, UserToken: any): Promise<PnrSuccessResponseDto | PnrErrorResponseDto> {
         const token = await this.tokenService.getRestToken();
         if (!token) throw new Error('Sabre token missing');
-        const dto = new PnrRequestDto(input);
+        const dto = new PnrRequestDto(input, this.appConfig);
         const requestBody = dto.requestBody;
         try {
             const markups = (await this.markupUtil.checkUser(UserToken)) as {
@@ -88,6 +90,7 @@ export class SabrePnrAdapterService {
             const status = pnr.CreatePassengerNameRecordRS.ApplicationResults.status;
 
             if (status !== 'Complete') {
+                console.log(JSON.stringify(pnr));
                 const errorResponse: PnrErrorResponseDto = {
                     success: false,
                     status,

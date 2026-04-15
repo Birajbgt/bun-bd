@@ -19,6 +19,7 @@ import { AgencyRepository } from '@/agency/agency.repository';
 import { MarkupUtil } from '@/common/utils/markup.util';
 import { FareRulesService } from '@/common/utils/fare-rule.util';
 import { CacheUtil } from '@/common/utils/cache.utils';
+import { AppConfigService } from '@/common/service/appConfig.service';
 
 @Module({
     imports: [
@@ -48,6 +49,7 @@ import { CacheUtil } from '@/common/utils/cache.utils';
         AgencyRepository,
         FareRulesService,
         CacheUtil,
+        AppConfigService,
     ],
     exports: [
         JwtModule,
@@ -68,6 +70,7 @@ import { CacheUtil } from '@/common/utils/cache.utils';
         AgencyRepository,
         FareRulesService,
         CacheUtil,
+        AppConfigService,
     ],
 })
 export class CommonModule {}

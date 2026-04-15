@@ -150,7 +150,7 @@ export class RequestDto {
                 POS: {
                     Source: [
                         {
-                            PseudoCityCode: 'TZ9J',
+                            PseudoCityCode: '35SL',
                             RequestorID: {
                                 Type: '1',
                                 ID: '1',

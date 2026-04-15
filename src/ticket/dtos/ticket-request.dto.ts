@@ -87,7 +87,7 @@ export class TicketRequestDto {
         this.requestBody = {
             AirTicketRQ: {
                 version: '1.3.0',
-                targetCity: 'TZ9J',
+                targetCity: '35SL',
                 DesignatePrinter: {
                     Printers: {
                         Hardcopy: {
