@@ -16,6 +16,7 @@ import { DataSource } from 'typeorm';
 import { PnrUtil } from '@/common/utils/pnr.util';
 import { PnrEntity } from '@/pnr/pnr.entity';
 import { PaymentProcessingService } from '@/payment/payment-processing.service';
+import { randomBytes } from 'crypto';
 
 @Injectable()
 export class WalletService {
@@ -131,6 +132,7 @@ export class WalletService {
                 context: 'PNR',
                 contextId: input.pnrId,
                 userRole: userRole,
+                txnID: generateTxnId(),
             });
             await queryRunner.manager.save(TransactionEntity, transaction);
             await queryRunner.commitTransaction();
@@ -199,4 +201,8 @@ export class WalletService {
             errorCode: 'INVALID_ROLE',
         };
     }
+}
+
+function generateTxnId(): string {
+    return randomBytes(10).toString('hex').toUpperCase(); // 20 chars
 }
