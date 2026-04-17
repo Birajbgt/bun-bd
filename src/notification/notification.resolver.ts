@@ -8,12 +8,14 @@ import {
 } from '@/notification/notification.schema';
 import { PubSubEngine } from 'graphql-subscriptions';
 import { NOTIFICATION, PUB_SUB } from '@/notification/notification.constants';
-import { UseGuards, ExecutionContext, Inject, BadRequestException } from '@nestjs/common';
+import { UseGuards, ExecutionContext, Inject, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { NotificationEntity } from '@/notification/notification.entity';
 import { PaginationRequest, CommonResponse } from '@/common/schemas/common.schema';
 import { GqlExecutionContext } from '@nestjs/graphql';
 import { UserTokenPayload } from '@/common/utils/token.util';
+import { PendingTransactionCountsResponse } from './dtos/notification-response.dto';
+import { UserRole } from '@/common/enum/user.enum';
 
 @Resolver(() => NotificationEntity)
 @UseGuards(JwtAuthGuard)
@@ -140,5 +142,24 @@ export class NotificationResolver {
     })
     notification() {
         return this.pubSub.asyncIterableIterator(NOTIFICATION);
+    }
+
+    @Query(() => PendingTransactionCountsResponse)
+    async getPendingTransactionCounts(
+        @Context() context: { req: { user: UserTokenPayload } }
+    ): Promise<PendingTransactionCountsResponse> {
+        const user = context.req.user;
+
+        if (user.role !== UserRole.ADMIN) {
+            throw new ForbiddenException('Only admins can access pending transaction counts.');
+        }
+
+        const counts = await this.notificationService.getPendingTransactionCounts();
+
+        return {
+            success: true,
+            message: 'Pending transaction counts fetched successfully.',
+            ...counts,
+        };
     }
 }

@@ -1,4 +1,4 @@
-import { Injectable, Logger, BadRequestException, Inject } from '@nestjs/common';
+import { Injectable, Logger, BadRequestException, Inject, forwardRef } from '@nestjs/common';
 import { NotificationRepository } from '@/notification/notification.repository';
 import {
     CreateNotificationInput,
@@ -13,6 +13,9 @@ import { UserService } from '@/user/user.service';
 import { AdminService } from '@/admin/admin.service';
 import { AgencyService } from '@/agency/agency.service';
 import { AgentService } from '@/agent/agent.service';
+import { PendingTransactionCounts } from '@/notification/dtos/pending-transaction-count.dto';
+import { PaymentGateway } from '@/transaction/transaction.enums';
+import { TransactionService } from '@/transaction/transaction.service';
 
 @Injectable()
 export class NotificationService {
@@ -24,7 +27,9 @@ export class NotificationService {
         private readonly userService: UserService,
         private readonly adminService: AdminService,
         private readonly agencyService: AgencyService,
-        private readonly agentService: AgentService
+        private readonly agentService: AgentService,
+        @Inject(forwardRef(() => TransactionService))
+        private readonly transactionService: TransactionService
     ) {}
 
     async sendNotification(input: CreateNotificationInput): Promise<NotificationEntity> {
@@ -209,5 +214,38 @@ export class NotificationService {
             this.logger.error(`Failed to clear all notifications: ${error.message}`, error.stack);
             throw new BadRequestException('Failed to clear all notifications');
         }
+    }
+
+    async getPendingTransactionCounts(): Promise<PendingTransactionCounts> {
+        const counts = await this.transactionService.countPendingByGateway();
+
+        const payload: PendingTransactionCounts = {
+            manual: 0,
+            wallet: 0,
+            esewa: 0,
+            connectIps: 0,
+            manualLatestAt: null,
+            walletLatestAt: null,
+            esewaLatestAt: null,
+            connectIpsLatestAt: null,
+        };
+
+        for (const { gateway, count, latestAt } of counts) {
+            if (gateway === PaymentGateway.MANUAL) {
+                payload.manual = count;
+                payload.manualLatestAt = latestAt;
+            } else if (gateway === PaymentGateway.WALLET) {
+                payload.wallet = count;
+                payload.walletLatestAt = latestAt;
+            } else if (gateway === PaymentGateway.ESEWA) {
+                payload.esewa = count;
+                payload.esewaLatestAt = latestAt;
+            } else if (gateway === PaymentGateway.CONNECT_IPS) {
+                payload.connectIps = count;
+                payload.connectIpsLatestAt = latestAt;
+            }
+        }
+
+        return payload;
     }
 }

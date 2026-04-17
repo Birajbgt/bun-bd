@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { TransactionEntity } from './transaction.entity';
-import { TransactionStatus } from './transaction.enums';
+import { PaymentGateway, TransactionStatus } from './transaction.enums';
 import { UserRole } from '@/common/enum/user.enum';
 import { TransactionFilterInput } from '@/payment/manual/manual-payment.schema';
 
@@ -129,6 +129,30 @@ export class TransactionRepository {
         } catch (error) {
             this.logger.error('Error fetching transactions:', error);
             throw Error('Failed to fetch transactions');
+        }
+    }
+
+    async countPendingByGateway(): Promise<{ gateway: PaymentGateway; count: number; latestAt: Date | null }[]> {
+        try {
+            const transactionRepo = this.dataSource.getRepository(TransactionEntity);
+
+            const raw = await transactionRepo
+                .createQueryBuilder('transaction')
+                .select('transaction.gateway', 'gateway')
+                .addSelect('COUNT(*)', 'count')
+                .addSelect('MAX(transaction.createdAt)', 'latestAt')
+                .where('transaction.status = :status', { status: TransactionStatus.PENDING })
+                .groupBy('transaction.gateway')
+                .getRawMany();
+
+            return raw.map((r) => ({
+                gateway: r.gateway,
+                count: Number(r.count),
+                latestAt: r.latestAt ?? null,
+            }));
+        } catch (error) {
+            this.logger.error('Error counting pending transactions by gateway:', error);
+            throw error;
         }
     }
 }

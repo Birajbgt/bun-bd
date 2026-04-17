@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { NotificationEntity } from '@/notification/notification.entity';
 import { NotificationRepository } from '@/notification/notification.repository';
@@ -11,6 +11,7 @@ import { AdminModule } from '@/admin/admin.module';
 import { AgencyModule } from '@/agency/agency.module';
 import { AgentModule } from '@/agent/agent.module';
 import { PUB_SUB } from '@/notification/notification.constants';
+import { TransactionModule } from '@/transaction/transaction.module';
 
 @Module({
     imports: [
@@ -20,6 +21,7 @@ import { PUB_SUB } from '@/notification/notification.constants';
         AdminModule,
         AgencyModule,
         AgentModule,
+        forwardRef(() => TransactionModule),
     ],
     providers: [
         NotificationRepository,
