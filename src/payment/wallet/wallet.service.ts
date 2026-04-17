@@ -136,6 +136,16 @@ export class WalletService {
             });
             await queryRunner.manager.save(TransactionEntity, transaction);
             await queryRunner.commitTransaction();
+            const ticketingResult = await this.paymentProcessingService.processSuccessfulPayment(
+                transaction.id,
+                input.pnrId
+            );
+
+            return {
+                ...ticketingResult,
+                walletBalance: newWalletBalance,
+                transactionId: transaction.id,
+            };
         } catch (error) {
             await queryRunner.rollbackTransaction();
             this.logger.error('Error deducting wallet payment', error?.stack || error);
@@ -144,16 +154,7 @@ export class WalletService {
             await queryRunner.release();
         }
 
-        const ticketingResult = await this.paymentProcessingService.processSuccessfulPayment(
-            transaction.id,
-            input.pnrId
-        );
 
-        return {
-            ...ticketingResult,
-            walletBalance: newWalletBalance,
-            transactionId: transaction.id,
-        };
     }
 
     async getBalance(userId: string, userRole: UserRole): Promise<BalanceCheckResponse> {
