@@ -16,6 +16,7 @@ import { DataSource } from 'typeorm';
 import { PnrUtil } from '@/common/utils/pnr.util';
 import { PnrEntity } from '@/pnr/pnr.entity';
 import { PaymentProcessingService } from '@/payment/payment-processing.service';
+import { randomBytes } from 'crypto';
 
 @Injectable()
 export class WalletService {
@@ -131,9 +132,20 @@ export class WalletService {
                 context: 'PNR',
                 contextId: input.pnrId,
                 userRole: userRole,
+                txnID: generateTxnId(),
             });
             await queryRunner.manager.save(TransactionEntity, transaction);
             await queryRunner.commitTransaction();
+            const ticketingResult = await this.paymentProcessingService.processSuccessfulPayment(
+                transaction.id,
+                input.pnrId
+            );
+
+            return {
+                ...ticketingResult,
+                walletBalance: newWalletBalance,
+                transactionId: transaction.id,
+            };
         } catch (error) {
             await queryRunner.rollbackTransaction();
             this.logger.error('Error deducting wallet payment', error?.stack || error);
@@ -142,16 +154,7 @@ export class WalletService {
             await queryRunner.release();
         }
 
-        const ticketingResult = await this.paymentProcessingService.processSuccessfulPayment(
-            transaction.id,
-            input.pnrId
-        );
 
-        return {
-            ...ticketingResult,
-            walletBalance: newWalletBalance,
-            transactionId: transaction.id,
-        };
     }
 
     async getBalance(userId: string, userRole: UserRole): Promise<BalanceCheckResponse> {
@@ -199,4 +202,8 @@ export class WalletService {
             errorCode: 'INVALID_ROLE',
         };
     }
+}
+
+function generateTxnId(): string {
+    return randomBytes(10).toString('hex').toUpperCase(); // 20 chars
 }

@@ -4,6 +4,7 @@ export enum TravelClass {
     Y = 'Economy',
     C = 'Business',
 }
+
 export enum Currency {
     USD = 'USD',
     NPR = 'NPR',

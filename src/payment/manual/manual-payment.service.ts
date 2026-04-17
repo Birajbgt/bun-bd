@@ -14,6 +14,7 @@ import { ConfigService } from '@nestjs/config';
 import { CommonResponse } from '@/common/schemas/common.schema';
 import { InvoiceService } from '@/invoice/invoice.service';
 import { PaymentProcessingService } from '@/payment/payment-processing.service';
+import { randomBytes } from 'crypto';
 
 @Injectable()
 export class ManualPaymentService {
@@ -62,6 +63,7 @@ export class ManualPaymentService {
                 status: TransactionStatus.PENDING,
                 userRole: userRole,
                 screenshotURL: input.screenshotURL,
+                txnID: randomBytes(10).toString('hex').toUpperCase(),
             });
             // sent email to the admin
             await this.emailUtil.sendEmail(this.adminEmail, 'custom', { input }, 'Manual transaction Detail');
