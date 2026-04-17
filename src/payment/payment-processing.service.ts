@@ -4,7 +4,7 @@ import { DataSource } from 'typeorm';
 import { TicketService } from '@/ticket/ticket.service';
 import { InvoiceService } from '@/invoice/invoice.service';
 import { PnrEntity } from '@/pnr/pnr.entity';
-import { PNRBookingsUtil } from '@/common/utils/pnr.util';
+import { PNRBookingsUtil, PNRUpdateUtil, PnrUtil } from '@/common/utils/pnr.util';
 import { PnrStatus } from '@/common/enum/pnr.enum';
 export interface TicketingResult {
     success: true;
@@ -30,7 +30,7 @@ export class PaymentProcessingService {
     ): Promise<TicketingResult> {
         const pnrRepo = this.dataSource.getRepository(PnrEntity);
         await PNRBookingsUtil(contextId, pnrRepo, PnrStatus.PENDING);
-
+        await PNRUpdateUtil(contextId, pnrRepo, { isPaid: true });
         try {
             await this.ticketService.ticket({ PNR_Id: contextId });
             await this.invoiceService.invoiceAndTicket({ PNR_Id: contextId }, transactionId);
