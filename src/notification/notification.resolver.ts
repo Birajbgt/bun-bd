@@ -61,9 +61,8 @@ export class NotificationResolver {
     }
 
     @Query(() => UnreadCountResponse)
-    async getUnreadCount(@Context() context: ExecutionContext): Promise<UnreadCountResponse> {
-        const gqlContext = GqlExecutionContext.create(context);
-        const user = gqlContext.getContext().req.user as UserTokenPayload;
+    async getUnreadCount(@Context() context: { req: { user: UserTokenPayload } }): Promise<UnreadCountResponse> {
+        const user = context.req.user;
         const count = await this.notificationService.getUnreadCount(user.id, user.role);
         return {
             success: true,
