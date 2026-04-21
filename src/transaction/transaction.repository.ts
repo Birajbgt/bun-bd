@@ -148,7 +148,7 @@ export class TransactionRepository {
             return raw.map((r) => ({
                 gateway: r.gateway,
                 count: Number(r.count),
-                latestAt: r.latestAt ?? null,
+                latestAt: new Date(Number(r.latestAt)) ?? null,
             }));
         } catch (error) {
             this.logger.error('Error counting pending transactions by gateway:', error);
