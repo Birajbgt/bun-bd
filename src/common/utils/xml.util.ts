@@ -7,19 +7,12 @@ export class XMLUtil {
     private readonly rootDir: string;
 
     constructor() {
-        this.rootDir = path.join(process.cwd(), 'src', 'xml');
+        this.rootDir = path.join(__dirname, '../../xml');
     }
+
     async readXmlFile(filename: string): Promise<string> {
         const filePath = path.join(this.rootDir, filename);
 
-        return new Promise<string>((resolve, reject) => {
-            fs.readFile(filePath, 'utf8', (err, data) => {
-                if (err) {
-                    reject(new Error(`Error reading XML file: ${err.message}`));
-                } else {
-                    resolve(data);
-                }
-            });
-        });
+        return fs.promises.readFile(filePath, 'utf8');
     }
 }
