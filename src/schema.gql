@@ -1480,6 +1480,7 @@ type MessageDto {
 
 type Mutation {
   Reissue(input: Ticket!): JSON!
+  airlinePNR(input: Ticket!): JSON!
   assignSupportTicket(input: AssignTicketInput!): SupportTicketResponse!
   assignTicket(input: AssignTicketInput!): SettlementTicketResponse!
   blockAdmin(input: BlockAdminInput!): BlockAdminResponse!
