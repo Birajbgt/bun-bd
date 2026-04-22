@@ -2,8 +2,8 @@ import { CreatePnrInput } from '@/pnr/pnr.schema';
 import { DateUtil } from '@/common/utils/date-format.util';
 import { BadRequestException } from '@nestjs/common';
 import { PassengerType } from '@/common/enum/pnr.enum';
-import { ConfigService } from '@nestjs/config';
 import { AppConfigService } from '@/common/service/appConfig.service';
+import { getPassengerTitle } from '@/common/utils/passenger.util';
 
 interface PriceComparison {
     AmountSpecified: number;
@@ -193,6 +193,7 @@ export class PnrRequestDto {
         });
 
         const passengerInfo = input.passengers.map((passenger, index) => {
+            const title = getPassengerTitle(passenger.passengerType, passenger.gender);
             const nameNumber = `${index + 1}.1`;
 
             let nameReference = '';
@@ -208,8 +209,8 @@ export class PnrRequestDto {
                 ...(nameReference ? { NameReference: nameReference } : {}),
                 ...infantFlag,
                 PassengerType: passenger.passengerType,
-                GivenName: passenger.firstName,
-                Surname: passenger.lastName,
+                GivenName: `${passenger.firstName.toUpperCase()} ${title}`,
+                Surname: passenger.lastName.toUpperCase(),
             };
         });
         const flightSegments = input.segments.map((segment) => ({
@@ -246,12 +247,14 @@ export class PnrRequestDto {
             const formattedGender =
                 passenger.passengerType === PassengerType.INF ? `${passenger.gender}I` : passenger.gender;
 
+            const title = getPassengerTitle(passenger.passengerType, passenger.gender);
+
             return {
                 SegmentNumber: 'A',
                 PersonName: {
                     NameNumber: nameNumber,
-                    GivenName: passenger.firstName,
-                    Surname: passenger.lastName,
+                    GivenName: `${passenger.firstName.toUpperCase()} ${title}`,
+                    Surname: passenger.lastName.toUpperCase(),
                     Gender: formattedGender,
                     DateOfBirth: passenger.dob,
                 },
