@@ -8,6 +8,7 @@ import { TicketOwner } from '@/support/support.schema';
 import { AdminEntity } from '@/admin/admin.entity';
 import { UserEntity } from '@/user/user.entity';
 import { AgentEntity } from '@/agent/agent.entity';
+import { TransactionStatementType } from '@/common/enum/statement.enum';
 
 @Entity('settlement_tickets')
 @ObjectType()
@@ -19,6 +20,10 @@ export class SettlementEntity extends CommonEntity {
     @Field(() => SupportTicketStatus)
     @Column({ type: 'enum', enum: SupportTicketStatus, default: SupportTicketStatus.OPEN })
     status: SupportTicketStatus;
+
+    @Field(() => TransactionStatementType)
+    @Column({ type: 'enum', enum: TransactionStatementType })
+    type: TransactionStatementType;
 
     @Field(() => SettlementTicketCategory)
     @Column({ type: 'enum', enum: SettlementTicketCategory })

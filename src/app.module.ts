@@ -50,6 +50,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { PdfModule } from '@/pdf/pdf.module';
 import { WalletModule } from '@/payment/wallet/wallet.module';
 import { PaymentModule } from '@/payment/payment.module';
+import { StatementModule } from '@/statement/statement.module';
 
 @Module({
     imports: [
@@ -99,6 +100,7 @@ import { PaymentModule } from '@/payment/payment.module';
         InvoiceModule,
         BullModule,
         PdfModule,
+        StatementModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 // Database config

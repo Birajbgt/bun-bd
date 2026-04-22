@@ -1757,6 +1757,7 @@ type PriceDto {
 }
 
 type Query {
+  createStatement: StatementResponse!
   fareDetail(input: String!): String!
   getAdmin: GetSubAdminByIdResponse!
   getAdminAllPNRDetails(filter: Filter): AdminPnrResponseOutput!
@@ -1977,6 +1978,10 @@ type SortedItineraryDto {
   ticketTime: String!
   totalSeats: Float!
   totalStops: Float!
+}
+
+type StatementResponse {
+  message: String!
 }
 
 type Subscription {
