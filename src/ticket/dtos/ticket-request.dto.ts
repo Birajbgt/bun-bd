@@ -91,10 +91,10 @@ export class TicketRequestDto {
                 DesignatePrinter: {
                     Printers: {
                         Hardcopy: {
-                            LNIATA: 'AB0598',
+                            LNIATA: 'BC0345',
                         },
                         InvoiceItinerary: {
-                            LNIATA: 'AB0598',
+                            LNIATA: 'BC0345',
                         },
                         Ticket: {
                             CountryCode: 'IN',
