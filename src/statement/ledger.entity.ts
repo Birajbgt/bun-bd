@@ -35,6 +35,6 @@ export class LedgerEntity extends CommonEntity {
     medium: string;
 
     @Field(() => String)
-    @Column({ type: 'string' })
+    @Column({ type: 'varchar', length: 50 })
     status: string;
 }
