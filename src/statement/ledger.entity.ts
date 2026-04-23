@@ -23,7 +23,7 @@ export class LedgerEntity extends CommonEntity {
     amount: number;
 
     @Field(() => String)
-    @Column({ type: 'char' })
+    @Column({ name: 'currency', type: 'varchar', length: 10 })
     currency: string;
 
     @Field(() => String)
