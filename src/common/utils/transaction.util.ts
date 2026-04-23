@@ -1,13 +1,14 @@
-import { Repository } from 'typeorm';
 import { TransactionEntity } from '@/transaction/transaction.entity';
+import { TransactionStatus } from '@/transaction/transaction.enums';
 
-export async function TransactionUtil(
-    transactionId: string,
-    TransactionRepository: Repository<TransactionEntity>
-): Promise<TransactionEntity | null> {
-    const transaction = await TransactionRepository.findOne({
-        where: { id: transactionId },
-    });
+export function assertSuccessfulTransaction(transaction: TransactionEntity): TransactionEntity {
+    if (!transaction) {
+        throw new Error('Transaction not found');
+    }
 
-    return transaction || null;
+    if (transaction.status !== TransactionStatus.SUCCESS) {
+        throw new Error(`Transaction is not successful: ${transaction.status}`);
+    }
+
+    return transaction;
 }

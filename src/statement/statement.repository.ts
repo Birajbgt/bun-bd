@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { LedgerEntity } from '@/statement/ledger.entity';
 import { TransactionEntity } from '@/transaction/transaction.entity';
+import { LedgerEntity } from '@/statement/ledger.entity';
 import { TransactionType } from '@/transaction/transaction.enums';
 import { TransactionStatementType } from '@/common/enum/statement.enum';
 
@@ -10,7 +10,15 @@ export class StatementRepository {
     private readonly logger = new Logger('StatementRepository');
     constructor(private readonly dataSource: DataSource) {}
 
-    async createLedgerFromTransaction(transaction: TransactionEntity): Promise<LedgerEntity> {
+    async getTransactionById(id: string): Promise<TransactionEntity | null> {
+        const repo = this.dataSource.getRepository(TransactionEntity);
+
+        return repo.findOne({
+            where: { id },
+        });
+    }
+
+    async createLedger(transaction: TransactionEntity): Promise<LedgerEntity> {
         const LedgerRepo = this.dataSource.getRepository(LedgerEntity);
 
         const ledger = LedgerRepo.create({
@@ -25,14 +33,6 @@ export class StatementRepository {
         });
 
         return LedgerRepo.save(ledger);
-    }
-
-    async findTransactionById(id: string): Promise<TransactionEntity | null> {
-        const TransactionRepo = this.dataSource.getRepository(TransactionEntity);
-
-        return TransactionRepo.findOne({
-            where: { id },
-        });
     }
 
     private mapTransactionToStatementType(type: TransactionType): TransactionStatementType {

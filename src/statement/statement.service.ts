@@ -1,27 +1,22 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { StatementRepository } from './statement.repository';
+import { assertSuccessfulTransaction } from '@/common/utils/transaction.util';
 
 @Injectable()
 export class StatementService {
-    private readonly logger = new Logger('StatementService');
-
     constructor(private readonly statementRepository: StatementRepository) {}
 
-    async create(input: any): Promise<any> {
-        this.logger.debug('Creating statement with input:', input);
-
+    async create(input: any) {
         const transactionId = input?.transactionId;
 
         if (!transactionId) {
             throw new Error('transactionId is required');
         }
 
-        const transaction = await this.statementRepository.findTransactionById(transactionId);
+        const transaction = await this.statementRepository.getTransactionById(transactionId);
 
-        if (!transaction) {
-            throw new Error(`Transaction not found: ${transactionId}`);
-        }
+        const validTransaction = assertSuccessfulTransaction(transaction as any);
 
-        return this.statementRepository.createLedgerFromTransaction(transaction);
+        return this.statementRepository.createLedger(validTransaction);
     }
 }
