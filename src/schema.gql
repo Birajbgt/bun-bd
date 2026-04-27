@@ -1236,6 +1236,12 @@ type GetHeliPackageByIdResponse {
   success: Boolean!
 }
 
+type GetStatementResponse {
+  closingBalance: Float!
+  openingBalance: Float!
+  transactions: [TransactionItem!]!
+}
+
 type GetSubAdminByIdResponse {
   admin: AdminEntity!
   errorCode: String
@@ -1817,6 +1823,7 @@ type Query {
   getRevalidateBody(input: RevalidateFlightId!): GroupedItineraryResponseDto!
   getSabreRevalidateBody(input: RevalidateDto!): GroupedItineraryResponseDto!
   getSettlementById(id: String!): SettlementTicketResponse!
+  getStatement(from: Float, to: Float, userId: String!): GetStatementResponse!
   getSubAdminById(id: String!): GetSubAdminByIdResponse!
   getSupportTicket(id: String!): SupportTicketResponse!
   getTemplatesByCategory(categoryId: String!): EmailTemplatesResponse!
@@ -2139,6 +2146,14 @@ input TransactionFilterInput {
   gateway: PaymentGateway
   status: TransactionStatus
   transactionType: String
+}
+
+type TransactionItem {
+  amount: Float!
+  balance: Float!
+  createdAt: Float!
+  id: String!
+  type: String!
 }
 
 type TransactionResponse {
