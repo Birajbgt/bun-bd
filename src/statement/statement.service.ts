@@ -67,7 +67,6 @@ export class StatementService {
             closingBalance,
             transactions,
         };
-        console.log(result);
         return result;
     }
     async syncTransactionsToLedger() {
