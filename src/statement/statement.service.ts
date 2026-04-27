@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { StatementRepository } from './statement.repository';
 import { assertSuccessfulTransaction } from '@/common/utils/transaction.util';
 import { TransactionStatementType } from '@/common/enum/statement.enum';
+import { LedgerEntity } from '@/statement/ledger.entity';
 
 @Injectable()
 export class StatementService {
@@ -48,5 +49,35 @@ export class StatementService {
             closingBalance,
             transactions,
         };
+    }
+
+    async syncTransactionsToLedger() {
+        const transactions = await this.statementRepository.getSuccessfulTransactions();
+        const ledgerRepo = this.statementRepository['dataSource'].getRepository(LedgerEntity);
+
+        const ledgerEntries: LedgerEntity[] = [];
+
+        for (const tx of transactions) {
+            const valid = assertSuccessfulTransaction(tx);
+
+            const exists = await this.statementRepository.ledgerExists(valid.contextId);
+
+            if (exists) continue;
+
+            const ledger = ledgerRepo.create({
+                currency: valid.currency,
+                medium: valid.gateway,
+                amount: valid.amount,
+                contextId: valid.contextId,
+                status: valid.status,
+                type: this.statementRepository['mapTransactionToStatementType'](valid.transactionType),
+                userType: valid.userRole,
+                userId: valid.userId,
+            });
+
+            ledgerEntries.push(ledger);
+        }
+
+        return ledgerRepo.save(ledgerEntries);
     }
 }

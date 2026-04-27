@@ -1547,6 +1547,7 @@ type Mutation {
   sendEmailByRole(input: BulkEmailByRoleInput!): BulkEmailResponse!
   sendTestPing(input: CreateNotificationInput!): CommonResponse!
   sendTicket(input: MailTicket!): CommonResponse!
+  syncTransactionsToLedger: StatementResponse!
   tripBooking(input: BookTripRequest!): TripOutput!
   unblockAdmin(input: UnblockAdminInput!): UnblockAdminResponse!
   unblockAgency(input: UnblockAgencyInput!): UnblockAgencyResponse!
@@ -1763,7 +1764,6 @@ type PriceDto {
 }
 
 type Query {
-  createStatement: StatementResponse!
   fareDetail(input: String!): String!
   getAdmin: GetSubAdminByIdResponse!
   getAdminAllPNRDetails(filter: Filter): AdminPnrResponseOutput!

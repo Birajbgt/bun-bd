@@ -1,4 +1,4 @@
-import { Resolver, Query, Args } from '@nestjs/graphql';
+import { Resolver, Query, Args, Mutation } from '@nestjs/graphql';
 import { GetStatementResponse, StatementResponse } from '@/statement/statement.schema';
 import { StatementService } from '@/statement/statement.service';
 
@@ -6,10 +6,10 @@ import { StatementService } from '@/statement/statement.service';
 export class StatementResolver {
     constructor(private readonly statementService: StatementService) {}
 
-    @Query(() => StatementResponse)
-    createStatement(): StatementResponse {
-        return { message: 'hello' };
-    }
+    // @Query(() => StatementResponse)
+    // createStatement(): Promise<StatementResponse> {
+    //     return { message: 'hello' };
+    // }
 
     @Query(() => GetStatementResponse)
     async getStatement(
@@ -18,5 +18,14 @@ export class StatementResolver {
         @Args('to', { nullable: true }) to?: number
     ): Promise<GetStatementResponse> {
         return this.statementService.getStatement(userId, from, to);
+    }
+
+    @Mutation(() => StatementResponse)
+    async syncTransactionsToLedger(): Promise<StatementResponse> {
+        const result = await this.statementService.syncTransactionsToLedger();
+
+        return {
+            message: `Ledger sync completed. Inserted ${result.length} records.`,
+        };
     }
 }

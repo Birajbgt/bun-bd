@@ -3,11 +3,13 @@ import { Field, Float, ObjectType } from '@nestjs/graphql';
 import { CommonEntity } from '@/common/entities/common.entity';
 import { UserRole } from '@/common/enum/user.enum';
 import { TransactionStatementType } from '@/common/enum/statement.enum';
+import { PaymentGateway } from '@/transaction/transaction.enums';
 
 @Entity('ledger_entries')
 @ObjectType()
 export class LedgerEntity extends CommonEntity {
-    @Column({ name: 'user_id', type: 'char', length: 32, nullable: false })
+    @Field(() => String)
+    @Column({ name: 'user_id', type: 'uuid', nullable: false })
     userId: string;
 
     @Field(() => UserRole)
@@ -27,12 +29,12 @@ export class LedgerEntity extends CommonEntity {
     currency: string;
 
     @Field(() => String)
-    @Column('char', { name: 'context_id' })
+    @Column('text', { name: 'context_id' })
     contextId: string;
 
     @Field(() => String)
-    @Column('char', { name: 'medium' })
-    medium: string;
+    @Column({ name: 'medium', type: 'enum', enum: PaymentGateway })
+    medium: PaymentGateway;
 
     @Field(() => String)
     @Column({ type: 'varchar', length: 50 })

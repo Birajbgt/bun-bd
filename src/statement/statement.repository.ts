@@ -1,10 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { DataSource, LessThan, LessThanOrEqual, MoreThanOrEqual } from 'typeorm';
 import { TransactionEntity } from '@/transaction/transaction.entity';
 import { LedgerEntity } from '@/statement/ledger.entity';
-import { TransactionType } from '@/transaction/transaction.enums';
+import { TransactionStatus, TransactionType } from '@/transaction/transaction.enums';
 import { TransactionStatementType } from '@/common/enum/statement.enum';
-import { LessThan, MoreThanOrEqual, LessThanOrEqual } from 'typeorm';
 
 @Injectable()
 export class StatementRepository {
@@ -16,6 +15,25 @@ export class StatementRepository {
 
         return repo.findOne({
             where: { id },
+        });
+    }
+    async ledgerExists(contextId: string): Promise<boolean> {
+        const repo = this.dataSource.getRepository(LedgerEntity);
+
+        const count = await repo.count({
+            where: { contextId },
+        });
+
+        return count > 0;
+    }
+
+    async getSuccessfulTransactions(): Promise<TransactionEntity[]> {
+        const repo = this.dataSource.getRepository(TransactionEntity);
+
+        return repo.find({
+            where: {
+                status: TransactionStatus.SUCCESS,
+            },
         });
     }
 
