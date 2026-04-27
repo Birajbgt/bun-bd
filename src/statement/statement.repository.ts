@@ -17,11 +17,11 @@ export class StatementRepository {
             where: { id },
         });
     }
-    async ledgerExists(contextId: string): Promise<boolean> {
+    async ledgerExists(referenceId: string): Promise<boolean> {
         const repo = this.dataSource.getRepository(LedgerEntity);
 
         const count = await repo.count({
-            where: { contextId },
+            where: { referenceId },
         });
 
         return count > 0;
@@ -46,9 +46,11 @@ export class StatementRepository {
             amount: transaction.amount,
             contextId: transaction.contextId,
             status: transaction.status,
+            transactionType: transaction.transactionType,
             type: this.mapTransactionToStatementType(transaction.transactionType),
             userType: transaction.userRole,
             userId: transaction.userId,
+            referenceId: transaction.txnID,
         });
 
         return LedgerRepo.save(ledger);
@@ -82,11 +84,10 @@ export class StatementRepository {
             entries,
         };
     }
-
     private mapTransactionToStatementType(type: TransactionType): TransactionStatementType {
         switch (type) {
-            case TransactionType.FLIGHT_BOOKING:
             case TransactionType.WALLET_RECHARGE:
+            case TransactionType.FLIGHT_BOOKING:
                 return TransactionStatementType.ADD;
 
             case TransactionType.WALLET_DISCHARGE:

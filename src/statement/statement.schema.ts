@@ -1,4 +1,5 @@
 import { ObjectType, Field } from '@nestjs/graphql';
+import { TransactionType } from '@/transaction/transaction.enums';
 
 @ObjectType()
 export class StatementResponse {
@@ -19,6 +20,9 @@ export class TransactionItem {
 
     @Field()
     balance: number;
+
+    @Field(() => TransactionType, { nullable: true })
+    transactionType?: TransactionType;
 
     @Field()
     createdAt: number;

@@ -42,29 +42,34 @@ export class StatementService {
         let openingBalance = 0;
 
         for (const entry of previousEntries) {
-            openingBalance += entry.type === TransactionStatementType.ADD ? entry.amount : -entry.amount;
+            const amount = Number(entry.amount);
+            openingBalance += entry.type === TransactionStatementType.ADD ? amount : -amount;
         }
 
         let runningBalance = openingBalance;
 
         const transactions = entries.map((entry) => {
-            runningBalance += entry.type === TransactionStatementType.ADD ? entry.amount : -entry.amount;
+            const amount = Number(entry.amount);
+
+            runningBalance += entry.type === TransactionStatementType.ADD ? amount : -amount;
 
             return {
                 ...entry,
                 balance: runningBalance,
+                amount: amount,
             };
         });
 
         const closingBalance = runningBalance;
 
-        return {
+        const result= {
             openingBalance,
             closingBalance,
             transactions,
         };
+        console.log(result);
+        return result;
     }
-
     async syncTransactionsToLedger() {
         const transactions = await this.statementRepository.getSuccessfulTransactions();
         const ledgerRepo = this.statementRepository['dataSource'].getRepository(LedgerEntity);
@@ -74,7 +79,7 @@ export class StatementService {
         for (const tx of transactions) {
             const valid = assertSuccessfulTransaction(tx);
 
-            const exists = await this.statementRepository.ledgerExists(valid.contextId);
+            const exists = await this.statementRepository.ledgerExists(valid.id);
 
             if (exists) continue;
 

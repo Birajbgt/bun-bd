@@ -7,7 +7,7 @@ import { TransactionResolver } from './transaction.resolver';
 import { CommonModule } from '@/common/common.module';
 import { NotificationModule } from '@/notification/notification.module';
 import { AdminModule } from '@/admin/admin.module';
-import { StatementService } from '@/statement/statement.service';
+import { StatementModule } from '@/statement/statement.module';
 
 @Module({
     imports: [
@@ -15,7 +15,7 @@ import { StatementService } from '@/statement/statement.service';
         CommonModule,
         forwardRef(() => NotificationModule),
         forwardRef(() => AdminModule),
-        StatementService,
+        StatementModule,
     ],
     providers: [TransactionService, TransactionRepository, TransactionResolver],
     exports: [TransactionService, TransactionResolver],

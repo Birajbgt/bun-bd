@@ -3,7 +3,7 @@ import { Field, Float, ObjectType } from '@nestjs/graphql';
 import { CommonEntity } from '@/common/entities/common.entity';
 import { UserRole } from '@/common/enum/user.enum';
 import { TransactionStatementType } from '@/common/enum/statement.enum';
-import { PaymentGateway } from '@/transaction/transaction.enums';
+import { PaymentGateway, TransactionType } from '@/transaction/transaction.enums';
 
 @Entity('ledger_entries')
 @ObjectType()
@@ -39,4 +39,16 @@ export class LedgerEntity extends CommonEntity {
     @Field(() => String)
     @Column({ type: 'varchar', length: 50 })
     status: string;
+
+    @Column({
+        name: 'transaction_type',
+        type: 'enum',
+        enum: TransactionType,
+        nullable: true,
+    })
+    @Field(() => TransactionType, { nullable: true })
+    transactionType?: TransactionType;
+
+    @Column({ name: 'transaction_reference_id', type: 'varchar', nullable: true })
+    referenceId: string;
 }
