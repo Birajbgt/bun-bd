@@ -18,16 +18,26 @@ export class StatementResolver {
     @UseGuards(JwtAuthGuard)
     async getStatement(
         @Context() context: { req: any },
-        @Args('userId') userId: string,
+        @Args('userId', { nullable: true }) userId: string,
         @Args('from', { nullable: true }) from?: number,
-        @Args('to', { nullable: true }) to?: number,
+        @Args('to', { nullable: true }) to?: number
     ): Promise<GetStatementResponse> {
         const { req } = context;
         const role = req.user.role;
-        if (role !== UserRole.ADMIN && role !== UserRole.AGENCY) {
-            throw new Error('Only admins or agency can get statements');
+        const requestingUserId: string = req.user.userId;
+
+        if (role === UserRole.ADMIN) {
+            if (!userId) {
+                throw new Error('Admin must provide a userId');
+            }
+            return this.statementService.getStatement(userId, from, to);
         }
-        return this.statementService.getStatement(userId, from, to);
+
+        if (role === UserRole.AGENCY) {
+            return this.statementService.getAgencyStatement(requestingUserId, from, to);
+        }
+
+        return this.statementService.getStatement(requestingUserId, from, to);
     }
 
     @Mutation(() => StatementResponse)
