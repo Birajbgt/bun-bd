@@ -4,12 +4,16 @@ import { TransactionEntity } from './transaction.entity';
 import { PaymentGateway, TransactionStatus } from './transaction.enums';
 import { UserRole } from '@/common/enum/user.enum';
 import { TransactionFilterInput } from '@/payment/manual/manual-payment.schema';
+import { StatementService } from '@/statement/statement.service';
 
 @Injectable()
 export class TransactionRepository {
     private readonly logger = new Logger(TransactionRepository.name);
 
-    constructor(private readonly dataSource: DataSource) {}
+    constructor(
+        private readonly dataSource: DataSource,
+        private readonly statementService: StatementService
+    ) {}
 
     async createTransaction(input: Partial<TransactionEntity>): Promise<TransactionEntity> {
         try {
@@ -60,6 +64,10 @@ export class TransactionRepository {
             this.logger.log(
                 `Transaction status updated: txnID=${transaction.txnID}, ${transaction.status} -> ${status}`
             );
+
+            if (status === TransactionStatus.SUCCESS) {
+                await this.statementService.createLedger(transaction.id);
+            }
         } catch (error) {
             this.logger.error(`Error updating transaction status for ${transactionId}`, error.stack);
             throw error;

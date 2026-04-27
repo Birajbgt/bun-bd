@@ -6,6 +6,6 @@ import { StatementService } from '@/statement/statement.service';
 @Module({
     imports: [],
     providers: [StatementResolver, StatementRepository, StatementService],
-    exports: [],
+    exports: [StatementService],
 })
 export class StatementModule {}

@@ -22,6 +22,20 @@ export class StatementService {
         return this.statementRepository.createLedger(validTransaction);
     }
 
+    async createLedger(input: string) {
+        const transactionId = input;
+
+        if (!transactionId) {
+            throw new Error('transactionId is required');
+        }
+
+        const transaction = await this.statementRepository.getTransactionById(transactionId);
+
+        const validTransaction = assertSuccessfulTransaction(transaction as any);
+
+        return this.statementRepository.createLedger(validTransaction);
+    }
+
     async getStatement(userId: string, from?: number, to?: number) {
         const { previousEntries, entries } = await this.statementRepository.getStatementData(userId, from, to);
 
