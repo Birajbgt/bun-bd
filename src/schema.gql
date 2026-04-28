@@ -2657,6 +2657,7 @@ input UpdateWalletBalanceInput {
   action: WalletAction!
   agencyId: String!
   amount: Float!
+  currency: String! = "NPR"
 }
 
 enum UserAccountType {

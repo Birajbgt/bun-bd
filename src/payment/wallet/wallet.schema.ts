@@ -16,17 +16,6 @@ export class InitiateWalletPaymentInput {
 }
 
 @InputType()
-export class updateWalletBalanceInput {
-    @Field(() => Float)
-    @IsNumber()
-    amount: number;
-
-    @Field(() => String)
-    @IsNotEmpty()
-    currency: string;
-}
-
-@InputType()
 export class DeductWalletPaymentInput {
     @Field()
     @IsString()
@@ -58,6 +47,10 @@ export class UpdateWalletBalanceInput {
     @Field(() => WalletAction)
     @IsEnum(WalletAction)
     action: WalletAction;
+
+    @Field({ defaultValue: 'NPR' })
+    @IsNotEmpty()
+    currency: string;
 }
 
 @ObjectType()

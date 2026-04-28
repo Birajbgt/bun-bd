@@ -331,6 +331,7 @@ export class AgencyRepository {
             throw error;
         }
     }
+
     async updateBalance(id: string, amount: number, action: WalletAction): Promise<AgencyEntity> {
         if (amount <= 0) {
             throw new Error('Amount must be greater than 0');
