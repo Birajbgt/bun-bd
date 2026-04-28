@@ -76,16 +76,20 @@ export class WalletService {
         return await this.agencyService.updateWalletBalance(agency.id, transaction.amount, WalletAction.ADD);
     }
 
-    async processTopupByAdmin(agencyId: string, amount: number, action: WalletAction) {
+    async processTopupByAdmin(agencyId: string, amount: number, action: WalletAction, currency: string = 'NPR') {
         const result = await this.agencyService.updateWalletBalance(agencyId, amount, action);
 
         await this.transactionService.create({
             userId: agencyId,
+            userRole: UserRole.ADMIN,
             amount,
             transactionType:
                 action === WalletAction.ADD ? TransactionType.WALLET_RECHARGE : TransactionType.WALLET_DISCHARGE,
             gateway: PaymentGateway.MANUAL,
             status: TransactionStatus.SUCCESS,
+            currency,
+            contextId: 'WALLET_TOPUP',
+            txnID: generateTxnId(),
         });
 
         return result;
@@ -153,8 +157,6 @@ export class WalletService {
         } finally {
             await queryRunner.release();
         }
-
-
     }
 
     async getBalance(userId: string, userRole: UserRole): Promise<BalanceCheckResponse> {

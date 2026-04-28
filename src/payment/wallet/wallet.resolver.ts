@@ -39,9 +39,9 @@ export class WalletResolver {
     @UseGuards(JwtAuthGuard)
     @RequiredPermissions(Permissions.WALLET_MANAGE)
     async updateWalletBalance(@Args('input') input: UpdateWalletBalanceInput) {
-        const { agencyId, amount, action } = input;
+        const { agencyId, amount, action, currency } = input;
 
-        const result = await this.service.processTopupByAdmin(agencyId, amount, action);
+        const result = await this.service.processTopupByAdmin(agencyId, amount, action, currency);
 
         console.log('Publishing wallet balance update for agency:', agencyId, 'new balance:', result.walletBalance);
 
