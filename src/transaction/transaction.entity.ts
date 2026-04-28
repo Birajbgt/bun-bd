@@ -46,4 +46,24 @@ export class TransactionEntity extends CommonEntity {
     @Field(() => ID)
     @Column({ name: 'txn_id', type: 'char', length: 20, unique: true })
     txnID: string;
+
+    @Field(() => Boolean, { defaultValue: false })
+    @Column({ name: 'is_refunded', type: 'boolean', default: false })
+    isRefunded: boolean;
+
+    @Field(() => Number, { nullable: true })
+    @Column({ name: 'refund_charge', type: 'float', nullable: true })
+    refundCharge?: number;
+
+    @Field(() => Number, { nullable: true })
+    @Column({ name: 'refunded_amount', type: 'float', nullable: true })
+    refundedAmount?: number;
+
+    @Field(() => String, { nullable: true })
+    @Column({ name: 'refund_note', type: 'text', nullable: true })
+    refundNote?: string;
+
+    @Field(() => Number, { nullable: true })
+    @Column({ name: 'refunded_at', type: 'bigint', nullable: true })
+    refundedAt?: number;
 }

@@ -1540,6 +1540,7 @@ type Mutation {
   markAllAsRead: CommonResponse!
   markAsReadNotice(input: markAsReadNoticeRequest!): CommonResponse!
   payThroughWallet(input: DeductWalletPaymentInput!): CommonResponse!
+  processRefund(input: ProcessRefundInput!): RefundResponse!
   readNotification(id: String!): NotificationResponse!
   refreshToken(input: RefreshTokenInput!): LoginResponse!
   resetPassword(input: ValidateForgotPasswordRequest!): String!
@@ -1763,6 +1764,12 @@ type PriceDto {
   currency: String!
 }
 
+input ProcessRefundInput {
+  note: String
+  refundCharge: Float = 0
+  transactionId: String!
+}
+
 type Query {
   fareDetail(input: String!): String!
   getAdmin: GetSubAdminByIdResponse!
@@ -1846,6 +1853,13 @@ type Query {
 
 input RefreshTokenInput {
   refreshToken: String!
+}
+
+type RefundResponse {
+  message: String!
+  originalAmount: Float!
+  refundCharge: Float!
+  refundedAmount: Float!
 }
 
 input RevalidateDto {
@@ -2133,6 +2147,11 @@ type TransactionEntity {
   currency: String!
   gateway: PaymentGateway!
   id: ID!
+  isRefunded: Boolean!
+  refundCharge: Float
+  refundNote: String
+  refundedAmount: Float
+  refundedAt: Float
   screenshotURL: String
   status: TransactionStatus!
   transactionType: TransactionType!

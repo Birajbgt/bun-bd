@@ -51,6 +51,7 @@ import { PdfModule } from '@/pdf/pdf.module';
 import { WalletModule } from '@/payment/wallet/wallet.module';
 import { PaymentModule } from '@/payment/payment.module';
 import { StatementModule } from '@/statement/statement.module';
+import { RefundModule } from '@/refund/refund.module';
 
 @Module({
     imports: [
@@ -101,6 +102,7 @@ import { StatementModule } from '@/statement/statement.module';
         BullModule,
         PdfModule,
         StatementModule,
+        RefundModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 // Database config
