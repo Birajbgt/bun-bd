@@ -1,5 +1,5 @@
 import { ObjectType, Field } from '@nestjs/graphql';
-import { TransactionType } from '@/transaction/transaction.enums';
+import { PaymentGateway, TransactionType } from '@/transaction/transaction.enums';
 
 @ObjectType()
 export class StatementResponse {
@@ -26,6 +26,15 @@ export class TransactionItem {
 
     @Field()
     createdAt: number;
+
+    @Field({ nullable: true })
+    contextId?: string;
+
+    @Field(() => PaymentGateway, { nullable: true })
+    medium?: PaymentGateway;
+
+    @Field({ nullable: true })
+    status?: string;
 }
 
 @ObjectType()
@@ -39,3 +48,4 @@ export class GetStatementResponse {
     @Field(() => [TransactionItem])
     transactions: TransactionItem[];
 }
+

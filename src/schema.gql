@@ -2151,8 +2151,11 @@ input TransactionFilterInput {
 type TransactionItem {
   amount: Float!
   balance: Float!
+  contextId: String
   createdAt: Float!
   id: String!
+  medium: PaymentGateway
+  status: String
   transactionType: TransactionType
   type: String!
 }
