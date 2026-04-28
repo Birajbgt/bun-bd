@@ -24,12 +24,12 @@ export class StatementResolver {
     ): Promise<GetStatementResponse> {
         const { req } = context;
         const role = req.user.role;
-        const requestingUserId: string = req.user.userId;
+        const requestingUserId: string = req.user.id;
 
         if (role === UserRole.ADMIN) {
-            if (!userId) {
-                throw new Error('Admin must provide a userId');
-            }
+            // if (!userId) {
+            //     throw new Error('Admin must provide a userId');
+            // }
             return this.statementService.getStatement(userId, from, to);
         }
 
