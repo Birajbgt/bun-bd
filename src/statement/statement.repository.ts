@@ -1,9 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { DataSource, LessThan, LessThanOrEqual, MoreThanOrEqual } from 'typeorm';
+import { DataSource, In, LessThan, LessThanOrEqual, MoreThanOrEqual } from 'typeorm';
 import { TransactionEntity } from '@/transaction/transaction.entity';
 import { LedgerEntity } from '@/statement/ledger.entity';
 import { TransactionStatus, TransactionType } from '@/transaction/transaction.enums';
 import { TransactionStatementType } from '@/common/enum/statement.enum';
+import { AgentEntity } from '@/agent/agent.entity';
 
 @Injectable()
 export class StatementRepository {
@@ -83,6 +84,50 @@ export class StatementRepository {
             previousEntries,
             entries,
         };
+    }
+
+    async resolveAgencyUserIds(agencyId: string): Promise<string[]> {
+        const agentRepo = this.dataSource.getRepository(AgentEntity);
+
+        const agents = await agentRepo.find({
+            where: { agencyId },
+            select: ['id'],
+        });
+
+        const agentIds = agents.map((a) => a.id);
+
+        return [agencyId, ...agentIds];
+    }
+
+    async getAgencyStatementData(agencyId: string, from?: number, to?: number) {
+        const agentRepo = this.dataSource.getRepository(AgentEntity); // ✅ correct entity
+        const ledgerRepo = this.dataSource.getRepository(LedgerEntity);
+
+        // Step 1: find all agents belonging to this agency
+        const agents = await agentRepo.find({ where: { agencyId } });
+        const agentUserIds = agents.map((a) => a.id); // id from CommonUserEntity
+
+        const allUserIds = [agencyId, ...agentUserIds];
+
+        const previousEntries = from
+            ? await ledgerRepo.find({
+                  where: {
+                      userId: In(allUserIds),
+                      createdAt: LessThan(from),
+                  },
+              })
+            : [];
+
+        const entries = await ledgerRepo.find({
+            where: {
+                userId: In(allUserIds),
+                ...(from && { createdAt: MoreThanOrEqual(from) }),
+                ...(to && { createdAt: LessThanOrEqual(to) }),
+            },
+            order: { createdAt: 'ASC' },
+        });
+
+        return { previousEntries, entries };
     }
     private mapTransactionToStatementType(type: TransactionType): TransactionStatementType {
         switch (type) {

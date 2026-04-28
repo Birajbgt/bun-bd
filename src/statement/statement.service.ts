@@ -62,12 +62,37 @@ export class StatementService {
 
         const closingBalance = runningBalance;
 
-        const result= {
+        const result = {
             openingBalance,
             closingBalance,
             transactions,
         };
         return result;
+    }
+
+    async getAgencyStatement(agencyId: string, from?: number, to?: number) {
+        const { previousEntries, entries } = await this.statementRepository.getAgencyStatementData(agencyId, from, to);
+        return this.computeStatement(previousEntries, entries);
+    }
+    private computeStatement(previousEntries: LedgerEntity[], entries: LedgerEntity[]) {
+        let openingBalance = 0;
+        for (const entry of previousEntries) {
+            const amount = Number(entry.amount);
+            openingBalance += entry.type === TransactionStatementType.ADD ? amount : -amount;
+        }
+
+        let runningBalance = openingBalance;
+        const transactions = entries.map((entry) => {
+            const amount = Number(entry.amount);
+            runningBalance += entry.type === TransactionStatementType.ADD ? amount : -amount;
+            return { ...entry, balance: runningBalance, amount };
+        });
+
+        return {
+            openingBalance,
+            closingBalance: runningBalance,
+            transactions,
+        };
     }
     async syncTransactionsToLedger() {
         const transactions = await this.statementRepository.getSuccessfulTransactions();
