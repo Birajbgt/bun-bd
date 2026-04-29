@@ -1,7 +1,7 @@
-import { Resolver, Mutation, Args, Context } from '@nestjs/graphql';
+import { Resolver, Mutation, Args, Context, Query } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
 import { RefundService } from './refund.service';
-import { ProcessRefundInput, RefundResponse } from './refund.schema';
+import { TransactionPreview, ProcessRefundInput, RefundResponse } from './refund.schema';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { UserRole } from '@/common/enum/user.enum';
 
@@ -20,5 +20,18 @@ export class RefundResolver {
         }
 
         return this.refundService.processRefund(input.transactionId, input.refundCharge ?? 0, input.note);
+    }
+
+    @Query(() => TransactionPreview)
+    @UseGuards(JwtAuthGuard)
+    async getTransactionPreview(
+        @Context() context: { req: any },
+        @Args('transactionId') transactionId: string
+    ): Promise<TransactionPreview> {
+        if (context.req.user.role !== UserRole.ADMIN) {
+            throw new Error('Only admins can view transaction details');
+        }
+
+        return this.refundService.getTransaction(transactionId);
     }
 }

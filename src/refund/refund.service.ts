@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { RefundRepository } from './refund.repository';
 import { TransactionStatus } from '@/transaction/transaction.enums';
-import { RefundResponse } from './refund.schema';
+import { TransactionPreview, RefundResponse } from './refund.schema';
 
 @Injectable()
 export class RefundService {
@@ -32,6 +32,23 @@ export class RefundService {
             originalAmount,
             refundCharge,
             refundedAmount,
+        };
+    }
+
+    async getTransaction(transactionId: string): Promise<TransactionPreview> {
+        const transaction = await this.refundRepository.findTransactionByTxnId(transactionId);
+
+        if (!transaction) {
+            throw new Error(`Transaction ${transactionId} not found`);
+        }
+
+        return {
+            txnID: transaction.txnID,
+            amount: Number(transaction.amount),
+            status: transaction.status,
+            isRefunded: transaction.isRefunded,
+            gateway: transaction.gateway,
+            transactionType: transaction.transactionType,
         };
     }
 }
