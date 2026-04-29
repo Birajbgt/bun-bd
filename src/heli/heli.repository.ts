@@ -28,6 +28,9 @@ export class HeliRepository {
             dates: input.dates,
             schedule: input.schedule,
             imageUrl: input.imageUrl,
+            faq: input.faq || [],
+            review: input.review ? input.review : undefined,
+            notes: input.notes,
         });
 
         await repo.save(heliPackage);
@@ -136,6 +139,9 @@ export class HeliRepository {
         if (input.dates !== undefined) heliPackage.dates = input.dates;
         if (input.imageUrl !== undefined) heliPackage.imageUrl = input.imageUrl;
         if (input.schedule !== undefined) heliPackage.schedule = input.schedule;
+        if (input.faq !== undefined) heliPackage.faq = input.faq;
+        if (input.review !== undefined) heliPackage.review = input.review;
+        if (input.notes !== undefined) heliPackage.notes = input.notes;
 
         console.log(heliPackage);
 
