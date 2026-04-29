@@ -1544,6 +1544,7 @@ type Mutation {
   readNotification(id: String!): NotificationResponse!
   refreshToken(input: RefreshTokenInput!): LoginResponse!
   resetPassword(input: ValidateForgotPasswordRequest!): String!
+  reverseLedgerEntry(input: ReversalInput!): ReversalResponse!
   sendChatMessage(input: SendChatMessageInput!): SupportChatMessageResponse!
   sendEmailByRole(input: BulkEmailByRoleInput!): BulkEmailResponse!
   sendTestPing(input: CreateNotificationInput!): CommonResponse!
@@ -1884,6 +1885,17 @@ input RevalidateFlightId {
   infants: Float!
   labour: Float!
   student: Float!
+}
+
+input ReversalInput {
+  ledgerEntryId: String!
+  note: String!
+}
+
+type ReversalResponse {
+  message: String!
+  originalEntryId: String!
+  reversalEntryId: String!
 }
 
 type Review {

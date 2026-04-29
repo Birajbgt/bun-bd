@@ -51,4 +51,24 @@ export class LedgerEntity extends CommonEntity {
 
     @Column({ name: 'transaction_reference_id', type: 'varchar', nullable: true })
     referenceId: string;
+
+    @Field(() => Boolean, { defaultValue: false })
+    @Column({ name: 'is_reversed', type: 'boolean', default: false })
+    isReversed: boolean;
+
+    @Field(() => String, { nullable: true })
+    @Column({ name: 'reversed_by_entry_id', type: 'varchar', nullable: true })
+    reversedByEntryId?: string; // points to the reversal ledger entry id
+
+    @Field(() => String, { nullable: true })
+    @Column({ name: 'reversal_of_entry_id', type: 'varchar', nullable: true })
+    reversalOfEntryId?: string; // set on the NEW reversal entry, points back to original
+
+    @Field(() => String, { nullable: true })
+    @Column({ name: 'reversal_note', type: 'text', nullable: true })
+    reversalNote?: string;
+
+    @Field(() => Number, { nullable: true })
+    @Column({ name: 'reversed_at', type: 'bigint', nullable: true })
+    reversedAt?: number;
 }
