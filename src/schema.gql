@@ -756,10 +756,13 @@ input CreateHeliPackageRequest {
   currency: String!
   dates: [String!]!
   description: String!
+  faq: [FaqItemInput!]
   imageUrl: [String!]!
+  notes: [Notes!]!
   numberOfPerson: Float!
   packageType: String
   price: Float!
+  review: TripReviewInput
   schedule: [schedules!]!
   title: String!
 }
@@ -1367,6 +1370,7 @@ type HeliPackage {
   numberOfPerson: Float!
   packageType: String
   price: Float!
+  review: TripReview
   safety: [String!]!
   schedule: [schedule!]!
   title: String!
@@ -2592,11 +2596,14 @@ input UpdateHeliPackageRequest {
   currency: String
   dates: [String!]
   description: String
+  faq: [FaqItemInput!]
   id: String!
   imageUrl: [String!]
+  notes: [Notes!]!
   numberOfPerson: Float
   packageType: String
   price: Float
+  review: TripReviewInput
   schedule: [schedules!]
   title: String
 }

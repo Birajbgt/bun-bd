@@ -2,7 +2,7 @@ import { Field, ObjectType } from '@nestjs/graphql';
 import { IsNotEmpty, IsString, IsOptional, IsArray, IsDateString, IsNumber } from 'class-validator';
 import { CommonEntity } from '@/common/entities/common.entity';
 import { Column, Entity } from 'typeorm';
-import { FaqItem, GroupDiscount, Note } from '@/trip/entity/trip.entity';
+import { FaqItem, GroupDiscount, Note, TripReview } from '@/trip/entity/trip.entity';
 
 @Entity('heli_packages')
 @ObjectType()
@@ -80,6 +80,10 @@ export class HeliPackage extends CommonEntity {
     @Field(() => Boolean, { nullable: true })
     @Column({ type: 'boolean', default: false })
     featured?: boolean;
+
+    @Column('jsonb', { nullable: true, default: null })
+    @Field(() => TripReview, { nullable: true })
+    review?: TripReview;
 }
 
 @ObjectType()
