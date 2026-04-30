@@ -86,7 +86,7 @@ export class HeliPackage extends CommonEntity {
     @Column({ type: 'boolean', default: false })
     featured?: boolean;
 
-    @Column('jsonb', { nullable: true, default: null })
+    @Column('jsonb', { nullable: true, default: [], name: 'review' })
     @Field(() => TripReview, { nullable: true })
     review?: TripReview;
 }
