@@ -20,6 +20,7 @@ export class HeliRepository {
         const adminRepo = this.dataSource.getRepository(AdminEntity);
 
         const heliPackage = repo.create({
+            slugUrl: input.slugUrl,
             title: input.title,
             description: input.description,
             currency: input.currency,
@@ -44,8 +45,9 @@ export class HeliRepository {
     }
     async getHeliPackageById(id: string): Promise<HeliPackage | null> {
         const repo = this.dataSource.getRepository(HeliPackage);
-
-        return await repo.findOneBy({ id });
+        return await repo.findOne({
+            where: [{ id }, { slugUrl: id }],
+        });
     }
 
     async getAllHeliPackage(limit: number, offset: number): Promise<{ packages: HeliPackage[]; total: number }> {
@@ -131,6 +133,7 @@ export class HeliRepository {
         if (!heliPackage) {
             throw new Error('Heli package not found');
         }
+        if (input.slugUrl !== undefined) heliPackage.slugUrl = input.slugUrl;
         if (input.title !== undefined) heliPackage.title = input.title;
         if (input.description !== undefined) heliPackage.description = input.description;
         if (input.currency !== undefined) heliPackage.currency = input.currency;

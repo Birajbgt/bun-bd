@@ -764,6 +764,7 @@ input CreateHeliPackageRequest {
   price: Float!
   review: TripReviewInput
   schedule: [schedules!]!
+  slugUrl: String!
   title: String!
 }
 
@@ -1373,6 +1374,7 @@ type HeliPackage {
   review: TripReview
   safety: [String!]!
   schedule: [schedule!]!
+  slugUrl: String!
   title: String!
 }
 
@@ -2605,6 +2607,7 @@ input UpdateHeliPackageRequest {
   price: Float
   review: TripReviewInput
   schedule: [schedules!]
+  slugUrl: String
   title: String
 }
 
