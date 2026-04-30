@@ -1,4 +1,4 @@
-import { Field, InputType, ObjectType } from '@nestjs/graphql';
+import { Field, Float, InputType, ObjectType } from '@nestjs/graphql';
 
 @InputType()
 export class ReversalInput {
@@ -19,4 +19,31 @@ export class ReversalResponse {
 
     @Field(() => String)
     reversalEntryId: string;
+}
+
+@ObjectType()
+export class LedgerEntryPreview {
+    @Field(() => String)
+    entryId: string;
+
+    @Field(() => Float)
+    amount: number;
+
+    @Field(() => String)
+    currency: string;
+
+    @Field(() => String)
+    type: string; // ADD | SUBTRACT
+
+    @Field(() => String)
+    transactionType: string;
+
+    @Field(() => String)
+    status: string;
+
+    @Field(() => Boolean)
+    isReversed: boolean;
+
+    @Field(() => String, { nullable: true })
+    reversalOfEntryId?: string | null;
 }

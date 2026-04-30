@@ -1458,6 +1458,17 @@ The `JSONObject` scalar type represents JSON objects as specified by [ECMA-404](
 """
 scalar JSONObject
 
+type LedgerEntryPreview {
+  amount: Float!
+  currency: String!
+  entryId: String!
+  isReversed: Boolean!
+  reversalOfEntryId: String
+  status: String!
+  transactionType: String!
+  type: String!
+}
+
 type LegDescriptionDto {
   ArrivalLocation: String!
   DepartureDate: String!
@@ -1829,6 +1840,7 @@ type Query {
   getEmailTemplateById(id: String!): EmailTemplateEntity
   getFaqs: GetFaqsResponse!
   getHeliPackageById(id: String!): GetHeliPackageByIdResponse!
+  getLedgerEntryPreview(ledgerEntryId: String!): LedgerEntryPreview!
   getMyNotifications(pagination: PaginationRequest!): PaginatedNotificationResponse!
   getPNRDetailsByPnrId(input: Ticket!): AdminPnrResponseOutputById!
   getPendingTransactionCounts: PendingTransactionCountsResponse!

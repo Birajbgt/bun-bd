@@ -14,14 +14,12 @@ export class ReversalRepository {
     async reverse(original: LedgerEntity, note: string): Promise<LedgerEntity> {
         const ledgerRepo = this.dataSource.getRepository(LedgerEntity);
 
-        // Opposite type: ADD → SUBTRACT, SUBTRACT → ADD
         const oppositeType =
             original.type === TransactionStatementType.ADD
                 ? TransactionStatementType.SUBTRACT
                 : TransactionStatementType.ADD;
 
         return this.dataSource.transaction(async (manager) => {
-            // 1. Create the reversal entry (opposite of original)
             const reversalEntry = ledgerRepo.create({
                 userId: original.userId,
                 userType: original.userType,
@@ -33,12 +31,11 @@ export class ReversalRepository {
                 status: 'REVERSED',
                 transactionType: original.transactionType,
                 referenceId: original.referenceId,
-                reversalOfEntryId: original.id, // link back to original
+                reversalOfEntryId: original.id,
                 reversalNote: note,
             });
             const savedReversal = await manager.save(LedgerEntity, reversalEntry);
 
-            // 2. Mark original entry as reversed — no delete, no edit
             await manager.save(LedgerEntity, {
                 ...original,
                 isReversed: true,
