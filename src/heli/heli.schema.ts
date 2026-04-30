@@ -23,6 +23,11 @@ export class CreateHeliPackageRequest {
     @Field(() => String)
     @IsNotEmpty()
     @IsString()
+    slugUrl: string;
+
+    @Field(() => String)
+    @IsNotEmpty()
+    @IsString()
     title: string;
 
     @Field(() => String)
@@ -92,6 +97,11 @@ export class UpdateHeliPackageRequest {
     @IsNotEmpty()
     @IsString()
     id: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    slugUrl?: string;
 
     @Field(() => String, { nullable: true })
     @IsOptional()

@@ -764,6 +764,7 @@ input CreateHeliPackageRequest {
   price: Float!
   review: TripReviewInput
   schedule: [schedules!]!
+  slugUrl: String!
   title: String!
 }
 
@@ -1373,6 +1374,7 @@ type HeliPackage {
   review: TripReview
   safety: [String!]!
   schedule: [schedule!]!
+  slugUrl: String!
   title: String!
 }
 
@@ -1842,6 +1844,7 @@ type Query {
   getTermsPrivacy(input: getTermPrivacyRequest!): CreateTermAndPrivacyResponse!
   getTicketDetails(input: Ticket!): JSON!
   getTicketUrlByPnrId(input: Ticket!): TicketUrlResponse!
+  getTransactionPreview(transactionId: String!): TransactionPreview!
   getTripById(id: String!): TripOutput!
   getTripQueryByTripId(input: String!): TripQueryOutput
   getTripReviewById(id: String!): TripReviewOutput!
@@ -2193,6 +2196,15 @@ type TransactionItem {
   status: String
   transactionType: TransactionType
   type: String!
+}
+
+type TransactionPreview {
+  amount: Float!
+  gateway: String!
+  isRefunded: Boolean!
+  status: String!
+  transactionType: String!
+  txnID: String!
 }
 
 type TransactionResponse {
@@ -2595,6 +2607,7 @@ input UpdateHeliPackageRequest {
   price: Float
   review: TripReviewInput
   schedule: [schedules!]
+  slugUrl: String
   title: String
 }
 
