@@ -7,6 +7,7 @@ import { BookHeliPackageRequest, CreateHeliPackageRequest, UpdateHeliPackageRequ
 import { HeliPackage } from '@/heli/entity/heli.entity';
 import { HeliPackageBooking } from '@/heli/entity/heli-booking.entity';
 import { GetBookedTripInput } from '@/trip/trip.schema';
+import { TripReview } from '@/trip/entity/trip.entity';
 
 @Injectable()
 export class HeliRepository {
@@ -140,7 +141,12 @@ export class HeliRepository {
         if (input.imageUrl !== undefined) heliPackage.imageUrl = input.imageUrl;
         if (input.schedule !== undefined) heliPackage.schedule = input.schedule;
         if (input.faq !== undefined) heliPackage.faq = input.faq;
-        if (input.review !== undefined) heliPackage.review = input.review;
+        if (input.review !== undefined) {
+            heliPackage.review = {
+                ...input.review,
+                userReview: input.review.userReview ?? [],
+            } as TripReview;
+        }
         if (input.notes !== undefined) heliPackage.notes = input.notes;
 
         console.log(heliPackage);
