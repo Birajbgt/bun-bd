@@ -3,7 +3,7 @@ import { ObjectType, Field } from '@nestjs/graphql';
 import { CommonEntity } from '@/common/entities/common.entity';
 import { TripCategory } from '@/common/enum/trip.enum';
 import { DomainEnum } from '@/common/enum/domain.enum';
-import { IsArray, IsDateString } from 'class-validator';
+import { IsArray, IsDateString, IsString } from 'class-validator';
 import { FaqCategoryEnum } from '@/common/enum/faq.enum';
 
 @ObjectType()
@@ -72,6 +72,11 @@ export class Note {
 @Entity('trips')
 @ObjectType()
 export class TripEntity extends CommonEntity {
+    @Field(() => String, { nullable: true })
+    @Column({ type: 'varchar', length: 255, unique: true, name: 'slug_url', nullable: true })
+    @IsString()
+    slugUrl?: string;
+
     @Column({ type: 'enum', enum: DomainEnum, default: DomainEnum.AU })
     @Field(() => DomainEnum)
     domain: DomainEnum;

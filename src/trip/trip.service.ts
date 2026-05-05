@@ -62,6 +62,7 @@ export class TripService {
         try {
             const trip = await this.repo.findOne(id, isAdmin);
 
+
             if (!trip) {
                 return {
                     success: false,

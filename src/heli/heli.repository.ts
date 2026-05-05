@@ -8,6 +8,7 @@ import { HeliPackage } from '@/heli/entity/heli.entity';
 import { HeliPackageBooking } from '@/heli/entity/heli-booking.entity';
 import { GetBookedTripInput } from '@/trip/trip.schema';
 import { TripReview } from '@/trip/entity/trip.entity';
+import { generateSlug } from '@/common/utils/slugify.util';
 
 @Injectable()
 export class HeliRepository {
@@ -20,7 +21,7 @@ export class HeliRepository {
         const adminRepo = this.dataSource.getRepository(AdminEntity);
 
         const heliPackage = repo.create({
-            slugUrl: input.slugUrl,
+            slugUrl: input.slugUrl ?? generateSlug(input.title),
             title: input.title,
             description: input.description,
             currency: input.currency,

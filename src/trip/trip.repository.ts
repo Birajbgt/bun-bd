@@ -6,6 +6,7 @@ import { TripBooking } from '@/trip/entity/trip-booking.entity';
 import { UserRole } from '@/common/enum/user.enum';
 import { TripCategory } from '@/common/enum/trip.enum';
 import { DomainEnum } from '@/common/enum/domain.enum';
+import { generateSlug } from '@/common/utils/slugify.util';
 
 @Injectable()
 export class TripRepository {
@@ -17,6 +18,7 @@ export class TripRepository {
             const tripRepo = this.dataSource.getRepository(TripEntity);
             return await tripRepo.save(
                 tripRepo.create({
+                    slugUrl: input.slugUrl ?? generateSlug(input.title),
                     title: input.title,
                     description: input.description,
                     category: input.category,
@@ -96,17 +98,31 @@ export class TripRepository {
     async findOne(id: string, isAdmin: boolean): Promise<TripEntity | null> {
         try {
             const tripRepo = this.dataSource.getRepository(TripEntity);
-            const where: any = { id };
-            if (!isAdmin) {
-                where.publish = true;
+
+            let trip: TripEntity | null = null;
+
+            trip = await tripRepo.findOne({
+                where: {
+                    id,
+                    ...(isAdmin ? {} : { publish: true }),
+                },
+            });
+
+            if (!trip) {
+                trip = await tripRepo.findOne({
+                    where: {
+                        slugUrl: id,
+                        ...(isAdmin ? {} : { publish: true }),
+                    },
+                });
             }
-            return await tripRepo.findOne({ where });
+
+            return trip;
         } catch (error) {
             this.logger.error('Error finding trip', error);
             throw error;
         }
     }
-
     async deleteTrip(id: string): Promise<boolean> {
         try {
             const tripRepo = this.dataSource.getRepository(TripEntity);
@@ -126,6 +142,7 @@ export class TripRepository {
         }
         try {
             const updatedTrip = tripRepo.merge(existingTrip, {
+                ...(input.slugUrl !== undefined && { slugUrl: input.slugUrl }),
                 ...(input.title !== undefined && { title: input.title }),
                 ...(input.description !== undefined && { description: input.description }),
                 ...(input.category !== undefined && { category: input.category }),

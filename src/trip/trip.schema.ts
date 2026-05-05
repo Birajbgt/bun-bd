@@ -141,6 +141,11 @@ export class Notes {
 
 @InputType()
 export class TripInput {
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    slugUrl: string;
+
     @Field(() => String)
     @IsNotEmpty()
     @IsString()
@@ -339,6 +344,11 @@ export class UpdateTripInput {
     @IsNotEmpty()
     @IsString()
     id: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    slugUrl?: string;
 
     @Field(() => String)
     @IsOptional()
