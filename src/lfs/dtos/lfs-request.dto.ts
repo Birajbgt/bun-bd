@@ -170,7 +170,7 @@ interface RevalidateRequestBody {
 export class RevalidateRequestDto {
     input: RevalidateDto;
     currency: string;
-    classMapping: Record<'Economy' | 'Business', string>;
+    classMapping: Record<'Economy' | 'Business' | 'PremiumEconomy' | 'FirstClass', string>;
     travelClass: string;
     seatRequested: number;
     requestBody: RevalidateRequestBody;
@@ -181,6 +181,8 @@ export class RevalidateRequestDto {
         this.classMapping = {
             Economy: 'Y',
             Business: 'C',
+            PremiumEconomy: 'S',
+            FirstClass: 'F',
         };
 
         this.currency = this.input.countryCode === 'NP' || this.input.countryCode === 'IN' ? 'NPR' : 'USD';

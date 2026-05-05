@@ -49,7 +49,6 @@ export class SabreAdapterService {
                 requestBody,
                 { headers: this.headers }
             );
-
             const res: groupedItineraryResponseDto = response.data.groupedItineraryResponse;
             return this.normalizeResponse.normalizeResponse(res, input, userToken);
         } catch (error) {

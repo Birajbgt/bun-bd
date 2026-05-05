@@ -101,7 +101,7 @@ interface SabreRequestBody {
 export class RequestDto {
     input: BfmRequestInput;
     currency: string;
-    classMapping: Record<'Economy' | 'Business', string>;
+    classMapping: Record<'Economy' | 'Business' | 'PremiumEconomy' | 'FirstClass', string>;
     travelClass: string;
     seatRequested: number;
     requestBody: SabreRequestBody;
@@ -112,6 +112,8 @@ export class RequestDto {
         this.classMapping = {
             Economy: 'Y',
             Business: 'C',
+            PremiumEconomy: 'S',
+            FirstClass: 'F',
         };
 
         this.currency = this.input.countryCode === 'NP' || this.input.countryCode === 'IN' ? 'NPR' : 'NPR';
