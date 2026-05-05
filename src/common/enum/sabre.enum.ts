@@ -11,6 +11,12 @@ export enum Currency {
     USD = 'USD',
     NPR = 'NPR',
 }
-
+export enum TimeSlot {
+    MORNING = 'morning',
+    AFTERNOON = 'afternoon',
+    EVENING = 'evening',
+    NIGHT = 'night',
+}
 registerEnumType(TravelClass, { name: 'TravelClass' });
+registerEnumType(TimeSlot, { name: 'TimeSlot' });
 registerEnumType(Currency, { name: 'Currency' });

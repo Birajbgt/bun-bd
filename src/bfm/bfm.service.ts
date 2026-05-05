@@ -11,6 +11,7 @@ import { CacheUtil } from '@/common/utils/cache.utils';
 
 @Injectable()
 export class BmfService {
+
     private readonly logger = new Logger(BmfService.name);
     constructor(
         private readonly sabreAdapterService: SabreAdapterService,
@@ -19,6 +20,7 @@ export class BmfService {
         private readonly tokenUtil: TokenUtil,
         private readonly CacheUtil: CacheUtil
     ) {}
+
 
     async searchFlights(input: BfmRequestInput, token: any): Promise<BFMResponse> {
         try {
@@ -92,6 +94,21 @@ export class BmfService {
             });
         }
 
+        if (filter.timeSlots){
+
+        }
+        if (filter.timeSlots?.length) {
+            filtered.sortedItineraries = filtered.sortedItineraries.filter((itinerary) => {
+
+                const departureTime = itinerary.departureTime;
+                if (!departureTime) return false;
+                const hour = new Date(departureTime).getHours();
+                const slot = getTimeSlot(hour);
+
+                return filter.timeSlots!.includes(slot);
+            });
+        }
+
         if (filter.airlines && filter.airlines.length > 0) {
             filtered.sortedItineraries = filtered.sortedItineraries.filter((itinerary) =>
                 filter.airlines!.includes(itinerary.airlineCode)
@@ -128,3 +145,17 @@ export class BmfService {
         }
     }
 }
+
+enum TimeSlot {
+    MORNING = 'morning',
+    AFTERNOON = 'afternoon',
+    EVENING = 'evening',
+    NIGHT = 'night',
+}
+
+const getTimeSlot = (hour: number): TimeSlot => {
+    if (hour < 12) return TimeSlot.MORNING;
+    if (hour < 17) return TimeSlot.AFTERNOON;
+    if (hour < 21) return TimeSlot.EVENING;
+    return TimeSlot.NIGHT;
+};
