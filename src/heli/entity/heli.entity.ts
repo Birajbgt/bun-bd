@@ -7,7 +7,7 @@ import { FaqItem, GroupDiscount, Note, TripReview } from '@/trip/entity/trip.ent
 @Entity('heli_packages')
 @ObjectType()
 export class HeliPackage extends CommonEntity {
-    @Field(() => String)
+    @Field(() => String, { nullable: true })
     @Column({ type: 'varchar', length: 255, unique: true, name: 'slug_url', nullable: true })
     @IsString()
     slugUrl?: string;
