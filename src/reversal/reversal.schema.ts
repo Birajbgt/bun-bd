@@ -1,11 +1,14 @@
 import { Field, Float, InputType, ObjectType } from '@nestjs/graphql';
+import { IsString } from 'class-validator';
 
 @InputType()
 export class ReversalInput {
     @Field(() => String)
+    @IsString()
     ledgerEntryId: string; // id of the ledger entry to reverse
 
     @Field(() => String)
+    @IsString()
     note: string; // admin must provide a reason
 }
 
