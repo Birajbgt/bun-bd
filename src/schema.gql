@@ -408,6 +408,7 @@ input BfmFilterInput {
   classes: TravelClass
   maxPrice: Float
   minPrice: Float
+  timeSlots: [TimeSlot!]
 }
 
 input BfmRequestInput {
@@ -1374,7 +1375,7 @@ type HeliPackage {
   review: TripReview
   safety: [String!]!
   schedule: [schedule!]!
-  slugUrl: String!
+  slugUrl: String
   title: String!
 }
 
@@ -2160,6 +2161,13 @@ type TicketUrlResponse {
   ticketUrl: String!
 }
 
+enum TimeSlot {
+  AFTERNOON
+  EVENING
+  MORNING
+  NIGHT
+}
+
 type TotalFareAmountDto {
   Amount: String!
 }
@@ -2305,6 +2313,7 @@ type TripEntity {
   review: TripReview
   routeImages: [String!]!
   safety: [String!]!
+  slugUrl: String
   title: String!
 }
 
@@ -2336,6 +2345,7 @@ input TripInput {
   review: TripReviewInput
   routeImages: [String!]
   safety: [String!]!
+  slugUrl: String
   title: String!
 }
 
@@ -2679,6 +2689,7 @@ input UpdateTripInput {
   review: TripReviewInput
   routeImages: [String!]
   safety: [String!]
+  slugUrl: String
   title: String!
 }
 
