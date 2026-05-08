@@ -116,7 +116,7 @@ export class RequestDto {
             FirstClass: 'F',
         };
 
-        this.currency = this.input.countryCode === 'NP' || this.input.countryCode === 'IN' ? 'NPR' : 'NPR';
+        this.currency = this.input.countryCode === 'NP' || this.input.countryCode === 'IN' ? 'NPR' : 'USD';
 
         this.travelClass = this.input.cabin || 'Y';
 
