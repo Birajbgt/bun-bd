@@ -22,27 +22,11 @@ export class RefundRepository {
         }
 
         await this.dataSource.transaction(async (manager) => {
-            // 1. SUBTRACT original amount from ledger (reverse the original entry)
             await manager.save(
                 manager.getRepository(LedgerEntity).create({
                     userId: transaction.userId,
                     userType: transaction.userRole,
                     type: TransactionStatementType.SUBTRACT,
-                    amount: originalAmount,
-                    currency: transaction.currency,
-                    contextId: transaction.contextId,
-                    medium: transaction.gateway,
-                    status: 'REFUNDED',
-                    transactionType: transaction.transactionType,
-                    referenceId: transaction.txnID,
-                })
-            );
-
-            await manager.save(
-                manager.getRepository(LedgerEntity).create({
-                    userId: transaction.userId,
-                    userType: transaction.userRole,
-                    type: TransactionStatementType.ADD,
                     amount: refundedAmount,
                     currency: transaction.currency,
                     contextId: transaction.contextId,
@@ -50,6 +34,9 @@ export class RefundRepository {
                     status: 'REFUNDED',
                     transactionType: transaction.transactionType,
                     referenceId: transaction.txnID,
+                    reversalNote: `Original Amount: ${originalAmount} ${transaction.currency}, Refund Charge: ${refundCharge} ${transaction.currency}, Refunded Amount: ${refundedAmount} ${transaction.currency}${
+                        note ? `, Note: ${note}` : ''
+                    }`,
                 })
             );
             await manager.save(TransactionEntity, {
