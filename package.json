@@ -132,14 +132,13 @@
       "@/(.*)": "<rootDir>/$1"
     }
   },
-    "pnpm": {
-      "onlyBuiltDependencies": [
-        "@apollo/protobufjs",
-        "@nestjs/core",
-        "@swc/core",
-        "bcrypt",
-        "msgpackr-extract"
-      ]
-    }
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@apollo/protobufjs",
+      "@nestjs/core",
+      "@swc/core",
+      "bcrypt",
+      "msgpackr-extract"
+    ]
   }
 }
