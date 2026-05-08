@@ -20,10 +20,10 @@ export class schedules {
 
 @InputType()
 export class CreateHeliPackageRequest {
-    @Field(() => String)
-    @IsNotEmpty()
+    @Field(() => String, { nullable: true })
+    @IsOptional()
     @IsString()
-    slugUrl: string;
+    slugUrl?: string;
 
     @Field(() => String)
     @IsNotEmpty()

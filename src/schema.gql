@@ -765,7 +765,7 @@ input CreateHeliPackageRequest {
   price: Float!
   review: TripReviewInput
   schedule: [schedules!]!
-  slugUrl: String!
+  slugUrl: String
   title: String!
 }
 
