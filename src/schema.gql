@@ -2040,6 +2040,7 @@ type StatementResponse {
 type Subscription {
   notification: NotificationEntity!
   onNewMessage(ticketId: String!): SupportChatMessageEntity!
+  statementUpdated(userId: String!): TransactionItem!
   walletBalanceUpdated(agencyId: String!): BalanceCheckResponse!
 }
 

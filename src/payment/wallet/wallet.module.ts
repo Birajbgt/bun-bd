@@ -10,7 +10,6 @@ import { InvoiceModule } from '@/invoice/invoice.module';
 import { PnrModule } from '@/pnr/pnr.module';
 import { PubSub } from 'graphql-subscriptions';
 import { WALLET_PUB_SUB } from './wallet.constants';
-import { PaymentProcessingService } from '@/payment/payment-processing.service';
 import { PaymentModule } from '@/payment/payment.module';
 
 @Module({
