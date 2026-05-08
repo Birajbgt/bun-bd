@@ -5,11 +5,24 @@ export type Schedule = {
     date: string;
     time: string;
     terminal: string;
+    location: string;
 };
 
 export type Segment = {
     departure: Schedule;
     arrival: Schedule;
+    airline: {
+        name: string;
+        code: string;
+    };
+    airlineName: string;
+    arrivalDate: string;
+    flightNumber: string;
+    duration: number;
+    baggage: {
+        checkin: string;
+        cabin: string;
+    };
 };
 
 export type ContactDetails = {
@@ -46,10 +59,9 @@ export type PdfTicket = {
     meals: string;
     aircraft: string;
     segments: Segment[];
-    airline: {
-        name: string;
-        code: string;
-    };
+    departureDate: string;
+    journeyType: 'outbound' | 'return';
+    tripType: 'one-way' | 'round-trip';
     contactDetails: ContactDetails;
     issuer: IssuerDetails;
 };
@@ -66,90 +78,132 @@ export function getFullName({
     return [firstName, middleName, lastName].filter(Boolean).join(' ');
 }
 
-export function formatTicketDetails(data: any | undefined): PdfTicket[] | undefined {
+function formatTime(ts: string | number): string {
+    if (!ts) return '—';
+    return new Date(Number(ts)).toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+        timeZone: 'UTC',
+    });
+}
+
+function formatDate(ts: string | number): string {
+    if (!ts) return '—';
+    return new Date(Number(ts)).toLocaleDateString('en-US', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'UTC',
+    });
+}
+
+function getBaggageForRoute(
+    baggageDetails: Record<string, any>,
+    from: string,
+    to: string
+): { checkin: string; cabin: string } {
+    const key = `${from}${to}`;
+    const detail = baggageDetails?.[key];
+    return {
+        checkin: detail?.checkInBaggage || 'N/A',
+        cabin: detail?.cabinBaggage || 'N/A',
+    };
+}
+
+export function formatTicketDetails(data: any): PdfTicket[] | undefined {
+    // data shape from getPnrByNumber: { data: cleanedPnr[], count }
     const pnrList = Array.isArray(data) ? data : data?.data;
     const pnr = pnrList?.[0];
     if (!pnr) return;
 
     const {
-        flights,
-        baggageDetails,
+        flights = [],
+        baggageDetails = {},
         status,
-        passengers,
-        tickets,
+        passengers = [],
         contactDetails: contact,
         creator,
         pnrNumber,
         airlinePnrNumber,
+        tripType,
     } = pnr;
 
-    if (!tickets?.length || !passengers?.length) return;
+    // tickets live inside passengers[n].tickets in your cleanPnr shape
+    const allTickets: any[] = passengers.flatMap((p: any) => p.tickets || []);
 
-    let totalDuration = 0;
-    let totalDistance = 0;
+    if (!allTickets.length || !passengers.length) return;
 
-    const firstFlight = flights[0];
-    const lastFlight = flights.at(-1);
+    // Sort flights by departureTime ascending
+    const sortedFlights = [...flights].sort((a: any, b: any) => Number(a.departureTime) - Number(b.departureTime));
 
-    const departureDate = firstFlight ? String(firstFlight.departureTime ?? '') : '';
-    const arrivalDate = lastFlight ? String(lastFlight.arrivalTime ?? '') : '';
+    const isRoundTrip = tripType === 'round-trip';
+    const midpoint = Math.ceil(sortedFlights.length / 2);
+    const outboundFlights: any[] = isRoundTrip ? sortedFlights.slice(0, midpoint) : sortedFlights;
+    const returnFlights: any[] = isRoundTrip ? sortedFlights.slice(midpoint) : [];
 
-    const airline = {
-        name: firstFlight?.airline || '',
-        code: firstFlight?.airline || '',
-    };
+    function buildSegments(flightList: any[]): {
+        segments: Segment[];
+        totalDuration: number;
+        totalDistance: number;
+    } {
+        let totalDuration = 0;
+        let totalDistance = 0;
 
-    const baggageDetail = Object.values(baggageDetails || {})[0] as
-        | {
-              checkInBaggage: string;
-              cabinBaggage: string;
-          }
-        | undefined;
+        const segments: Segment[] = flightList.map((flight: any) => {
+            const [flightDuration] = (flight.duration || '0').split(' ');
+            const segDuration = Number(flightDuration || 0);
+            totalDuration += segDuration;
+            totalDistance += Number(flight.distance || 0);
 
-    const baggage = {
-        checkin: baggageDetail?.checkInBaggage || 'N/A',
-        cabin: baggageDetail?.cabinBaggage || 'N/A',
-    };
+            const baggage = getBaggageForRoute(
+                baggageDetails,
+                flight.departureAirport || '',
+                flight.arrivalAirport || ''
+            );
 
-    const cabinCode = firstFlight?.cabinClass || 'N/A';
-    const meals = firstFlight?.mealCode || 'N/A';
-    const aircraft = [firstFlight?.aircraftType, firstFlight?.airline].filter(Boolean).join('-');
+            const departure: Schedule = {
+                airport: flight.departureAirport || '',
+                city: flight.departureAirport || '',
+                country: flight.departureAirport || '',
+                date: formatDate(flight.departureTime),
+                time: formatTime(flight.departureTime),
+                terminal: flight.departureTerminal || '',
+                // airportName is added by cleanPnr → departureAirportName
+                location: flight.departureAirportName || flight.departureAirport || '',
+            };
 
-    const segments = flights.map((flight) => {
-        const [flightDuration] = flight.duration.split(' ');
-        totalDuration += Number(flightDuration || 0);
-        totalDistance += Number(flight.distance || 0);
+            const arrival: Schedule = {
+                airport: flight.arrivalAirport || '',
+                city: flight.arrivalAirport || '',
+                country: flight.arrivalAirport || '',
+                date: formatDate(flight.arrivalTime),
+                time: formatTime(flight.arrivalTime),
+                terminal: flight.arrivalTerminal || '',
+                // airportName is added by cleanPnr → arrivalAirportName
+                location: flight.arrivalAirportName || flight.arrivalAirport || '',
+            };
 
-        const departure: Schedule = {
-            airport: flight.departureAirport || '',
-            city: flight.departureAirport || '',
-            country: flight.departureAirport || '',
-            date: String(flight.departureTime || ''),
-            time: String(flight.departureTime || ''),
-            terminal: flight.departureTerminal || '',
-        };
+            return {
+                departure,
+                arrival,
+                airline: {
+                    name: flight.airlineName || flight.airline || '',
+                    code: flight.airline || '',
+                },
+                // airlineName added by cleanPnr
+                airlineName: flight.airlineName || flight.airline || '',
+                arrivalDate: formatDate(flight.arrivalTime),
+                flightNumber: flight.flightNumber || '',
+                duration: segDuration,
+                baggage,
+            };
+        });
 
-        const arrival: Schedule = {
-            airport: flight.arrivalAirport || '',
-            city: flight.arrivalAirport || '',
-            country: flight.arrivalAirport || '',
-            date: String(flight.arrivalTime || ''),
-            time: String(flight.arrivalTime || ''),
-            terminal: flight.arrivalTerminal || '',
-        };
+        return { segments, totalDuration, totalDistance };
+    }
 
-        return { departure, arrival };
-    });
-
-    const contactDetails: ContactDetails = {
-        email: contact?.email || '',
-        name: getFullName({
-            firstName: contact?.firstName,
-            middleName: contact?.middleName,
-            lastName: contact?.lastName,
-        }),
-        phone: contact?.phone || '',
-    };
+    // Issuer — processCreatorByRole keeps agencyId, agencyName etc on creator
     const issuer: IssuerDetails = creator?.agencyId
         ? {
               issuerType: 'agent',
@@ -174,35 +228,81 @@ export function formatTicketDetails(data: any | undefined): PdfTicket[] | undefi
               },
           };
 
-    const formattedTickets: PdfTicket[] = tickets
-        .map((ticket, index) => {
-            const passenger = passengers[index];
-            if (!passenger) return;
+    const contactDetails: ContactDetails = {
+        email: contact?.email || '',
+        name: getFullName({
+            firstName: contact?.firstName,
+            middleName: contact?.middleName,
+            lastName: contact?.lastName,
+        }),
+        phone: contact?.phone || '',
+    };
 
+    // Build outbound
+    const firstOutbound = outboundFlights[0];
+    const {
+        segments: outSegments,
+        totalDuration: outDuration,
+        totalDistance: outDistance,
+    } = buildSegments(outboundFlights);
+
+    // Build return if round-trip
+    const returnBuilt = isRoundTrip && returnFlights.length > 0 ? buildSegments(returnFlights) : null;
+    const firstReturn = returnFlights[0];
+
+    const formattedTickets: PdfTicket[] = passengers.flatMap((passenger: any) => {
+        // tickets are on the passenger in your cleanPnr
+        const passengerTickets: any[] = passenger.tickets || [];
+
+        return passengerTickets.flatMap((ticket: any) => {
             const passengerName = getFullName({
                 firstName: ticket.firstName,
                 middleName: ticket.middleName,
                 lastName: ticket.lastName,
             });
 
-            return {
-                airline,
-                duration: totalDuration,
-                cabinCode,
-                status,
-                segments,
+            const base = {
+                eticketNumber: ticket.ticketNumber || '',
                 passengerName,
-                eticketNumber: ticket.ticketNumber,
-                baggage,
-                distance: totalDistance,
-                pnrId: pnrNumber,
-                airlinePnr: airlinePnrNumber,
-                meals,
-                aircraft,
+                pnrId: pnrNumber || '',
+                airlinePnr: airlinePnrNumber || pnrNumber || '',
+                status: status || '',
                 contactDetails,
                 issuer,
-            } as PdfTicket;
-        })
-        .filter((t): t is PdfTicket => !!t);
-    return formattedTickets;
+                tripType: (isRoundTrip ? 'round-trip' : 'one-way') as 'round-trip' | 'one-way',
+            };
+
+            const outboundTicket: PdfTicket = {
+                ...base,
+                segments: outSegments,
+                duration: outDuration,
+                distance: outDistance,
+                cabinCode: firstOutbound?.cabinClass || 'N/A',
+                meals: firstOutbound?.mealCode || 'N/A',
+                aircraft: [firstOutbound?.aircraftType, firstOutbound?.airline].filter(Boolean).join('-'),
+                baggage: outSegments[0]?.baggage ?? { checkin: 'N/A', cabin: 'N/A' },
+                departureDate: formatDate(firstOutbound?.departureTime),
+                journeyType: 'outbound',
+            };
+
+            if (!returnBuilt) return [outboundTicket];
+
+            const returnTicket: PdfTicket = {
+                ...base,
+                segments: returnBuilt.segments,
+                duration: returnBuilt.totalDuration,
+                distance: returnBuilt.totalDistance,
+                cabinCode: firstReturn?.cabinClass || 'N/A',
+                meals: firstReturn?.mealCode || 'N/A',
+                aircraft: [firstReturn?.aircraftType, firstReturn?.airline].filter(Boolean).join('-'),
+                baggage: returnBuilt.segments[0]?.baggage ?? { checkin: 'N/A', cabin: 'N/A' },
+                departureDate: formatDate(firstReturn?.departureTime),
+                journeyType: 'return',
+            };
+
+            return [outboundTicket, returnTicket];
+        });
+    });
+
+    return formattedTickets.length ? formattedTickets : undefined;
 }
