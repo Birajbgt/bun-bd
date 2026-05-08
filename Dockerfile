@@ -4,12 +4,12 @@ RUN corepack enable && corepack prepare pnpm@latest --activate
 FROM base AS deps
 WORKDIR /app
 COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --prod --frozen-lockfile --config.approve-builds=true
+RUN pnpm install --prod --frozen-lockfile --ignore-scripts=false
 
 FROM base AS builder
 WORKDIR /app
 COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile --config.approve-builds=true
+RUN pnpm install --frozen-lockfile --ignore-scripts=false
 COPY . .
 RUN pnpm run build
 
