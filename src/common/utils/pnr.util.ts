@@ -249,6 +249,27 @@ export function cleanPnr(results: any, user?: { role?: string }) {
     if (result.settlement_tickets) {
         result.settlement = result.settlement_tickets;
     }
+    if (result.passengers?.length) {
+        result.passengers = result.passengers.map(({ id, createdAt, updatedAt, pnrId, ...rest }) => {
+            if (rest.tickets?.length) {
+                rest.tickets = rest.tickets.map((ticket: any) => {
+                    const { firstName, ...ticketRest } = ticket;
+
+                    const titles = ['MR', 'MRS', 'MS', 'MISS', 'DR', 'PROF', 'MSTR'];
+
+                    const parts = firstName?.trim().split(/\s+/) || [];
+                    const foundTitle = parts.find((part: string) => titles.includes(part.toUpperCase()));
+                    const nameParts = parts.filter((part: string) => !titles.includes(part.toUpperCase()));
+
+                    return {
+                        ...ticketRest,
+                        firstName: foundTitle ? `${foundTitle} ${nameParts.join(' ')}`.trim() : firstName,
+                    };
+                });
+            }
+            return rest;
+        });
+    }
     return result;
 }
 

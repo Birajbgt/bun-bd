@@ -1,13 +1,20 @@
-import { Resolver, Query, Args, Mutation, Context } from '@nestjs/graphql';
-import { GetStatementResponse, StatementResponse } from '@/statement/statement.schema';
+import { Resolver, Query, Args, Mutation, Context, Subscription } from '@nestjs/graphql';
+import { GetStatementResponse, StatementResponse, TransactionItem } from '@/statement/statement.schema';
 import { StatementService } from '@/statement/statement.service';
 import { UserRole } from '@/common/enum/user.enum';
-import { UseGuards } from '@nestjs/common';
+import { Inject, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
+import { PubSub } from 'graphql-subscriptions';
+import { STATEMENT_PUB_SUB } from './statement.constant';
+
+const STATEMENT_UPDATED = 'statementUpdated';
 
 @Resolver()
 export class StatementResolver {
-    constructor(private readonly statementService: StatementService) {}
+    constructor(
+        private readonly statementService: StatementService,
+        @Inject(STATEMENT_PUB_SUB) private readonly pubSub: PubSub
+    ) {}
 
     // @Query(() => StatementResponse)
     // createStatement(): Promise<StatementResponse> {
@@ -47,5 +54,12 @@ export class StatementResolver {
         return {
             message: `Ledger sync completed. Inserted ${result.length} records.`,
         };
+    }
+
+    @Subscription(() => TransactionItem, {
+        filter: (payload, variables) => payload.statementUpdated.userId === variables.userId,
+    })
+    statementUpdated(@Args('userId') userId: string) {
+        return this.pubSub.asyncIterableIterator(STATEMENT_UPDATED);
     }
 }

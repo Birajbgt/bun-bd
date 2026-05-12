@@ -10,7 +10,7 @@ export class HeliPackage extends CommonEntity {
     @Field(() => String, { nullable: true })
     @Column({ type: 'varchar', length: 255, unique: true, name: 'slug_url', nullable: true })
     @IsString()
-    slugUrl?: string;
+    slugUrl: string;
 
     @Field(() => String)
     @Column({ type: 'varchar', length: 255 })

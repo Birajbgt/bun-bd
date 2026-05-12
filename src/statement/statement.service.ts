@@ -1,12 +1,17 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { StatementRepository } from './statement.repository';
 import { assertSuccessfulTransaction } from '@/common/utils/transaction.util';
 import { TransactionStatementType } from '@/common/enum/statement.enum';
 import { LedgerEntity } from '@/statement/ledger.entity';
+import { PubSub } from 'graphql-subscriptions';
+import { STATEMENT_PUB_SUB } from './statement.constant';
 
 @Injectable()
 export class StatementService {
-    constructor(private readonly statementRepository: StatementRepository) {}
+    constructor(
+        private readonly statementRepository: StatementRepository,
+        @Inject(STATEMENT_PUB_SUB) private readonly pubSub: PubSub
+    ) {}
 
     async create(input: any) {
         const transactionId = input?.transactionId;
@@ -19,7 +24,25 @@ export class StatementService {
 
         const validTransaction = assertSuccessfulTransaction(transaction as any);
 
-        return this.statementRepository.createLedger(validTransaction);
+        const ledger = await this.statementRepository.createLedger(validTransaction);
+
+        const { closingBalance } = await this.getStatement(validTransaction.userId);
+
+        await this.pubSub.publish('statementUpdated', {
+            statementUpdated: {
+                id: ledger.id,
+                amount: Number(ledger.amount),
+                balance: closingBalance,
+                createdAt: ledger.createdAt,
+                type: ledger.type,
+                status: ledger.status,
+                medium: ledger.medium,
+                contextId: ledger.contextId,
+                userId: validTransaction.userId,
+            },
+        });
+
+        return ledger;
     }
 
     async createLedger(input: string) {

@@ -765,7 +765,7 @@ input CreateHeliPackageRequest {
   price: Float!
   review: TripReviewInput
   schedule: [schedules!]!
-  slugUrl: String!
+  slugUrl: String
   title: String!
 }
 
@@ -2040,6 +2040,7 @@ type StatementResponse {
 type Subscription {
   notification: NotificationEntity!
   onNewMessage(ticketId: String!): SupportChatMessageEntity!
+  statementUpdated(userId: String!): TransactionItem!
   walletBalanceUpdated(agencyId: String!): BalanceCheckResponse!
 }
 
