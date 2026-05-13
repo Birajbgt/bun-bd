@@ -2,10 +2,16 @@ import { Entity, Column } from 'typeorm';
 import { ObjectType, Field } from '@nestjs/graphql';
 import { CommonEntity } from '@/common/entities/common.entity';
 import { BlogCategory } from '@/common/enum/blog.enum';
+import { IsString } from 'class-validator';
 
 @ObjectType()
 @Entity('blogs')
 export class BlogEntity extends CommonEntity {
+    @Field(() => String, { nullable: true })
+    @Column({ type: 'varchar', length: 255, unique: true, name: 'slug_url', nullable: true })
+    @IsString()
+    slugUrl: string;
+
     @Field(() => String)
     @Column({ type: 'varchar', length: 255 })
     title: string;

@@ -480,6 +480,7 @@ type BlogEntity {
   description: String!
   id: ID!
   publish: Boolean
+  slugUrl: String
   tag: String!
   thumbnailImage: String!
   title: String!
@@ -690,6 +691,7 @@ input CreateBlog {
   category: BlogCategory!
   description: String!
   publish: Boolean
+  slugUrl: String
   tag: String!
   thumbnailImage: String!
   title: String!

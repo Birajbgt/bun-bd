@@ -6,6 +6,11 @@ import { BlogCategory } from '@/common/enum/blog.enum';
 
 @InputType()
 export class CreateBlog {
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    slugUrl?: string;
+
     @Field(() => String)
     @IsNotEmpty()
     @IsString()
@@ -72,6 +77,11 @@ export class UpdateBlog {
     @IsNotEmpty()
     @IsString()
     id: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    slugUrl?: string;
 
     @Field(() => String, { nullable: true })
     @IsOptional()
