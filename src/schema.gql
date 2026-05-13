@@ -2592,6 +2592,7 @@ input UpdateBlog {
   description: String
   id: String!
   publish: Boolean
+  slugUrl: String
   tag: String
   thumbnailImage: String
   title: String
