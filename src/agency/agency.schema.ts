@@ -39,7 +39,7 @@ export class CreateAgencyRequest {
 
     @Field(() => String)
     @IsNotEmpty()
-    @IsMobilePhone()
+    @IsPhoneNumber()
     @MinLength(10)
     @MaxLength(15)
     phone: string;
@@ -52,7 +52,7 @@ export class CreateAgencyRequest {
 
     @Field(() => String)
     @IsNotEmpty()
-    @IsMobilePhone()
+    @IsPhoneNumber()
     @MinLength(10)
     @MaxLength(50)
     contactPersonNumber: string;

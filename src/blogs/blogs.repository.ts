@@ -3,6 +3,7 @@ import { DataSource } from 'typeorm';
 import { CreateBlog, UpdateBlog } from '@/blogs/blog.schema';
 import { BlogEntity } from '@/blogs/blog.entity';
 import { BlogCategory } from '@/common/enum/blog.enum';
+import { generateSlug } from '@/common/utils/slugify.util';
 
 @Injectable()
 export class BlogsRepository {
@@ -14,6 +15,7 @@ export class BlogsRepository {
             const blogRepo = this.dataSource.getRepository(BlogEntity);
             return await blogRepo.save(
                 blogRepo.create({
+                    slugUrl: input.slugUrl ?? generateSlug(input.title),
                     title: input.title,
                     description: input.description,
                     tag: input.tag,
@@ -33,7 +35,7 @@ export class BlogsRepository {
         publish?: boolean,
         category?: BlogCategory,
         limit?: number,
-        offset?: number,
+        offset?: number
     ): Promise<{ data: BlogEntity[]; total: number }> {
         try {
             const blogRepo = this.dataSource.getRepository(BlogEntity);
@@ -63,10 +65,18 @@ export class BlogsRepository {
 
     async findOneById(id: string, isAdmin: boolean): Promise<BlogEntity | null> {
         const repo = this.dataSource.getRepository(BlogEntity);
-        const where: any = { id };
-        if (!isAdmin) {
-            where.publish = true;
-        }
+
+        const where = [
+            {
+                id,
+                ...(isAdmin ? {} : { publish: true }),
+            },
+            {
+                slugUrl: id,
+                ...(isAdmin ? {} : { publish: true }),
+            },
+        ];
+
         return await repo.findOne({ where });
     }
 

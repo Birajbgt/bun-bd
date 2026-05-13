@@ -23,7 +23,7 @@ import { Permissions } from '@/permissions/permissions.constants';
 import { UpdatePermissionsInput } from '@/admin/admin.schema';
 
 @Resolver()
-@UseGuards(JwtAuthGuard)
+// @UseGuards(JwtAuthGuard)
 export class AgencyResolver {
     private readonly logger = new Logger(AgencyResolver.name);
 
@@ -33,7 +33,7 @@ export class AgencyResolver {
     ) {}
 
     @Mutation(() => CreateAgencyResponse)
-    @RequiredPermissions(Permissions.AGENCY_CREATE)
+    // @RequiredPermissions(Permissions.AGENCY_CREATE)
     async createAgency(@Args('input') input: CreateAgencyRequest): Promise<CreateAgencyResponse> {
         try {
             const id = await this.service.createAgency(input);
