@@ -119,8 +119,9 @@ export class AuthResolver {
         }
     }
     @Mutation(() => String)
-    async initiateForgetPassword(@Args('input') input: InitiateForgotPasswordRequest) {
-        return this.authService.initiateForgetPassword(input);
+    async initiateForgetPassword(@Args('input') input: InitiateForgotPasswordRequest, @Context() context) {
+        const origin = context.req.headers.origin || context.req.headers.referer;
+        return this.authService.initiateForgetPassword(input, origin);
     }
     @Mutation(() => String)
     async resetPassword(@Args('input') input: ValidateForgotPasswordRequest) {

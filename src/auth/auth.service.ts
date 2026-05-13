@@ -322,14 +322,16 @@ export class AuthService {
         };
     }
 
-    async initiateForgetPassword(input: InitiateForgotPasswordRequest) {
+    async initiateForgetPassword(input: InitiateForgotPasswordRequest,
+    frontendUrl: string,
+) {
         const { email, role } = input;
         const user = await this.getUserIdAndPasswordBasedOnRole(input.email, input.role);
         if (!user) {
             throw new UnauthorizedException('User not found.');
         }
         try {
-            const sendEmail = await this.tokenService.generateOtp(user.id, user.email, role);
+            const sendEmail = await this.tokenService.generateOtp(user.id, user.email, role, frontendUrl);
             this.logger.log(`Sending email to ${sendEmail}`);
             return 'Email sent successfully';
         } catch (error) {
