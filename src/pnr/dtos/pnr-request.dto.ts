@@ -374,12 +374,12 @@ export class PnrRequestDto {
                 TravelItineraryAddInfo: {
                     AgencyInfo: {
                         Address: {
-                            AddressLine: 'LINK ASIA TOUR AND TRAVELS',
+                            AddressLine: 'GoTravel Partner ',
                             CityName: 'KATHMANDU',
                             CountryCode: 'NP',
                             PostalCode: '44600',
                             StateCountyProv: { StateCode: 'KTM' },
-                            StreetNmbr: 'SINAMANGAL, KATHMANDU',
+                            StreetNmbr: 'KATHMANDU, NEPAL',
                         },
                         Ticketing: { TicketType: '7TAW' },
                     },
