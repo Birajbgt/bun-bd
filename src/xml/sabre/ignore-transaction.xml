@@ -6,19 +6,19 @@
                           eb:version="1.0"
                           soap-env:mustUnderstand="1">
             <eb:From>
-                <eb:PartyId eb:type="urn:x12.org.IO5:01">link.asia.com</eb:PartyId>
+                <eb:PartyId eb:type="urn:x12.org.IO5:01">gotravelpartner.com</eb:PartyId>
             </eb:From>
             <eb:To>
-                <eb:PartyId eb:type="urn:x12.org.IO5:01">info@linkasia.com</eb:PartyId>
+                <eb:PartyId eb:type="urn:x12.org.IO5:01">info@gotravelpartner.com</eb:PartyId>
             </eb:To>
             <eb:CPAId>35SL</eb:CPAId>
-            <eb:ConversationId>111@linkasia.com</eb:ConversationId>
+            <eb:ConversationId>111@gotravelpartner.com</eb:ConversationId>
             <eb:Service eb:type="SabreXML">IgnoreTransactionLLSRQ</eb:Service>
             <eb:Action>IgnoreTransactionLLSRQ</eb:Action>
             <eb:MessageData>
                 <eb:MessageId>2q04k93om</eb:MessageId>
                 <eb:Timestamp>2020-01-10T10:53:08</eb:Timestamp>
-                <eb:RefToMessageId>mid:11110info@linkasia.com</eb:RefToMessageId>
+                <eb:RefToMessageId>mid:11110info@gotravelpartner.com</eb:RefToMessageId>
             </eb:MessageData>
         </eb:MessageHeader>
 
