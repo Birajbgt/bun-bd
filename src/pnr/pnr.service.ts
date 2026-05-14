@@ -142,6 +142,12 @@ export class PnrService {
                 throw new BadRequestException(`No PNR found for ${input.PNR_Id}`);
             }
             const res = await this.sabrePnrAdapterService.deletePnr(input);
+            const applicationResults = res?.Envelope?.Body?.OTA_CancelRS?.['stl:ApplicationResults'];
+            const status = applicationResults?.['@_status'];
+            const warningMessage = applicationResults?.['stl:Warning']?.['stl:SystemSpecificResults']?.['stl:Message'];
+            if (status !== 'Complete' || warningMessage === 'NO ITIN') {
+                throw new BadRequestException(`Sabre PNR cancellation failed: ${warningMessage || 'Unknown error'}`);
+            }
 
             const pnrRepo = this.dataSource.getRepository(PnrEntity);
             await PNRBookingsUtil(input.PNR_Id, pnrRepo, PnrStatus.CANCELLED);
@@ -149,7 +155,6 @@ export class PnrService {
             return {
                 success: true,
                 message: 'PNR deleted from Sabre successfully',
-                data: res,
             };
         } catch (error) {
             this.logger.error('Error deleting PNR:', error);
