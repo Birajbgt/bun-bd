@@ -116,17 +116,6 @@ export class TripResolver {
 
     @Mutation(() => TripOutput)
     @UseGuards(JwtAuthGuard)
-    updateTrip(@Args('input') input: UpdateTripInput, @Context() context: { req: any }): Promise<TripOutput> {
-        const { req } = context;
-        const role = req.user.role;
-        if (role !== UserRole.ADMIN) {
-            throw new Error('Only admins can create trips');
-        }
-
-        return this.service.updateTrip(input);
-    }
-    @Mutation(() => TripOutput)
-    @UseGuards(JwtAuthGuard)
     tripBooking(@Args('input') input: BookTripRequest, @Context() context: { req: any }): Promise<TripBookingOutput> {
         const { req } = context;
         const role = req.user.role;
@@ -136,6 +125,17 @@ export class TripResolver {
         const user = req.user;
 
         return this.service.bookTrip(input, user);
+    }
+    @Mutation(() => TripOutput)
+    @UseGuards(JwtAuthGuard)
+    updateTrip(@Args('input') input: UpdateTripInput, @Context() context: { req: any }): Promise<TripOutput> {
+        const { req } = context;
+        const role = req.user.role;
+        if (role !== UserRole.ADMIN) {
+            throw new Error('Only admins can create trips');
+        }
+
+        return this.service.updateTrip(input);
     }
     @Query(() => GetAllBookedTripResponse)
     @UseGuards(JwtAuthGuard)

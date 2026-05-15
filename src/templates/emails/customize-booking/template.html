@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>New Customize Booking</title>
+</head>
+<body style="margin:0; padding:0; background-color:#f6f6f6; font-family: Arial, sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0" style="background-color:#f6f6f6; padding: 20px 0;">
+    <tr>
+        <td>
+            <table width="600" cellpadding="0" cellspacing="0" align="center"
+                   style="background:#ffffff; border-radius:8px; padding: 20px; border:1px solid #eaeaea;">
+                <tr>
+                    <td>
+
+                        <!-- Header -->
+                        <h2 style="margin:0 0 4px; color:#333;">{{packageIcon}} New {{packageLabel}} Customize Booking</h2>
+                        <p style="margin:0; font-size:14px; color:#555;">
+                            A new customize booking request has been submitted for a
+                            <strong>{{packageLabel}}</strong> package.
+                        </p>
+
+                        <!-- Package Type Badge -->
+                        <div style="display:inline-block; margin-top:10px; padding:4px 14px; border-radius:20px;
+                            font-size:12px; font-weight:bold;
+                            background-color:{{badgeBg}}; color:{{badgeColor}};">
+                            {{booking.packageType}} PACKAGE
+                        </div>
+
+                        <hr style="border:none; border-top:1px solid #eee; margin:20px 0;" />
+
+                        <!-- Package Details -->
+                        <h3 style="margin:10px 0 8px; color:#333;">{{packageIcon}} Package Details</h3>
+                        <p style="margin:5px 0; font-size:15px;"><strong>Title:</strong> {{packageDetails.title}}</p>
+                        <p style="margin:5px 0; font-size:15px;"><strong>Description:</strong> {{packageDetails.description}}</p>
+                        <p style="margin:5px 0; font-size:15px;"><strong>Price:</strong> {{packageDetails.currency}} {{packageDetails.price}}</p>
+
+                        <hr style="border:none; border-top:1px solid #eee; margin:20px 0;" />
+
+                        <!-- Customer Information -->
+                        <h3 style="margin:10px 0 8px; color:#333;">👤 Customer Information</h3>
+                        <p style="margin:5px 0; font-size:15px;"><strong>Name:</strong> {{booking.name}}</p>
+                        <p style="margin:5px 0; font-size:15px;"><strong>Email:</strong> {{booking.email}}</p>
+                        <p style="margin:5px 0; font-size:15px;"><strong>Phone:</strong> {{booking.phone}}</p>
+                        <p style="margin:5px 0; font-size:15px;"><strong>Number of Persons:</strong> {{booking.numberOfPerson}}</p>
+
+                        {{#if booking.message}}
+                        <hr style="border:none; border-top:1px solid #eee; margin:20px 0;" />
+                        <h3 style="margin:10px 0 8px; color:#333;">💬 Customer Message</h3>
+                        <p style="margin:5px 0; font-size:15px; color:#555; background:#f9f9f9;
+                            padding:10px; border-radius:6px; border-left:3px solid #ccc;">
+                            {{booking.message}}
+                        </p>
+                        {{/if}}
+
+                        <hr style="border:none; border-top:1px solid #eee; margin:20px 0;" />
+                        <small style="color:#777; font-size:12px;">Received at: {{booking.createdAt}}</small>
+
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

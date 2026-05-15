@@ -53,6 +53,7 @@ import { PaymentModule } from '@/payment/payment.module';
 import { StatementModule } from '@/statement/statement.module';
 import { RefundModule } from '@/refund/refund.module';
 import { ReversalModule } from '@/reversal/reversal.module';
+import { CustomizeBookingModule } from '@/customize-booking/customize-booking.module';
 
 @Module({
     imports: [
@@ -105,6 +106,7 @@ import { ReversalModule } from '@/reversal/reversal.module';
         StatementModule,
         RefundModule,
         ReversalModule,
+        CustomizeBookingModule,
         ConfigModule.forRoot({
             validationSchema: joiInstance.object({
                 // Database config

@@ -725,6 +725,22 @@ type CreateContactResponse {
   success: Boolean!
 }
 
+input CreateCustomizeBookingInput {
+  email: String!
+  message: String
+  name: String!
+  numberOfPerson: Int!
+  packageId: String!
+  packageType: PackageType
+  phone: String
+}
+
+type CreateCustomizeBookingResponse {
+  id: String!
+  message: String!
+  success: Boolean!
+}
+
 input CreateDiscountRequest {
   airline: String!
   code: String!
@@ -868,6 +884,18 @@ type CreatorDto {
   id: String!
   lastName: String!
   middleName: String
+}
+
+type CustomizeBookingEntity {
+  createdAt: Float!
+  email: String
+  id: ID!
+  message: String!
+  name: String!
+  numberOfPerson: Float!
+  packageId: String!
+  packageType: PackageType!
+  phone: String
 }
 
 """
@@ -1523,6 +1551,7 @@ type Mutation {
   createBulkEmail(input: BulkEmailInput!): BulkEmailResponse!
   createCommission(input: CreateCommissionRequest!): CreateCommissionResponse!
   createContact(input: CreateContactRequest!): CreateContactResponse!
+  createCustomizeBooking(input: CreateCustomizeBookingInput!): CreateCustomizeBookingResponse!
   createDiscount(input: CreateDiscountRequest!): CreateDiscountResponse!
   createEmailCategory(input: EmailCategoryRequest!): EmailCategoryResponse!
   createEmailTemplate(input: CreateEmailTemplateRequest!): EmailTemplateResponse!
@@ -1563,6 +1592,9 @@ type Mutation {
   processRefund(input: ProcessRefundInput!): RefundResponse!
   readNotification(id: String!): NotificationResponse!
   refreshToken(input: RefreshTokenInput!): LoginResponse!
+
+  """Delete a customize booking by ID"""
+  removeCustomizeBooking(id: ID!): Boolean!
   resetPassword(input: ValidateForgotPasswordRequest!): String!
   reverseLedgerEntry(input: ReversalInput!): ReversalResponse!
   sendChatMessage(input: SendChatMessageInput!): SupportChatMessageResponse!
@@ -1586,6 +1618,9 @@ type Mutation {
   updateAgentProfile(input: UpdateAgentProfileInput!): GetAgentByIdResponse!
   updateBlogs(input: UpdateBlog!): BlogOutput!
   updateCommission(input: UpdateCommissionRequest!): UpdateCommissionResponse!
+
+  """Update an existing customize booking"""
+  updateCustomizeBooking(input: UpdateCustomizeBookingInput!): CustomizeBookingEntity!
   updateDefaultPermissions: CommonResponse!
   updateHeliPackage(input: UpdateHeliPackageRequest!): CommonResponse!
   updateReviewTrip(input: UpdateReview!): TripOutput!
@@ -1644,10 +1679,22 @@ type NotificationResponse {
   success: Boolean!
 }
 
+enum PackageType {
+  HELI
+  TRIP
+}
+
 type PaginatedAirportsDto {
   data: [AirportDto!]!
   page: Int!
   size: Int!
+  total: Int!
+}
+
+type PaginatedCustomizeBookings {
+  items: [CustomizeBookingEntity!]!
+  skip: Int!
+  take: Int!
   total: Int!
 }
 
@@ -1673,6 +1720,11 @@ type PaginatedSupportTicketResponse {
   message: String!
   success: Boolean!
   total: Float!
+}
+
+input PaginationInput {
+  skip: Int! = 0
+  take: Int! = 10
 }
 
 input PaginationRequest {
@@ -1792,6 +1844,17 @@ input ProcessRefundInput {
 }
 
 type Query {
+  """Get a single customize booking by ID"""
+  customizeBooking(id: ID!): CustomizeBookingEntity!
+
+  """Get a customize booking by email"""
+  customizeBookingByEmail(email: String!): CustomizeBookingEntity!
+
+  """Get all customize bookings (paginated)"""
+  customizeBookings(pagination: PaginationInput = {}): PaginatedCustomizeBookings!
+
+  """Get all bookings for a specific package"""
+  customizeBookingsByPackage(packageId: String!): [CustomizeBookingEntity!]!
   fareDetail(input: String!): String!
   getAdmin: GetSubAdminByIdResponse!
   getAdminAllPNRDetails(filter: Filter): AdminPnrResponseOutput!
@@ -2614,6 +2677,17 @@ type UpdateCommissionResponse {
   id: String
   message: String!
   success: Boolean!
+}
+
+input UpdateCustomizeBookingInput {
+  email: String
+  id: String!
+  message: String
+  name: String
+  numberOfPerson: Int
+  packageId: String
+  packageType: PackageType
+  phone: String
 }
 
 input UpdateEmailTemplateRequest {
