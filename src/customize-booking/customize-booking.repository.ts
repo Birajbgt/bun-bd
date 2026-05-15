@@ -19,23 +19,43 @@ export class CustomizeBookingRepository extends Repository<CustomizeBookingEntit
     ) {
         super(CustomizeBookingEntity, dataSource.createEntityManager());
     }
-
     async createCustomizeBooking(input: CreateCustomizeBookingInput): Promise<CustomizeBookingEntity> {
         const repo = this.dataSource.getRepository(CustomizeBookingEntity);
         const adminRepo = this.dataSource.getRepository(AdminEntity);
-
         const packageId = String(input.packageId);
 
-        if (input.packageType === PackageType.TRIP) {
+        let packageDetails: {
+            title: string;
+            description: string;
+            price?: number;
+            currency?: string;
+        } | null = null;
+
+        const isHeli = input.packageType === PackageType.HELI;
+        const isTrip = input.packageType === PackageType.TRIP;
+
+        if (isTrip) {
             const trip = await this.dataSource.getRepository(TripEntity).findOneBy({ id: packageId });
             if (!trip) {
                 throw new BadRequestException(`No TRIP package found with id "${packageId}"`);
             }
-        } else if (input.packageType === PackageType.HELI) {
+            packageDetails = {
+                title: trip.title,
+                description: trip.description,
+                price: trip.price,
+                currency: trip.currency,
+            };
+        } else if (isHeli) {
             const heli = await this.dataSource.getRepository(HeliPackage).findOneBy({ id: packageId });
             if (!heli) {
                 throw new BadRequestException(`No HELI package found with id "${packageId}"`);
             }
+            packageDetails = {
+                title: heli.title,
+                description: heli.description,
+                price: Number(heli.price),
+                currency: heli.currency,
+            };
         }
 
         const booking = repo.create({
@@ -57,7 +77,21 @@ export class CustomizeBookingRepository extends Repository<CustomizeBookingEntit
         const fromEmail =
             this.configService.get<string>('TRIP_EMAIL_USER') || this.configService.get<string>('EMAIL_USER') || '';
 
-        await this.emailUtil.sendEmail(fromEmail, 'customize-booking', { booking }, 'New Customize Booking');
+        await this.emailUtil.sendEmail(
+            fromEmail,
+            'customize-booking',
+            {
+                booking,
+                packageDetails,
+                isHeli,
+                isTrip,
+                packageIcon: isHeli ? '🚁' : '🏔️',
+                packageLabel: isHeli ? 'Helicopter' : 'Trip',
+                badgeColor: isHeli ? '#1a6fa8' : '#1a7a3e',
+                badgeBg: isHeli ? '#e8f4fd' : '#e8f7ee',
+            },
+            'New Customize Booking'
+        );
 
         return booking;
     }
