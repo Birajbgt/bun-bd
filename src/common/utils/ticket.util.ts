@@ -112,9 +112,14 @@ function getBaggageForRoute(
 }
 
 export function formatTicketDetails(data: any): PdfTicket[] | undefined {
-    // data shape from getPnrByNumber: { data: cleanedPnr[], count }
-    const pnrList = Array.isArray(data) ? data : data?.data;
-    const pnr = pnrList?.[0];
+    let pnr: any;
+    if (Array.isArray(data)) {
+        pnr = data[0];
+    } else if (data?.data) {
+        pnr = data.data[0];
+    } else {
+        pnr = data;
+    }
     if (!pnr) return;
 
     const {
@@ -122,6 +127,7 @@ export function formatTicketDetails(data: any): PdfTicket[] | undefined {
         baggageDetails = {},
         status,
         passengers = [],
+        tickets: pnrTickets = [],
         contactDetails: contact,
         creator,
         pnrNumber,
@@ -129,12 +135,8 @@ export function formatTicketDetails(data: any): PdfTicket[] | undefined {
         tripType,
     } = pnr;
 
-    // tickets live inside passengers[n].tickets in your cleanPnr shape
-    const allTickets: any[] = passengers.flatMap((p: any) => p.tickets || []);
+    if (!pnrTickets.length || !passengers.length) return;
 
-    if (!allTickets.length || !passengers.length) return;
-
-    // Sort flights by departureTime ascending
     const sortedFlights = [...flights].sort((a: any, b: any) => Number(a.departureTime) - Number(b.departureTime));
 
     const isRoundTrip = tripType === 'round-trip';
@@ -169,7 +171,6 @@ export function formatTicketDetails(data: any): PdfTicket[] | undefined {
                 date: formatDate(flight.departureTime),
                 time: formatTime(flight.departureTime),
                 terminal: flight.departureTerminal || '',
-                // airportName is added by cleanPnr → departureAirportName
                 location: flight.departureAirportName || flight.departureAirport || '',
             };
 
@@ -180,7 +181,6 @@ export function formatTicketDetails(data: any): PdfTicket[] | undefined {
                 date: formatDate(flight.arrivalTime),
                 time: formatTime(flight.arrivalTime),
                 terminal: flight.arrivalTerminal || '',
-                // airportName is added by cleanPnr → arrivalAirportName
                 location: flight.arrivalAirportName || flight.arrivalAirport || '',
             };
 
@@ -191,7 +191,6 @@ export function formatTicketDetails(data: any): PdfTicket[] | undefined {
                     name: flight.airlineName || flight.airline || '',
                     code: flight.airline || '',
                 },
-                // airlineName added by cleanPnr
                 airlineName: flight.airlineName || flight.airline || '',
                 arrivalDate: formatDate(flight.arrivalTime),
                 flightNumber: flight.flightNumber || '',
@@ -203,7 +202,6 @@ export function formatTicketDetails(data: any): PdfTicket[] | undefined {
         return { segments, totalDuration, totalDistance };
     }
 
-    // Issuer — processCreatorByRole keeps agencyId, agencyName etc on creator
     const issuer: IssuerDetails = creator?.agencyId
         ? {
               issuerType: 'agent',
@@ -238,7 +236,6 @@ export function formatTicketDetails(data: any): PdfTicket[] | undefined {
         phone: contact?.phone || '',
     };
 
-    // Build outbound
     const firstOutbound = outboundFlights[0];
     const {
         segments: outSegments,
@@ -246,15 +243,22 @@ export function formatTicketDetails(data: any): PdfTicket[] | undefined {
         totalDistance: outDistance,
     } = buildSegments(outboundFlights);
 
-    // Build return if round-trip
     const returnBuilt = isRoundTrip && returnFlights.length > 0 ? buildSegments(returnFlights) : null;
     const firstReturn = returnFlights[0];
 
     const formattedTickets: PdfTicket[] = passengers.flatMap((passenger: any) => {
-        // tickets are on the passenger in your cleanPnr
-        const passengerTickets: any[] = passenger.tickets || [];
+        const passengerTickets: any[] = pnrTickets.filter((t: any) => {
+            const tFirst = (t.firstName || '')
+                .toLowerCase()
+                .replace(/\s+(mr|mrs|ms|miss|dr)\.?$/i, '')
+                .trim();
+            const pFirst = (passenger.firstName || '').toLowerCase().trim();
+            return tFirst.includes(pFirst) || pFirst.includes(tFirst);
+        });
 
-        return passengerTickets.flatMap((ticket: any) => {
+        const ticketsToUse = passengerTickets.length > 0 ? passengerTickets : passengers.length === 1 ? pnrTickets : [];
+
+        return ticketsToUse.flatMap((ticket: any) => {
             const passengerName = getFullName({
                 firstName: ticket.firstName,
                 middleName: ticket.middleName,
