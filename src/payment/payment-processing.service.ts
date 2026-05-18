@@ -4,7 +4,7 @@ import { DataSource } from 'typeorm';
 import { TicketService } from '@/ticket/ticket.service';
 import { InvoiceService } from '@/invoice/invoice.service';
 import { PnrEntity } from '@/pnr/pnr.entity';
-import { PNRBookingsUtil, PNRUpdateUtil, PnrUtil } from '@/common/utils/pnr.util';
+import { PNRBookingsUtil, PNRUpdateUtil } from '@/common/utils/pnr.util';
 import { PnrStatus } from '@/common/enum/pnr.enum';
 export interface TicketingResult {
     success: true;
