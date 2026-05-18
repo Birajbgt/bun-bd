@@ -254,13 +254,10 @@ export function cleanPnr(results: any, user?: { role?: string }) {
             if (rest.tickets?.length) {
                 rest.tickets = rest.tickets.map((ticket: any) => {
                     const { firstName, ...ticketRest } = ticket;
-
                     const titles = ['MR', 'MRS', 'MS', 'MISS', 'DR', 'PROF', 'MSTR'];
-
                     const parts = firstName?.trim().split(/\s+/) || [];
                     const foundTitle = parts.find((part: string) => titles.includes(part.toUpperCase()));
                     const nameParts = parts.filter((part: string) => !titles.includes(part.toUpperCase()));
-
                     return {
                         ...ticketRest,
                         firstName: foundTitle ? `${foundTitle} ${nameParts.join(' ')}`.trim() : firstName,
@@ -268,6 +265,20 @@ export function cleanPnr(results: any, user?: { role?: string }) {
                 });
             }
             return rest;
+        });
+    }
+
+    if (result.tickets?.length) {
+        const titles = ['MR', 'MRS', 'MS', 'MISS', 'DR', 'PROF', 'MSTR'];
+        result.tickets = result.tickets.map((ticket: any) => {
+            const { firstName, ...ticketRest } = ticket;
+            const parts = (firstName?.trim() || '').split(/\s+/);
+            const foundTitle = parts.find((part: string) => titles.includes(part.toUpperCase()));
+            const nameParts = parts.filter((part: string) => !titles.includes(part.toUpperCase()));
+            return {
+                ...ticketRest,
+                firstName: foundTitle ? `${foundTitle} ${nameParts.join(' ')}`.trim() : firstName,
+            };
         });
     }
     return result;
