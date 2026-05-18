@@ -33,13 +33,23 @@ export class PaymentProcessingService {
         await PNRUpdateUtil(contextId, pnrRepo, { isPaid: true });
         try {
             await this.ticketService.ticket({ PNR_Id: contextId });
-            await this.invoiceService.invoiceAndTicket({ PNR_Id: contextId }, transactionId);
+            try {
+                await this.invoiceService.invoiceAndTicket({ PNR_Id: contextId }, transactionId);
 
-            return {
-                success: true,
-                message: 'Payment validated and ticket issued successfully.',
-                ...extraResponse,
-            };
+                return {
+                    success: true,
+                    message: 'Payment validated and ticket issued successfully.',
+                    ...extraResponse,
+                };
+            } catch (invoiceError) {
+                this.logger.error(`Invoice/PDF generation failed for PNR ${contextId}:`, invoiceError);
+
+                return {
+                    success: true,
+                    message: 'Ticket issued successfully, but PDF generation failed. Please contact admin.',
+                    ...extraResponse,
+                };
+            }
         } catch (ticketError) {
             this.logger.error(`Ticketing failed for PNR ${contextId}:`, ticketError);
 
