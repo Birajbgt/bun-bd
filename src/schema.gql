@@ -409,6 +409,7 @@ input BfmFilterInput {
   maxPrice: Float
   minPrice: Float
   timeSlots: [TimeSlot!]
+  transit: [TransitType!]
 }
 
 input BfmRequestInput {
@@ -2312,6 +2313,13 @@ enum TransactionType {
   FLIGHT_BOOKING
   WALLET_DISCHARGE
   WALLET_RECHARGE
+}
+
+enum TransitType {
+  DIRECT
+  ONE_STOP
+  TWO_PLUS
+  TWO_STOPS
 }
 
 enum TravelClass {
