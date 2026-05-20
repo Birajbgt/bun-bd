@@ -75,13 +75,6 @@ export class BmfService {
         const rawHash = crypto.createHash('sha256').update(JSON.stringify(sanitizedInput)).digest('base64url');
         return `bfm_${rawHash}`;
     }
-    private getNumberOfStops(itinerary: any): number {
-        if (!itinerary?.passengerInfos?.[0]?.segmentDetails?.length) {
-            return 0;
-        }
-        const totalSegments = itinerary.passengerInfos[0].segmentDetails.length;
-        return totalSegments - 1;
-    }
 
     private applyFilters(
         response: GroupedItineraryResponseDto,
@@ -99,13 +92,13 @@ export class BmfService {
                 return true;
             });
         }
-
         if (filter.timeSlots?.length) {
             filteredItineraries = filteredItineraries.filter((itinerary) => {
-                const departureTime = itinerary.departureTime;
+                const firstSchedule = itinerary.schedules?.[0]?.[0];
+                const departureTime = firstSchedule?.departureTime;
                 if (!departureTime) return false;
 
-                const hour = new Date(departureTime).getHours();
+                const hour = parseInt(departureTime.split(':')[0], 10);
                 const slot = getTimeSlot(hour);
                 return filter.timeSlots!.includes(slot);
             });
@@ -133,15 +126,12 @@ export class BmfService {
 
         if (filter.transit?.length) {
             filteredItineraries = filteredItineraries.filter((itinerary) => {
-                const stops = this.getNumberOfStops(itinerary);
-
+                const stops = itinerary.totalStops;
                 let transitValue: string;
-
                 if (stops === 0) transitValue = 'DIRECT';
-                else if (stops === 1) transitValue = '1';
-                else if (stops === 2) transitValue = '2';
-                else transitValue = '2+'; // 3 or more stops
-
+                else if (stops === 1) transitValue = 'ONE_STOP';
+                else if (stops === 2) transitValue = 'TWO_STOPS';
+                else transitValue = 'TWO_PLUS';
                 return filter.transit!.includes(transitValue as any);
             });
         }
