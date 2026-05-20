@@ -157,26 +157,42 @@ export class SabrePnrAdapterService {
         }
     }
 
-    async deletePnr(input: Ticket) {
+    async deletePnr(input: Ticket): Promise<string> {
         const token = await this.tokenService.getSoapToken();
         if (!token) {
             throw new Error('Sabre token missing');
         }
+
+        // Load PNR into Sabre session context (IgnoreTransaction + TravelItineraryReadRQ)
         const pnrResponse = await this.retrievalPnr(input);
         if (!pnrResponse) {
             throw new Error('PNR retrieval failed, cannot delete.');
         }
+
         try {
-            let deleteXmlPayload = await this.xmlFileReader.readXmlFile('/sabre/pnr-delete.xml');
-            deleteXmlPayload = deleteXmlPayload.replace(/{{token}}/g, token.access_token);
-            const deleteResponse = await axios.post(this.soapURL, deleteXmlPayload, {
+            // Step 1: Cancel the PNR currently in session context
+            let cancelPayload = await this.xmlFileReader.readXmlFile('sabre/pnr-cancel.xml');
+            cancelPayload = cancelPayload.replace(/{{token}}/g, token.access_token);
+            const cancelResponse = await axios.post(this.soapURL, cancelPayload, {
                 headers: {
                     'Content-Type': 'text/xml',
                     Accept: 'text/xml',
-                    Action: 'EnhancedEndTransactionRQ',
+                    Action: 'OTA_CancelLLSRQ',
                 },
             });
-            return deleteResponse.data;
+
+            // Step 2: Commit the cancellation to Sabre
+            let endTxnPayload = await this.xmlFileReader.readXmlFile('sabre/pnr-end-transaction.xml');
+            endTxnPayload = endTxnPayload.replace(/{{token}}/g, token.access_token);
+            await axios.post(this.soapURL, endTxnPayload, {
+                headers: {
+                    'Content-Type': 'text/xml',
+                    Accept: 'text/xml',
+                    Action: 'EnhancedEndTransactionLLSRQ',
+                },
+            });
+
+            return cancelResponse.data as string;
         } catch (error) {
             this.logger.error('Error deleting PNR:', error);
             throw error;
