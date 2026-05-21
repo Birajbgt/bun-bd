@@ -136,7 +136,7 @@ export class SabreUtil {
                 return null;
             }
             const token = binarySecurityToken ? binarySecurityToken : $('BinarySecurityToken').text().trim();
-            await this.cacheManager.set('sabre_rest_token', token, this.ttl * 1000);
+            await this.cacheManager.set('sabre_soap_token', token, this.ttl * 1000);
 
             return { access_token: token };
         } catch (error) {

@@ -31,9 +31,7 @@ export class UploadService implements OnModuleInit {
             }
         } catch (error: unknown) {
             const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
-            this.logger.error(`Failed to initialize MinIO bucket: ${errorMessage}`);
-            // Re-throw as a more specific error for initialization failures
-            throw new InternalServerErrorException(`MinIO bucket initialization failed: ${errorMessage}`);
+            this.logger.warn(`MinIO unavailable — file uploads disabled: ${errorMessage}`);
         }
     }
 

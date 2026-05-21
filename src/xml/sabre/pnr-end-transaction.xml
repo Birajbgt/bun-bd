@@ -10,8 +10,8 @@
             </eb:To>
             <eb:CPAId>35SL</eb:CPAId>
             <eb:ConversationId>111@gotravelpartner.com</eb:ConversationId>
-            <eb:Service eb:type="SabreXML">EnhancedEndTransactionLLSRQ</eb:Service>
-            <eb:Action>EnhancedEndTransactionLLSRQ</eb:Action>
+            <eb:Service eb:type="SabreXML">EndTransactionLLSRQ</eb:Service>
+            <eb:Action>EndTransactionLLSRQ</eb:Action>
             <eb:MessageData>
                 <eb:MessageId>2q04k93om</eb:MessageId>
                 <eb:Timestamp>2020-01-10T10:53:08</eb:Timestamp>
@@ -24,12 +24,12 @@
         </wsse:Security>
     </soap-env:Header>
     <soap-env:Body>
-        <EnhancedEndTransactionRQ xmlns="http://webservices.sabre.com/sabreXML/2011/10"
-                                   xmlns:xs="http://www.w3.org/2001/XMLSchema"
-                                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                                   Version="1.0.0">
+        <EndTransactionRQ xmlns="http://webservices.sabre.com/sabreXML/2011/10"
+                          xmlns:xs="http://www.w3.org/2001/XMLSchema"
+                          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                          Version="2.0.8">
             <EndTransaction Ind="true"/>
             <Source ReceivedFrom="GoTravelPartner"/>
-        </EnhancedEndTransactionRQ>
+        </EndTransactionRQ>
     </soap-env:Body>
 </soap-env:Envelope>

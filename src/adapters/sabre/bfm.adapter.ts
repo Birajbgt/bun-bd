@@ -14,7 +14,7 @@ export class SabreAdapterService {
 
     private readonly restURL: string;
     private readonly soapURL: string;
-    private headers: { 'Content-Type': string; Authorization: string };
+    private headers!: { 'Content-Type': string; Authorization: string };
 
     constructor(
         private readonly tokenService: SabreUtil,
@@ -44,12 +44,27 @@ export class SabreAdapterService {
             Authorization: `Bearer ${token.access_token}`,
         };
         try {
+            this.logger.debug(`BFM request: ${JSON.stringify(requestBody, null, 2)}`);
             const response: AxiosResponse<SabreBfmRawResponseDto> = await axios.post(
                 `${this.restURL}/v5/offers/shop`,
                 requestBody,
                 { headers: this.headers }
             );
-            const res: groupedItineraryResponseDto = response.data.groupedItineraryResponse;
+            this.logger.debug(`BFM HTTP status: ${response.status}`);
+            const topKeys = Object.keys(response.data || {});
+            this.logger.debug(`BFM response top-level keys: ${JSON.stringify(topKeys)}`);
+            const gir = response.data.groupedItineraryResponse;
+            if (!gir) {
+                this.logger.error(`groupedItineraryResponse missing. Full response: ${JSON.stringify(response.data).slice(0, 2000)}`);
+            } else {
+                this.logger.debug(`GIR version=${gir.version}, itineraryGroupsCount=${gir.itineraryGroups?.length ?? 0}, messages=${JSON.stringify(gir.messages)}`);
+                if (gir.itineraryGroups?.length) {
+                    const firstGroup = gir.itineraryGroups[0];
+                    this.logger.debug(`First group legDescriptions: ${JSON.stringify(firstGroup?.groupDescription?.legDescriptions)}`);
+                    this.logger.debug(`First group itineraries count: ${firstGroup?.itineraries?.length ?? 0}`);
+                }
+            }
+            const res: groupedItineraryResponseDto = gir;
             return this.normalizeResponse.normalizeResponse(res, input, userToken);
         } catch (error) {
             this.logger.error('Error during flight search:', error);

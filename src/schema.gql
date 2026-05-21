@@ -1544,7 +1544,7 @@ type Mutation {
   deleteFaq(input: DeleteFaqRequest!): DeleteFaqResponse!
   deleteMyProfile: CommonResponse!
   deleteNotification(id: String!): CommonResponse!
-  deletePnr(input: Ticket!): String!
+  deletePnr(input: Ticket!): JSON!
   deleteTemplate(id: String!): CommonResponse!
   deleteTrip(id: String!): CommonResponse!
   deleteTtl(id: String!): Boolean!

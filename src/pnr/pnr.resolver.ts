@@ -100,7 +100,7 @@ export class PnrResolver {
         const decoded = this.tokenUtil.decodeToken(token);
         if (!decoded || !decoded.role) throw new UnauthorizedException('Invalid token');
 
-        const allowedRoles: string[] = [UserRole.ADMIN, UserRole.AGENT, UserRole.AGENCY];
+        const allowedRoles: string[] = [UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.AGENT, UserRole.AGENCY];
         if (!allowedRoles.includes(decoded.role as string)) {
             throw new ForbiddenException('Only admins and agents can cancel bookings');
         }
