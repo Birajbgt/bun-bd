@@ -137,16 +137,27 @@ export class PnrService {
 
     async deletePnr(input: Ticket) {
         try {
-            const pnr = await this.pnrRepository.getPnrByNumber(input.PNR_Id);
-            if (!pnr || pnr.count === 0 || !pnr.data || pnr.data.length === 0) {
-                throw new BadRequestException(`No PNR found for ${input.PNR_Id}`);
-            }
-            const res = await this.sabrePnrAdapterService.deletePnr(input);
-            const applicationResults = res?.Envelope?.Body?.OTA_CancelRS?.['stl:ApplicationResults'];
+            const rawXml = await this.sabrePnrAdapterService.deletePnr(input);
+            this.logger.log('Raw delete response:', rawXml);
+
+            const { XMLParser } = await import('fast-xml-parser');
+            const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_' });
+            const parsed = parser.parse(rawXml);
+
+            const applicationResults =
+                parsed?.['soap-env:Envelope']?.['soap-env:Body']?.['OTA_CancelRS']?.['stl:ApplicationResults'];
+
             const status = applicationResults?.['@_status'];
             const warningMessage = applicationResults?.['stl:Warning']?.['stl:SystemSpecificResults']?.['stl:Message'];
-            if (status !== 'Complete' || warningMessage === 'NO ITIN') {
+
+            this.logger.log(`Cancel status: ${status}, warning: ${warningMessage}`);
+
+            if (status !== 'Complete') {
                 throw new BadRequestException(`Sabre PNR cancellation failed: ${warningMessage || 'Unknown error'}`);
+            }
+
+            if (warningMessage === 'NO ITIN') {
+                this.logger.warn(`PNR ${input.PNR_Id} had no itinerary — may already be cancelled`);
             }
 
             const pnrRepo = this.dataSource.getRepository(PnrEntity);

@@ -123,7 +123,7 @@ export class TicketRequestDto {
                 PostProcessing: {
                     EndTransaction: {
                         Source: {
-                            ReceivedFrom: 'CERT',
+                            ReceivedFrom: 'gotravelpartner.com',
                         },
                     },
                 },

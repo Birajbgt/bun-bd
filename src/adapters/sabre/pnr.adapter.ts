@@ -108,8 +108,9 @@ export class SabrePnrAdapterService {
         }
     }
 
-    async retrievalPnr(input: Ticket): Promise<any> {
-        let token = await this.tokenService.getSoapToken();
+    async retrievalPnr(input: Ticket, incomingToken?: any): Promise<any> {
+        let token = incomingToken ?? (await this.tokenService.getSoapToken());
+
         this.logger.log('Sabre token:', token);
         if (!token || !token.access_token) {
             this.logger.warn('Sabre token missing or invalid — fetching new token...');
@@ -149,7 +150,7 @@ export class SabrePnrAdapterService {
                     Action: 'GetReservationRQ',
                 },
             });
-            console.log(response);
+            console.log(response.data);
             return response.data;
         } catch (e) {
             this.logger.error('Error during flight search:', e);
@@ -157,26 +158,126 @@ export class SabrePnrAdapterService {
         }
     }
 
+    // async deletePnr(input: Ticket) {
+    //     const token = await this.tokenService.getSoapToken();
+    //     if (!token) {
+    //         throw new Error('Sabre token missing');
+    //     }
+    //     //
+    //     // const pnrResponse = await this.retrievalPnr(input, token);
+    //     // if (!pnrResponse) {
+    //     //     throw new Error('PNR retrieval failed, cannot delete.');
+    //     // }
+    //
+    //     // Step 3: Cancel using the SAME token
+    //     try {
+    //         let xmlPayload = await this.xmlFileReader.readXmlFile('sabre/pnr-retrival.xml');
+    //         xmlPayload = xmlPayload
+    //             .replace(/{{token}}/g, token?.access_token)
+    //             .replace(/{{confirmationId}}/g, input.PNR_Id)
+    //             .replace(/{{confirmationId}}/g, input.PNR_Id);
+    //         this.logger.log('Retrieval payload:', xmlPayload);
+    //
+    //         const response = await axios.post(this.soapURL, xmlPayload, {
+    //             headers: {
+    //                 'Content-Type': 'text/xml',
+    //                 Accept: 'text/xml',
+    //                 Action: 'GetReservationRQ',
+    //             },
+    //         });
+    //         console.log(response.data);
+    //         let deleteXmlPayload = await this.xmlFileReader.readXmlFile('/sabre/pnr-delete.xml');
+    //         deleteXmlPayload = deleteXmlPayload.replace(/{{token}}/g, token.access_token);
+    //         console.log(JSON.stringify(deleteXmlPayload));
+    //         const deleteResponse = await axios.post(this.soapURL, deleteXmlPayload, {
+    //             headers: {
+    //                 'Content-Type': 'text/xml',
+    //                 Accept: 'text/xml',
+    //                 Action: 'OTA_CancelLLSRQ',
+    //             },
+    //         });
+    //         this.logger.log('cancel', deleteResponse.data);
+    //         let endXmlPayload = await this.xmlFileReader.readXmlFile('/sabre/enhanced-end-transaction.xml');
+    //         endXmlPayload = endXmlPayload.replace(/{{token}}/g, token.access_token);
+    //         const endXmlResponse = await axios.post(this.soapURL, endXmlPayload, {
+    //             headers: {
+    //                 'Content-Type': 'text/xml',
+    //                 Accept: 'text/xml',
+    //                 Action: 'EnhancedEndTransactionRQ',
+    //             },
+    //         });
+    //         this.logger.log('requesrt end', endXmlPayload);
+    //         this.logger.log('endtransaction', endXmlResponse.data);
+    //         return endXmlResponse.data;
+    //     } catch (error) {
+    //         this.logger.error('Error deleting PNR:', error);
+    //         throw error;
+    //     }
+    // }
+
     async deletePnr(input: Ticket) {
+        // Get ONE session token — reuse it for ALL subsequent calls
         const token = await this.tokenService.getSoapToken();
-        if (!token) {
-            throw new Error('Sabre token missing');
+        if (!token?.access_token) {
+            throw new Error('Sabre session token missing');
         }
-        const pnrResponse = await this.retrievalPnr(input);
-        if (!pnrResponse) {
-            throw new Error('PNR retrieval failed, cannot delete.');
-        }
+
+        const sessionToken = token.access_token; // capture once, never re-fetch
+        this.logger.log('Using session token (first 20 chars):', sessionToken.substring(0, 20));
+
         try {
-            let deleteXmlPayload = await this.xmlFileReader.readXmlFile('/sabre/pnr-delete.xml');
-            deleteXmlPayload = deleteXmlPayload.replace(/{{token}}/g, token.access_token);
-            const deleteResponse = await axios.post(this.soapURL, deleteXmlPayload, {
-                headers: {
-                    'Content-Type': 'text/xml',
-                    Accept: 'text/xml',
-                    Action: 'EnhancedEndTransactionRQ',
-                },
+            // Step 1: Ignore any existing transaction
+            let ignorePayload = await this.xmlFileReader.readXmlFile('sabre/ignore-transaction.xml');
+            ignorePayload = ignorePayload
+                .replace(/{{token}}/g, sessionToken)
+                .replace(/{{confirmationId}}/g, input.PNR_Id);
+
+            await axios.post(this.soapURL, ignorePayload, {
+                headers: { 'Content-Type': 'text/xml', Accept: 'text/xml', Action: 'IgnoreTransactionRQ' },
             });
-            return deleteResponse.data;
+            this.logger.log('Step 1: Ignore done');
+
+            // Step 2: Load PNR into work area — SAME sessionToken
+            let retrievalPayload = await this.xmlFileReader.readXmlFile('sabre/pnr-retrival.xml');
+            retrievalPayload = retrievalPayload
+                .replace(/{{token}}/g, sessionToken)
+                .replace(/{{confirmationId}}/g, input.PNR_Id)
+                .replace(/{{messageId}}/g, Date.now().toString())
+                .replace(/{{timestamp}}/g, new Date().toISOString().slice(0, 19));
+
+            const retrievalResponse = await axios.post(this.soapURL, retrievalPayload, {
+                headers: { 'Content-Type': 'text/xml', Accept: 'text/xml', Action: 'GetReservationRQ' },
+            });
+            this.logger.log('Step 2: Retrieval done');
+            // After step 2 retrieval, add this:
+            const retrievalXml = retrievalResponse.data as string;
+            this.logger.log('Retrieval XML full response:', retrievalXml); // add this line
+
+            // Step 3: Cancel — SAME sessionToken (work area has the PNR from step 2)
+            let cancelPayload = await this.xmlFileReader.readXmlFile('sabre/pnr-delete.xml');
+            cancelPayload = cancelPayload.replace(/{{token}}/g, sessionToken); // same token!
+
+            const cancelResponse = await axios.post(this.soapURL, cancelPayload, {
+                headers: { 'Content-Type': 'text/xml', Accept: 'text/xml', Action: 'OTA_CancelLLSRQ' },
+            });
+            this.logger.log('Step 3: Cancel response:', cancelResponse.data);
+
+            const cancelXml = cancelResponse.data as string;
+            if (cancelXml.includes('NO ITIN') || cancelXml.includes('UNABLE TO CANCEL')) {
+                const msgMatch = cancelXml.match(/<stl:Message>(.*?)<\/stl:Message>/);
+                throw new Error(`Sabre cancel error: ${msgMatch?.[1] ?? 'Cancel failed'}`);
+            }
+
+            // Step 4: End transaction — SAME sessionToken
+            let endPayload = await this.xmlFileReader.readXmlFile('sabre/enhanced-end-transaction.xml');
+            endPayload = endPayload.replace(/{{token}}/g, sessionToken); // same token!
+
+            const endResponse = await axios.post(this.soapURL, endPayload, {
+                headers: { 'Content-Type': 'text/xml', Accept: 'text/xml', Action: 'EnhancedEndTransactionRQ' },
+            });
+            this.logger.log('Step 4: End transaction done:', endResponse.data);
+
+            return endResponse.data;
         } catch (error) {
             this.logger.error('Error deleting PNR:', error);
             throw error;
