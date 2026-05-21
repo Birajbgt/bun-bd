@@ -1,4 +1,4 @@
-import { Controller, Get, Req, Res } from '@nestjs/common';
+import { Controller, Get, Query, Req, Res } from '@nestjs/common';
 import { Request, Response } from 'express';
 import { SitemapService } from './sitemap.service';
 import { DomainEnum } from '@/common/enum/domain.enum';
@@ -19,8 +19,8 @@ export class SitemapController {
     constructor(private readonly service: SitemapService) {}
 
     @Get('sitemap.xml')
-    async getSitemap(@Req() req: Request, @Res() res: Response) {
-        const hostname = (req.headers['x-forwarded-host'] as string) ?? req.hostname;
+    async getSitemap(@Req() req: Request, @Res() res: Response, @Query('host') hostQuery?: string) {
+        const hostname = hostQuery ?? (req.headers['x-forwarded-host'] as string) ?? req.hostname;
 
         const config = DOMAIN_MAP[hostname] ?? DOMAIN_MAP['www.gotravelpartner.com.au'];
 

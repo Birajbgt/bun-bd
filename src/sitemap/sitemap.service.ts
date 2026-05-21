@@ -32,9 +32,10 @@ export class SitemapService {
     constructor(private readonly repo: SitemapRepository) {}
 
     async buildSitemapXml(baseUrl: string, domain: DomainEnum): Promise<string> {
-        const [trips, blogs] = await Promise.all([
+        const [trips, blogs, helis] = await Promise.all([
             this.repo.getPublishedTripsByDomain(domain),
             this.repo.getPublishedBlogs(),
+            this.repo.getPublishedHelis(),
         ]);
 
         const staticUrls = STATIC_PAGES.map(
@@ -73,9 +74,22 @@ export class SitemapService {
                   </url>`;
             });
 
+        const heliUrls = helis
+            .filter((h) => h.slugUrl)
+            .map((h) => {
+                const lastmod = h.updatedAt ? new Date(Number(h.updatedAt)).toISOString().split('T')[0] : null;
+                return `
+                  <url>
+                    <loc>${baseUrl}/heli/${h.slugUrl}</loc>
+                    ${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}
+                    <changefreq>weekly</changefreq>
+                    <priority>0.85</priority>
+                  </url>`;
+            });
+
         return `<?xml version="1.0" encoding="UTF-8"?>
           <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-          ${[...staticUrls, ...tripUrls, ...blogUrls].join('\n')}
+          ${[...staticUrls, ...tripUrls, ...heliUrls, ...blogUrls].join('\n')}
           </urlset>`;
     }
 }
