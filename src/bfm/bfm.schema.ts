@@ -45,6 +45,9 @@ export class BfmFilterInput {
     @IsOptional()
     @IsEnum(TimeSlot, { each: true })
     timeSlots?: TimeSlot[];
+
+    @Field(() => [String], { nullable: true })
+    transit?: string[];
 }
 
 @InputType()

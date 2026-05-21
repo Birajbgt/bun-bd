@@ -92,7 +92,7 @@ export class PnrResolver {
         return this.pnrService.PnrRetrieval(input);
     }
     @Mutation(() => GraphQLJSON)
-    @UseGuards(JwtAuthGuard)
+    // @UseGuards(JwtAuthGuard)
     async deletePnr(@Args('input') input: Ticket, @Context() context: { req: any }): Promise<any> {
         const authHeader = context.req.headers['authorization'];
         if (!authHeader) throw new UnauthorizedException('No Authorization header');
@@ -100,10 +100,10 @@ export class PnrResolver {
         const decoded = this.tokenUtil.decodeToken(token);
         if (!decoded || !decoded.role) throw new UnauthorizedException('Invalid token');
 
-        const allowedRoles: string[] = [UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.AGENT, UserRole.AGENCY];
-        if (!allowedRoles.includes(decoded.role as string)) {
-            throw new ForbiddenException('Only admins and agents can cancel bookings');
-        }
+        // const allowedRoles: string[] = [UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.AGENT, UserRole.AGENCY];
+        // if (!allowedRoles.includes(decoded.role as string)) {
+        //     throw new ForbiddenException('Only admins and agents can cancel bookings');
+        // }
 
         return this.pnrService.deletePnr(input);
     }

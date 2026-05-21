@@ -180,7 +180,6 @@ export class SabrePnrAdapterService {
             return m?.[1]?.trim() ?? data.slice(0, 300);
         };
 
-        // Step 1: IgnoreTransaction — reset any open session context
         try {
             let ignorePayload = await this.xmlFileReader.readXmlFile('sabre/ignore-transaction.xml');
             ignorePayload = ignorePayload.replace(/{{token}}/g, token.access_token).replace(/{{confirmationId}}/g, input.PNR_Id);
@@ -190,10 +189,8 @@ export class SabrePnrAdapterService {
         } catch (e: any) {
             const detail = e?.response ? extractFault(e.response.data ?? '') : (e?.message ?? 'unknown');
             this.logger.warn(`[deletePnr] Step 1 failed (non-fatal): ${detail}`);
-            // IgnoreTransaction failure is non-fatal — proceed anyway
         }
 
-        // Step 2: TravelItineraryReadRQ — load PNR into session work area
         try {
             let readPayload = await this.xmlFileReader.readXmlFile('sabre/pnr-retrival.xml');
             readPayload = readPayload.replace(/{{token}}/g, token.access_token).replace(/{{confirmationId}}/g, input.PNR_Id);
@@ -206,13 +203,14 @@ export class SabrePnrAdapterService {
             throw new BadRequestException(`Sabre cancel failed at step 2 (read): ${detail}`);
         }
 
-        // Step 3: OTA_CancelLLSRQ — cancel all segments in session work area
         let cancelResponse: any;
         try {
             let cancelPayload = await this.xmlFileReader.readXmlFile('sabre/pnr-cancel.xml');
             cancelPayload = cancelPayload.replace(/{{token}}/g, token.access_token);
             this.logger.log('[deletePnr] Step 3: OTA_Cancel');
-            cancelResponse = await axios.post(this.soapURL, cancelPayload, { headers: { ...soapHeaders, SOAPAction: '"OTA_CancelLLSRQ"' } });
+            cancelResponse = await axios.post(this.soapURL, cancelPayload, {
+                headers: { ...soapHeaders, SOAPAction: '"OTA_CancelLLSRQ"' },
+            });
             this.logger.log(`[deletePnr] Step 3: OK — ${String(cancelResponse.data).slice(0, 300)}`);
         } catch (e: any) {
             const detail = e?.response ? extractFault(e.response.data ?? '') : (e?.message ?? 'unknown');
@@ -220,12 +218,13 @@ export class SabrePnrAdapterService {
             throw new BadRequestException(`Sabre cancel failed at step 3 (cancel): ${detail}`);
         }
 
-        // Step 4: EnhancedEndTransactionLLSRQ — commit the cancellation
         try {
             let endTxnPayload = await this.xmlFileReader.readXmlFile('sabre/pnr-end-transaction.xml');
             endTxnPayload = endTxnPayload.replace(/{{token}}/g, token.access_token);
             this.logger.log('[deletePnr] Step 4: EndTransaction');
-            await axios.post(this.soapURL, endTxnPayload, { headers: { ...soapHeaders, SOAPAction: '"EndTransactionLLSRQ"' } });
+            await axios.post(this.soapURL, endTxnPayload, {
+                headers: { ...soapHeaders, SOAPAction: '"EndTransactionLLSRQ"' },
+            });
             this.logger.log('[deletePnr] Step 4: OK — PNR cancelled successfully');
         } catch (e: any) {
             const detail = e?.response ? extractFault(e.response.data ?? '') : (e?.message ?? 'unknown');

@@ -409,6 +409,7 @@ input BfmFilterInput {
   maxPrice: Float
   minPrice: Float
   timeSlots: [TimeSlot!]
+  transit: [String!]
 }
 
 input BfmRequestInput {
