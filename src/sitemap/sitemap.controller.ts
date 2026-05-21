@@ -20,7 +20,8 @@ export class SitemapController {
 
     @Get('sitemap.xml')
     async getSitemap(@Req() req: Request, @Res() res: Response) {
-        const hostname = req.hostname; // e.g. "www.gotravelpartner.com.au"
+        const hostname = (req.headers['x-forwarded-host'] as string) ?? req.hostname;
+
         const config = DOMAIN_MAP[hostname] ?? DOMAIN_MAP['www.gotravelpartner.com.au'];
 
         const xml = await this.service.buildSitemapXml(config.baseUrl, config.domain);
