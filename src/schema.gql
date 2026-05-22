@@ -53,8 +53,10 @@ type AdminPnrResponseDto {
   createdAt: String!
   creator: CreatorDto!
   flights: [FlightDto!]!
+  givenTtl: String
   id: String!
   isPaid: Boolean!
+  lastTicketingDate: String
   passengers: [PassengerDto!]!
   pnrNumber: String!
   price: AdminPriceDto
