@@ -157,15 +157,11 @@ export class PnrService {
                 ignoreAttrs: false,
             });
 
-            const envelope =
-                parsed?.['soap-env:Envelope'] ?? parsed?.['SOAP-ENV:Envelope'] ?? parsed?.Envelope;
+            const envelope = parsed?.['soap-env:Envelope'] ?? parsed?.['SOAP-ENV:Envelope'] ?? parsed?.Envelope;
             const body = envelope?.['soap-env:Body'] ?? envelope?.['SOAP-ENV:Body'] ?? envelope?.Body;
             const cancelRS = body?.OTA_CancelRS;
-            const appResults =
-                cancelRS?.['stl:ApplicationResults'] ??
-                cancelRS?.ApplicationResults;
-            const status: string | undefined =
-                appResults?.['$']?.status ?? appResults?.['@_status'];
+            const appResults = cancelRS?.['stl:ApplicationResults'] ?? cancelRS?.ApplicationResults;
+            const status: string | undefined = appResults?.['$']?.status ?? appResults?.['@_status'];
             const warningMsg: string | undefined =
                 appResults?.['stl:Warning']?.['stl:SystemSpecificResults']?.['stl:Message'];
 
@@ -174,7 +170,6 @@ export class PnrService {
                     `Sabre PNR cancellation failed: ${warningMsg ?? status ?? 'Unknown error'}`
                 );
             }
-
 
             const pnrRepo = this.dataSource.getRepository(PnrEntity);
             await PNRBookingsUtil(input.PNR_Id, pnrRepo, PnrStatus.CANCELLED);
@@ -187,9 +182,7 @@ export class PnrService {
                         userId: pnrRecord.bookedById,
                         userType: pnrRecord.bookedByType,
                     })
-                    .catch((err) =>
-                        this.logger.error(`Cancellation notification failed: ${err.message}`)
-                    );
+                    .catch((err) => this.logger.error(`Cancellation notification failed: ${err.message}`));
             }
 
             return {
@@ -373,6 +366,36 @@ export class PnrService {
             return {
                 success: false,
                 message: `Error updating Invoice URL: ${err.message}`,
+            };
+        }
+    }
+
+    async updateGivenTtl(pnrNumber: string, ttl: number) {
+        const repo = this.dataSource.getRepository(PnrEntity);
+
+        try {
+            const pnr = await repo.findOne({
+                where: { pnrNumber },
+            });
+
+            if (!pnr) {
+                return {
+                    success: false,
+                    message: `PNR ${pnrNumber} not found`,
+                };
+            }
+            pnr.givenTtl = ttl;
+            await repo.save(pnr);
+
+            return {
+                success: true,
+                message: 'TTL updated successfully',
+                data: pnr,
+            };
+        } catch (err) {
+            return {
+                success: false,
+                message: `Error updating TTL: ${err.message}`,
             };
         }
     }

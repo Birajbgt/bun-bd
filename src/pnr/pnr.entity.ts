@@ -38,9 +38,6 @@ export class PnrEntity extends CommonEntity {
     @Column('enum', { enum: TicketStatus, name: 'ticket_status', nullable: true })
     ticketStatus: TicketStatus;
 
-    @Column({ type: 'varchar', name: 'given_ttl', nullable: true })
-    givenTtl?: string;
-
-    @Column({ type: 'varchar', name: 'pnr_ttl', nullable: true })
-    pnrTtl?: string;
+    @Column({ type: 'bigint', name: 'given_ttl', nullable: true })
+    givenTtl?: number;
 }

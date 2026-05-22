@@ -46,6 +46,10 @@ export class TtlUtil {
                 updatedAt: Date.now(),
             };
         }
+        const givenTtlTimestamp = Date.now() + ttl.timeLimit * 60 * 1000;
+        if (pnrId) {
+            await this.pnrService.updateGivenTtl(pnrId, givenTtlTimestamp);
+        }
 
         this.startTtlTimer({
             id: pnrId || user.id,

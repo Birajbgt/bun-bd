@@ -22,6 +22,51 @@ export class LinksDto {
 export class ItineraryRefDto {
     @Field()
     ID: string;
+
+    @Field({ nullable: true })
+    AirExtras?: boolean;
+
+    @Field({ nullable: true })
+    InhibitCode?: string;
+
+    @Field({ nullable: true })
+    PartitionID?: string;
+
+    @Field({ nullable: true })
+    PrimeHostID?: string;
+
+    @Field(() => [String], { nullable: true })
+    Header?: string[];
+
+    @Field(() => ItineraryRefSourceDto, { nullable: true })
+    Source?: ItineraryRefSourceDto;
+}
+
+@ObjectType()
+export class ItineraryRefSourceDto {
+    @Field({ nullable: true })
+    AAA_PseudoCityCode?: string;
+
+    @Field({ nullable: true })
+    CreateDateTime?: string;
+
+    @Field({ nullable: true })
+    CreationAgent?: string;
+
+    @Field({ nullable: true })
+    HomePseudoCityCode?: string;
+
+    @Field({ nullable: true })
+    PseudoCityCode?: string;
+
+    @Field({ nullable: true })
+    ReceivedFrom?: string;
+
+    @Field({ nullable: true })
+    LastUpdateDateTime?: string;
+
+    @Field({ nullable: true })
+    SequenceNumber?: string;
 }
 @ObjectType()
 export class MessageDto {
