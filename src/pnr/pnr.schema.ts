@@ -623,6 +623,12 @@ export class AdminPnrResponseDto extends CommonPnrResponseDto {
 
     @Field(() => CreatorDto)
     creator: CreatorDto;
+
+    @Field(() => String, { nullable: true })
+    givenTtl: number;
+
+    @Field(() => String, { nullable: true })
+    lastTicketingDate: number;
 }
 
 @ObjectType()

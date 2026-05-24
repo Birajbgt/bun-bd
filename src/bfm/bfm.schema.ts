@@ -14,7 +14,7 @@ import {
     Validate,
     IsOptional,
 } from 'class-validator';
-import { TimeSlot, TravelClass } from '@/common/enum/sabre.enum';
+import { TimeSlot, TransitType, TravelClass } from '@/common/enum/sabre.enum';
 import { Transform, Type } from 'class-transformer';
 import { PassengerCountValidator } from '@/common/validator/custom.validator';
 
@@ -45,6 +45,11 @@ export class BfmFilterInput {
     @IsOptional()
     @IsEnum(TimeSlot, { each: true })
     timeSlots?: TimeSlot[];
+
+    @Field(() => [TransitType], { nullable: true })
+    @IsOptional()
+    @IsEnum(TransitType, { each: true })
+    transit?: TransitType[];
 }
 
 @InputType()

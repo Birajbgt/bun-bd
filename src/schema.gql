@@ -53,8 +53,10 @@ type AdminPnrResponseDto {
   createdAt: String!
   creator: CreatorDto!
   flights: [FlightDto!]!
+  givenTtl: String
   id: String!
   isPaid: Boolean!
+  lastTicketingDate: String
   passengers: [PassengerDto!]!
   pnrNumber: String!
   price: AdminPriceDto
@@ -409,6 +411,7 @@ input BfmFilterInput {
   maxPrice: Float
   minPrice: Float
   timeSlots: [TimeSlot!]
+  transit: [TransitType!]
 }
 
 input BfmRequestInput {
@@ -469,8 +472,13 @@ type BlockUserResponse {
 
 enum BlogCategory {
   BLOGS
+  CAR_RENT
   FLIGHT_BOOKING_MANUAL
+  FLIGHT_INFO
+  TICKET_PRICE
   TRAVEL_BULLETIN
+  VEHICLE
+  VISA
 }
 
 type BlogEntity {
@@ -1573,7 +1581,7 @@ type Mutation {
   deleteFaq(input: DeleteFaqRequest!): DeleteFaqResponse!
   deleteMyProfile: CommonResponse!
   deleteNotification(id: String!): CommonResponse!
-  deletePnr(input: Ticket!): String!
+  deletePnr(input: Ticket!): JSON!
   deleteTemplate(id: String!): CommonResponse!
   deleteTrip(id: String!): CommonResponse!
   deleteTtl(id: String!): Boolean!
@@ -2314,6 +2322,13 @@ enum TransactionType {
   WALLET_RECHARGE
 }
 
+enum TransitType {
+  DIRECT
+  ONE_STOP
+  TWO_PLUS
+  TWO_STOPS
+}
+
 enum TravelClass {
   C
   F
@@ -2342,9 +2357,15 @@ type TripBooking {
 }
 
 enum TripCategory {
+  ADVENTURE_ACTIVITIES
+  DAY_TOUR
   EXPEDITION
+  HELICOPTER_TOURS
+  KAILASH_TOURS
   LUXURY_TOUR
   PEAK_CLIMBING
+  PILGRIMAGE_TOURS
+  SHORT_TOUR
   TREKKING
   VACATION
 }

@@ -1,0 +1,25 @@
+<SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/" xmlns:SOAP-ENC="http://schemas.xmlsoap.org/soap/encoding/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <SOAP-ENV:Header>
+        <eb:MessageHeader xmlns:eb="http://www.ebxml.org/namespaces/messageHeader" SOAP-ENV:mustUnderstand="0">
+            <eb:From>
+                <eb:PartyId eb:type="urn:x12.org:IO5:01">from</eb:PartyId>
+            </eb:From>
+            <eb:To>
+                <eb:PartyId eb:type="urn:x12.org:IO5:01">ws</eb:PartyId>
+            </eb:To>
+            <eb:CPAId>TZ9J</eb:CPAId>
+            <eb:ConversationId>SessionTest</eb:ConversationId>
+            <eb:Service eb:type="sabreXML">EnhancedEndTransactionRQ</eb:Service>
+            <eb:Action>EnhancedEndTransactionRQ</eb:Action>
+        </eb:MessageHeader>
+        <wsse:Security xmlns:wsse="http://schemas.xmlsoap.org/ws/2002/12/secext" SOAP-ENV:mustUnderstand="0">
+            <wsse:BinarySecurityToken>{{token}}</wsse:BinarySecurityToken>
+        </wsse:Security>
+    </SOAP-ENV:Header>
+    <SOAP-ENV:Body>
+        <EnhancedEndTransactionRQ xmlns="http://services.sabre.com/sp/eet/v1" version="1.0.0">
+            <EndTransaction Ind="true"/>
+            <Source ReceivedFrom="gotravelpartner.com"/>
+        </EnhancedEndTransactionRQ>
+    </SOAP-ENV:Body>
+</SOAP-ENV:Envelope>

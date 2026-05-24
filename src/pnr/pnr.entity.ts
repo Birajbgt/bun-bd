@@ -35,6 +35,9 @@ export class PnrEntity extends CommonEntity {
     @Column({ name: 'invoice_url', type: 'varchar', nullable: false, default: '' })
     invoiceUrl: string;
 
-    @Column('enum', { enum: TicketStatus, name: 'ticket_status', nullable : true })
+    @Column('enum', { enum: TicketStatus, name: 'ticket_status', nullable: true })
     ticketStatus: TicketStatus;
+
+    @Column({ type: 'bigint', name: 'given_ttl', nullable: true })
+    givenTtl?: number;
 }

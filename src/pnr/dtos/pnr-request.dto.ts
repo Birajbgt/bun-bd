@@ -443,7 +443,7 @@ export class PnrRequestDto {
                     },
                 },
                 PostProcessing: {
-                    EndTransaction: { Source: { ReceivedFrom: 'Go travel' } },
+                    EndTransaction: { Source: { ReceivedFrom: 'gotravelpartner.com' } },
                     RedisplayReservation: { waitInterval: 100 },
                 },
             },

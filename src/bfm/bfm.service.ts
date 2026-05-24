@@ -11,7 +11,6 @@ import { CacheUtil } from '@/common/utils/cache.utils';
 
 @Injectable()
 export class BmfService {
-
     private readonly logger = new Logger(BmfService.name);
     constructor(
         private readonly sabreAdapterService: SabreAdapterService,
@@ -20,7 +19,6 @@ export class BmfService {
         private readonly tokenUtil: TokenUtil,
         private readonly CacheUtil: CacheUtil
     ) {}
-
 
     async searchFlights(input: BfmRequestInput, token: any): Promise<BFMResponse> {
         try {
@@ -77,50 +75,70 @@ export class BmfService {
         const rawHash = crypto.createHash('sha256').update(JSON.stringify(sanitizedInput)).digest('base64url');
         return `bfm_${rawHash}`;
     }
+
     private applyFilters(
         response: GroupedItineraryResponseDto,
         filter?: BfmFilterInput | null
     ): GroupedItineraryResponseDto {
         if (!response?.sortedItineraries || !filter) return response;
 
-        const filtered = { ...response };
+        let filteredItineraries = [...response.sortedItineraries];
 
         if (filter.minPrice != null || filter.maxPrice != null) {
-            filtered.sortedItineraries = filtered.sortedItineraries.filter((itinerary) => {
+            filteredItineraries = filteredItineraries.filter((itinerary) => {
                 const price = itinerary.fareDetails?.totalFare ?? 0;
                 if (filter.minPrice != null && price < filter.minPrice) return false;
                 if (filter.maxPrice != null && price > filter.maxPrice) return false;
                 return true;
             });
         }
-
-        if (filter.timeSlots){
-
-        }
         if (filter.timeSlots?.length) {
-            filtered.sortedItineraries = filtered.sortedItineraries.filter((itinerary) => {
-
-                const departureTime = itinerary.departureTime;
+            filteredItineraries = filteredItineraries.filter((itinerary) => {
+                const firstSchedule = itinerary.schedules?.[0]?.[0];
+                const departureTime = firstSchedule?.departureTime;
                 if (!departureTime) return false;
-                const hour = new Date(departureTime).getHours();
-                const slot = getTimeSlot(hour);
 
+                const hour = parseInt(departureTime.split(':')[0], 10);
+                const slot = getTimeSlot(hour);
                 return filter.timeSlots!.includes(slot);
             });
         }
 
-        if (filter.airlines && filter.airlines.length > 0) {
-            filtered.sortedItineraries = filtered.sortedItineraries.filter((itinerary) =>
+        if (filter.airlines?.length) {
+            filteredItineraries = filteredItineraries.filter((itinerary) =>
                 filter.airlines!.includes(itinerary.airlineCode)
             );
         }
+
         if (filter.classes) {
-            const classCode = (Object.entries(TravelClass).find(([key, value]) => value === filter.classes) ||
-                [])[0] as keyof typeof TravelClass | undefined;
-            filtered.sortedItineraries = filtered.sortedItineraries.filter((itinerary) =>
-                itinerary.passengerInfos.every((pax) => pax.segmentDetails.every((seg) => seg.cabinCode === classCode))
-            );
+            const classCode = (Object.entries(TravelClass).find(([_, value]) => value === filter.classes) || [])[0] as
+                | keyof typeof TravelClass
+                | undefined;
+
+            if (classCode) {
+                filteredItineraries = filteredItineraries.filter((itinerary) =>
+                    itinerary.passengerInfos.every((pax) =>
+                        pax.segmentDetails.every((seg) => seg.cabinCode === classCode)
+                    )
+                );
+            }
         }
+
+        if (filter.transit?.length) {
+            filteredItineraries = filteredItineraries.filter((itinerary) => {
+                const stops = itinerary.totalStops;
+                let transitValue: string;
+                if (stops === 0) transitValue = 'DIRECT';
+                else if (stops === 1) transitValue = 'ONE_STOP';
+                else if (stops === 2) transitValue = 'TWO_STOPS';
+                else transitValue = 'TWO_PLUS';
+                return filter.transit!.includes(transitValue as any);
+            });
+        }
+
+        const filtered = { ...response };
+        filtered.sortedItineraries = filteredItineraries;
+
         if (filtered.sortedItineraries.length > 0) {
             const fares = filtered.sortedItineraries.map((i) => i.fareDetails?.totalFare ?? 0);
             filtered.minPrice = Math.min(...fares);
@@ -129,6 +147,7 @@ export class BmfService {
             filtered.minPrice = null;
             filtered.maxPrice = null;
         }
+
         return filtered;
     }
     async fareDetails(input: any) {

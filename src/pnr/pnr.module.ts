@@ -9,6 +9,7 @@ import { PnrPassengerEntity } from '@/pnr-passenger/pnr-passenger.entity';
 import { CommonModule } from '@/common/common.module';
 import { AuthModule } from '@/auth/auth.module';
 import { TtlModule } from '@/ttl/ttl.module';
+import { NotificationModule } from '@/notification/notification.module';
 
 @Module({
     imports: [
@@ -17,6 +18,7 @@ import { TtlModule } from '@/ttl/ttl.module';
         CommonModule,
         AuthModule,
         TtlModule,
+        NotificationModule,
     ],
     providers: [PnrResolver, PnrService, PnrRepository],
     exports: [PnrService],
