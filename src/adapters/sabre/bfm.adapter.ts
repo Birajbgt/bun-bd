@@ -55,12 +55,18 @@ export class SabreAdapterService {
             this.logger.debug(`BFM response top-level keys: ${JSON.stringify(topKeys)}`);
             const gir = response.data.groupedItineraryResponse;
             if (!gir) {
-                this.logger.error(`groupedItineraryResponse missing. Full response: ${JSON.stringify(response.data).slice(0, 2000)}`);
+                this.logger.error(
+                    `groupedItineraryResponse missing. Full response: ${JSON.stringify(response.data).slice(0, 2000)}`
+                );
             } else {
-                this.logger.debug(`GIR version=${gir.version}, itineraryGroupsCount=${gir.itineraryGroups?.length ?? 0}, messages=${JSON.stringify(gir.messages)}`);
+                this.logger.debug(
+                    `GIR version=${gir.version}, itineraryGroupsCount=${gir.itineraryGroups?.length ?? 0}, messages=${JSON.stringify(gir.messages)}`
+                );
                 if (gir.itineraryGroups?.length) {
                     const firstGroup = gir.itineraryGroups[0];
-                    this.logger.debug(`First group legDescriptions: ${JSON.stringify(firstGroup?.groupDescription?.legDescriptions)}`);
+                    this.logger.debug(
+                        `First group legDescriptions: ${JSON.stringify(firstGroup?.groupDescription?.legDescriptions)}`
+                    );
                     this.logger.debug(`First group itineraries count: ${firstGroup?.itineraries?.length ?? 0}`);
                 }
             }
@@ -73,7 +79,7 @@ export class SabreAdapterService {
     }
     async getFare(input: any) {
         if (!input?.segments || input.segments.length === 0) {
-            throw new Error("Segments missing for fare request");
+            throw new Error('Segments missing for fare request');
         }
         const token = await this.tokenService.getSoapToken();
         if (!token) {

@@ -147,11 +147,7 @@ export class TicketRequestDto {
         dataSource: DataSource,
         pnrRepository: { checkFlight: (pnrNumber: string) => Promise<PnrFlightDetailEntity[]> }
     ): Promise<TicketRequestDto> {
-        const commission = await getCommissionFromPNR(
-            input.PNR_Id,
-            dataSource,
-            pnrRepository // ✅ third argument now supplied
-        );
+        const commission = await getCommissionFromPNR(input.PNR_Id, dataSource, pnrRepository);
         return new TicketRequestDto(input, data, commission, appConfig);
     }
 }
