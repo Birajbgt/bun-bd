@@ -1,4 +1,8 @@
 import { Ticket } from '@/ticket/ticket.schema';
+import { getCommissionFromPNR } from '@/common/utils/commission.util';
+import { DataSource } from 'typeorm';
+import { AppConfigService } from '@/common/service/appConfig.service';
+import { PnrFlightDetailEntity } from '@/pnr-flight-details/pnr-flight-details.entity';
 
 interface DesignatePrinter {
     Printers: {
@@ -61,9 +65,16 @@ interface TicketRequest {
 export class TicketRequestDto {
     input: Ticket;
     requestBody: TicketRequest;
+    targetCity: string;
 
-    constructor(input: Ticket, data: string) {
+    constructor(
+        input: Ticket,
+        data: string,
+        commission: number,
+        private readonly appConfig: AppConfigService
+    ) {
         this.input = input;
+        this.targetCity = this.appConfig.targetCity;
 
         const match = data.match(/\(([^)]+)\)/);
         const counts: { [key: string]: number } = {};
@@ -83,11 +94,10 @@ export class TicketRequestDto {
         Object.keys(counts).forEach((_, index) => {
             dynamicRecords.push({ Number: index + 1 });
         });
-        const commission = 0;
         this.requestBody = {
             AirTicketRQ: {
                 version: '1.3.0',
-                targetCity: '35SL',
+                targetCity: this.targetCity,
                 DesignatePrinter: {
                     Printers: {
                         Hardcopy: {
@@ -129,5 +139,19 @@ export class TicketRequestDto {
                 },
             },
         };
+    }
+    static async create(
+        input: Ticket,
+        data: string,
+        appConfig: AppConfigService,
+        dataSource: DataSource,
+        pnrRepository: { checkFlight: (pnrNumber: string) => Promise<PnrFlightDetailEntity[]> }
+    ): Promise<TicketRequestDto> {
+        const commission = await getCommissionFromPNR(
+            input.PNR_Id,
+            dataSource,
+            pnrRepository // ✅ third argument now supplied
+        );
+        return new TicketRequestDto(input, data, commission, appConfig);
     }
 }
