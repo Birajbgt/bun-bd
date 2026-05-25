@@ -1,7 +1,8 @@
 import { Field, InputType, ObjectType } from '@nestjs/graphql';
-import { IsNotEmpty, IsNumber, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
 import { CommonResponse } from '@/common/schemas/common.schema';
 import { Commission } from '@/commission/commission.entity';
+import { Transform, Type } from 'class-transformer';
 
 @InputType()
 export class CreateCommissionRequest {
@@ -26,6 +27,24 @@ export class CreateCommissionRequest {
     @IsOptional()
     @IsNumber()
     ktmOriginPercentage?: number;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    @Type(() => String)
+    @Transform(({ value }: { value: string }) => value?.toUpperCase())
+    @MinLength(3)
+    @MaxLength(3)
+    departure?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    @Type(() => String)
+    @Transform(({ value }: { value: string }) => value?.toUpperCase())
+    @MinLength(3)
+    @MaxLength(3)
+    arrival?: string;
 }
 
 @ObjectType()
@@ -57,6 +76,12 @@ export class CommissionUpdate {
     ktmOriginPercentage?: number;
 
     @Field(() => String, { nullable: true })
+    departure?: string;
+
+    @Field(() => String, { nullable: true })
+    arrival?: string;
+
+    @Field(() => String, { nullable: true })
     discount?: string;
 }
 @InputType()
@@ -76,6 +101,24 @@ export class UpdateCommissionRequest {
     @Min(0)
     @Max(100)
     ktmOriginPercentage?: number;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    @Type(() => String)
+    @Transform(({ value }: { value: string }) => value?.toUpperCase())
+    @MinLength(3)
+    @MaxLength(3)
+    departure?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    @Type(() => String)
+    @Transform(({ value }: { value: string }) => value?.toUpperCase())
+    @MinLength(3)
+    @MaxLength(3)
+    arrival?: string;
 }
 
 @ObjectType()

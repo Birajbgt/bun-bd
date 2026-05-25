@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { DataSource, DeepPartial } from 'typeorm';
 import { Commission } from '@/commission/commission.entity';
 import { CreateCommissionRequest } from '@/commission/commission.schema';
 
@@ -14,8 +14,10 @@ export class CommissionRepository {
             airline: input.airline,
             code: input.code,
             commissionPercentage: input.commissionPercentage ?? 0,
-            ktmOriginPercentage: input.ktmOriginPercentage,
-        });
+            ktmOriginPercentage: input.ktmOriginPercentage ?? null,
+            departure: input.departure ?? null,
+            arrival: input.arrival ?? null,
+        } as DeepPartial<Commission>);
 
         return await repo.save(commission);
     }
@@ -41,12 +43,10 @@ export class CommissionRepository {
         const commission = await repo.findOneBy({ id });
         if (!commission) return null;
 
-        if (updateData.commissionPercentage !== undefined) {
-            commission.commissionPercentage = updateData.commissionPercentage;
-        }
-        if (updateData.ktmOriginPercentage !== undefined) {
-            commission.ktmOriginPercentage = updateData.ktmOriginPercentage;
-        }
+        Object.assign(commission, {
+            ...updateData,
+        });
+
         return await repo.save(commission);
     }
 }

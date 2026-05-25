@@ -6,12 +6,20 @@ import { Column, Entity } from 'typeorm';
 @Entity('commissions')
 @ObjectType()
 export class Commission extends CommonEntity {
+    // @Field(() => String)
+    // @Column({ type: 'varchar' })
+    // airline: string;
+    //
+    // @Field(() => String)
+    // @Column({ type: 'varchar' })
+    // code: string;
+
     @Field(() => String)
-    @Column({ type: 'varchar', unique: true })
+    @Column({ type: 'varchar' })
     airline: string;
 
     @Field(() => String)
-    @Column({ type: 'varchar', unique: true })
+    @Column({ type: 'varchar' })
     code: string;
 
     @Field(() => Number)
@@ -23,6 +31,14 @@ export class Commission extends CommonEntity {
     @Field(() => Number, { nullable: true })
     @Column({ type: 'float', nullable: true })
     ktmOriginPercentage?: number;
+
+    @Field(() => String, { nullable: true })
+    @Column({ type: 'varchar', length: 3 })
+    departure?: string;
+
+    @Field(() => String, { nullable: true })
+    @Column({ type: 'varchar', length: 3 })
+    arrival?: string;
 
     @Field(() => String, { nullable: true })
     @Column({ type: 'varchar', nullable: true })
