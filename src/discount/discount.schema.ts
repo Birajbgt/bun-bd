@@ -1,7 +1,8 @@
 import { Field, InputType, ObjectType } from '@nestjs/graphql';
-import { IsNotEmpty, IsNumber, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
 import { CommonResponse } from '@/common/schemas/common.schema';
 import { Discount } from '@/discount/discount.entity';
+import { Transform, Type } from 'class-transformer';
 
 @InputType()
 export class CreateDiscountRequest {
@@ -21,6 +22,24 @@ export class CreateDiscountRequest {
     @Min(0)
     @Max(100)
     discountPercentage: number;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    @Type(() => String)
+    @Transform(({ value }: { value: string }) => value?.toUpperCase())
+    @MinLength(3)
+    @MaxLength(3)
+    departure?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    @Type(() => String)
+    @Transform(({ value }: { value: string }) => value?.toUpperCase())
+    @MinLength(3)
+    @MaxLength(3)
+    arrival?: string;
 }
 
 @ObjectType()
@@ -46,7 +65,13 @@ export class DiscountsUpdate {
     code: string;
 
     @Field(() => Number)
-    discountPercentage: number;
+    markupPercentage: number;
+
+    @Field(() => String, { nullable: true })
+    departure?: string;
+
+    @Field(() => String, { nullable: true })
+    arrival?: string;
 }
 
 @ObjectType()
