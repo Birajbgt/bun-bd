@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { DataSource, DeepPartial } from 'typeorm';
+import { DataSource, DeepPartial, IsNull } from 'typeorm';
 import { Commission } from '@/commission/commission.entity';
 import { CreateCommissionRequest } from '@/commission/commission.schema';
 
@@ -7,8 +7,34 @@ import { CreateCommissionRequest } from '@/commission/commission.schema';
 export class CommissionRepository {
     constructor(private readonly dataSource: DataSource) {}
 
+    async findDuplicate(
+        airline: string,
+        code: string,
+        departure?: string | null,
+        arrival?: string | null
+    ): Promise<Commission | null> {
+        const repo = this.dataSource.getRepository(Commission);
+
+        return await repo.findOne({
+            where: {
+                airline,
+                code,
+                departure: departure ?? IsNull(),
+                arrival: arrival ?? IsNull(),
+            },
+        });
+    }
+
     async createCommission(input: CreateCommissionRequest): Promise<Commission> {
         const repo = this.dataSource.getRepository(Commission);
+
+        const existing = await this.findDuplicate(input.airline, input.code, input.departure, input.arrival);
+
+        if (existing) {
+            throw new Error(
+                `Commission already exists for airline "${input.airline}" with departure "${input.departure ?? 'ANY'}" and arrival "${input.arrival ?? 'ANY'}"`
+            );
+        }
 
         const commission = repo.create({
             airline: input.airline,

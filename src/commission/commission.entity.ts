@@ -6,14 +6,6 @@ import { Column, Entity } from 'typeorm';
 @Entity('commissions')
 @ObjectType()
 export class Commission extends CommonEntity {
-    // @Field(() => String)
-    // @Column({ type: 'varchar' })
-    // airline: string;
-    //
-    // @Field(() => String)
-    // @Column({ type: 'varchar' })
-    // code: string;
-
     @Field(() => String)
     @Column({ type: 'varchar' })
     airline: string;
