@@ -1,6 +1,12 @@
 ﻿import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { BfmRequestInput } from '@/bfm/bfm.schema';
-import { GroupedItineraryResponseDto, PassengerInfoDto, ScheduleDto, SortedItineraryDto } from '@/bfm/dtos/bfm.dto';
+import {
+    GroupedItineraryResponseDto,
+    PassengerInfoDto,
+    ScheduleDto,
+    SortedItineraryDto,
+    TaxInfoDto,
+} from '@/bfm/dtos/bfm.dto';
 import {
     BaggageAllowanceDescDto,
     baggageInformationDto,
@@ -8,6 +14,7 @@ import {
     LegDescsDto,
     ScheduleDescsDto,
     segmentDTO,
+    TaxSummaryDescDto,
     totalFareDto,
 } from '@/bfm/dtos/sabre-bfm.dto';
 import { formatDescriptionToKgOnly, formatIfPieceCount } from '@/common/utils/baggage.util';
@@ -38,6 +45,44 @@ export class NormalizeResponse {
             ArrivalLocation: firstSegment.destination,
         };
     }
+
+    private buildTaxSummaryMap(
+        taxSummaryDescs: TaxSummaryDescDto[] // ← was any[]
+    ): Map<number, { code: string; amount: number; currency: string; description?: string }> {
+        const map = new Map<number, { code: string; amount: number; currency: string; description?: string }>();
+        for (const tax of taxSummaryDescs ?? []) {
+            if (tax?.id != null) {
+                map.set(tax.id, {
+                    code: tax.code ?? '',
+                    amount: tax.amount ?? 0,
+                    currency: tax.currency ?? '',
+                    description: tax.description ?? undefined,
+                });
+            }
+        }
+        return map;
+    }
+
+    private resolveTaxes(
+        taxRefs: { ref: number }[],
+        taxSummaryMap: Map<number, { code: string; amount: number; currency: string; description?: string }>
+    ): TaxInfoDto[] {
+        if (!Array.isArray(taxRefs)) return [];
+
+        return taxRefs
+            .map((taxRef) => {
+                const tax = taxSummaryMap.get(taxRef?.ref);
+                if (!tax) return null;
+                return {
+                    code: tax.code,
+                    amount: tax.amount,
+                    currency: tax.currency,
+                    description: tax.description,
+                } as TaxInfoDto;
+            })
+            .filter((t): t is TaxInfoDto => t !== null);
+    }
+
     getSortedItineraries(
         sabreData: groupedItineraryResponseDto,
         markups?: { adminMarkup?: number; agencyMarkup?: number } | null
@@ -48,9 +93,7 @@ export class NormalizeResponse {
 
         const legMap = legDescs.reduce(
             (map: Record<string, LegDescsDto>, desc: LegDescsDto) => {
-                if (desc?.id) {
-                    map[desc.id] = desc;
-                }
+                if (desc?.id) map[desc.id] = desc;
                 return map;
             },
             {} as Record<string, LegDescsDto>
@@ -59,13 +102,13 @@ export class NormalizeResponse {
         const scheduleDescs = sabreData?.scheduleDescs || [];
         const scheduleMap = scheduleDescs.reduce(
             (map: Record<string, ScheduleDescsDto>, desc: ScheduleDescsDto) => {
-                if (desc?.id) {
-                    map[desc.id] = desc;
-                }
+                if (desc?.id) map[desc.id] = desc;
                 return map;
             },
             {} as Record<string, ScheduleDescsDto>
         );
+
+        const taxSummaryMap = this.buildTaxSummaryMap(sabreData?.taxSummaryDescs ?? []);
 
         for (const group of groups) {
             const itinerariesInGroup = group.itineraries || [];
@@ -76,6 +119,7 @@ export class NormalizeResponse {
                 const ticketDate = itinerary?.pricingInformation?.[0]?.fare?.lastTicketDate || 'N/A';
                 const ticketTime = itinerary?.pricingInformation?.[0]?.fare?.lastTicketTime || 'N/A';
                 const passengerInfoListForTotal = itinerary?.pricingInformation?.[0]?.fare?.passengerInfoList || [];
+
                 const totalPassengersForFare = (passengerInfoListForTotal || []).reduce((sum: number, p: any) => {
                     const num = p?.passengerInfo?.passengerNumber ?? 1;
                     return sum + Number(num || 0);
@@ -89,7 +133,7 @@ export class NormalizeResponse {
                 if (Array.isArray(itinerary?.legs)) {
                     for (let legIndex = 0; legIndex < itinerary.legs.length; legIndex++) {
                         const legRef = itinerary.legs[legIndex];
-                        if (!legRef || !legRef.ref) {
+                        if (!legRef?.ref) {
                             this.logger.warn(`Missing legRef or ref at legIndex ${legIndex}`);
                             continue;
                         }
@@ -113,14 +157,14 @@ export class NormalizeResponse {
 
                         if (Array.isArray(leg?.schedules)) {
                             for (const sRef of leg.schedules) {
-                                if (!sRef || !sRef.ref) {
-                                    this.logger.warn(`️ Missing sRef or ref in schedules for legIndex ${legIndex}`);
+                                if (!sRef?.ref) {
+                                    this.logger.warn(`Missing sRef or ref in schedules for legIndex ${legIndex}`);
                                     continue;
                                 }
 
                                 const sched = scheduleMap[sRef.ref];
                                 if (!sched) {
-                                    this.logger.warn(`⚠️ Schedule not found for ref ${sRef.ref}`);
+                                    this.logger.warn(`Schedule not found for ref ${sRef.ref}`);
                                     continue;
                                 }
 
@@ -172,29 +216,39 @@ export class NormalizeResponse {
                     const firstPricing = itinerary.pricingInformation[0];
                     const passengerInfoList = firstPricing.fare?.passengerInfoList || [];
                     const refundable = firstPricing.fare?.passengerInfoList?.[0]?.passengerInfo?.nonRefundable || false;
+
                     const baggageAllowanceDescs = sabreData?.baggageAllowanceDescs || [];
                     const baggageAllowanceDescsMap: Record<string | number, BaggageAllowanceDescDto> =
                         Object.fromEntries(
                             baggageAllowanceDescs.map((desc: BaggageAllowanceDescDto) => [desc.id, desc])
                         );
+
                     const perPaxMarkup = MarkupUtil.calculatePerPassengerMarkup(passengerInfoList, markups || null);
 
                     for (const info of passengerInfoList) {
                         const pax = info.passengerInfo;
                         if (!pax) continue;
+
                         const passengerFare = pax.passengerTotalFare;
+                        const taxes: TaxInfoDto[] = this.resolveTaxes(pax.taxSummaries ?? [], taxSummaryMap);
+
                         passengerInfos.push({
                             passengerType: pax.passengerType || 'ADT',
                             passengerNumber: pax.passengerNumber || 1,
-                            cabinCode: pax?.fareComponents?.[0]?.segments?.[0]?.segment?.cabinCode || 'z',
-                            bookingCode: pax?.fareComponents?.[0]?.segments?.[0]?.segment.bookingCode || '',
-                            mealCode: pax?.fareComponents?.[0]?.segments?.[0]?.segment.mealCode || '',
+                            cabinCode: pax?.fareComponents?.[0]?.segments?.[0]?.segment?.cabinCode || 'Y',
+                            bookingCode: pax?.fareComponents?.[0]?.segments?.[0]?.segment?.bookingCode || '',
+                            mealCode: pax?.fareComponents?.[0]?.segments?.[0]?.segment?.mealCode || '',
                             nonRefundable: refundable || true,
                             currency: passengerFare?.currency || 'USD',
                             ...(() => {
                                 const adj = MarkupUtil.applyMarkupToPassengerFare(passengerFare, perPaxMarkup);
-                                return { baseFare: adj.baseFare, taxFare: adj.taxFare, totalFare: adj.totalFare };
+                                return {
+                                    baseFare: adj.baseFare,
+                                    taxFare: adj.taxFare,
+                                    totalFare: adj.totalFare,
+                                };
                             })(),
+                            taxes,
                             baggageInfo: (pax.baggageInformation || []).map((baggage: baggageInformationDto) => {
                                 const allowanceRef = baggage?.allowance?.ref;
                                 const allowance: BaggageAllowanceDescDto | {} =
@@ -219,7 +273,6 @@ export class NormalizeResponse {
                                     description1: (allowance as BaggageAllowanceDescDto)?.description2,
                                 };
                             }),
-
                             segmentDetails:
                                 pax?.fareComponents?.flatMap((fc: { segments: segmentDTO[] }) =>
                                     fc.segments.map((seg) => ({
@@ -235,7 +288,6 @@ export class NormalizeResponse {
                 }
                 if (schedules.length > 0) {
                     const flatSchedules = schedules.flat();
-
                     const departureTime = flatSchedules[0]?.departureTime || '';
                     const arrivalTime = flatSchedules.at(-1)?.arrivalTime || '';
 
@@ -246,8 +298,8 @@ export class NormalizeResponse {
                         destinationCode: flatSchedules.at(-1)?.arrivalAirport || '',
                         departureDate: flatSchedules[0]?.departureDate || '',
                         arrivalDate: flatSchedules.at(-1)?.arrivalDate || '',
-                        departureTime: departureTime,
-                        arrivalTime: arrivalTime,
+                        departureTime,
+                        arrivalTime,
                         ticketDate: ticketDate || '',
                         ticketTime: ticketTime || '',
                         totalStops: flatSchedules.length - 1,
@@ -257,13 +309,13 @@ export class NormalizeResponse {
                             ? `https://pics.avs.io/200/200/${flatSchedules[0]?.operatingCode}@2x.png`
                             : `https://pics.avs.io/200/200/${flatSchedules[0]?.marketingCode}@2x.png`,
                         nonRefundable:
-                            itinerary?.pricingInformation?.[0].fare.passengerInfoList?.[0].passengerInfo
-                                .nonRefundable || false,
+                            itinerary?.pricingInformation?.[0]?.fare?.passengerInfoList?.[0]?.passengerInfo
+                                ?.nonRefundable || false,
                         totalSeats:
                             itinerary?.pricingInformation?.[0]?.fare?.passengerInfoList?.[0]?.passengerInfo
                                 ?.fareComponents?.[0]?.segments?.[0]?.segment?.seatsAvailable || -1,
                         schedules,
-                        passengerInfos: passengerInfos,
+                        passengerInfos,
                         fareDetails: {
                             currency: totalFare?.currency || 'USD',
                             baseFare: totalFare?.equivalentAmount || 0,

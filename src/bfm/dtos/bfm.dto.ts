@@ -2,6 +2,17 @@ import { Field, ObjectType } from '@nestjs/graphql';
 import { MessageDto } from '@/common/dto/bfm.dto';
 
 @ObjectType()
+export class TaxInfoDto {
+    @Field()
+    code: string;
+    @Field()
+    amount: number;
+    @Field()
+    currency: string;
+    @Field({ nullable: true })
+    description?: string;
+}
+@ObjectType()
 export class PassengerInfoDto {
     @Field() passengerType: string;
     @Field() passengerNumber: number;
@@ -13,6 +24,8 @@ export class PassengerInfoDto {
     @Field() baseFare: number;
     @Field() taxFare: number;
     @Field() totalFare: number;
+    @Field(() => [TaxInfoDto])
+    taxes: TaxInfoDto[];
 
     @Field(() => [BaggageInfoDto])
     baggageInfo: BaggageInfoDto[];

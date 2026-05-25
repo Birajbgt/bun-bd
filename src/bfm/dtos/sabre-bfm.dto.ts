@@ -121,7 +121,6 @@ export class FareComponentDescDto {
     segments: SegmentDto[];
 }
 
-
 @ObjectType()
 export class DepartureArrivalDto {
     @Field()
@@ -312,7 +311,6 @@ export class fareComponentsDto {
     endAirport: string;
     @Field(() => [segmentDTO])
     segments: segmentDTO[];
-
 }
 @ObjectType()
 export class baggageInformationDto {
@@ -341,6 +339,12 @@ export class AllowanceRefDto {
 }
 
 @ObjectType()
+export class TaxRefDto {
+    @Field(() => Int)
+    ref: number;
+}
+
+@ObjectType()
 export class passengerInfoDto {
     @Field()
     passengerType: string;
@@ -354,6 +358,11 @@ export class passengerInfoDto {
     passengerTotalFare: PassengerTotalFareDto;
     @Field(() => [baggageInformationDto])
     baggageInformation: baggageInformationDto[];
+    @Field(() => [TaxRefDto], { nullable: true })
+    taxSummaries?: TaxRefDto[];
+
+    @Field(() => [TaxRefDto], { nullable: true })
+    taxes?: TaxRefDto[];
 }
 
 @ObjectType()
@@ -414,7 +423,35 @@ export class itineraryGroupsDto {
     @Field(() => [itinerariesDto])
     itineraries: itinerariesDto[];
 }
+@ObjectType()
+export class TaxSummaryDescDto {
+    @Field(() => Int)
+    id: number;
 
+    @Field()
+    code: string;
+
+    @Field(() => Float)
+    amount: number;
+
+    @Field()
+    currency: string;
+
+    @Field({ nullable: true })
+    description?: string;
+
+    @Field(() => Float, { nullable: true })
+    publishedAmount?: number;
+
+    @Field({ nullable: true })
+    publishedCurrency?: string;
+
+    @Field({ nullable: true })
+    station?: string;
+
+    @Field({ nullable: true })
+    country?: string;
+}
 @ObjectType()
 export class groupedItineraryResponseDto {
     @Field()
@@ -437,6 +474,9 @@ export class groupedItineraryResponseDto {
 
     @Field(() => [LegDescsDto])
     legDescs: LegDescsDto[];
+
+    @Field(() => [TaxSummaryDescDto])
+    taxSummaryDescs: TaxSummaryDescDto[];
 
     @Field(() => [itineraryGroupsDto])
     itineraryGroups: itineraryGroupsDto[];
