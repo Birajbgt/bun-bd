@@ -2,6 +2,7 @@ import { Field, ObjectType } from '@nestjs/graphql';
 import { Min, Max } from 'class-validator';
 import { CommonEntity } from '@/common/entities/common.entity';
 import { Column, Entity } from 'typeorm';
+import { AssignedType } from '@/common/enum/pnr.enum';
 
 @Entity('discount')
 @ObjectType()
@@ -27,4 +28,8 @@ export class Discount extends CommonEntity {
     @Field(() => String, { nullable: true })
     @Column({ type: 'varchar', length: 3 })
     arrival?: string;
+
+    @Field(() => AssignedType, { nullable: true })
+    @Column({ type: 'enum' })
+    type?: AssignedType;
 }
