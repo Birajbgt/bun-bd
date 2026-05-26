@@ -784,7 +784,10 @@ input CreateHeliPackageRequest {
   dates: [String!]!
   description: String!
   faq: [FaqItemInput!]
+  groupDiscounts: [GroupDiscountInput!]
   imageUrl: [String!]!
+  include: [String!]
+  notInclude: [String!]
   notes: [Notes!]!
   numberOfPerson: Float!
   packageType: String
@@ -2749,8 +2752,11 @@ input UpdateHeliPackageRequest {
   dates: [String!]
   description: String
   faq: [FaqItemInput!]
+  groupDiscounts: [GroupDiscountInput!]
   id: String!
   imageUrl: [String!]
+  include: [String!]
+  notInclude: [String!]
   notes: [Notes!]!
   numberOfPerson: Float
   packageType: String

@@ -3,7 +3,14 @@ import { IsNotEmpty, IsString, IsNumber, IsArray, IsDateString, IsOptional, IsMo
 import { CommonResponse, PaginationRequest } from '@/common/schemas/common.schema';
 import { HeliPackage } from '@/heli/entity/heli.entity';
 import { HeliPackageBooking } from '@/heli/entity/heli-booking.entity';
-import { FaqItemInput, Notes, TripReviewInput, TripReviewOutput, UpdateReview } from '@/trip/trip.schema';
+import {
+    FaqItemInput,
+    GroupDiscountInput,
+    Notes,
+    TripReviewInput,
+    TripReviewOutput,
+    UpdateReview,
+} from '@/trip/trip.schema';
 
 @InputType()
 export class schedules {
@@ -77,6 +84,21 @@ export class CreateHeliPackageRequest {
     @Field(() => [Notes])
     @IsOptional()
     notes: Notes[];
+
+    @Field(() => [GroupDiscountInput], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    groupDiscounts?: GroupDiscountInput[];
+
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    include?: string[];
+
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    notInclude?: string[];
 }
 
 @ObjectType()
@@ -159,6 +181,21 @@ export class UpdateHeliPackageRequest {
     @Field(() => [Notes])
     @IsOptional()
     notes: Notes[];
+
+    @Field(() => [GroupDiscountInput], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    groupDiscounts?: GroupDiscountInput[];
+
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    include?: string[];
+
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    notInclude?: string[];
 }
 
 @InputType()
