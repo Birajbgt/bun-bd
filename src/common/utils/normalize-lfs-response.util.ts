@@ -147,6 +147,7 @@ export class NormalizeLfsResponse {
                 baseFare: adj.baseFare,
                 taxFare: adj.taxFare,
                 totalFare: adj.totalFare,
+                taxes: [],
                 baggageInfo: (pax.baggageInformation || []).map((baggage: baggageInformationDto) => {
                     const allowance = baggageMap[baggage.allowance.ref] || {};
                     const defaultDescription = formatDescriptionToKgOnly(allowance?.description1 || '');

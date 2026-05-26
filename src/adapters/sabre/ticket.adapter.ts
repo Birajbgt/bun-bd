@@ -5,6 +5,8 @@ import axios from 'axios';
 import { Ticket } from '@/ticket/ticket.schema';
 import { TicketRequestDto } from '@/ticket/dtos/ticket-request.dto';
 import { PnrRepository } from '@/pnr/pnr.repository';
+import { PnrService } from '@/pnr/pnr.service';
+import { AppConfigService } from '@/common/service/appConfig.service';
 
 @Injectable()
 export class SabreTicketAdapterService {
@@ -16,7 +18,9 @@ export class SabreTicketAdapterService {
     constructor(
         private readonly tokenService: SabreUtil,
         private configService: ConfigService,
-        private readonly pnrRepository: PnrRepository
+        private readonly pnrRepository: PnrRepository,
+        private readonly pnrService: PnrService,
+        private readonly appConfig: AppConfigService
     ) {
         const sabreRestApiUrl = this.configService.get<string>('SABRE_REST_API_URL');
         if (!sabreRestApiUrl) {
@@ -28,7 +32,8 @@ export class SabreTicketAdapterService {
         const token = await this.tokenService.getRestToken();
         if (!token) throw new Error('Sabre token missing');
         const passengerCount = await this.pnrRepository.checkPassenger(input.PNR_Id);
-        const dto = new TicketRequestDto(input, passengerCount);
+        const commission = await this.pnrService.getCommissionFromPNR(input.PNR_Id);
+        const dto = new TicketRequestDto(input, passengerCount, commission, this.appConfig);
         const requestBody = dto.requestBody;
         this.headers = {
             Authorization: `Bearer ${token.access_token}`,

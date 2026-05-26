@@ -22,14 +22,14 @@ export class Discount extends CommonEntity {
     markupPercentage: number;
 
     @Field(() => String, { nullable: true })
-    @Column({ type: 'varchar', length: 3 })
+    @Column({ type: 'varchar', length: 3, nullable: true })
     departure?: string;
 
     @Field(() => String, { nullable: true })
-    @Column({ type: 'varchar', length: 3 })
+    @Column({ type: 'varchar', length: 3, nullable: true })
     arrival?: string;
 
     @Field(() => AssignedType, { nullable: true })
-    @Column({ type: 'enum' })
+    @Column({ type: 'enum', enum: AssignedType, default: AssignedType.B2C })
     type?: AssignedType;
 }

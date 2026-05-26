@@ -25,11 +25,11 @@ export class Commission extends CommonEntity {
     ktmOriginPercentage?: number;
 
     @Field(() => String, { nullable: true })
-    @Column({ type: 'varchar', length: 3 })
+    @Column({ type: 'varchar', length: 3, nullable: true })
     departure?: string;
 
     @Field(() => String, { nullable: true })
-    @Column({ type: 'varchar', length: 3 })
+    @Column({ type: 'varchar', length: 3, nullable: true })
     arrival?: string;
 
     @Field(() => String, { nullable: true })

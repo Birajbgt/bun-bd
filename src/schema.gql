@@ -367,6 +367,11 @@ input AssignTicketInput {
   ticketId: ID!
 }
 
+enum AssignedType {
+  B2B
+  B2C
+}
+
 type BFMResponse {
   data: GroupedItineraryResponseDto
   hashKey: String
@@ -582,9 +587,11 @@ enum ChatType {
 
 type Commission {
   airline: String!
+  arrival: String
   code: String!
   commissionPercentage: Float!
   createdAt: Float!
+  departure: String
   discount: String
   id: ID!
   ktmOriginPercentage: Float
@@ -592,8 +599,10 @@ type Commission {
 
 type CommissionUpdate {
   airline: String!
+  arrival: String
   code: String!
   commissionPercentage: Float!
+  departure: String
   discount: String
   id: String!
   ktmOriginPercentage: Float
@@ -707,8 +716,10 @@ input CreateBlog {
 
 input CreateCommissionRequest {
   airline: String!
+  arrival: String
   code: String!
   commissionPercentage: Float!
+  departure: String
   ktmOriginPercentage: Float
 }
 
@@ -751,7 +762,9 @@ type CreateCustomizeBookingResponse {
 
 input CreateDiscountRequest {
   airline: String!
+  arrival: String
   code: String!
+  departure: String
   discountPercentage: Float!
 }
 
@@ -929,17 +942,22 @@ type DeleteFaqResponse {
 
 type Discount {
   airline: String!
+  arrival: String
   code: String!
   createdAt: Float!
-  discountPercentage: Float!
+  departure: String
   id: ID!
+  markupPercentage: Float!
+  type: AssignedType
 }
 
 type DiscountsUpdate {
   airline: String!
+  arrival: String
   code: String!
-  discountPercentage: Float!
+  departure: String
   id: String!
+  markupPercentage: Float!
 }
 
 enum DomainEnum {
@@ -1764,6 +1782,7 @@ type PassengerInfoDto {
   passengerType: String!
   segmentDetails: [segmentDetailsDTO!]!
   taxFare: Float!
+  taxes: [TaxInfoDto!]!
   totalFare: Float!
 }
 
@@ -2196,6 +2215,13 @@ type TaxBreakdownCodeDto {
 type TaxDto {
   Amount: String!
   TaxCode: String
+}
+
+type TaxInfoDto {
+  amount: Float!
+  code: String!
+  currency: String!
+  description: String
 }
 
 type Taxes {
@@ -2688,7 +2714,9 @@ input UpdateBookingStatusRequest {
 }
 
 input UpdateCommissionRequest {
+  arrival: String
   commissionPercentage: Float
+  departure: String
   id: String!
   ktmOriginPercentage: Float
 }
