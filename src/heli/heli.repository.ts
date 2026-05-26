@@ -3,7 +3,12 @@ import { DataSource } from 'typeorm';
 import { EmailUtil } from '@/common/utils/email.util';
 import { AdminEntity } from '@/admin/admin.entity';
 import { AdminRole } from '@/common/enum/admin.enum';
-import { BookHeliPackageRequest, CreateHeliPackageRequest, UpdateHeliPackageRequest } from '@/heli/heli.schema';
+import {
+    BookHeliPackageRequest,
+    CreateHeliPackageRequest,
+    UpdateHeliPackageRequest,
+    UpdateHeliReview,
+} from '@/heli/heli.schema';
 import { HeliPackage } from '@/heli/entity/heli.entity';
 import { HeliPackageBooking } from '@/heli/entity/heli-booking.entity';
 import { GetBookedTripInput } from '@/trip/trip.schema';
@@ -160,6 +165,45 @@ export class HeliRepository {
         await this.emailUtil.sendEmail(superAdmin.email, 'contact', { heliPackage }, 'Helicopter Package Updated');
 
         return heliPackage;
+    }
+
+    async updateReview(input: UpdateHeliReview): Promise<HeliPackage> {
+        const heliRepo = this.dataSource.getRepository(HeliPackage);
+
+        const heli = await heliRepo.findOne({
+            where: { id: input.id },
+        });
+
+        if (!heli) {
+            throw new Error('Heli package not found');
+        }
+
+        if (input.review) {
+            heli.review = {
+                totalReview: input.review.totalReview,
+                guideRating: input.review.guideRating,
+                averageRating: input.review.averageRating,
+                transport: input.review.transport,
+                valueForMoney: input.review.valueForMoney,
+                safetyRating: input.review.safetyRating,
+                userReview:
+                    input.review.userReview?.map((ur) => ({
+                        userName: ur.userName,
+                        userImage: ur.userImage,
+                        rating: ur.rating,
+                        createdAt: ur.createdAt,
+                        review: ur.review
+                            ? {
+                                  title: ur.review.title,
+                                  description: ur.review.description,
+                                  image: ur.review.image ?? [],
+                              }
+                            : null,
+                    })) ?? [],
+            };
+        }
+
+        return await heliRepo.save(heli);
     }
 
     async findOneReview(id: string): Promise<TripReview | null> {

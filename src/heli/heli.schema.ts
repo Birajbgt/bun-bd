@@ -3,7 +3,7 @@ import { IsNotEmpty, IsString, IsNumber, IsArray, IsDateString, IsOptional, IsMo
 import { CommonResponse, PaginationRequest } from '@/common/schemas/common.schema';
 import { HeliPackage } from '@/heli/entity/heli.entity';
 import { HeliPackageBooking } from '@/heli/entity/heli-booking.entity';
-import { FaqItemInput, Notes, TripReviewInput, TripReviewOutput } from '@/trip/trip.schema';
+import { FaqItemInput, Notes, TripReviewInput, TripReviewOutput, UpdateReview } from '@/trip/trip.schema';
 
 @InputType()
 export class schedules {
@@ -224,3 +224,12 @@ export class GetBookedHeliInput extends PaginationRequest {
 
 @ObjectType()
 export class HeliReviewOutput extends TripReviewOutput {}
+
+@InputType()
+export class UpdateHeliReview extends UpdateReview {}
+
+@ObjectType()
+export class HeliPackageOutput extends CommonResponse {
+    @Field(() => HeliPackage, { nullable: true })
+    package?: HeliPackage;
+}

@@ -1,5 +1,5 @@
 import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { Logger, UnauthorizedException } from '@nestjs/common';
+import { Logger, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { CommonResponse } from '@/common/schemas/common.schema';
 import {
     BookHeliPackageRequest,
@@ -8,13 +8,16 @@ import {
     GetAllHeliPackageResponse,
     GetBookingHeliByIdResponse,
     GetHeliPackageByIdResponse,
+    HeliPackageOutput,
     HeliReviewOutput,
     UpdateHeliPackageRequest,
+    UpdateHeliReview,
 } from '@/heli/heli.schema';
 import { HeliService } from '@/heli/heli.service';
 import { GetBookedTripInput } from '@/trip/trip.schema';
 import { UserRole } from '@/common/enum/user.enum';
 import { TokenUtil } from '@/common/utils/token.util';
+import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 
 @Resolver()
 export class HeliResolver {
@@ -100,6 +103,18 @@ export class HeliResolver {
             success: true,
             message: 'Heli Package updated successfully',
         };
+    }
+
+    @Mutation(() => HeliPackageOutput)
+    @UseGuards(JwtAuthGuard)
+    updateHeliReview(@Args('input') input: UpdateHeliReview, @Context() context: { req: any }) {
+        const { req } = context;
+        const role = req.user.role;
+        if (role !== UserRole.ADMIN) {
+            throw new Error('Only admins can update heli reviews');
+        }
+
+        return this.service.updateHeliReview(input);
     }
 
     @Query(() => HeliReviewOutput)

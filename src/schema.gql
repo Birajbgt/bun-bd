@@ -1435,6 +1435,13 @@ type HeliPackageBooking {
   title: String
 }
 
+type HeliPackageOutput {
+  errorCode: String
+  message: String!
+  package: HeliPackage
+  success: Boolean!
+}
+
 type HeliReviewOutput {
   errorCode: String
   message: String!
@@ -1638,6 +1645,7 @@ type Mutation {
   updateCustomizeBooking(input: UpdateCustomizeBookingInput!): CustomizeBookingEntity!
   updateDefaultPermissions: CommonResponse!
   updateHeliPackage(input: UpdateHeliPackageRequest!): CommonResponse!
+  updateHeliReview(input: UpdateHeliReview!): HeliPackageOutput!
   updateReviewTrip(input: UpdateReview!): TripOutput!
   updateSellingPrice(input: UpdateSellingPriceRequest!): CommonResponse!
   updateSettlementTicketStatus(input: UpdateSettlementTicketStatusInput!): SettlementTicketResponse!
@@ -2740,6 +2748,11 @@ input UpdateHeliPackageRequest {
   schedule: [schedules!]
   slugUrl: String
   title: String
+}
+
+input UpdateHeliReview {
+  id: String!
+  review: TripReviewInput!
 }
 
 input UpdatePermissionsInput {
