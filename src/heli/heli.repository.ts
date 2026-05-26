@@ -161,4 +161,18 @@ export class HeliRepository {
 
         return heliPackage;
     }
+
+    async findOneReview(id: string): Promise<TripReview | null> {
+        try {
+            const heliRepo = this.dataSource.getRepository(HeliPackage);
+            const heli = await heliRepo.findOne({
+                where: { id },
+                select: ['review'],
+            });
+
+            return heli?.review ?? null;
+        } catch (error) {
+            throw error;
+        }
+    }
 }

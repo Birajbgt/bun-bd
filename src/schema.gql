@@ -1435,6 +1435,13 @@ type HeliPackageBooking {
   title: String
 }
 
+type HeliReviewOutput {
+  errorCode: String
+  message: String!
+  review: TripReview
+  success: Boolean!
+}
+
 input InitiateConnectIpsPaymentInput {
   amount: Float!
   contextId: String!
@@ -1914,6 +1921,7 @@ type Query {
   getEmailTemplateById(id: String!): EmailTemplateEntity
   getFaqs: GetFaqsResponse!
   getHeliPackageById(id: String!): GetHeliPackageByIdResponse!
+  getHeliReviewById(id: String!): HeliReviewOutput!
   getLedgerEntryPreview(ledgerEntryId: String!): LedgerEntryPreview!
   getMyNotifications(pagination: PaginationRequest!): PaginatedNotificationResponse!
   getPNRDetailsByPnrId(input: Ticket!): AdminPnrResponseOutputById!

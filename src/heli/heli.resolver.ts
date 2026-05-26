@@ -1,5 +1,5 @@
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { Logger } from '@nestjs/common';
+import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Logger, UnauthorizedException } from '@nestjs/common';
 import { CommonResponse } from '@/common/schemas/common.schema';
 import {
     BookHeliPackageRequest,
@@ -8,16 +8,22 @@ import {
     GetAllHeliPackageResponse,
     GetBookingHeliByIdResponse,
     GetHeliPackageByIdResponse,
+    HeliReviewOutput,
     UpdateHeliPackageRequest,
 } from '@/heli/heli.schema';
 import { HeliService } from '@/heli/heli.service';
 import { GetBookedTripInput } from '@/trip/trip.schema';
+import { UserRole } from '@/common/enum/user.enum';
+import { TokenUtil } from '@/common/utils/token.util';
 
 @Resolver()
 export class HeliResolver {
     private readonly logger = new Logger(HeliResolver.name);
 
-    constructor(private readonly service: HeliService) {}
+    constructor(
+        private readonly service: HeliService,
+        private readonly tokenUtil: TokenUtil
+    ) {}
     @Mutation(() => CommonResponse)
     async createHeliPackage(@Args('input') input: CreateHeliPackageRequest): Promise<CommonResponse> {
         await this.service.createHeliPackage(input);
@@ -94,5 +100,28 @@ export class HeliResolver {
             success: true,
             message: 'Heli Package updated successfully',
         };
+    }
+
+    @Query(() => HeliReviewOutput)
+    async getHeliReviewById(@Args('id') id: string, @Context() context: { req: any }) {
+        const authHeader = context.req.headers['authorization'] as string | undefined;
+        let isAdmin = false;
+
+        if (authHeader) {
+            try {
+                const token = authHeader.split(' ')[1];
+                const decoded = this.tokenUtil.decodeToken(token);
+
+                if (!decoded || !decoded.role) {
+                    throw new UnauthorizedException('Invalid token');
+                }
+
+                isAdmin = decoded.role === UserRole.ADMIN;
+            } catch (error) {
+                throw new UnauthorizedException('Invalid or expired token');
+            }
+        }
+
+        return await this.service.getHeliReviewById(id);
     }
 }

@@ -86,4 +86,29 @@ export class HeliService {
             throw error;
         }
     }
+
+    async getHeliReviewById(id: string) {
+        try {
+            const review = await this.repo.findOneReview(id);
+
+            if (!review) {
+                return {
+                    success: false,
+                    message: 'Heli package review not found',
+                    review: null,
+                };
+            }
+            return {
+                success: true,
+                message: 'Heli package review retrieved successfully',
+                review,
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error.message,
+                review: null,
+            };
+        }
+    }
 }
