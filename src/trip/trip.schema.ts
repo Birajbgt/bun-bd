@@ -16,7 +16,7 @@ import {
 import { CommonResponse, PaginationRequest } from '@/common/schemas/common.schema';
 import { TripEntity, TripReview } from '@/trip/entity/trip.entity';
 import { TripBooking } from '@/trip/entity/trip-booking.entity';
-import { TripCategory } from '@/common/enum/trip.enum';
+import { TripCategory, TripDifficulty } from '@/common/enum/trip.enum';
 import { DomainEnum } from '@/common/enum/domain.enum';
 import { Type } from 'class-transformer';
 import { FaqCategoryEnum } from '@/common/enum/faq.enum';
@@ -277,7 +277,18 @@ export class TripInput {
     @Field(() => [String], { nullable: true })
     @IsOptional()
     routeImages?: string[];
+
+    @Field(() => Number, { nullable: true })
+    @IsOptional()
+    @IsNumber()
+    altitude?: number;
+
+    @Field(() => TripDifficulty, { nullable: true })
+    @IsOptional()
+    @IsEnum(TripDifficulty)
+    difficulty?: TripDifficulty;
 }
+
 @ObjectType()
 export class GroupDiscount {
     @Field(() => String)
@@ -481,6 +492,16 @@ export class UpdateTripInput {
     @Field(() => [String], { nullable: true })
     @IsOptional()
     routeImages?: string[];
+
+    @Field(() => Number, { nullable: true })
+    @IsOptional()
+    @IsNumber()
+    altitude?: number;
+
+    @Field(() => TripDifficulty, { nullable: true })
+    @IsOptional()
+    @IsEnum(TripDifficulty)
+    difficulty?: TripDifficulty;
 }
 
 @ObjectType()

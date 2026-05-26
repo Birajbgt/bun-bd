@@ -2386,8 +2386,16 @@ enum TripCategory {
   VACATION
 }
 
+enum TripDifficulty {
+  EASY
+  EXTREME
+  HARD
+  MODERATE
+}
+
 type TripEntity {
   activity: [String!]!
+  altitude: Float
   altitudeImages: [String!]!
   category: TripCategory!
   createdAt: Float!
@@ -2396,6 +2404,7 @@ type TripEntity {
   description: String!
   destinationCity: String!
   destinationCountry: String!
+  difficulty: TripDifficulty
   domain: DomainEnum!
   duration: String
   facilities: [FacilitiesItem!]!
@@ -2422,6 +2431,7 @@ type TripEntity {
 
 input TripInput {
   activity: [String!]!
+  altitude: Float
   altitudeImages: [String!]
   category: TripCategory!
   currency: String!
@@ -2429,6 +2439,7 @@ input TripInput {
   description: String!
   destinationCity: String!
   destinationCountry: String!
+  difficulty: TripDifficulty
   domain: DomainEnum!
   duration: String!
   facilities: [FacilitiesItemInput!]!
@@ -2782,6 +2793,7 @@ input UpdateSupportTicketStatusInput {
 
 input UpdateTripInput {
   activity: [String!]
+  altitude: Float
   altitudeImages: [String!]
   category: TripCategory
   currency: String!
@@ -2789,6 +2801,7 @@ input UpdateTripInput {
   description: String!
   destinationCity: String!
   destinationCountry: String!
+  difficulty: TripDifficulty
   domain: DomainEnum!
   duration: String
   facilities: [FacilitiesItemInput!]!
