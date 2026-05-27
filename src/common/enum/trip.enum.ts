@@ -14,4 +14,12 @@ export enum TripCategory {
     ADVENTURE_ACTIVITIES = 'ADVENTURE_ACTIVITIES',
 }
 
+export enum TripDifficulty {
+    EASY = 'EASY',
+    MODERATE = 'MODERATE',
+    HARD = 'HARD',
+    EXTREME = 'EXTREME',
+}
+
 registerEnumType(TripCategory, { name: 'TripCategory' });
+registerEnumType(TripDifficulty, { name: 'TripDifficulty' });
