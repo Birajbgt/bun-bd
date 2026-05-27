@@ -1,7 +1,7 @@
 import { Entity, Column } from 'typeorm';
 import { ObjectType, Field } from '@nestjs/graphql';
 import { CommonEntity } from '@/common/entities/common.entity';
-import { TripCategory } from '@/common/enum/trip.enum';
+import { TripCategory, TripDifficulty } from '@/common/enum/trip.enum';
 import { DomainEnum } from '@/common/enum/domain.enum';
 import { IsArray, IsDateString, IsString } from 'class-validator';
 import { FaqCategoryEnum } from '@/common/enum/faq.enum';
@@ -190,6 +190,14 @@ export class TripEntity extends CommonEntity {
     @Column({ type: 'jsonb', default: [], name: 'route_images' })
     @Field(() => [String])
     routeImages: string[];
+
+    @Column({ type: 'float', nullable: true })
+    @Field(() => Number, { nullable: true })
+    altitude?: number;
+
+    @Column({ type: 'enum', enum: TripDifficulty, nullable: true })
+    @Field(() => TripDifficulty, { nullable: true })
+    difficulty?: TripDifficulty;
 }
 
 @ObjectType()
