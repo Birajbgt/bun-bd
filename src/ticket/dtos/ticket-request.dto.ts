@@ -28,6 +28,11 @@ interface Ticketing {
             Percent: number;
         };
     };
+    FOP_Qualifiers: {
+        BasicFOP: {
+            Type: string;
+        };
+    };
     PricingQualifiers: {
         PriceQuote: [
             {
@@ -109,6 +114,11 @@ export class TicketRequestDto {
                         MiscQualifiers: {
                             Commission: {
                                 Percent: commission,
+                            },
+                        },
+                        FOP_Qualifiers: {
+                            BasicFOP: {
+                                Type: 'CA',
                             },
                         },
                         PricingQualifiers: {
