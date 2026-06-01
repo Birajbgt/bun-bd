@@ -856,6 +856,11 @@ type CreateSubAdminResponse {
   success: Boolean!
 }
 
+input CreateSupplierInput {
+  name: String
+  supplierPercentage: Float! = 0
+}
+
 input CreateSupportTicketInput {
   category: SupportTicketCategory!
   initialMessage: String!
@@ -1588,6 +1593,7 @@ type Mutation {
   createNotice(input: CreateNoticeRequest!): CommonResponse!
   createSettlementTicket(input: CreateSettlementTicketInput!): SettlementTicketResponse!
   createSubAdmin(input: CreateSubAdminRequest!): CreateSubAdminResponse!
+  createSupplier(input: CreateSupplierInput!): SupplierEntity!
   createSupportTicket(input: CreateSupportTicketInput!): SupportTicketResponse!
   createTermAndPrivacy(input: CreateTermAndPrivacyRequest!): CreateTermAndPrivacyResponse!
   createTrip(input: TripInput!): TripOutput!
@@ -1652,6 +1658,7 @@ type Mutation {
   updateReviewTrip(input: UpdateReview!): TripOutput!
   updateSellingPrice(input: UpdateSellingPriceRequest!): CommonResponse!
   updateSettlementTicketStatus(input: UpdateSettlementTicketStatusInput!): SettlementTicketResponse!
+  updateSupplier(input: UpdateSupplierInput!): SupplierEntity!
   updateSupportTicketStatus(input: UpdateSupportTicketStatusInput!): SupportTicketResponse!
   updateTemplate(input: UpdateEmailTemplateRequest!): EmailTemplateResponse!
   updateTicketBookingStatus(input: UpdateBookingStatusRequest!): CommonResponse!
@@ -1962,6 +1969,7 @@ type Query {
   listMySettlementTickets(filter: SettlementFilter, pagination: PaginationRequest!): PaginatedSettlementTicketResponse!
   listMySupportTickets(pagination: PaginationRequest!): PaginatedSupportTicketResponse!
   searchFlights(input: BfmRequestInput!): BFMResponse!
+  supplier: SupplierEntity!
 }
 
 input RefreshTokenInput {
@@ -2134,6 +2142,13 @@ type Subscription {
   onNewMessage(ticketId: String!): SupportChatMessageEntity!
   statementUpdated(userId: String!): TransactionItem!
   walletBalanceUpdated(agencyId: String!): BalanceCheckResponse!
+}
+
+type SupplierEntity {
+  createdAt: Float!
+  id: ID!
+  name: String!
+  supplierPercentage: Float!
 }
 
 type SupportChatMessageEntity {
@@ -2780,6 +2795,12 @@ input UpdateSellingPriceRequest {
 input UpdateSettlementTicketStatusInput {
   status: SupportTicketStatus!
   ticketId: ID!
+}
+
+input UpdateSupplierInput {
+  id: String!
+  name: String
+  supplierPercentage: Float
 }
 
 input UpdateSupportTicketStatusInput {
