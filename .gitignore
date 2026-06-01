@@ -59,3 +59,4 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
 # Docker compose for local development
 compose.yaml
+backend-doc.md
