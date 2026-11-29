@@ -1,0 +1,31 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+                  xmlns:book="http://booking.us.org/">
+    <soapenv:Header/>
+    <soapenv:Body>
+        <book:FlightAvailability>
+            <strUserId>BONTRV</strUserId>
+            <strPassword>PASSWORD</strPassword>
+            <strAgencyId>PLZ153</strAgencyId>
+            <strSectorFrom>KTM</strSectorFrom>
+            <strSectorTo>PKR</strSectorTo>
+            <strFlightDate>16-AUG-2026</strFlightDate>
+            <strReturnDate></strReturnDate>
+            <strTripType>O</strTripType>
+            <strNationality>NP</strNationality>
+            <intAdult>1</intAdult>
+            <intChild>0</intChild>
+            <strClientIP>147.0.0.0</strClientIP>
+        </book:FlightAvailability>
+    </soapenv:Body>
+</soapenv:Envelope>
+
+
+
+
+
+
+
+
+
+
+

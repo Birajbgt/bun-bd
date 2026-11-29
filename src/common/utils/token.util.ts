@@ -37,14 +37,14 @@ export class TokenUtil {
     generateAccessToken(payload: UserTokenPayload): string {
         return this.jwtService.sign(payload, {
             secret: this.accessTokenSecret,
-            expiresIn: this.accessTokenExpiresIn,
+            expiresIn: Number(this.accessTokenExpiresIn),
         });
     }
 
     generateRefreshToken(payload: UserTokenPayload): string {
         return this.jwtService.sign(payload, {
             secret: this.refreshTokenSecret,
-            expiresIn: this.refreshTokenExpiresIn,
+            expiresIn: Number(this.refreshTokenExpiresIn),
         });
     }
 

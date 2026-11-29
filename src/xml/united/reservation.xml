@@ -1,0 +1,18 @@
+<soapenv:Envelope
+        xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+        xmlns:book="http://booking.us.org/">
+    <soapenv:Header/>
+    <soapenv:Body>
+        <book:Reservation>
+            <strFlightId>676cc5ad-6b8c-41db-9ed4-ca96ed60f4fc</strFlightId>
+            <strReturnFlightId ></strReturnFlightId>
+        </book:Reservation>
+    </soapenv:Body>
+</soapenv:Envelope>
+
+
+
+
+
+
+

@@ -41,6 +41,8 @@ export class SabreTicketAdapterService {
                 Request: requestBody,
                 Response: response.data,
             };
+            console.log(JSON.stringify(reqnres));
+            this.logger.log(reqnres);
 
             return reqnres;
         } catch (error) {

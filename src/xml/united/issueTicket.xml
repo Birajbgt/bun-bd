@@ -1,0 +1,47 @@
+<soapenv:Envelope
+        xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+        xmlns:book="http://booking.us.org/">
+    <soapenv:Header/>
+    <soapenv:Body>
+        <book:IssueTicket>
+            <strFlightId>676cc5ad-6b8c-41db-9ed4-ca96ed60f4fc</strFlightId>
+
+            <strReturnFlightId></strReturnFlightId>
+
+            <strContactName>John Doe</strContactName>
+            <strContactEmail>john.doe@example.com</strContactEmail>
+            <strContactMobile>+977-9812345678</strContactMobile>
+
+            <strPassengerDetail>
+                <![CDATA[
+                <?xml version="1.0" ?>
+                <PassengerDetail>
+                    <Passenger>
+                        <PaxType>ADULT</PaxType>
+                        <Title>Mr</Title>
+                        <Gender>M</Gender>
+                        <FirstName>John</FirstName>
+                        <LastName>Doe</LastName>
+                        <Nationality>NP</Nationality>
+                        <PaxRemarks>Confirmed</PaxRemarks>
+                    </Passenger>
+                </PassengerDetail>
+                ]]>
+            </strPassengerDetail>
+
+            <strInvoiceParty>Self</strInvoiceParty>
+
+            <strPanNo></strPanNo>
+
+        </book:IssueTicket>
+    </soapenv:Body>
+</soapenv:Envelope>
+
+
+
+
+
+
+
+
+

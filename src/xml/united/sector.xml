@@ -1,0 +1,10 @@
+<soapenv:Envelope
+        xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+        xmlns:book="http://booking.us.org/">
+    <soapenv:Header/>
+    <soapenv:Body>
+        <book:SectorCode>
+            <strUserId>BONTRV</strUserId>
+        </book:SectorCode>
+    </soapenv:Body>
+</soapenv:Envelope>

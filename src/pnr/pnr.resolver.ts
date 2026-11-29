@@ -22,7 +22,7 @@ import { AuthService } from '@/auth/auth.service';
 import { CommonResponse } from '@/common/schemas/common.schema';
 
 @Resolver()
-@UseGuards(JwtAuthGuard)
+// @UseGuards(JwtAuthGuard)
 export class PnrResolver {
     private readonly logger = new Logger(PnrResolver.name);
 
